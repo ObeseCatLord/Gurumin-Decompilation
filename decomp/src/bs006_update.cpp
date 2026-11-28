@@ -44,6 +44,7 @@
 #include "target_race.h"
 #include "script_system.h"
 #include "world.h"
+#include "game_script_flag.h"
 
 #define BS006_PI 3.1415f
 #define BS006_TWO_PI 6.283f

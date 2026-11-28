@@ -38,6 +38,7 @@
 #include "tutorial_book.h"
 #include "field_item_menu.h"
 #include "item_use_texts.h"
+#include "game_script_flag.h"
 
 #pragma auto_inline(on)
 

@@ -73,6 +73,7 @@ extern "C" int FUN_10017aa0(int id);                                           /
 extern "C" int FUN_10017ad0(int id);                                           // Enemy_FindById
 extern "C" int FUN_10017bb0(int id);
 #include "value_command.h"
+#include "game_script_flag.h"
 extern "C" int FUN_1013faf0(void);                                             // FrameTimer_ResetNext2
 extern "C" int FUN_1013fb10(int active, int target, int frames);
 extern "C" const char *FUN_1013f8a0(const char *name, int folder);             // builds the data path of `name`

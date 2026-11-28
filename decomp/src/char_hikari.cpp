@@ -22,6 +22,7 @@
 #include "game.h"
 
 #include "char_hikari.h"
+#include "game_script_flag.h"
 
 // 0x1002cc70 (Char_HikariRide). One frame of the light `slot`. On its first call it finds its start (the first
 // route point of kind HIKARI_START_KIND when its record's script flag is set, else point 0), puts itself there and

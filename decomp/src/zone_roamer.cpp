@@ -27,6 +27,7 @@
 #include "world.h"
 
 #include "zone_roamer.h"
+#include "game_script_flag.h"
 
 extern "C" int FUN_1013f880(void);                                   // the game's random number
 extern "C" float FUN_10001f80(float y, float x);                      // atan2f

@@ -36,6 +36,7 @@
 
 
 #include "ui_vars.h"
+#include "game_script_flag.h"
 
 
 extern "C" int FUN_10014d30(int item);           // Helmet_FaceSettings: the item's ability bits

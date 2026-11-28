@@ -18,6 +18,7 @@
 #include "render_vars.h"
 #include "game_vars.h"
 #include "ui_vars.h"
+#include "game_script_flag.h"
 
 extern "C" const char *FUN_1013f8a0(const char *name, int folder);
 extern "C" int FUN_10021380(int map);            // Map_SetEntryFlags

@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "game.h"
+#include "game_script_flag.h"
 
 // Sets script flag `index` to `value` (flag 0 and out-of-range indexes are ignored).
 int Game::SetScriptFlag(int index, int value)

@@ -27,6 +27,7 @@
 
 #include "hop_spit_enemy.h"
 #include "hikari_warp.h"
+#include "game_script_flag.h"
 
 // Puts the light `slot` (route record `record`) on its start point: the first route point of kind HIKARI_START_KIND
 // when its record's script flag is set, else point 0; the position is unpacked from the point (kinds 6, 7 and 9 are

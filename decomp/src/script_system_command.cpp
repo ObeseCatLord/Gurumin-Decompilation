@@ -55,6 +55,7 @@ extern "C" int FUN_10020560();                         // Regions_Build
 extern "C" int FUN_100114a0(void);
 extern "C" int FUN_10137b10(void);                     // Screenshot_Capture
 #include "value_command.h"
+#include "game_script_flag.h"
 extern "C" int FUN_10188fb0(void);                     // Texture_ReloadMissing
 extern "C" int FUN_1015fea0(const char *path, int index, unsigned int value);   // SystemSav_WriteRecord
 int FUN_100425f0(const Vec4 *position, const char *model, int radius, float heading, float force);   // Shaga_Create

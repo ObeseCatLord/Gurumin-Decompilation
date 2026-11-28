@@ -45,11 +45,12 @@ int Map_SelectMovie()
         nearest = 0x5c;
     DAT_1020c2c0 = nearest;
     int movie = DAT_10210fc0[nearest].camera.movie;
+    int framesDecoded = DAT_104bfe70;
     if (movie != DAT_1020c2d0)
     {
-        if (DAT_104bfe70 != 0 && DAT_104bfe70 < 0x30)
+        if (framesDecoded != 0 && framesDecoded < 0x30)
         {
-            for (int frame = DAT_104bfe70; frame < 0x2f; frame += 2)
+            for (int frame = framesDecoded; frame < 0x2f; frame += 2)
                 DAT_10f08ab0.M_10161050();
             movie = DAT_10210fc0[DAT_1020c2c0].camera.movie;
             DAT_104bfe70 = 0x30;
@@ -67,9 +68,10 @@ int Map_SelectMovie()
                     DAT_104bfe70 = shown;
                 if (DAT_104bfe70 > 0x2f)
                 {
-                    DAT_104bfe70 = 0x61 - DAT_104bfe70;
-                    if (DAT_104bfe70 <= 1)
-                        DAT_104bfe70 = 1;
+                    int remaining = 0x61 - DAT_104bfe70;
+                    if (remaining <= 1)
+                        remaining = 1;
+                    DAT_104bfe70 = remaining;
                     for (int frame = 1; frame < DAT_104bfe70; frame += 2)
                         DAT_10f08ab0.M_10161050();
                     DAT_10f08ab0.DrawToTexture(&DAT_118d0ba8[DAT_10202478]);

@@ -65,6 +65,7 @@ extern "C" int FUN_1000e810(void);                                         // An
 extern "C" long FUN_10001b70(long volume);                                 // SoundArc_Message227
 extern "C" int FUN_1013f880(void);                                         // Random
 #include "scene_command_ids.h"
+#include "game_script_flag.h"
 extern "C" const char *FUN_1013f8a0(const char *name, int folder);         // Path_Data
 extern "C" float FUN_10001f80(float y, float x);                           // atan2f
 

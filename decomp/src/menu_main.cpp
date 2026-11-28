@@ -41,6 +41,7 @@
 #include "title_screen.h"
 #include "ui_vars.h"
 #include "win_vars.h"
+#include "game_script_flag.h"
 
 // Shift-JIS texts. "s064" and the like in the slot formats are the text engine's position tags.
 #define TEXT_NAME_ENTRY "\x83l\x81[\x83\x80\x83G\x83\x93\x83g\x83\x8a\x81["

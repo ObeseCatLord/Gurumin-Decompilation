@@ -29,6 +29,7 @@
 #include "ground_mesh.h"
 #include "world.h"
 #include "map_trigger_setup.h"
+#include "game_script_flag.h"
 
 extern "C" int FUN_1000ed70(const char *text, const char *subtext, int frames);   // opens the message window
 extern "C" const char *FUN_1013f8a0(const char *name, int folder);                // builds the data path of `name`

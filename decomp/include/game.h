@@ -224,22 +224,8 @@ struct Game : Object
     int LoadMapData(const char *path, void (*progress)(const char *, int));   // 0x10002440 (MapData_Load): bin\map.itm tables
     // Tests script flag `index` (4000 flags in m_3ee694, saved with the game). A negative index tests that the
     // flag is clear. Flag 0 is always set; out-of-range indexes read as clear (or as set for the negated test).
-    // Inline: callers expand it (the out-of-line copy is at 0x100022b0).
-    int TestScriptFlag(int index)
-    {
-        if (index < 0)
-        {
-            index = -index;
-            if (index > 3999)
-                return 1;
-            return m_3ee694[index] == 0;
-        }
-        if (index > 3999)
-            return 0;
-        if (index == 0)
-            return 1;
-        return m_3ee694[index];
-    }
+    // Inline in game_script_flag.h; the out-of-line copy is at 0x100022b0.
+    int TestScriptFlag(int index);
     int IsQueuedEventReady();
     int RunQueuedEvents(int (*callback)(GameTrigger *trigger));
     int ForEachActiveTrigger(int (*callback)(GameTrigger *trigger));

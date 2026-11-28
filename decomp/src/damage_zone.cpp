@@ -18,6 +18,7 @@
 #include "map_records.h"
 #include "char_tables.h"
 #include "world.h"
+#include "game_script_flag.h"
 extern "C" int FUN_100119d0(int index, int damage, int a);   // shows the damage on character `index`
 
 // 0x1002ebf0 (DamageZone_Update). One frame of zone character `index`: unless its zone's on flag is clear or its

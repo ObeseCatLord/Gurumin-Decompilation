@@ -70,6 +70,7 @@ extern "C" int FUN_1002f320(int walker, int route, int point, int *outPoint, flo
 }
 
 #include "game.h"
+#include "game_script_flag.h"
 
 extern "C" int FUN_100286b0(int value);          // Angle_Wrap: -4999..5000
 

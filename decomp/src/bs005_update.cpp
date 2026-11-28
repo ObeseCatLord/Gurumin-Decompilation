@@ -257,9 +257,15 @@ int Bs005_Update(int index)
             if (t % 10 == 0 || FUN_1013f880() % 100 == 0)
             {
                 if (FUN_1013f880() % 2)
-                    FUN_1001d8b0(index, 0x322, DAT_10db6ee8[index].matrix.GetTranslation(), -1, -1, 0, 0, 0, 0, 0);
+                {
+                    Vec4 burstPosition = DAT_10db6ee8[index].matrix.GetTranslation();
+                    FUN_1001d8b0(index, 0x322, burstPosition, -1, -1, 0, 0, 0, 0, 0);
+                }
                 else
-                    FUN_1001d8b0(index, 0x321, DAT_10db6ee8[index].matrix.GetTranslation(), -1, -1, 0, 0, 0, 0, 0);
+                {
+                    Vec4 burstPosition = DAT_10db6ee8[index].matrix.GetTranslation();
+                    FUN_1001d8b0(index, 0x321, burstPosition, -1, -1, 0, 0, 0, 0, 0);
+                }
             }
         }
         else if (t == 30)

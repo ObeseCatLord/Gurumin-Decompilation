@@ -48,6 +48,7 @@
 #include "enemy_roam_spit.h"
 
 #include "neo_galaxy.h"
+#include "game_script_flag.h"
 
 #define GALAXY_PI 3.1415f
 #define GALAXY_FIRST_SLOT 0x3a                 // the main body; the two others are two and four slots on
@@ -124,6 +125,16 @@ enum GalaxyState
 #define GALAXY_ATTACK_Z_SLASH 7
 #define GALAXY_ATTACK_FINAL_SPARK 8
 
+// Smaller of two values, larger of two values (the original used macros that evaluate an operand twice).
+#define GALAXY_MIN(a, b) ((a) > (b) ? (b) : (a))
+#define GALAXY_MAX(a, b) ((a) < (b) ? (b) : (a))
+
+// A curve that rises from 0 to 1 over 0..1, steeply at first: (2 - t) * t.
+static __forceinline float EaseOut(float t)
+{
+    return (2.0f - t) * t;
+}
+
 // Sets the three-slot bodies' alpha together (the three bodies fade as one).
 static __forceinline void SetBodyAlpha(int index, float alpha)
 {
@@ -147,13 +158,13 @@ static __forceinline void SlowOtherBodies(int index, int firstStepLimit)
 {
     if (STEP < firstStepLimit && DAT_10db6ee8[index + 2].m_238c != 0)
     {
-        DAT_10db6ee8[index].AddMotionSpeed(GALAXY_MOTION_SPEED);
+        DAT_10db6ee8[index + 2].AddMotionSpeed(GALAXY_MOTION_SPEED);
         FUN_10065b10(index + 2, GALAXY_SOUND_FLASH, 1, 0);
     }
     if (STEP < firstStepLimit && DAT_10db6ee8[index + 4].m_238c != 0)
     {
-        DAT_10db6ee8[index].AddMotionSpeed(GALAXY_MOTION_SPEED);
-        FUN_10065b10(index + 1, GALAXY_SOUND_FLASH, 1, 0);
+        DAT_10db6ee8[index + 4].AddMotionSpeed(GALAXY_MOTION_SPEED);
+        FUN_10065b10(index + 4, GALAXY_SOUND_FLASH, 1, 0);
     }
 }
 
@@ -297,19 +308,52 @@ static __forceinline void FireEffectCleared(int index, int effect, const Vec4 &w
 }
 
 // The ring of three bodies: three points on a circle around the player, a third of a turn apart.
-static __forceinline void PlaceRing(Vec4 *ring, float angle)
+// Sets the points to the origin.
+static __forceinline void ClearRing(Vec4 *ring)
 {
-    for (int body = 0; body < 3; body++)
-        ring[body].Fill(0.0f);
-    ring[0].y = -GALAXY_RING_RADIUS;
-    ring[1].y = -GALAXY_RING_RADIUS;
+    ring[0].Fill(0.0f);
+    ring[1].Fill(0.0f);
+    ring[2].Fill(0.0f);
+}
+
+// Puts the three points on the circle (radius GALAXY_RING_RADIUS) in front of the origin, the first turned by -angle and
+// the others a third of a turn either side of it.
+static __forceinline void SpreadRing(Vec4 *ring, float angle)
+{
     ring[2].y = -GALAXY_RING_RADIUS;
+    ring[1].y = -GALAXY_RING_RADIUS;
+    ring[0].y = -GALAXY_RING_RADIUS;
     ring[0].RotateZ(-angle);
     ring[1].RotateZ(GALAXY_THIRD_TURN - angle);
-    ring[2].RotateZ(angle - GALAXY_THIRD_TURN);
-    ring[0].z = GALAXY_RING_HEIGHT;
-    ring[1].z = GALAXY_RING_HEIGHT;
+    ring[2].RotateZ(-angle - GALAXY_THIRD_TURN);
+}
+
+// Lifts the three points to the height the bodies float at.
+static __forceinline void LiftRing(Vec4 *ring)
+{
     ring[2].z = GALAXY_RING_HEIGHT;
+    ring[1].z = GALAXY_RING_HEIGHT;
+    ring[0].z = GALAXY_RING_HEIGHT;
+}
+
+// The ring around `center` (the player): the circle moved to `center`, at body height.
+static __forceinline void PlaceRing(Vec4 *ring, const Vec4 &center, float angle)
+{
+    SpreadRing(ring, angle);
+    ring[0].Copy(center + ring[0]);
+    ring[1].Copy(center + ring[1]);
+    ring[2].Copy(center + ring[2]);
+    LiftRing(ring);
+}
+
+// A ring point that a wall hides from the arena's middle is pulled in to 100 units in front of the wall (`hit`).
+static __forceinline void PullRingPointToWall(Vec4 &point, Vec4 &hit)
+{
+    float reach = hit.Length2D() - 100.0f;
+    float around = (float)FUN_10001f80(point.x, point.y) + GALAXY_PI;
+    point.x = 0.0f;
+    point.y = -reach;
+    point.RotateZ(-around);
 }
 
 // Moves the three bodies to the ring points.
@@ -1311,30 +1355,28 @@ int NeoGalaxy_Update(int index)
         STEP++;
         if (STEP == 1)
         {
+            DAT_10db6ee8[index].mode = 1;
+            DAT_10db6ee8[index + 2].mode = 1;
+            DAT_10db6ee8[index + 4].mode = 1;
             Vec4 ring[3];
-            Vec4 center;
-            center.z = GALAXY_RING_HEIGHT;
-            for (int body = 0; body < 3; body++)
-                DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].mode = 1;
+            ClearRing(ring);
             float angle = (float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f;
             DAT_10255160[index][0] = angle;
-            PlaceRing(ring, angle);
+            PlaceRing(ring, playerPos, angle);
+            Vec4 center;
+            Vec4 hit;
+            center.Fill(0.0f);
+            center.z = GALAXY_RING_HEIGHT;
             for (int body = 0; body < 3; body++)
             {
-                Vec4 hit;
                 if (FUN_100246b0(&ring[body], &center, &hit, 0, 0) != 0)
-                {
-                    float reach = hit.Length2D();
-                    float around = (float)FUN_10001f80(ring[body].x, ring[body].y) + GALAXY_PI;
-                    ring[body].x = 0.0f;
-                    ring[body].y = -(reach - 100.0f);
-                    ring[body].RotateZ(around);
-                }
+                    PullRingPointToWall(ring[body], hit);
                 if (DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].matrix.translation.x > GALAXY_OFF_SCENE)
                     DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].SetPosition(ring[body].x, ring[body].y, ring[body].z);
             }
-            for (int body = 0; body < 3; body++)
-                DAT_10daaae8[index + body * GALAXY_BODY_STRIDE].stats[STAT_BUSY] = 0;
+            DAT_10daaae8[index].stats[STAT_BUSY] = 0;
+            DAT_10daaae8[index + 2].stats[STAT_BUSY] = 0;
+            DAT_10daaae8[index + 4].stats[STAT_BUSY] = 0;
             FlashWhite(0xf);
         }
         if (STEP < 0xf)
@@ -1342,41 +1384,41 @@ int NeoGalaxy_Update(int index)
         else if (STEP == 0xf)
         {
             SetBodyAlpha(index, 1.0f);
-            DAT_10db6ee8[index].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
             DAT_10db6ee8[index + 2].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
+            DAT_10db6ee8[index + 4].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
             motion = GALAXY_MOTION_IDLE;
         }
-        if (STEP >= 0x10 && STEP <= 0x11c)
+        if (STEP > 0xf && STEP < 0x11d)
         {
-            Vec4 ring[3];
-            Vec4 center;
-            center.z = GALAXY_RING_HEIGHT;
             FlashGrey();
+            Vec4 ring[3];
+            Vec4 offset;
+            ClearRing(ring);
             float angle = DAT_10255160[index][0];
-            PlaceRing(ring, -angle);
+            PlaceRing(ring, playerPos, angle);
+            Vec4 center;
+            Vec4 hit;
+            center.Fill(0.0f);
+            center.z = GALAXY_RING_HEIGHT;
             for (int body = 0; body < 3; body++)
             {
-                Vec4 hit;
+                int slot = index + body * GALAXY_BODY_STRIDE;
                 if (FUN_100246b0(&ring[body], &center, &hit, 0, 0) != 0)
-                {
-                    float reach = hit.Length2D() - 100.0f;
-                    float around = (float)FUN_10001f80(ring[body].x, ring[body].y) + GALAXY_PI;
-                    ring[body].x = 0.0f;
-                    ring[body].y = -reach;
-                    ring[body].RotateZ(around);
-                }
-                Vec4 offset = ring[body] - DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].matrix.GetTranslation();
+                    PullRingPointToWall(ring[body], hit);
+                offset.Copy(ring[body] - DAT_10db6ee8[slot].matrix.GetTranslation());
                 offset.z = 0.0f;
                 float length = offset.Length2D();
-                if (length <= 2.0f)
-                    DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
-                else
+                if (length > 2.0f)
                 {
-                    offset = offset.Normalized3() * 12.0f;
-                    FUN_100241e0(index + body * GALAXY_BODY_STRIDE, offset.x, offset.y, offset.z);
-                    DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].PlayMotion(GALAXY_MOTION_WALK, 0, 5, 1.0f);
+                    offset.Normalized3();
+                    offset.Copy(offset * 12.0f);
+                    FUN_100241e0(slot, offset.x, offset.y, 0.0f);
+                    DAT_10db6ee8[slot].PlayMotion(GALAXY_MOTION_WALK, 0, 5, 1.0f);
                 }
-                DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].targetHeading = (float)FUN_10001f80(ring[body].x, ring[body].y) + GALAXY_PI;
+                else
+                    DAT_10db6ee8[slot].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
+                DAT_10db6ee8[slot].targetHeading = (float)FUN_10001f80(playerPos.x - DAT_10db6ee8[slot].matrix.translation.x,
+                                                                          playerPos.y - DAT_10db6ee8[slot].matrix.translation.y) + GALAXY_PI;
             }
             if (STEP % 0xf == 0)
             {
@@ -1397,7 +1439,7 @@ int NeoGalaxy_Update(int index)
                     {
                     case 0:
                     case 3:
-                        pose = RotationZ(DAT_10db6ee8[shooter].targetHeading);
+                        pose = RotationZ(DAT_10db6ee8[shooter].heading);
                         pose.SetTranslation(DAT_10db6ee8[shooter].matrix.GetTranslation());
                         StartPose(index, 0x41a, spot, 0, 0, &pose, &options);
                         StartPose(index, 0x422, spot, 0, 0, &pose, &options);
@@ -1411,7 +1453,7 @@ int NeoGalaxy_Update(int index)
                         StartPose(index, 0x52, spot, 0, 0, &pose, &auraOptions);
                         for (int orb = 0; orb < 5; orb++)
                         {
-                            pose = RotationZ((float)orb * 1.256637f + DAT_10db6ee8[shooter].targetHeading);
+                            pose = RotationZ((float)orb * 1.256637f + DAT_10db6ee8[shooter].heading);
                             pose.SetTranslation(DAT_10db6ee8[shooter].matrix.GetTranslation());
                             pose.translation.z += 50.0f;
                             StartPose(index, 0x423, spot, 0, 5, &pose, &options);
@@ -1477,35 +1519,43 @@ int NeoGalaxy_Update(int index)
         WORD_IDLE_FRAMES = 0;
         if (STEP == 1)
         {
-            Vec4 ring[3];
             WORD_ENDED = 0;
-            for (int body = 0; body < 3; body++)
-                DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].mode = 1;
+            DAT_10db6ee8[index].mode = 1;
+            DAT_10db6ee8[index + 2].mode = 1;
+            DAT_10db6ee8[index + 4].mode = 1;
+            Vec4 ring[3];
+            ClearRing(ring);
             float angle = (float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f;
             DAT_10255160[index][0] = angle;
-            PlaceRing(ring, angle);
+            SpreadRing(ring, angle);
+            LiftRing(ring);
             MoveBodiesToRing(index, ring);
-            for (int body = 0; body < 3; body++)
-                DAT_10daaae8[index + body * GALAXY_BODY_STRIDE].stats[STAT_BUSY] = 0;
+            DAT_10daaae8[index].stats[STAT_BUSY] = 0;
+            DAT_10daaae8[index + 2].stats[STAT_BUSY] = 0;
+            DAT_10daaae8[index + 4].stats[STAT_BUSY] = 0;
             FlashWhite(0xf);
             RemoveHelpers(GALAXY_HELPER_KIND, 1);
             WORD_COUNT = 0;
         }
         if (STEP == 0xff)
         {
-            // A burst of ten rings of light.
-            for (int ring = 10; ring > 0; ring--)
+            // A burst of ten rings of light, six sparks each.
+            Matrix4 placement;
+            Vec4 origin;
+            EffectOptions options;
+            options.owner = GALAXY_FIRST_SLOT;
+            placement.SetIdentity();
+            for (int layer = 10; layer > 0; layer--)
             {
+                origin.Fill(0.0f);
                 float baseAngle = (float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f;
-                float lift = (float)ring / 10.0f;
+                float lift = (float)layer / 10.0f;
                 for (int spoke = 0; spoke < 6; spoke++)
                 {
-                    float radial = (2.0f - lift) * lift;
-                    Matrix4 placement = Scaling(radial, radial, (2.0f - radial) * radial) * RotationZ(baseAngle);
-                    Vec4 origin;
-                    EffectOptions options;
+                    float radial = EaseOut(lift);
+                    placement = RotationZ(baseAngle) * Scaling(radial, radial, EaseOut(radial));
                     placement.translation.z = 5.0f;
-                    FUN_1001d8b0(index, 0x531, origin, -1, -1, 0, 0, 0, &placement, 0);
+                    FUN_1001d8b0(index, 0x531, origin, -1, -1, 0, 0, 0, &placement, &options);
                     baseAngle = baseAngle + 1.0471975f;
                 }
             }
@@ -1515,86 +1565,94 @@ int NeoGalaxy_Update(int index)
         else if (STEP == 0xf)
         {
             SetBodyAlpha(index, 1.0f);
-            DAT_10db6ee8[index].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
             DAT_10db6ee8[index + 2].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
+            DAT_10db6ee8[index + 4].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
             motion = GALAXY_MOTION_IDLE;
             EffectOptions options;
-            if (hard)
+            Vec4 origin;
+            if (DAT_10c635f8 == 2)
                 options.m_0004 = 0x41;
             else
                 options.m_0004 = (DAT_10c635f8 != 0 ? 0x14 : 0) + 0x19;
             options.m_0000 = 0;
             options.owner = index;
-            Vec4 origin;
             FUN_1001d8b0(index, 0x526, origin, -1, -1, 0, 0, 0, 0, &options);
         }
         else if (STEP < 0x10e)
         {
             Vec4 ring[3];
+            Vec4 unused;                // never read, but the original constructs it
+            ClearRing(ring);
             float angle = (float)STEP / 25.0f * GALAXY_PI / 180.0f + DAT_10255160[index][0];
             DAT_10255160[index][0] = angle;
-            PlaceRing(ring, angle);
+            SpreadRing(ring, angle);
             for (int body = 0; body < 3; body++)
             {
-                DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].matrix.translation.x = ring[body].x;
                 DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].matrix.translation.y = ring[body].y;
+                DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].matrix.translation.x = ring[body].x;
                 DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].PlayMotion(GALAXY_MOTION_WALK, 0, 5, 1.0f);
-                DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].targetHeading = (float)FUN_10001f80(ring[body].x, ring[body].y) + GALAXY_PI;
+                DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].targetHeading = (float)FUN_10001f80(-ring[body].x, -ring[body].y) + GALAXY_PI;
             }
         }
-        if (STEP < 0xff || STEP > 0x10d)
-        {
-            if (STEP == 0x10e)
-            {
-                for (int body = 0; body < 3; body++)
-                    DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].SetPosition(GALAXY_PARKED_X, 0.0f, 0.0f);
-                for (int body = 0; body < 3; body++)
-                    DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].mode = 0;
-                // A shower of effects across the arena.
-                int frame = FUN_1013f880() % 0x32;
-                for (int burst = 0; burst < 4; burst++)
-                {
-                    Vec4 spot;
-                    spot.x = (float)(FUN_1013f880() % 600) - 300.0f;
-                    spot.y = (float)(FUN_1013f880() % 600) - 300.0f;
-                    FireEffect(index, 0x160, spot, 0.0f, 0.0f, 0, 1.0f, 5, 0, frame);
-                    int span = 400 - frame;
-                    if (span < 1)
-                        span = 1;
-                    else if (span > 0x1e)
-                        span = 0x1e;
-                    frame = frame + FUN_1013f880() % span;
-                }
-            }
-            else if (STEP == 500)
-            {
-                WORD_DEFEATED = 0;
-                WORD_GONE = 0;
-                BODY_WORD(index + 2, 7) = 0;
-                BODY_WORD(index + 2, 8) = 0;
-                BODY_WORD(index + 4, 7) = 0;
-                BODY_WORD(index + 4, 8) = 0;
-                STEP = 0;
-                STATE = GALAXY_STATE_RETURN;
-                WORD_ENDED = 1;
-            }
-        }
-        else
+        if (STEP >= 0xff && STEP < 0x10e)
         {
             SlowRestrictedBodies(index, 0x104);
             SlowOtherBodies(index, 0x104);
             SetBodyAlpha(index, (float)(0x10e - STEP) / GALAXY_FADE_FRAMES);
+        }
+        else if (STEP == 0x10e)
+        {
+            DAT_10db6ee8[index].SetPosition(GALAXY_PARKED_X, 0.0f, 0.0f);
+            DAT_10db6ee8[index + 2].SetPosition(GALAXY_PARKED_X, 0.0f, 0.0f);
+            DAT_10db6ee8[index + 4].SetPosition(GALAXY_PARKED_X, 0.0f, 0.0f);
+            DAT_10db6ee8[index].mode = 0;
+            DAT_10db6ee8[index + 2].mode = 0;
+            DAT_10db6ee8[index + 4].mode = 0;
+            // A shower of six effects across the arena.
+            Matrix4 pose;
+            Vec4 spot;
+            EffectOptions options;
+            int frame = FUN_1013f880() % 0x32;
+            options.m_0008 = 1.0f;
+            options.m_0000 = 0;
+            options.m_000e = 5;
+            options.owner = GALAXY_FIRST_SLOT;
+            options.m_0004 = DAT_10daaae8[index].stats[3];
+            pose.SetIdentity();
+            for (int burst = 0; burst < 6; burst++)
+            {
+                spot.x = (float)(FUN_1013f880() % 600) - 300.0f;
+                spot.y = (float)(FUN_1013f880() % 600) - 300.0f;
+                pose.SetTranslation(spot);
+                spot.Fill(0.0f);
+                StartPose(index, 0x160, spot, 0, frame, &pose, &options);
+                int span = GALAXY_MAX(GALAXY_MIN(400 - frame, 0x1e), 1);
+                frame = frame + FUN_1013f880() % span;
+            }
+        }
+        else if (STEP == 500)
+        {
+            WORD_DEFEATED = 0;
+            WORD_GONE = 0;
+            BODY_WORD(index + 2, 7) = 0;
+            BODY_WORD(index + 2, 8) = 0;
+            BODY_WORD(index + 4, 7) = 0;
+            BODY_WORD(index + 4, 8) = 0;
+            STEP = 0;
+            STATE = GALAXY_STATE_RETURN;
+            WORD_ENDED = 1;
         }
         int summoned = FUN_10050510(10000.0f, 10000.0f, 10000.0f, 0, 1);
         if (summoned > 0)
         {
             if (WORD_COUNT == 0)
             {
-                DAT_10edbd58[0].Copy(DAT_118e69e8);
+                DAT_10edbd58[0].Copy(playerPos);
                 DAT_10edbd58[0].z = 0.0f;
             }
             WORD_COUNT++;
             Vec4 spot;
+            Matrix4 pose;
             spot.y = -350.0f;
             spot.z = 125.0f;
             float angle = (float)FUN_10001f80(DAT_10edbd58[0].x, DAT_10edbd58[0].y) + GALAXY_PI;
@@ -1603,17 +1661,21 @@ int NeoGalaxy_Update(int index)
             {
                 float z = DAT_10edbd58[0].z;
                 DAT_10edbd58[0].z = 0.0f;
-                DAT_10edbd58[0].Copy(DAT_10edbd58[0].Normalized3() * 400.0f);
+                DAT_10edbd58[0].Normalized3();
+                DAT_10edbd58[0].Copy(DAT_10edbd58[0] * 400.0f);
                 DAT_10edbd58[0].z = z;
                 distance = 400.0f;
             }
             angle = distance / 1400.0f * 1.570796f + angle;
-            spot.RotateZ(angle);
-            spot = spot + DAT_10edbd58[0];
+            spot.RotateZ(-angle);
+            spot.Copy(spot + DAT_10edbd58[0]);
             if (spot.z > 1500.0f)
                 spot.z = 1500.0f;
             DAT_10db6ee8[summoned].SetPosition(spot.x, spot.y, spot.z);
-            FireEffect(summoned, 0x3f4, spot, 0.0f, 0.0f, 0, 1.0f, 0, 0, 0);
+            pose.SetIdentity();
+            pose.SetTranslation(spot);
+            spot.Fill(0.0f);
+            StartPose(summoned, 0x3f4, spot, 0, 0, &pose, 0);
             DAT_10daaae8[summoned].kind = GALAXY_HELPER_KIND;
         }
         goto finish;
@@ -1625,164 +1687,196 @@ int NeoGalaxy_Update(int index)
     {
         STEP++;
         WORD_FLASH = GALAXY_FLASH_FRAMES;
-        Vec4 fromCamera = playerPos - DAT_118e69e8;
-        float angle = (float)atan2(fromCamera.x, fromCamera.y) + GALAXY_PI;
-        Matrix4 spin = RotationZ(-angle) * RotationX(-0.01f) * RotationZ(angle);
+        Matrix4 spin;
+        Vec4 fromCamera;
+        fromCamera.Copy(DAT_118e6cb8 - DAT_118e69e8);
+        float angle = (float)FUN_10001f80(fromCamera.x, fromCamera.y) + GALAXY_PI;
+        spin = RotationZ(-angle) * RotationX(-0.01f) * RotationZ(angle);
         rootNode->matrix = rootNode->matrix * spin;
         if (STEP == 1)
         {
             DAT_10db6ee8[index].mode = 1;
-            DAT_10db6ee8[index].SetPosition(toPlayer.x, toPlayer.y, 0.0f);
-            DAT_10db6ee8[index].targetHeading = (float)FUN_10001f80(toPlayer.x, toPlayer.y) + GALAXY_PI;
-            DAT_10db6ee8[index].heading = DAT_10db6ee8[index].targetHeading;
+            DAT_10db6ee8[index].SetPosition(0.0f, 0.0f, 200.0f);
+            float facing = (float)FUN_10001f80(playerPos.x, playerPos.y) + GALAXY_PI;
+            DAT_10db6ee8[index].targetHeading = facing;
+            DAT_10db6ee8[index].heading = facing;
             DAT_10daaae8[index].stats[STAT_BUSY] = 1;
             FUN_1000ec70(0xf, 1.0f, 1.0f, 1.0f, 1.0f);
         }
-        int frame = STEP;
-        if (frame < 0xf)
-            DAT_10db6ee8[index].alpha = (float)frame / GALAXY_FADE_FRAMES;
-        else if (frame == 0xf)
+        if (STEP < 0xf)
+            DAT_10db6ee8[index].alpha = (float)STEP / GALAXY_FADE_FRAMES;
+        else if (STEP == 0xf)
         {
             DAT_10db6ee8[index].alpha = 1.0f;
             motion = GALAXY_MOTION_IDLE;
             FUN_10056260(index, GALAXY_LINE_NAME, "", "", "");
         }
-        else if (frame > 0x54)
+        else if (STEP >= 0x55)
         {
-            if (frame < 100)
+            if (STEP < 100)
             {
-                if (frame < 0x5a && DAT_10db6ee8[index].m_238c != 0)
+                if (STEP < 0x5a && DAT_10db6ee8[index].m_238c != 0)
                 {
                     DAT_10db6ee8[index].AddMotionSpeed(GALAXY_MOTION_SPEED);
                     FUN_10065b10(index, GALAXY_SOUND_FLASH, 1, 0);
                 }
                 DAT_10db6ee8[index].alpha = (float)(100 - STEP) / GALAXY_FADE_FRAMES;
             }
-            else if (frame == 100)
+            else if (STEP == 100)
             {
                 DAT_10db6ee8[index].SetPosition(GALAXY_PARKED_X, 0.0f, 0.0f);
                 DAT_10db6ee8[index].mode = 0;
             }
-            else if (frame > 0x1c1)
+            else if (STEP >= 0x1c2)
             {
-                if (frame < 0x1d1)
+                if (STEP < 0x1d1)
                 {
-                    if (frame == 0x1c2)
+                    if (STEP == 0x1c2)
                     {
-                        DAT_10db6ee8[index].SetPosition(GALAXY_PARKED_X, 0.0f, 0.0f);
+                        DAT_10db6ee8[index].SetPosition(0.0f, 0.0f, 200.0f);
                         DAT_10db6ee8[index].mode = 1;
                     }
                     DAT_10db6ee8[index].alpha = (float)(STEP - 0x1c2) / GALAXY_FADE_FRAMES;
                 }
-                else if (frame == 0x1d1)
+                else if (STEP == 0x1d1)
                     DAT_10db6ee8[index].alpha = 1.0f;
             }
         }
-        frame = STEP;
-        if (frame < 0x2d)
+        if (STEP < 0x2d)
         {
-            if (frame == 0x1e)
-                FUN_1003ad20(0x232, &ownPos, 1.0f);
-            if (STEP > 0x1d)
+            if (STEP == 0x1e)
+                FUN_1003ad20(0x18e, 0, 1.0f);
+            if (STEP >= 0x1e)
                 FUN_1000ec70(0x2d - STEP, 0.0f, 0.0f, 0.0f, 1.0f);
         }
-        else if (frame == 0x2d)
+        else if (STEP == 0x2d)
         {
             DAT_10da90d0.Set(0.0f, 0.0f, 0.0f, 1.0f);
-            DAT_1042da68 = 0;
             ShowGalaxyHideMap(rootNode);
+            DAT_1042da68 = 0;
         }
-        else if (frame < 0x3c)
+        else if (STEP < 0x3c)
             FlashWhite(0xf);
-        else if (frame == 0x3c)
+        else if (STEP == 0x3c)
         {
             DAT_10da90d0.Set(1.0f, 1.0f, 1.0f, 1.0f);
             DAT_1042da68 = 0;
         }
-        else if (frame < 0x1d6)
+        else if (STEP < 0x1d6)
         {
-            if (frame % 0x14 == 0 && frame < 0xf0)
+            if (STEP % 0x14 == 0 && STEP < 0xf0)
             {
-                // A burst of sparks at a random spot, with two rings of six around it.
-                float spin = (float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f;
+                // A burst of sparks at a random spot, with two rings of twelve around it.
                 Vec4 spot;
+                EffectOptions options;
+                Matrix4 placement;
+                float spin = (float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f;
+                placement.SetIdentity();
                 spot.y = (float)(FUN_1013f880() % 900);
-                spot.RotateZ((float)(FUN_1013f880() % 0x168));
+                spot.RotateZ((float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f);
                 spot.z = (float)(FUN_1013f880() % 400) - 300.0f;
-                spot = spot + toPlayer;
-                FireEffect(index, 0x534, spot, spin, 0.0f, (hard ? 0 : 0xf) + 0x19, 1.0f, 0, 0, 0);
+                spot.Copy(spot + playerPos);
+                placement.SetTranslation(spot);
+                spot.Fill(0.0f);
+                options.m_0004 = (DAT_10c635f8 == 2 ? 0xf : 0) + 0x19;
+                options.m_0008 = 1.0f;
+                options.m_0000 = 0;
+                options.owner = GALAXY_FIRST_SLOT;
+                StartPose(index, 0x534, spot, 0, -1, &placement, &options);
                 for (int ring = 0; ring < 2; ring++)
                 {
                     spin = spin + GALAXY_PI;
                     for (int spoke = 0; spoke < 6; spoke++)
                     {
-                        Matrix4 placement;
-                        Matrix4 turn = RotationZ((float)spoke * 1.0471975f + spin);
-                        placement = ring == 1 ? Scaling(0.9f, 0.9f, 0.9f) * turn : turn;
+                        spot.Copy(placement.GetTranslation());
+                        if (ring == 1)
+                            placement = RotationZ((float)spoke * 1.0471975f + spin) * Scaling(0.9f, 0.9f, 0.9f);
+                        else
+                            placement = RotationZ((float)spoke * 1.0471975f + spin);
                         placement.SetTranslation(spot);
-                        Vec4 origin;
-                        FUN_1001d8b0(index, 0x535, origin, -1, -1, 0, 0, 0, &placement, 0);
+                        spot.Fill(0.0f);
+                        StartPose(index, 0x535, spot, 0, 0, &placement, &options);
+                    }
+                    for (int spoke = 0; spoke < 6; spoke++)
+                    {
+                        spot.Copy(placement.GetTranslation());
+                        if (ring == 1)
+                            placement = RotationZ((float)spoke * 1.0471975f + spin) * Scaling(-0.9f, -0.9f, -0.9f);
+                        else
+                            placement = RotationZ((float)spoke * 1.0471975f + spin) * Scaling(-1.0f, -1.0f, -1.0f);
+                        placement.SetTranslation(spot);
+                        spot.Fill(0.0f);
+                        StartPose(index, 0x535, spot, 0, 0, &placement, &options);
                     }
                 }
             }
-            frame = STEP;
-            if (frame > 0x14a)
+            if (STEP > 0x14a)
             {
                 FUN_1000ec70(0xf, 1.0f, 0.5f, 0.5f, 1.0f);
-                frame = STEP;
-                if (frame < 0x1ae && frame % 3 == 0)
+                if (STEP < 0x1ae && STEP % 3 == 0)
                 {
                     Vec4 spot;
+                    EffectOptions options;
+                    options.owner = GALAXY_FIRST_SLOT;
                     spot.y = (float)(FUN_1013f880() % ((STEP - 0x14a) * 0x11));
-                    spot.RotateZ((float)(FUN_1013f880() % 0x168));
+                    spot.RotateZ((float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f);
                     spot.z = (float)(FUN_1013f880() % 500 - 0xfa);
-                    FireEffect(index, 0x53e, spot, 0.0f, 0.0f, 0, 1.0f, 0, 0, 0);
+                    StartPose(index, 0x53e, spot, 0, -1, 0, &options);
                 }
-                else if (frame % 3 == 0)
+                else if (STEP % 3 == 0)
                 {
                     Vec4 spot;
+                    EffectOptions options;
+                    options.owner = GALAXY_FIRST_SLOT;
                     spot.y = (float)(FUN_1013f880() % 0x6a4);
-                    spot.RotateZ((float)(FUN_1013f880() % 0x168));
+                    spot.RotateZ((float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f);
                     spot.z = (float)(FUN_1013f880() % 500 - 0xfa);
-                    FireEffect(index, 0x53f, spot, 0.0f, 0.0f, 0, 1.0f, 0, 0, 0);
+                    StartPose(index, 0x53f, spot, 0, -1, 0, &options);
                 }
-                frame = STEP;
             }
-            if (frame == 0x14a)
+            if (STEP == 0x14a)
             {
-                FireEffect(index, 0x538, ownPos, 0.0f, 0.0f, (hard ? 0 : 0x11) + 0x53, 1.0f, 0, 0, 0);
+                EffectOptions options;
+                Matrix4 pose;
+                Vec4 origin;
+                pose.SetIdentity();
+                options.m_0004 = (DAT_10c635f8 == 2 ? 0x11 : 0) + 0x53;
+                options.m_0008 = 1.0f;
+                options.m_0000 = 0;
+                options.owner = GALAXY_FIRST_SLOT;
+                StartPose(index, 0x538, origin, 0, -1, &pose, &options);
                 FUN_10054550(0x232, 0x78, 0);
             }
         }
-        else if (frame < 0x1fe)
+        else if (STEP < 0x1fe)
             FlashWhite(0xf);
-        else if (frame < 0x20d)
-            FUN_1000ec70(0x2d5 - frame, 0.0f, 0.0f, 0.0f, 1.0f);
-        else if (frame == 0x20d)
+        else if (STEP < 0x20d)
+            FUN_1000ec70(0x2d5 - STEP, 0.0f, 0.0f, 0.0f, 1.0f);
+        else if (STEP == 0x20d)
         {
             DAT_10da90d0.Set(0.0f, 0.0f, 0.0f, 1.0f);
-            DAT_1042da68 = 0;
             ShowMapHideGalaxy(rootNode);
+            DAT_1042da68 = 0;
         }
-        else if (frame < 0x212)
+        else if (STEP < 0x212)
             FlashWhite(0xf);
-        else if (frame == 0x212)
+        else if (STEP == 0x212)
         {
             FlashWhite(0xf);
             FUN_10056260(index, GALAXY_LINE_ENDURED, "", "", "");
         }
-        else if (frame > 0x26b)
+        else if (STEP >= 0x26c)
         {
-            if (frame < 0x27b)
+            if (STEP < 0x27b)
             {
-                if (frame < 0x271 && DAT_10db6ee8[index].m_238c != 0)
+                if (STEP < 0x271 && DAT_10db6ee8[index].m_238c != 0)
                 {
                     DAT_10db6ee8[index].AddMotionSpeed(GALAXY_MOTION_SPEED);
                     FUN_10065b10(index, GALAXY_SOUND_FLASH, 1, 0);
                 }
                 DAT_10db6ee8[index].alpha = (float)(0x27b - STEP) / GALAXY_FADE_FRAMES;
             }
-            else if (frame == 0x27b)
+            else if (STEP == 0x27b)
             {
                 DAT_10db6ee8[index].SetPosition(GALAXY_PARKED_X, 0.0f, 0.0f);
                 DAT_10db6ee8[index].mode = 0;
@@ -1809,19 +1903,19 @@ int NeoGalaxy_Update(int index)
             DAT_10db6ee8[index].AddMotionSpeed(GALAXY_MOTION_SPEED);
             FUN_10065b10(index, GALAXY_SOUND_FLASH, 1, 0);
         }
-        int frame = STEP;
-        if (frame < 0x1e)
-            DAT_10db6ee8[index].alpha = (float)abs(frame - 0xf) / GALAXY_FADE_FRAMES;
-        else if (frame == 0x1f)
+        if (STEP < 0x1e)
+            DAT_10db6ee8[index].alpha = (float)abs(STEP - 0xf) / GALAXY_FADE_FRAMES;
+        else if (STEP == 0x1f)
         {
             DAT_10db6ee8[index].alpha = 1.0f;
             STATE = GALAXY_STATE_CHOOSE;
         }
-        if (frame == 0xf)
+        if (STEP == 0xf)
         {
             Vec4 spot;
+            spot.Fill(0.0f);
             spot.y = (float)(FUN_1013f880() % 0x640);
-            spot.RotateZ((float)(FUN_1013f880() % 0x168));
+            spot.RotateZ((float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f);
             DAT_10db6ee8[index].matrix.translation.x = spot.x;
             DAT_10db6ee8[index].matrix.translation.y = spot.y;
         }
@@ -1835,14 +1929,47 @@ int NeoGalaxy_Update(int index)
         WORD_COUNT = 0;
         switch (last)
         {
-        default:
-            STATE = GALAXY_STATE_REST;
+        case GALAXY_STATE_RETURN:
+        case GALAXY_STATE_REST:
+            if (DAT_1020c2dc != 0)
+            {
+                STATE = FUN_1013f880() % 10 + 1;
+                if (STATE > 8)
+                    STATE -= 2;
+            }
+            else
+                STATE = FUN_1013f880() % 6 + 1;
+            WORD_ATTACKS++;
+            if (index == GALAXY_FIRST_SLOT)
+            {
+                if (FUN_1013f880() % 0x32 < DAT_1020c2d4 * 3
+                    || (DAT_1020c2dc == 0 && DAT_10daaae8[GALAXY_FIRST_SLOT].stats[STAT_HEALTH] < DAT_10daaae8[GALAXY_FIRST_SLOT].stats[STAT_MAX_HEALTH] / 2)
+                    || DAT_1020c2e4 > 0xa8c)
+                {
+                    DAT_1020c2d4 = 0;
+                    DAT_1020c354 = 0;
+                    DAT_1020c3d4 = 0;
+                    DAT_1020c2cc = 1;
+                    if (DAT_1020c2e4 > 0xa8c)
+                    {
+                        DAT_1020c2e8 = 1;
+                        DAT_1020c2e4 = 900;
+                    }
+                    else
+                        DAT_1020c2e8 = 0;
+                    if (DAT_1020c2dc == 0 && DAT_10daaae8[GALAXY_FIRST_SLOT].stats[STAT_HEALTH] < DAT_10daaae8[GALAXY_FIRST_SLOT].stats[STAT_MAX_HEALTH] / 2)
+                    {
+                        FUN_10056260(GALAXY_FIRST_SLOT, GALAXY_LINE_ANGRY, "", "", "");
+                        DAT_10254478 = 0x4b;
+                    }
+                }
+            }
             break;
         case GALAXY_STATE_FINISH:
-            if (WORD_ANGRY == 0)
-                STATE = GALAXY_STATE_RING_A + (FUN_1013f880() & 1);
+            if (WORD_ANGRY != 0)
+                STATE = FUN_1013f880() % 3 + GALAXY_STATE_RING_A;
             else
-                STATE = GALAXY_STATE_RING_A + FUN_1013f880() % 3;
+                STATE = (FUN_1013f880() & 1) + GALAXY_STATE_RING_A;
             if (WORD_ANGRY == 0 && DAT_10daaae8[index].stats[STAT_HEALTH] < DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 2)
             {
                 STATE = GALAXY_STATE_ENDING;
@@ -1851,38 +1978,8 @@ int NeoGalaxy_Update(int index)
             else if (WORD_WEAK != 0)
                 STATE = GALAXY_STATE_RING_B;
             break;
-        case GALAXY_STATE_RETURN:
-        case GALAXY_STATE_REST:
-            if (DAT_1020c2dc == 0)
-                STATE = FUN_1013f880() % 6 + 1;
-            else
-            {
-                int roll = FUN_1013f880();
-                STATE = roll % 10 + 1;
-                if (STATE > 8)
-                    STATE = roll % 10 - 1;
-            }
-            WORD_ATTACKS++;
-            if (index == GALAXY_FIRST_SLOT)
-            {
-                bool weak = DAT_1020c2dc == 0 && DAT_10daaae8[index].stats[STAT_HEALTH] < DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 2;
-                if (FUN_1013f880() % 0x32 < DAT_1020c2d4 * 3 || weak || DAT_1020c2e4 > 0xa8c)
-                {
-                    DAT_1020c2d4 = 0;
-                    DAT_1020c354 = 0;
-                    DAT_1020c3d4 = 0;
-                    DAT_1020c2cc = 1;
-                    bool tooLong = DAT_1020c2e4 > 0xa8c;
-                    if (tooLong)
-                        DAT_1020c2e4 = 900;
-                    DAT_1020c2e8 = tooLong;
-                    if (weak)
-                    {
-                        FUN_10056260(GALAXY_FIRST_SLOT, GALAXY_LINE_ANGRY, "", "", "");
-                        DAT_10254478 = 0x4b;
-                    }
-                }
-            }
+        default:
+            STATE = GALAXY_STATE_REST;
             break;
         }
         if (index == GALAXY_FIRST_SLOT)
@@ -1902,8 +1999,8 @@ int NeoGalaxy_Update(int index)
         {
             if (index == GALAXY_FIRST_SLOT)
             {
-                DAT_1020c2b0 = 0x1f;
-                DAT_1020c2b4 = 0;
+                DAT_1020c2b0 = GALAXY_STATE_FINISH;
+                STEP = 0;
                 goto finish;
             }
             STATE = GALAXY_STATE_DEFEATED;

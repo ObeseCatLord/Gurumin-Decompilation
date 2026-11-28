@@ -144,6 +144,7 @@
 #include "item_use_texts.h"
 
 #include "game_frame.h"
+#include "game_script_flag.h"
 
 // Hidden-part loop, light shafts: DAT_10f65848 holds SHAFT_COUNT shafts (x, y offsets and w opacity).
 #define SHAFT_COUNT 2

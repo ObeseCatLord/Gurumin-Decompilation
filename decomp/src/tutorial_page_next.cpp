@@ -21,6 +21,7 @@
 #include "game_vars.h"
 #include "ui_vars.h"
 #include "tutorial_book.h"
+#include "game_script_flag.h"
 
 // Copies the zero-terminated `source` to `dest` one byte at a time, the way the game does it (the compiler does not
 // turn it into a block copy).

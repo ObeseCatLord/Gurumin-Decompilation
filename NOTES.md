@@ -884,3 +884,9 @@ cl 13.00 merges a user-written running pointer (`p++` walking a row) with the lo
 Related (ListBank::FindVariable): when a count is spilled only after a loop in the original, keep the loop index in its own variable and assign `count = i` after the loop; a count used as the loop variable is spilled at its initialisation too.
 
 Operand order of `fmul` between two plain locals is not under source control: cl loads the plain local defined first (FieldHud_Draw residue). A value loaded into eax vs ecx before a `this` call: cl prefers ecx for a pointer later passed as this (Event_RunTrigger residue).
+
+## Inline bodies a unit never saw (round 22)
+
+Game::TestScriptFlag (0x100022b0) is expanded inline by about 30 units but called out of line at every site by Bs004, Bs005 and Enemy_UpdateFighter: their original units never saw the body. With the body visible, cl 13.00 expands constant-argument sites and calls only non-constant ones. The body now lives in `game_script_flag.h` (out-of-class `inline`), included only by the units that expand it; `game.h` keeps the plain declaration. Check per-unit call counts of small accessors before assuming an inline set.
+
+Vec4 passed by value from a returned temporary (`GetTranslation()`): where the original's argument copy reads a temp slot, a named block-local Vec4 reproduces it (Bs005 ending burst, fighter defeat block).

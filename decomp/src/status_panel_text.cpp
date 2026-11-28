@@ -7,6 +7,7 @@
 #include "game.h"
 #include "status_panel.h"
 #include "ui_vars.h"
+#include "game_script_flag.h"
 
 #define PANEL_OPENING_START 1           // states 1..14 open the panel, 15 = open, 16..29 close it
 #define PANEL_OPEN 15

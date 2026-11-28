@@ -43,6 +43,7 @@
 #include "scene_frame_vars.h"
 #include "scene_command_ids.h"
 #include "game_main.h"                 // FUN_10137b10 (the frame step)
+#include "game_script_flag.h"
 
 // 0x10001fd0: the game's out-of-line absolute value of a float (math_float.cpp calls it floorf).
 #define FLOAT_SIGN_CLEARED floorf

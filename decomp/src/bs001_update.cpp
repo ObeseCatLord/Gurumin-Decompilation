@@ -35,6 +35,7 @@
 #include "world.h"
 #include "boss_voice.h"
 #include "last_position.h"
+#include "game_script_flag.h"
 
 #define BS001_PI 3.1415f
 #define BS001_TWO_PI 6.283f

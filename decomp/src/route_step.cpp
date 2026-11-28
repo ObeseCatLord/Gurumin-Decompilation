@@ -17,6 +17,7 @@
 #include "map_vars.h"
 #include "map_records.h"
 #include "game.h"
+#include "game_script_flag.h"
 
 // Point kinds (RoutePoint::z).
 #define POINT_WALK 0          // goes on in the walking direction

@@ -14,13 +14,17 @@ reading it, then `AGENTS.md`.
   keep the readable one only when it is a comment/name change, otherwise record the function in `open.tsv`.
 - Hard rules from `AGENTS.md` (typed members, one declaration per type, no fakematches, never commit a lost match).
 
-## Progress (2026-11-28, batch 421, `progress/jp/report.json`)
+## Paused (2026-11-28, after batch 427)
+The user paused the run (weekly token budget). Round 31 lanes (V1 small-clear sweep, V2 sound3d near-misses, V3 Bs004,
+V4 Bs005) were stopped before editing anything; the tree is clean at 6981cb4. Resume with the continuation prompt.
+
+## Progress (batch 427, `progress/jp/report.json`)
 | Measure | Value |
 |---|---|
-| Matched | 25.36% of code, 1208 of 1514 functions (APP + Packs + SoundArc + sound3d) |
-| Matched under the rules | 25.33% of code, 1207 of the 1208 matched functions |
-| Fuzzy match | 53.15% |
-| Packs / SoundArc / sound3d | 37 of 51 / 11 of 11 / 143 of 159 |
+| Matched | 25.97% of code, 1216 of 1514 functions (APP + Packs + SoundArc + sound3d) |
+| Matched under the rules | 25.93% of code, 1215 of the 1216 matched functions |
+| Fuzzy match | 53.85% |
+| Packs / SoundArc / sound3d | 38 of 51 / 11 of 11 / 148 of 159 |
 
 "Matched under the rules": a matched function counts only when its file declares no struct/class/union and no
 `extern` global of its own (`tools/rule_check.py`). Only npc_greet.cpp (1 matched function) and node_world.cpp (0)
@@ -30,30 +34,32 @@ still break rule 2.
 - **Workflow:** the Opus session plans rounds of 3-4 Sonnet lanes (self-contained briefs, disjoint files, scratch dirs
   in the session scratchpad), verifies each report, gates with `triage.py` (both trees) + `build_all.py --report` +
   `check_matches.py` + `rule_check.py`, commits only its own `decomp*/`, `progress/`, `NOTES.md` files and pushes.
-  Lanes still editing a file at gate time: commit that file from HEAD or a lane backup (`git update-index --cacheinfo`).
-  A 45-minute background timer accompanies every round (memory: background-wait-timeout).
-- **Inventory (batch 419-420):** game code of APP.dll is 0x10001000-0x101b28df; `gimg.GAME_END` is the single source
-  and every tool reads it. `inventory_fixes.tsv` adds pointer-only functions hidden inside Ghidra extents. Compiler
-  init/exit stubs, unwind funclets and the sound3d MP3 decoder (0x1000a8a0-0x10018fe0) are not counted.
-- **Large drafts (transcribed, not matched; numbers ours/original):** Bs001 21.8/23.3 KB, Bs002 31.8/32.8, Bs004
-  29.3/29.9, Bs005 24.3/23.3, NeoGalaxy 25.1/25.2, Prince 31.4/31.7, Enemy_UpdateFighter 24.3/24.3 (call order 0.92),
-  effect hit hook 20.0/20.2 (call order 0.99), FieldHud_Draw 98% (fmul operand order wall). Their open.tsv rows list
-  the residue. Units that call Game::TestScriptFlag out of line (bosses, fighter) must not include
-  `game_script_flag.h`.
+  A 45-minute background timer accompanies every round (memory: background-wait-timeout). open.tsv is LF; NOTES.md,
+  BATCHES.md, HANDOFF.md and the helper QUEUE.md files are CRLF.
+- **Every function has a source file** (no 0% entries left). Remaining work is near-misses and large drafts.
+- **Inventory:** game code of APP.dll is 0x10001000-0x101b28df (`gimg.GAME_END`, read by every tool);
+  `inventory_fixes.tsv` adds pointer-only functions. CRT stubs, unwind funclets and the sound3d MP3 decoder
+  (0x1000a8a0-0x10018fe0) are not counted.
+- **Large drafts (ours/original bytes, call-sequence similarity):** effect hit hook 20240/20243 (0.958), NeoGalaxy
+  24992/25232 (0.994, frame exact), Prince 31168/31708 (0.989; state dispatch is an if-chain), Enemy_UpdateFighter
+  24304/24296 (0.978), Bs004 29152/29926 (0.856), Bs005 24032/23305 (too large; check its __forceinline helpers),
+  Bs001 21.8/23.3 KB, Bs002 31.8/32.8 KB, FieldHud_Draw 98%. Residue per open.tsv row.
 - **Settled (round 30 U4):** the SetScriptFlag body is written once, as `StoreScriptFlag(Game &, index, value)` in
-  `game_set_script_flag.h`; app_0003.cpp's out-of-line `Game::SetScriptFlag` forwards to it and bs004 expands it inline.
-- **Walls that resist source changes:** cross-jumped tail choice, fmul operand order between two plain locals, a pointer
-  kept in edx across a known callee (InverseMatrix, LookAt), stack-slot order near ties. See NOTES.
+  `game_set_script_flag.h`; app_0003.cpp's `Game::SetScriptFlag` forwards to it and bs004 expands it inline. Bosses and
+  the fighter call Game::TestScriptFlag out of line and must not include `game_script_flag.h`.
+- **New levers (rounds 28-30, NOTES):** "Constants in registers (round 28)" (when 0/1/N get a register web, thresholds,
+  priority, value reuse); "Round 30 U1" (an inlined small memset keeps its own scratch zero; explicit stores join the
+  function's zero web; a local char array of >= 5 bytes brings a /GS cookie); "Cross-jump survivors (round 30)" (toy
+  table of which tail copy survives; does not yet explain the originals).
+- **Walls that resist source changes:** cross-jump survivor choice, constant held in edi (fighter), fmul operand order,
+  pointer kept in edx across a known callee (InverseMatrix, LookAt), stack-slot order near ties.
 
 ## Next steps
-1. New code first: functions with no source yet (scan the inventory against obj_symbols.tsv), the event hook
-   World_HandleTouchEvent 10091e10 (drafted, push-ebp shrink-wrap wall), the remaining math library (RotationMatrix,
-   InverseMatrix: copy-setup scheduling; KeyTrack::Sample). The math library is one unit: callees defined earlier in
-   vec4.cpp decide register/slot choices (NOTES).
-2. Large drafts: finish the residue listed in each open.tsv row (per-block Vec4/Matrix4 objects placed by EH states,
-   effect counts, out-of-line accessors), measured by size and per-callee call counts (fuzzy is positional).
-3. Helper DLLs: Packs (index-expression lever on the remaining pointer walks), sound3d FindOrLoadSound/WaveStream::Read.
-4. Near-misses only with a genuinely new idea (read the open.tsv row first).
+1. Round 31 as planned: V1 sweep near-misses (>= 85%) for small inlined memsets/clears and /GS cookie differences
+   (U1 lever); V2 sound3d BuildWavHeader, InitTrackedAllocator, PlaySEExtended, SoundChannel::Init; V3 Bs004 block
+   by block (missing Vec4 temporaries and dtors); V4 Bs005 size (out-of-line vs inlined helpers).
+2. Large drafts: close the residue in each open.tsv row, measured by size and call sequence (fuzzy is positional).
+3. Near-misses only with a genuinely new idea (read the open.tsv/QUEUE row first).
 
 ## How the merges were run (reuse)
 - Types: `python tools/type_move_driver.py apply <files>` then `python tools/prune_header_includes.py <new headers>`;

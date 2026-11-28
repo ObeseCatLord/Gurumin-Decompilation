@@ -40,8 +40,10 @@ void Mp3Stream::BuildWavHeader(const WavSourceFormat *format)
 {
     unsigned int dataBytes;
     unsigned int sampleCount;
+    DWORD sampleRate;
     WORD blockAlign;
 
+    sampleRate = format->sampleRate;
     dataBytes = frameCount * info.samplesPerFrame;
     blockAlign = (WORD)(((WORD)format->channels * (WORD)format->bitsPerSample) / 8);
     header.riffTag[2] = 'F';
@@ -50,7 +52,7 @@ void Mp3Stream::BuildWavHeader(const WavSourceFormat *format)
     header.riffSize = dataBytes;
     header.riffTag[0] = 'R';
     header.riffTag[1] = 'I';
-    header.bytesPerSecond = blockAlign * format->sampleRate;
+    header.bytesPerSecond = blockAlign * sampleRate;
     header.bitsPerSample = (WORD)format->bitsPerSample;
     header.channels = PCM_OUTPUT_CHANNELS;
     header.waveTag[0] = 'W';

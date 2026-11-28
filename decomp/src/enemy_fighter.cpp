@@ -188,28 +188,31 @@ int Enemy_UpdateFighter(int index)
     if (DAT_103153b0[index + FIGHTER_TWIN] > FIGHTER_BLINK_MAX)
         DAT_103153b0[index + FIGHTER_TWIN] = FIGHTER_BLINK_MAX;
     roll = DAT_1020b4b0[index].value;
-    if (roll == 0)
-        DAT_1020b4b0[index].value = DAT_103153b0[index];
-    else if (DAT_103153b0[index] > roll)
+    if (roll != 0)
     {
-        if (roll < 0)
+        if (DAT_103153b0[index] > roll)
         {
-            DAT_103153b0[index + FIGHTER_TWIN] = 0;
-            DAT_103153b0[index] = 0;
+            if (roll < 0)
+            {
+                DAT_103153b0[index + FIGHTER_TWIN] = 0;
+                DAT_103153b0[index] = 0;
+                DAT_1020b4b0[index].value = roll + 1;
+            }
+            else
+            {
+                DAT_103153b0[index + FIGHTER_TWIN] = (short)(DAT_1020b4b0[index].value - 1);
+                DAT_103153b0[index] = (short)(DAT_1020b4b0[index].value - 1);
+            }
+        }
+        else if (roll < 0)
             DAT_1020b4b0[index].value = roll + 1;
-        }
+        else if (roll == 0 || DAT_103153b0[index] != 0)
+            DAT_1020b4b0[index].value = DAT_103153b0[index];
         else
-        {
-            DAT_103153b0[index + FIGHTER_TWIN] = (short)(DAT_1020b4b0[index].value - 1);
-            DAT_103153b0[index] = (short)(DAT_1020b4b0[index].value - 1);
-        }
+            DAT_1020b4b0[index].value = -120;
     }
-    else if (roll < 0)
-        DAT_1020b4b0[index].value = roll + 1;
-    else if (roll == 0 || DAT_103153b0[index] != 0)
-        DAT_1020b4b0[index].value = DAT_103153b0[index];
     else
-        DAT_1020b4b0[index].value = -120;
+        DAT_1020b4b0[index].value = DAT_103153b0[index];
 
     Vec4 defeatPos;
     int motion = -1;
@@ -247,7 +250,10 @@ int Enemy_UpdateFighter(int index)
         {
             Playback *playback = MODEL.motion;
             MODEL.m_0294 = 1;
-            DAT_1020e138[index] = playback->blending == 0 ? playback->layer : -2;
+            if (playback->blending != 0)
+                DAT_1020e138[index] = -2;
+            else
+                DAT_1020e138[index] = playback->layer;
             DAT_10253a58[index] = playback->nextLayer;
             DAT_1042dba8[index] = MODEL.motionFrame;
         }
@@ -791,7 +797,6 @@ int Enemy_UpdateFighter(int index)
     DAT_1020b47c[index].value = 0;
     DAT_1020b480[index].value = 0;
     SLOT.m_0141 = 0;
-    blink = 0;
     if (index > FIGHTER_FIRST_SLOT)
     {
         roll = DAT_1020b4a0[index].value;
@@ -1532,7 +1537,6 @@ int Enemy_UpdateFighter(int index)
     {
         // Step 0x11: the dash. It slides with a speed that grows towards the player and ends in a burst.
         int c;
-        float ease;
         DAT_1020b498[index].value = 0;
         DAT_1020b484[index].value = 1;
         FIGHTER_HOLD_MOTION();
@@ -1588,22 +1592,18 @@ int Enemy_UpdateFighter(int index)
             motion = 1;
         else if (c > 0x11c)
             finished = 1;
-        ease = DAT_10255160[index][0];
-        if (player.x > place.x && STATE_FRAME <= 0xe0 && STATE_FRAME >= 0x1f)
-            ease = ease >= 0.0f ? ease + 0.3f : ease + 0.9f;
-        else if (place.x > player.x && STATE_FRAME <= 0xe0 && STATE_FRAME >= 0x1f)
-            ease = ease <= 0.0f ? ease - 0.3f : ease - 0.9f;
-        else
-            ease = ease * 0.9f;
-        DAT_10255160[index][0] = ease;
-        ease = DAT_10255160[index][1];
-        if (player.y > place.y && STATE_FRAME <= 0xe0 && STATE_FRAME >= 0x1f)
-            ease = ease >= 0.0f ? ease + 0.4f : ease + 1.2f;
-        else if (place.y > player.y && STATE_FRAME <= 0xe0 && STATE_FRAME >= 0x1f)
-            ease = ease <= 0.0f ? ease - 0.4f : ease - 1.2f;
-        else
-            ease = ease * 0.9f;
-        DAT_10255160[index][1] = ease;
+        DAT_10255160[index][0] =
+            (player.x > place.x && STATE_FRAME <= 0xe0 && STATE_FRAME >= 0x1f)
+                ? (DAT_10255160[index][0] >= 0.0f ? DAT_10255160[index][0] + 0.3f : DAT_10255160[index][0] + 0.9f)
+            : (place.x > player.x && STATE_FRAME <= 0xe0 && STATE_FRAME >= 0x1f)
+                ? (DAT_10255160[index][0] <= 0.0f ? DAT_10255160[index][0] - 0.3f : DAT_10255160[index][0] - 0.9f)
+                : DAT_10255160[index][0] * 0.9f;
+        DAT_10255160[index][1] =
+            (player.y > place.y && STATE_FRAME <= 0xe0 && STATE_FRAME >= 0x1f)
+                ? (DAT_10255160[index][1] >= 0.0f ? DAT_10255160[index][1] + 0.4f : DAT_10255160[index][1] + 1.2f)
+            : (place.y > player.y && STATE_FRAME <= 0xe0 && STATE_FRAME >= 0x1f)
+                ? (DAT_10255160[index][1] <= 0.0f ? DAT_10255160[index][1] - 0.4f : DAT_10255160[index][1] - 1.2f)
+                : DAT_10255160[index][1] * 0.9f;
         if (DAT_10255160[index][0] > 13.0f)
             DAT_10255160[index][0] = 13.0f;
         else if (DAT_10255160[index][0] < -13.0f)

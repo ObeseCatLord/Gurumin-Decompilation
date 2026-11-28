@@ -7,7 +7,8 @@
 const char PATH_SEPARATOR = 0x5c;  // backslash
 
 // Reduces a path to its base name: copies the path, finds the last '\' and the last '.' (a dot at position 0
-// does not count), cuts the extension and copies what follows the last '\' into baseName (cleared first, 8 bytes).
+// does not count), cuts the extension and copies what follows the last '\' into baseName (cleared first, 8 bytes, as one 64 bit
+// store: the original writes two dword stores, not a memset call).
 // Called by the stream loaders 0x10004590 and 0x10006250 before the name checks below.
 void GetBaseFileName(char *baseName, const char *path)
 {
@@ -18,9 +19,9 @@ void GetBaseFileName(char *baseName, const char *path)
 
     strcpy(buffer, path);
     nameStart = 0;
-    i = 0;
     dotPos = 0;
-    memset(baseName, 0, BASE_NAME_SIZE);
+    i = 0;
+    *(__int64 *)baseName = 0;
     if (buffer[0] != '\0') {
         do {
             if (buffer[i] == PATH_SEPARATOR) {

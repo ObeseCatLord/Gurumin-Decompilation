@@ -40,8 +40,8 @@ still break rule 2.
   effect hit hook 20.0/20.2 (call order 0.99), FieldHud_Draw 98% (fmul operand order wall). Their open.tsv rows list
   the residue. Units that call Game::TestScriptFlag out of line (bosses, fighter) must not include
   `game_script_flag.h`.
-- **Open issue:** `game_set_script_flag.h` (inline Game::SetScriptFlag for bs004) duplicates the out-of-line body in
-  app_0003.cpp; settle it before Bs004 can count as matched.
+- **Settled (round 30 U4):** the SetScriptFlag body is written once, as `StoreScriptFlag(Game &, index, value)` in
+  `game_set_script_flag.h`; app_0003.cpp's out-of-line `Game::SetScriptFlag` forwards to it and bs004 expands it inline.
 - **Walls that resist source changes:** cross-jumped tail choice, fmul operand order between two plain locals, a pointer
   kept in edx across a known callee (InverseMatrix, LookAt), stack-slot order near ties. See NOTES.
 

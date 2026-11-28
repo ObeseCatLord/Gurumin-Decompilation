@@ -1028,3 +1028,71 @@ Call-sequence similarity of Prince_Update 0.948 -> 0.989 (688 of 691 calls; size
 - Constant webs decide cross-jumping. The original loads constant 1 into edi at every state head and rematerialises it in the swing tails (`mov edi,1; mov [store],edi`); ours keeps immediates, so tails the original keeps apart (state 0xb vs 6-9) merge. Adding 12 extra stores of 1 to one state flipped only that state to edi, so the missing uses are not a handful of source statements. Call-sequence differences left in this function are all of this kind.
 - A pointer local hoisted at a state head (`Node *shotNode = ...`) takes edi from the constants; the original reads the node table at the use.
 - Calls with different literal arguments do not cross-jump: the blink grunt is `FUN_100b9bb0(index, voice, 1, 0)`, the held grunt `(index, voice, 0, 0)`.
+
+## Round 30 U4: one body for SetScriptFlag, Bs004 ending
+
+An inline function cannot give an out-of-line copy without a call site: cl 13.00 emits a COMDAT only for a non-expanded reference (TestScriptFlag's copy in app_0003 exists because the unit has non-constant calls; app_0003 has no SetScriptFlag call, so including an `inline Game::SetScriptFlag` there lost the 0x10002300 function). The body now lives once in `game_set_script_flag.h` as the free `inline int StoreScriptFlag(Game &game, int index, int value)`; `Game::SetScriptFlag` in app_0003.cpp is a one-line forwarder (compiles to the same 39 bytes of code) and bs004_update.cpp calls `StoreScriptFlag` at its one site, which expands. `rule_check.py` and the build see one body.
+
+Bs004 ending (call-sequence similarity 0.839 to 0.856): the hits==0 start block runs before the timer 0xc3 block; at the start the camera goals are copied from DAT_118e69e8/DAT_118e6cb8 (not the ending models' Vec4); the model scale is written by member (the original never calls Vec4::Set there); the final camera step is `DAT_10866d98.Copy(DAT_10edbd48 + camOffset.Normalized3() * closest)` with `camOffset = DAT_10866d98 - DAT_10edbd48`, followed by copies into DAT_11af3e28 and DAT_118e6c78; the camera heading uses the CRT `atan2` directly (float differences, x first). Declaring the Vec4 locals after the first `FUN_1001c090` call puts their default constructors where the original has them.
+
+## Round 30 U1: memset of a small zeroed buffer vs explicit stores
+
+- An 8-byte `memset(p, 0, 8)` is inlined as two dword stores through a scratch zero register (`xor ecx,ecx`) and keeps the
+  pointer parameter out of a register web. Written as `*(__int64 *)p = 0` (or two int stores) the stores are ordinary
+  memory-with-displacement uses: the pointer becomes a callee-saved web (ebx) and the zero web is the first
+  initialised variable's register (esi). With `nameStart = 0; dotPos = 0; i = 0;` this matched sound3d GetBaseFileName and
+  Packs ExtractBaseName byte for byte (both helpers, same source shape). Statement order of the zero initialisers picks
+  which variable owns the first xor; try all six orders when the xor sequence differs.
+- /GS: a local array of 4 bytes or less gets no cookie; 5 or more does, even when the optimiser deletes the whole array,
+  and the frame then holds only the 4-byte cookie slot (InitTrackedAllocator: original frame 4, `push ecx`).
+- Cheap sweeps: scratch generators with `#if V==k` variants (initialiser orders, statement permutations) and a
+  star count of the side-by-side diff (tools/sbs.py run with the helper tree's tools directory first on sys.path,
+  since sbs imports gimg from the first directory it finds).
+
+## Round 30 U3: Enemy_UpdateFighter constants in edi (no lever found), redundant stores and ternaries
+- What held edi in the original: no single web. Zero is edi only in the prelude (0x51b-0x1524) and in short stretches; where a hoisted constant has edi free it takes it (`mov edi,-16` before the guard-blink block, 2 stores; 8; 0xf; 0x43480000), and every case head starts `mov edi,1` (even a single store after a call: `call ~Matrix4; mov edi,1; mov [fc0+index*4],edi`). In the guard-blink block the original keeps zero in ecx (`xor ecx,ecx`, 5 stores) so edi is free; ours holds zero in edi there (13 `xor edi,edi` against 7).
+- The function returns constants only (`mov eax,1` / `xor eax,eax`), so there is no result variable. The original's `finished`, `motion`, `motionSnap` live in stack slots like ours; none of the three hypotheses (result variable, 1-holder variable, zero variable) gives a register web the asm does not already show.
+- Byte-level finders that did work: (1) count stores per absolute address in both listings (script: normalise `[reg+0x1020b4b0]` and `_DAT_1020b4b0[ebx]` to the address) and look for addresses where ours has extra stores; (2) look for locals the original does not have (it reads and writes the global directly).
+- Fixes from that: the redundant `blink = 0;` before the guard-blink block is not in the original (-32 bytes); the dash easing has no `ease` local: `G = c1 ? (G >= 0 ? G + a : G + b) : c2 ? (G <= 0 ? G - a : G - b) : G * 0.9f` makes the original's shared `fstp` join (-16 bytes, a plain if/else chain with a direct global store came out +64); the health block `if (roll != 0) {...} else X = short` puts the `X = short` arm last and shares it with the later `roll == 0 || short != 0` arm (-32 bytes); `DAT_1020e138 = blending != 0 ? -2 : layer` is two stores (if/else), not a ternary. Size 24384 -> 24304 vs 24296.
+- Removing the other `blink = 0` (clone block) made it worse (24320, first diff at 137): not redundant to the allocator.
+- Still open: ternary join stores through `fstp tv; mov eax,tv; mov [g],eax` in ours against a direct `fstp [g]` (ours CSEs the stored value for the clamp that follows, the original reloads), `mov cx,[short]; movsx edx,cx` against `movsx edx,[short]` in the health block.
+
+## Cross-jump survivors (round 30, lane U2)
+
+Toy compiles (cl 13.00.9466, project flags, `/FAs`; scratch generators `u2/pat.py`, `mk7`..`mk16`): K arms of an if/else-if chain (or
+sequential ifs), each `lead call; { Matrix4-like object with a non-trivial dtor ... } [frames++;] goto finish;`, `finish:` after the
+arms. Counted: tail copies left (dtor calls / `inc`) and which arm keeps the full tail. No single source-order rule exists; the
+regularities below held in every run.
+
+| tail after the arms differ | arms | result |
+|---|---|---|
+| dtor + one more statement (`frames++`, a store), K = 2..7 | all `goto finish` (or `return`) | everything merges into ONE copy; the LAST arm keeps it, earlier arms jump forward |
+| same | natural chain exits (no goto, join after the chain) | one copy; the FIRST arm keeps it |
+| same | mixed natural and goto | one copy; the first NATURAL arm keeps it (a natural exit beats goto exits wherever it sits) |
+| plain tail (no dtor), e.g. `inc [frames]; g1 = 0` | goto or natural | one copy; the FIRST arm keeps it (natural still beats goto) |
+| dtor only (a lone scope end, then `goto finish`), identical code before it | any K | NO merge at all (K identical dtor+jmp blocks stay) |
+| dtor only, the arms' argument pops differ (`add esp,16` vs `12`) | K = 2: none; 3: arms 1,2 merge; 4: arm 1 into arm 3; 5: arms 1..4; 6: 1..5; 7: 1..5 | irregular, count dependent; the arm next to the join never merges |
+| lone `frames++; goto finish` (1 statement) | any | not merged (two identical `inc; jmp finish` blocks stay apart) |
+| a tail that ends in a call (`Other3(3);`, tail call) | any | not merged |
+| no EH (`/GX-`), dtor + inc, K = 4 | goto | partial: arms 1..3 merge, arm 4 keeps its own copy |
+
+- Where the `goto` stands makes no difference: goto inside the scope, scope closed then goto, an inner `if` whose block flows into the
+  state's own `goto finish` all gave the same code (27 combinations G/S/N for three arms). Neither does `goto` vs `return` as the exit.
+- Merging happens after register and stack-slot assignment (two arms with different locals share a tail when slots and registers
+  agree; an arm that holds the same value in another register, edx vs ecx, joins one instruction later). The pop of the last call's
+  arguments (`add esp,N`) is scheduled into the tail: equal pops keep dtor-only tails apart, different pops let the part after the
+  pop merge irregularly (table).
+- cl places the `finish` block itself (always after the arms in the toys, even when the label stands earlier in the source), so the
+  backward `jmp finish` of the originals comes from its layout of the real function, not from a label position that can be copied.
+- The survivor in the originals is not first or last by rule: Neo's state 8/0x14 pose destructor (ring 0x754, whirls 0x71b, summon
+  0x3f4) survives in the MIDDLE copy (0x100e99b1) with the first jumping forward and the last jumping back; Prince keeps the last
+  copy (0x100f5169) of three; so a pure order rule cannot be turned into a source lever for these.
+- What is source-controlled: (1) an arm whose statements after the scope end differ in ORDER does not merge: ours had two
+  `frames++`-before-`~Matrix4` tails (effect 0x36c2 arm, the 0x8599 spark loop, a goto inside the scope) where every original tail
+  runs the destructor first; closing the scope in braces before `frames++` moved only the survivor placement. (2) a natural exit
+  of the chain beats goto exits, so an arm the original keeps apart can be kept apart by making one natural copy.
+- Prince_Update levers tried (all measured with the call counts, size and tail-shape match, none kept): scope closed before `frames++`
+  in the 0x36c2 arm (calls 688 -> 687, an effect call merged), in the 0x8599 loop (size +32, seqsim 0.989 -> 0.988), in the
+  0x36b8 glow arm (no change); `frames++; goto finish` written at the end of the 0x1b8 burst and of the 0x1bc rain block so the group
+  is all goto (size -16, calls 687). Neo group (ring/whirls/summon): an explicit `goto finish` inside the block changes nothing
+  (identical code). The survivor stays a wall.

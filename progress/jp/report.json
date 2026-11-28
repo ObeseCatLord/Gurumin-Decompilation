@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 53.824,
+  "fuzzy_match_percent": 53.8537,
   "total_code": "1835281",
-  "matched_code": "476167",
-  "matched_code_percent": 25.9452,
+  "matched_code": "476591",
+  "matched_code_percent": 25.9683,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1514,
-  "matched_functions": 1214,
-  "matched_functions_percent": 80.1849,
+  "matched_functions": 1216,
+  "matched_functions_percent": 80.317,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 507,
-  "complete_units": 247,
-  "matched_rules_code": "475540",
-  "matched_rules_code_percent": 25.911,
-  "matched_rules_functions": 1213,
-  "matched_rules_functions_percent": 80.1189
+  "complete_units": 248,
+  "matched_rules_code": "475964",
+  "matched_rules_code_percent": 25.9341,
+  "matched_rules_functions": 1215,
+  "matched_rules_functions_percent": 80.251
  },
  "units": [
   {
@@ -2925,7 +2925,7 @@
   {
    "name": "app/bs004_update",
    "measures": {
-    "fuzzy_match_percent": 23.6544,
+    "fuzzy_match_percent": 23.9846,
     "total_code": "30154",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -2950,14 +2950,14 @@
     {
      "name": ".text",
      "size": "30154",
-     "fuzzy_match_percent": 23.6544
+     "fuzzy_match_percent": 23.9846
     }
    ],
    "functions": [
     {
      "name": "?Bs004_Update@@YAHH@Z",
      "size": "30154",
-     "fuzzy_match_percent": 23.6544,
+     "fuzzy_match_percent": 23.9846,
      "metadata": {
       "virtual_address": "269236672"
      }
@@ -8367,7 +8367,7 @@
   {
    "name": "app/enemy_fighter",
    "measures": {
-    "fuzzy_match_percent": 30.6266,
+    "fuzzy_match_percent": 31.1636,
     "total_code": "24296",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -8392,14 +8392,14 @@
     {
      "name": ".text",
      "size": "24296",
-     "fuzzy_match_percent": 30.6266
+     "fuzzy_match_percent": 31.1636
     }
    ],
    "functions": [
     {
      "name": "?Enemy_UpdateFighter@@YAHH@Z",
      "size": "24296",
-     "fuzzy_match_percent": 30.6266,
+     "fuzzy_match_percent": 31.1636,
      "metadata": {
       "virtual_address": "269212368"
      }
@@ -29104,39 +29104,39 @@
   {
    "name": "packs/pack_file",
    "measures": {
-    "fuzzy_match_percent": 73.2354,
+    "fuzzy_match_percent": 100.0,
     "total_code": "528",
-    "matched_code": "315",
-    "matched_code_percent": 59.6591,
+    "matched_code": "528",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 8,
-    "matched_functions": 7,
-    "matched_functions_percent": 87.5,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 8,
+    "matched_functions_percent": 100.0,
+    "complete_code": "528",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "315",
-    "matched_rules_code_percent": 59.6591,
-    "matched_rules_functions": 7,
-    "matched_rules_functions_percent": 87.5
+    "complete_units": 1,
+    "matched_rules_code": "528",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 8,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "528",
-     "fuzzy_match_percent": 73.2354
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "?ExtractBaseName@@YAHPADPBD@Z",
      "size": "213",
-     "fuzzy_match_percent": 33.6538,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268460192"
      }
@@ -29199,7 +29199,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp_packs/src/pack_file.cpp"
    }
   },
@@ -29700,39 +29700,39 @@
   {
    "name": "sound3d/file_name_utils",
    "measures": {
-    "fuzzy_match_percent": 82.249,
+    "fuzzy_match_percent": 95.9655,
     "total_code": "1028",
-    "matched_code": "264",
-    "matched_code_percent": 25.6809,
+    "matched_code": "475",
+    "matched_code_percent": 46.2062,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 3,
-    "matched_functions": 1,
-    "matched_functions_percent": 33.3333,
+    "matched_functions": 2,
+    "matched_functions_percent": 66.6667,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
     "complete_units": 0,
-    "matched_rules_code": "264",
-    "matched_rules_code_percent": 25.6809,
-    "matched_rules_functions": 1,
-    "matched_rules_functions_percent": 33.3333
+    "matched_rules_code": "475",
+    "matched_rules_code_percent": 46.2062,
+    "matched_rules_functions": 2,
+    "matched_rules_functions_percent": 66.6667
    },
    "sections": [
     {
      "name": ".text",
      "size": "1028",
-     "fuzzy_match_percent": 82.249
+     "fuzzy_match_percent": 95.9655
     }
    ],
    "functions": [
     {
      "name": "?GetBaseFileName@@YAXPADPBD@Z",
      "size": "211",
-     "fuzzy_match_percent": 33.1731,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268439552"
      }
@@ -29916,7 +29916,7 @@
   {
    "name": "sound3d/mp3_stream",
    "measures": {
-    "fuzzy_match_percent": 88.018,
+    "fuzzy_match_percent": 89.7727,
     "total_code": "1980",
     "matched_code": "1710",
     "matched_code_percent": 86.3636,
@@ -29941,7 +29941,7 @@
     {
      "name": ".text",
      "size": "1980",
-     "fuzzy_match_percent": 88.018
+     "fuzzy_match_percent": 89.7727
     }
    ],
    "functions": [
@@ -30020,7 +30020,7 @@
     {
      "name": "?BuildWavHeader@Mp3Stream@@QAEXPBUWavSourceFormat@@@Z",
      "size": "270",
-     "fuzzy_match_percent": 12.1324,
+     "fuzzy_match_percent": 25.0,
      "metadata": {
       "virtual_address": "268440832"
      }

@@ -425,10 +425,6 @@ static __forceinline void SpinAndBurst(int index, const Vec4 &ownPos, float turn
 int Bs004_Update(int index)
 {
     Bs004State &st = DAT_1020b430[index].bs004;
-    Vec4 playerPos;
-    Vec4 ownPos;
-    Vec4 move;
-    Vec4 step;
     int moveMode = BS004_MOVE_NONE;
     int turn = 1;
 
@@ -446,6 +442,10 @@ int Bs004_Update(int index)
         DAT_10db6ee8[index].m_0012 = 2;
         FUN_1001c090(index, 1);
     }
+    Vec4 playerPos;
+    Vec4 ownPos;
+    Vec4 move;
+    Vec4 step;
     playerPos.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
     ownPos.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
     float distance2D = (ownPos - playerPos).Length2D();
@@ -481,7 +481,7 @@ int Bs004_Update(int index)
         DAT_10daaae8[index].stats[STAT_EFFECT_PARAM] = 0;
         DAT_10daaae8[index].stats[STAT_BUSY] = 1;
         int roomFlags = DAT_10874848.TestScriptFlag(room * 2 + BS004_ROOM_FLAG_BASE);
-        DAT_10874848.SetScriptFlag(room * 2 + BS004_ROOM_FLAG_BASE, roomFlags | (1 << (index - BS004_PEOPLE_FIRST)));
+        StoreScriptFlag(DAT_10874848, room * 2 + BS004_ROOM_FLAG_BASE, roomFlags | (1 << (index - BS004_PEOPLE_FIRST)));
         endingB.scale.w = DAT_10255160[index][1];
         int &timer = st.hitLevel;
         if (timer < 0x1e)
@@ -513,17 +513,6 @@ int Bs004_Update(int index)
             FUN_1000db30(0, 0, 0);
             FUN_1000db30(0, 100, 20);
         }
-        else if (timer == 0xc3)
-        {
-            FUN_1013fb10(3, 0, 10);
-            DAT_10874848.MarkKilled(DAT_10daaae8[index].routeRecord);
-            DAT_10db6ee8[index].SetPosition(BS004_FAR_X, 0.0f, 0.0f);
-            endingA.SetPosition(BS004_FAR_X, 0.0f, 0.0f);
-            endingB.SetPosition(BS004_FAR_X, 0.0f, 0.0f);
-            DAT_104c00c8 = 0;
-            DAT_104c0354 = 0;
-            DAT_11018734 = 1;
-        }
         if (st.hits == 0)
         {
             FUN_10011c60();
@@ -542,8 +531,8 @@ int Bs004_Update(int index)
             endingA.heading = DAT_10db6ee8[index].heading;
             endingB.heading = DAT_10db6ee8[index].heading;
             timer = BS004_ENDING_START;
-            endingA.m_0000.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
-            endingB.m_0000.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
+            DAT_10da9150.Copy(DAT_118e69e8);
+            DAT_10868818.Copy(DAT_118e6cb8);
             if (DAT_10db6ee8[index].root != 0)
                 DAT_10db6ee8[index].root->M_101946b0(0, 0xffffffff);
             if (endingA.root != 0)
@@ -555,6 +544,17 @@ int Bs004_Update(int index)
             DAT_10453008[index] = -10001;
             endingA.alpha = 0.0f;
             endingB.alpha = 0.0f;
+        }
+        if (timer == 0xc3)
+        {
+            FUN_1013fb10(3, 0, 10);
+            DAT_10874848.MarkKilled(DAT_10daaae8[index].routeRecord);
+            DAT_10db6ee8[index].SetPosition(BS004_FAR_X, 0.0f, 0.0f);
+            endingA.SetPosition(BS004_FAR_X, 0.0f, 0.0f);
+            endingB.SetPosition(BS004_FAR_X, 0.0f, 0.0f);
+            DAT_104c00c8 = 0;
+            DAT_104c0354 = 0;
+            DAT_11018734 = 1;
         }
         int clock = timer;
         if (clock > 0)
@@ -570,9 +570,19 @@ int Bs004_Update(int index)
                 DAT_10db6ee8[index].alpha = 0.0f;
             }
             if (clock < 0x3c)
-                endingA.scale.Set(1.0f, 0.0f, 0.0f, endingA.scale.w + (float)(0x3c - clock) / 1830.0f);
+            {
+                endingA.scale.x = 1.0f;
+                endingA.scale.y = 0.0f;
+                endingA.scale.z = 0.0f;
+                endingA.scale.w = endingA.scale.w + (float)(0x3c - clock) / 1830.0f;
+            }
             else if (clock < 90)
-                endingA.scale.Set(1.0f, 0.0f, 0.0f, 1.0f);
+            {
+                endingA.scale.x = 1.0f;
+                endingA.scale.y = 0.0f;
+                endingA.scale.z = 0.0f;
+                endingA.scale.w = 1.0f;
+            }
             else if (clock < 0xa8)
             {
                 if (clock == 0x5a)
@@ -594,8 +604,10 @@ int Bs004_Update(int index)
                 }
                 float fade = (float)(0xa8 - clock);
                 float rise = (float)(clock - 90);
-                endingA.scale.Set(1.0f, endingA.scale.y + fade * fade * 0.004213826f,
-                                  endingA.scale.z - rise * rise * 0.009481108f, endingA.scale.w - rise / 3081.0f);
+                endingA.scale.x = 1.0f;
+                endingA.scale.y = endingA.scale.y + fade * fade * 0.004213826f;
+                endingA.scale.z = endingA.scale.z - rise * rise * 0.009481108f;
+                endingA.scale.w = endingA.scale.w - rise / 3081.0f;
                 if (endingA.scale.w < 0.0f)
                     endingA.scale.w = 0.0f;
             }
@@ -647,7 +659,7 @@ int Bs004_Update(int index)
 
         camOffset.Fill(0.0f);
         camOffset.y += 1050.0f;
-        camOffset.RotateZ(-(Atan2(DAT_10868818.y - DAT_10da9150.y, DAT_10868818.x - DAT_10da9150.x) + BS004_PI));
+        camOffset.RotateZ(-((float)atan2(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y) + BS004_PI));
         DAT_10edbd48.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
         DAT_10edbd48.z += 600.0f;
         DAT_10866d98.Copy(DAT_10edbd48 + camOffset * 1.6f);
@@ -683,10 +695,11 @@ int Bs004_Update(int index)
         else
         {
             closest = (distance - closest) * 0.3f + closest;
-            camOffset.Copy(DAT_10edbd48 - DAT_10866d98);
-            camOffset.Copy(camOffset.Normalized3() * closest);
-            DAT_10866d98.Copy(DAT_10edbd48 - camOffset);
+            camOffset.Copy(DAT_10866d98 - DAT_10edbd48);
+            DAT_10866d98.Copy(DAT_10edbd48 + camOffset.Normalized3() * closest);
         }
+        DAT_11af3e28.Copy(DAT_10866d98);
+        DAT_118e6c78.Copy(DAT_10edbd48);
         return 1;
     }
 

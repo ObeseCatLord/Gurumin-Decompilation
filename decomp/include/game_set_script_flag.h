@@ -3,15 +3,16 @@
 
 #include "game.h"
 
-// The body of Game::SetScriptFlag (0x10002300), expanded inline by the boss update unit (bs004_update.cpp); every
-// other unit calls the out-of-line copy defined in app_0003.cpp. Stores `value` in script flag `index` (flag 0 and
-// indexes past 3999 stay as they are) and returns 0 for an index out of range, else 1.
-inline int Game::SetScriptFlag(int index, int value)
+// The one body of Game::SetScriptFlag (0x10002300). app_0003.cpp defines the out-of-line Game::SetScriptFlag that
+// every other unit calls as a forwarder to this function; the boss update unit (bs004_update.cpp) expands it inline
+// at its call site, as its original did. Stores `value` in script flag `index` of `game` (flag 0 and indexes past
+// 3999 stay as they are) and returns 0 for an index out of range, else 1.
+inline int StoreScriptFlag(Game &game, int index, int value)
 {
     if (index > 3999)
         return 0;
     if (index != 0)
-        m_3ee694[index] = value;
+        game.m_3ee694[index] = value;
     return 1;
 }
 

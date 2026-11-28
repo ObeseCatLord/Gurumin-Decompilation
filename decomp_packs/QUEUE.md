@@ -14,7 +14,7 @@ inlines PutZeroBit but calls PutOneBit), UnpackRecords (no byte-typed `moreChunk
 
 Open, closest first (diffs from build output; all register/slot residues unless noted):
 - 10005a40 EncodeJpegRgb (40: ours biases srcRow by +2; rowBuffer/stride swap ebx/ebp), 10005470 SaveJpeg (130, same loop)
-- 100060a0 ExtractBaseName (138: zero register reused for the memset stores), 10003490 ToRgbBytes (231)
+- 100060a0 ExtractBaseName: MATCH (round 30 U1), 10003490 ToRgbBytes (231)
 - 10003bb0 QuantiseBands (96 lines: original frame 0x30 vs 0x2c, band offsets spilled to dead argument slots)
 - 10004540 EncodeBand (180 lines: consumed/position on the stack, count in edx), 100019d0 QuantiseBand (frame 0x4c vs 0x48)
 - 100015c0 WriteStream (register rotation), 10004e50 EncodeStream (119 instr; band[1] is the induction pointer)
@@ -148,3 +148,9 @@ Round H11 (named-local-vs-temporary rule, early-return tails, parameter reuse):
 
 ## Round 28 (S3, constants in registers)
 - ExecPack: our `stream.reserved = 8` reuses eax because a register known to hold a constant is reused for a later store of that constant (toys: any type mix, inline constructor/Init); 2 uses of 8 with no call already share a register. Tried without effect: packedSize defined first/last/before reserved, the `size` parameter reused as the running packed size, reserved written last. See NOTES 'Constants in registers (round 28)'.
+
+## Round 30 U1 (constants in registers)
+- ExtractBaseName MATCH (224 bytes), the same helper as sound3d GetBaseFileName: the 8-byte clear is one 64 bit store
+  (`*(__int64 *)baseName = 0`) instead of the memset call, `nameStart = 0; dotIndex = 0;` come first and `i` is set in
+  the for header only (the old `i = nameStart = dotIndex = 0` chain gives 2 differing bytes). EncodeChunk was looked at
+  and is unrelated to a zero register (candidate loop and PutOneBit expansion, see above); not touched.

@@ -13,7 +13,7 @@
 - 10006250 ?FindOrLoadSound@@YAHPBD@Z, 1193 bytes, 41%
 - 10001710 ?Read@Mp3Stream@@QAEIPAEI@Z, 1226 bytes, 38%
 - 10001ce0 ?StartDecoder@OggStream@@QAEHXZ, 470 bytes, 21%
-- 10001000 ?GetBaseFileName@@YAXPADPBD@Z, 240 bytes, 20%
+- 10001000 ?GetBaseFileName@@YAXPADPBD@Z: MATCH (round 30 U1)
 - 10004c20 ?Read@WaveStream@@QAEHPAEH@Z, 2154 bytes, 13%
 - 10007dd0 ?Open@SoundChannel@@QAEHPBDHHHI@Z, 693 bytes, 12%
 - 10001500 ?BuildWavHeader@Mp3Stream@@QAEXPBUWavSourceFormat@@@Z, 270 bytes, 12%
@@ -220,3 +220,26 @@ Round H11 (named locals that were temporaries, function-scope address-taken loca
 
 ## Round 28 (S3, constants in registers)
 - FindOrLoadSound: correction to the earlier note: the original's zero web is split too (ebp for the search loops and the WaveStream arm; in the archived arm ebp becomes the MmioFile handle and a second zero piece starts with `xor ebx,ebx`). The difference lies in the inlined MmioFile members of the archived arm, not in a zero count. A constant web counts about half its uses against variable webs (NOTES 'Constants in registers (round 28)').
+
+## Round 30 U1 (constants in registers applied to the helpers)
+- GetBaseFileName MATCH (224 bytes). Two levers: (1) the 8-byte clear is written as one 64 bit store
+  (`*(__int64 *)baseName = 0`, two dword stores), not `memset(baseName, 0, 8)`: the inlined memset zeroes through a
+  scratch register (`xor ecx,ecx`) and leaves `baseName` as an edx/ebx pair; the explicit stores make baseName a
+  register web (ebx) and the zero web lands in esi with the loop counter. Two `*(int *)` stores or `((int *)p)[k]` give
+  the same bytes. (2) The initialiser order decides which variable takes the first zero register: `nameStart = 0;
+  dotPos = 0; i = 0;` matches (all six orders tried; declaration order is irrelevant). The earlier note "all 24 orders
+  tried" had only varied the order with the memset call in place.
+- BuildWavHeader: `DWORD sampleRate = format->sampleRate` read first (the original loads it into ebx before the block
+  align multiply, then reuses ebx for the constant 2): 239 -> 204 differing bytes. Not reached: the original loads
+  channels and bitsPerSample as 16 bit values (`mov dx,[edi+4]`, `mov ax,[edi]`, then movzx), computes dataBytes
+  before them, and keeps the byte rate (eax) across the 'F' stores. 48 combinations of WORD/DWORD locals, byteRate
+  local, initialiser order and dataBytes position all stay at 10 differing lines.
+- InitTrackedAllocator: (a) the cookie: a local char array of 5 or more bytes gives exactly the original frame (push ecx,
+  cookie xor, check at the end); arrays of 4 bytes or less get no cookie. The compiler removes an unused array
+  entirely, so the original had one whose uses all vanished; no use is known, so none is added. (b) The second residue
+  is a zero web: the original keeps zero in eax from the `rep stosd` through the names loop (`mov [edx],al`) to the
+  last counter store, with the loop pointer in edx; ours rematerialises zero in edx after the loop and gives the loop
+  pointer eax (the byte store in the loop is an immediate store in ours, so the web ends before the loop). Tried: all
+  72 statement orders of the table clear, names clear, label copy, counters, flag and hook stores (best 25 differing
+  lines vs 29), nine loop spellings of the names clear (index, pointer, do/while, reverse, `*g_allocNames[slot]`,
+  fused with the table loop): none keeps the zero in eax.

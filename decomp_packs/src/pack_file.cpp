@@ -5,7 +5,8 @@
 const char PATH_SEPARATOR = 0x5c;   // backslash
 
 // Keeps the base name of a path: the part after the last backslash, cut at the last dot (or kept whole when the
-// name has no dot). Clears the first 8 bytes of the output first. Always returns 0. (PackFile::Open)
+// name has no dot). Clears the first 8 bytes of the output first, as one 64 bit store (the original writes two
+// dword stores, not a memset call). Always returns 0. (PackFile::Open)
 int ExtractBaseName(char *baseName, const char *path)
 {
     char work[256];
@@ -14,8 +15,9 @@ int ExtractBaseName(char *baseName, const char *path)
     int i;
 
     strcpy(work, path);
-    i = nameStart = dotIndex = 0;
-    memset(baseName, 0, 8);
+    nameStart = 0;
+    dotIndex = 0;
+    *(__int64 *)baseName = 0;
     for (i = 0; work[i] != '\0'; i++) {
         if (work[i] == PATH_SEPARATOR)
             nameStart = i + 1;

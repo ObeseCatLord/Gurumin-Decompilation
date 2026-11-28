@@ -4,15 +4,12 @@
 #include <string.h>
 #include "game.h"
 #include "game_script_flag.h"
+#include "game_set_script_flag.h"
 
-// Sets script flag `index` to `value` (flag 0 and out-of-range indexes are ignored).
+// Sets script flag `index` to `value` (flag 0 and out-of-range indexes are ignored); the body is StoreScriptFlag.
 int Game::SetScriptFlag(int index, int value)
 {
-    if (index > 3999)
-        return 0;
-    if (index != 0)
-        m_3ee694[index] = value;
-    return 1;
+    return StoreScriptFlag(*this, index, value);
 }
 
 // 1 when the point (x, y) lies inside the rectangle (edges included), else 0.

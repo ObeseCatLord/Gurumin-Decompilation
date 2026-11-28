@@ -59,8 +59,8 @@ MixerControls::MixerControls()
     cdPanAgain = MIXER_NO_CONTROL;
 }
 
-// Asks the open mixer for one control of the line in g_mixerLine; returns its control id or -1.
-static __forceinline DWORD QueryControlId(DWORD controlType)
+// Fills g_lineControls and g_mixerControl with a request for one control of the line in g_mixerLine.
+static __forceinline void PrepareControlQuery(DWORD controlType)
 {
     memset(&g_lineControls, 0, sizeof(g_lineControls));
     g_lineControls.dwLineID = g_mixerLine.dwLineID;
@@ -71,9 +71,22 @@ static __forceinline DWORD QueryControlId(DWORD controlType)
     g_lineControls.cbmxctrl = CONTROL_STRUCT_SIZE;
     g_lineControls.pamxctrl = &g_mixerControl;
     g_mixerControl.cbStruct = CONTROL_STRUCT_SIZE;
+}
+
+// Sends the prepared request to the open mixer; stores the control id it found, or -1, in *controlId.
+static __forceinline void FetchControlId(DWORD *controlId)
+{
     if (mixerGetLineControls((HMIXEROBJ)MixerControls::handle, &g_lineControls, MIXER_GETLINECONTROLSF_ONEBYTYPE) == MMSYSERR_NOERROR)
-        return g_mixerControl.dwControlID;
-    return MIXER_NO_CONTROL;
+        *controlId = g_mixerControl.dwControlID;
+    else
+        *controlId = MIXER_NO_CONTROL;
+}
+
+// Asks the open mixer for one control of the line in g_mixerLine; stores its control id or -1 in *controlId.
+static __forceinline void QueryControlId(DWORD controlType, DWORD *controlId)
+{
+    PrepareControlQuery(controlType);
+    FetchControlId(controlId);
 }
 
 // Fills g_mixerLine with the mixer line of a component type.
@@ -93,17 +106,17 @@ extern "C" int MixOpen(void)
 {
     mixerOpen(&MixerControls::handle, 0, 0, 0, 0);
     SelectLine(LINE_AUXILIARY);
-    MixerControls::auxVolume = QueryControlId(CONTROL_TYPE_VOLUME);
-    MixerControls::auxPan = QueryControlId(CONTROL_TYPE_PAN);
+    QueryControlId(CONTROL_TYPE_VOLUME, &MixerControls::auxVolume);
+    QueryControlId(CONTROL_TYPE_PAN, &MixerControls::auxPan);
     MixerControls::auxSpare = MIXER_NO_CONTROL;
-    MixerControls::peakMeter = QueryControlId(CONTROL_TYPE_PEAKMETER);
+    QueryControlId(CONTROL_TYPE_PEAKMETER, &MixerControls::peakMeter);
     SelectLine(LINE_COMPACTDISC);
-    MixerControls::cdVolume = QueryControlId(CONTROL_TYPE_VOLUME);
-    MixerControls::cdPan = QueryControlId(CONTROL_TYPE_PAN);
-    MixerControls::cdPanAgain = QueryControlId(CONTROL_TYPE_PAN);
+    QueryControlId(CONTROL_TYPE_VOLUME, &MixerControls::cdVolume);
+    QueryControlId(CONTROL_TYPE_PAN, &MixerControls::cdPan);
+    FetchControlId(&MixerControls::cdPanAgain);
     SelectLine(LINE_TELEPHONE);
-    MixerControls::phoneVolume = QueryControlId(CONTROL_TYPE_VOLUME);
-    MixerControls::phonePan = QueryControlId(CONTROL_TYPE_PAN);
+    QueryControlId(CONTROL_TYPE_VOLUME, &MixerControls::phoneVolume);
+    QueryControlId(CONTROL_TYPE_PAN, &MixerControls::phonePan);
     MixerControls::phoneSpare = MIXER_NO_CONTROL;
     memset(&g_mixerLine, 0, sizeof(g_mixerLine));
     g_mixerLine.cbStruct = LINE_STRUCT_SIZE;
@@ -111,10 +124,10 @@ extern "C" int MixOpen(void)
     g_mixerLine.dwSource = 0;
     mixerGetLineInfo((HMIXEROBJ)MixerControls::handle, &g_mixerLine, MIXER_GETLINEINFOF_DESTINATION);
     if (MixerControls::peakMeter == 0)
-        MixerControls::peakMeter = QueryControlId(CONTROL_TYPE_PEAKMETER);
-    MixerControls::masterPan = QueryControlId(CONTROL_TYPE_PAN);
+        QueryControlId(CONTROL_TYPE_PEAKMETER, &MixerControls::peakMeter);
+    QueryControlId(CONTROL_TYPE_PAN, &MixerControls::masterPan);
     MixerControls::masterSpare = MIXER_NO_CONTROL;
-    MixerControls::masterVolume = QueryControlId(CONTROL_TYPE_VOLUME);
+    QueryControlId(CONTROL_TYPE_VOLUME, &MixerControls::masterVolume);
     memset(g_paramValue, 0, sizeof(g_paramValue));
     memset(g_paramCached, 0, sizeof(g_paramCached));
     return 1;

@@ -121,3 +121,13 @@ Round H11 (named-local-vs-temporary rule, early-return tails, parameter reuse):
   is short in ours (call argument and the first loop test) and is reloaded from its slot in the original.
 - WriteStream, EncodeStream: not changed (EncodeStream's band pointers are already one local per band; the original's
   run-time `models - ebx` differences come from three separate pointer webs strength-reduced into one induction pointer).
+
+## Round H18
+
+- New MATCH: EncodeJpegRgb, SaveJpeg (row source as `src + rowOffset` / `bgr + rowOffset` int offset instead of a running pointer), BMPUnpack (coarse raw level uses `rowStart + x` indexing, tables read at each use). Lever: cl 13.00 rebases a user-written running pointer merged with the loop IV; an int offset/index expression gives the original's unbiased code.
+- BandStatistics: 1186 -> 711 diffs with an index (`words[wordIndex++]`) instead of a running pointer. Not a match yet.
+- Tried without success: EncodeBand word/level/run local spellings (599-604 diffs), ToRgbBytes, DequantizeLevels, DecodeLevels, EncodeStream, WriteStream, ExecPack, EncodeChunk. Not attempted: TransformLevel, InverseWaveletLevel.
+
+## Round H19
+
+- No new MATCH (37 of 51); no source change kept in this tree. Tried the index-expression lever on the remaining pointer walks: BandStatistics (index stepped after `run` reproduces the original's schedule but the pointer and `run` still swap ebx/ecx), DequantizeLevels (`records[index][..]` = byte-identical to `rec++`; the original hoists nine record displacements in a 0x54 frame, so it uses several record pointers), EncodeStream (`bandModel(index,k)` 320/336 bytes against 345), InverseWaveletLevel/TransformLevel (already index based). See sound3d round H19 for details.

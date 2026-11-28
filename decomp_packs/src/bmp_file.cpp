@@ -69,7 +69,7 @@ int EncodeJpegRgb(FILE *fp, unsigned char *src, int width, int height, int quali
     int srcStride;
     unsigned char *rowBuffer;
     JSAMPROW row;
-    unsigned char *srcRow;
+    int rowOffset;  // byte offset of the current source row (an offset from the start, not a running pointer)
 
     if (fp == 0)
         return 0;
@@ -89,10 +89,10 @@ int EncodeJpegRgb(FILE *fp, unsigned char *src, int width, int height, int quali
     jpeg_start_compress(&cinfo, 1);
     rowBuffer = (unsigned char *)malloc(width * 3);
     srcStride = (width * 3 + 3) / 4 * 4;
-    srcRow = src;
+    rowOffset = 0;
     while (cinfo.next_scanline < cinfo.image_height) {
-        CopyRowRgb(rowBuffer, srcRow, width);
-        srcRow += srcStride;
+        CopyRowRgb(rowBuffer, src + rowOffset, width);
+        rowOffset += srcStride;
         row = rowBuffer;
         jpeg_write_scanlines(&cinfo, &row, 1);
     }
@@ -111,7 +111,7 @@ extern "C" int SaveJpeg(const char *path, unsigned char *bgr, int width, int hei
     int srcStride;
     unsigned char *rowBuffer;
     JSAMPROW row;
-    unsigned char *srcRow;
+    int rowOffset;  // byte offset of the current source row (an offset from the start, not a running pointer)
     FILE *fp = fopen(path, "wb");
 
     if (fp == 0)
@@ -132,10 +132,10 @@ extern "C" int SaveJpeg(const char *path, unsigned char *bgr, int width, int hei
     jpeg_start_compress(&cinfo, 1);
     rowBuffer = (unsigned char *)malloc(width * 3);
     srcStride = (width * 3 + 3) / 4 * 4;
-    srcRow = bgr;
+    rowOffset = 0;
     while (cinfo.next_scanline < cinfo.image_height) {
-        CopyRowSwapRb(rowBuffer, srcRow, width);
-        srcRow += srcStride;
+        CopyRowSwapRb(rowBuffer, bgr + rowOffset, width);
+        rowOffset += srcStride;
         row = rowBuffer;
         jpeg_write_scanlines(&cinfo, &row, 1);
     }

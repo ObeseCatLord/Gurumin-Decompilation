@@ -63,7 +63,7 @@ extern "C" Node *DAT_104c00f8;                            // non-zero = keep the
 extern "C" Node *DAT_104c00fc;                            // the player's "charbase0" node
 extern "C" Node *DAT_104c0100;                            // "scop-2pt" (costume 6 only)
 extern "C" Node *DAT_104c0104;                            // "scop-3pt" (costume 6 only)
-extern "C" char DAT_104c0119;                             // HUD counter display timer
+extern "C" unsigned char DAT_104c0119;                             // HUD counter display timer
 extern "C" char DAT_104c0135;
 extern "C" int DAT_104c013c;
 extern "C" int DAT_104c02c8;                              // face settings of the worn helmet (Helmet_FaceSettings)

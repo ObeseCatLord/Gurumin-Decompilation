@@ -47,7 +47,7 @@
 #define BS005_PIECE_TARGET_WORD 2               // CharState::words[2] of a piece: the character slot it stands for
 #define BS005_FIST_A_PIECE 0x3e                 // the piece of Dummy01
 #define BS005_FIST_B_PIECE 0x3d                 // the piece of Dummy02
-#define BS005_SCRIPT_FLAG_DIFFICULTY 0x1c7      // script flag holding the difficulty (0, 1 or 2)
+#define BS005_SCRIPT_FLAG_DIFFICULTY 0x1c7      // script flag holding the DAT_10c635f8 (0, 1 or 2)
 #define BS005_ROOM_FLAG_BASE 1000               // + 2 * room: flag word of the ending
 #define BS005_PEOPLE_FIRST 0x3a
 #define BS005_DESTROYED_SLOT_FLAG 0x29a
@@ -89,35 +89,9 @@
 #define BS005_VOICE_COOLDOWN_SHORT 0x1e
 #define BS005_VOICE_COOLDOWN_LONG 0x2d
 
-static const Bs005StepSound sBs005StepSounds[] = {
-    {0x88, 0x20e, 0},  {0x99, 0x20e, 0},  {0x4ad, 0x20e, 0}, {0x4bd, 0x20e, 0},
-    {0xb7, 0x20f, 1},  {0xed, 0x20f, 1},  {0x4e0, 0x20f, 1}, {0x51a, 0x20f, 1}, {0x56a, 0x20f, 1}, {0x57d, 0x20f, 1},
-    {0x5a4, 0x20f, 1}, {0x5cc, 0x20f, 1}, {0x590, 0x20f, 1}, {0x5b7, 0x20f, 1},
-    {0x570, 0x210, 0}, {0x584, 0x210, 0}, {0x5ac, 0x210, 0}, {0x5d4, 0x210, 0}, {0x598, 0x210, 0}, {0x5c0, 0x210, 0},
-    {0x216, 0x210, 0}, {0x243, 0x210, 0}, {0x270, 0x210, 0}, {0x22d, 0x210, 0}, {0x25a, 0x210, 0}, {0x200, 0x210, 0},
-    {0x12d, 0x211, 1}, {0x18b, 0x211, 1}, {0x1f5, 0x211, 1}, {0x20c, 0x211, 1}, {0x23b, 0x211, 1}, {0x267, 0x211, 1},
-    {0x224, 0x211, 1}, {0x251, 0x211, 1},
-    {0x142, 0x21b, 0}, {0x19c, 0x21b, 0},
-};
-
-static inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
-// Turns an angle into -pi..pi.
-static float WrapAngle(float angle)
-{
-    while (angle > BS005_PI)
-        angle -= BS005_TWO_PI;
-    while (angle < -BS005_PI)
-        angle += BS005_TWO_PI;
-    return angle;
-}
-
-// The boss kinds share a voice arbitration: each says its line only when the neighbouring boss's counter for the same
-// kind is clear. Returns the CharState word of the golem's own counter when `index` may speak now, else -1.
-static int VoiceCounterWord(int index)
+// The boss kinds share a voice arbitration: a line is said only when the voice counter that guards the kind is clear
+// (the golem and the prince keep it in their own slot, the others in a neighbour's), then the counter is started.
+static __forceinline void SayLine(int index, int sound, int cooldown)
 {
     int kind = DAT_10daaae8[index].kind;
     int word;
@@ -134,27 +108,26 @@ static int VoiceCounterWord(int index)
     else if (kind == 0x43)
         word = 0xf;
     else
-        return -1;
-    int neighbourBusy;
-    if (kind == BS005_KIND || kind == 0x43)
-        neighbourBusy = DAT_1020b430[index].words[word];
-    else if (kind == 0x2d)
-        neighbourBusy = DAT_1020b430[index + 2].words[word];
-    else if (kind == 0x69)
-        neighbourBusy = DAT_1020b430[index - 1].words[word];
-    else
-        neighbourBusy = DAT_1020b430[index + 1].words[word];
-    return neighbourBusy == 0 ? word : -1;
-}
-
-// Says voice line `sound` unless a neighbouring boss is speaking, then blocks the counter for `cooldown` frames.
-static void SayLine(int index, int sound, int cooldown)
-{
-    int word = VoiceCounterWord(index);
-    if (word >= 0)
+        return;
+    if ((kind == BS005_KIND || kind == 0x43) && DAT_1020b430[index].words[word] == 0)
     {
         FUN_10065b10(index, sound, 1, 1);
         DAT_1020b430[index].words[word] = cooldown;
+    }
+    else if (kind == 0x2d && DAT_1020b430[index + 2].words[word] == 0)
+    {
+        FUN_10065b10(index, sound, 1, 1);
+        DAT_1020b430[index + 2].words[word] = cooldown;
+    }
+    else if (kind == 0x69 && DAT_1020b430[index - 1].words[word] == 0)
+    {
+        FUN_10065b10(index, sound, 1, 1);
+        DAT_1020b430[index - 1].words[word] = cooldown;
+    }
+    else if (kind != 0x69 && kind != 0x2d && kind != BS005_KIND && kind != 0x43 && DAT_1020b430[index + 1].words[word] == 0)
+    {
+        FUN_10065b10(index, sound, 1, 1);
+        DAT_1020b430[index + 1].words[word] = cooldown;
     }
 }
 
@@ -171,25 +144,36 @@ static void StartPoseEffect(int index, int effect, Matrix4 &pose, float scale, i
     FUN_1001d8b0(index, effect, position, -1, -1, owner, 0, frame, &pose, &options);
 }
 
-// A burst of effect 0x7a4 turned outward from `where`, sometimes jolted by up to 300 units (the debris of the golem's
-// stomps); it starts when a roll of `rollRange` reaches `rollMin`.
-static void StartDebrisBurst(int index, const Vec4 &where, int rollRange, int rollMin, float scale, int frame)
+// The debris of one of the golem stomps: the caption, then effect 0x7a4 turned towards `target` (the player), sometimes
+// jolted by up to 300 units. The flame of the fist is armed through `flame` and `scale`; the effect itself starts only
+// when a roll of `rollRange` comes out below `rollBelow`.
+static __forceinline void StompBurst(int index, const Vec4 &target, int rollRange, int rollBelow, int &flame, float &scale)
 {
+    FUN_1016b230("46283746");
+    Vec4 at;
     Matrix4 pose;
+    EffectOptions options;
+    options.m_0000 = 0;
+    options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
+    options.m_0008 = 0.9f;
+    float yaw = FUN_10001f80(target.x, target.y);
     pose.SetIdentity();
-    pose = RotationZ(FUN_10001f80(where.x, where.y));
-    pose.SetTranslation(where);
+    pose = RotationZ(yaw);
+    pose.SetTranslation(target);
+    at.Fill(0.0f);
     if (FUN_1013f880() % 3 == 1)
     {
         FUN_10055ee0();
         pose.m[12] += (float)(FUN_1013f880() % 600 - 300);
-        pose.m[13] += (float)(FUN_1013f880() % 600 - 300);
         pose.m[14] = 0.0f;
+        pose.m[13] += (float)(FUN_1013f880() % 600 - 300);
     }
-    pose.SetTranslation(where);
+    flame = 1;
+    scale = 0.9f;
+    pose.SetTranslation(target);
     pose.m[14] = 0.0f;
-    if (FUN_1013f880() % rollRange >= rollMin)
-        StartPoseEffect(index, 0x7a4, pose, scale, frame, 0);
+    if (FUN_1013f880() % rollRange < rollBelow)
+        FUN_1001d8b0(index, 0x7a4, at, -1, -1, 0, 0, FUN_1013f880() % 0x1e, &pose, &options);
 }
 
 // 0x100cc2a0 (Bs005_Update). One frame of the stone golem in slot `index`. Before the fight (DAT_10210d30) it runs
@@ -204,15 +188,14 @@ int Bs005_Update(int index)
         return 0;
     if (DAT_104c0135 != 0)
         return 0;
-    AnimModel &model = DAT_10db6ee8[index];
-    Vec4 playerPos;
-    Vec4 ownPos;
-    Vec4 toPlayer;
-    Vec4 look;
-    Vec4 away;
-    Vec4 reach;
-    int difficulty = DAT_10c635f8;
-    int period = difficulty == 1 ? 60 : (difficulty == 2 ? 15 : 30);
+    float turnScale = 1.0f;
+    float effectScale = 1.0f;
+    DAT_10db6ee8[index].locked = 1;
+    DAT_10255a88[index] = 0;
+    DAT_104c0110 = index;
+    DAT_1021f6c0[index] = 0;
+    DAT_10db6ee8[index].uniformScale = 0.15f;
+    DAT_11b04510 = 1;
     int motion = BS005_MOTION_NONE;
     int restart = 0;
     int refreshMotion = 1;
@@ -221,25 +204,20 @@ int Bs005_Update(int index)
     int power = 0;
     int flameA = 0;
     int flameB = 0;
-    float turnScale = 1.0f;
-    float effectScale = 1.0f;
-    float turnLimit = 0.0f;
-    model.locked = 1;
-    DAT_10255a88[index] = 0;
-    DAT_104c0110 = index;
-    DAT_1021f6c0[index] = 0;
-    model.uniformScale = 0.15f;
-    DAT_11b04510 = 1;
+    int period = DAT_10c635f8 == 1 ? 60 : (DAT_10c635f8 == 2 ? 15 : 30);
+    Vec4 playerPos;
+    Vec4 ownPos;
     playerPos.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
-    ownPos.Copy(model.matrix.GetTranslation());
-    toPlayer = ownPos - playerPos;
-    toPlayer.Length2D();
-    toPlayer = ownPos - playerPos;
-    toPlayer.Length();
+    ownPos.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
+    (playerPos - ownPos).Length2D();
+    (playerPos - ownPos).Length();
     DAT_1101dddc = 150.0f;
     DAT_1020344c = 1.5f;
     if (DAT_10210d30[index] != 0)
     {
+        Vec4 look;
+        Vec4 spareA; // the original constructs these two (the calls are in its prologue) and never reads them
+        Vec4 spareB;
         if (DAT_1020b430[index].bs005.endingSetUp == 0)
         {
             for (int word = 0; word < 0x10; word++)
@@ -278,8 +256,10 @@ int Bs005_Update(int index)
         {
             if (t % 10 == 0 || FUN_1013f880() % 100 == 0)
             {
-                Vec4 spot = model.matrix.GetTranslation();
-                FUN_1001d8b0(index, FUN_1013f880() % 2 == 0 ? 0x321 : 0x322, spot, -1, -1, 0, 0, 0, 0, 0);
+                if (FUN_1013f880() % 2)
+                    FUN_1001d8b0(index, 0x322, DAT_10db6ee8[index].matrix.GetTranslation(), -1, -1, 0, 0, 0, 0, 0);
+                else
+                    FUN_1001d8b0(index, 0x321, DAT_10db6ee8[index].matrix.GetTranslation(), -1, -1, 0, 0, 0, 0, 0);
             }
         }
         else if (t == 30)
@@ -296,7 +276,7 @@ int Bs005_Update(int index)
         {
             FUN_1013fb10(3, 0, 10);
             DAT_10874848.MarkKilled(DAT_10daaae8[index].routeRecord);
-            model.SetPosition(BS005_FAR_X, 0.0f, 0.0f);
+            DAT_10db6ee8[index].SetPosition(BS005_FAR_X, 0.0f, 0.0f);
             endingA.SetPosition(BS005_FAR_X, 0.0f, 0.0f);
             endingB.SetPosition(BS005_FAR_X, 0.0f, 0.0f);
             DAT_104c00c8 = 0;
@@ -306,22 +286,22 @@ int Bs005_Update(int index)
         if (DAT_1020b430[index].bs005.endingMotionStarted == 0)
         {
             FUN_10011c60();
-            model.PlayMotion(0x24, 1, 5, 1.0f);
+            DAT_10db6ee8[index].PlayMotion(0x24, 1, 5, 1.0f);
             FUN_10065b10(index, 0x2fd, 1, 0);
             DAT_1020b430[index].bs005.cameraHidden = 0x24;
             if (DAT_104bfe78 == 0)
                 DAT_1020b430[index].bs005.endingMotionStarted = 1;
-            endingA.heading = model.targetHeading;
-            endingB.targetHeading = model.targetHeading;
-            endingA.targetHeading = model.heading;
-            endingB.heading = model.heading;
+            endingA.heading = DAT_10db6ee8[index].targetHeading;
+            endingB.targetHeading = DAT_10db6ee8[index].targetHeading;
+            endingA.targetHeading = DAT_10db6ee8[index].heading;
+            endingB.heading = DAT_10db6ee8[index].heading;
             DAT_1020b430[index].bs005.endingTimer = BS005_ENDING_START;
-            endingA.m_0000.Copy(model.matrix.GetTranslation());
-            endingB.m_0000.Copy(model.matrix.GetTranslation());
-            model.root->M_101946b0(0, 0xffffffff);
+            endingA.m_0000.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
+            endingB.m_0000.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
+            DAT_10db6ee8[index].root->M_101946b0(0, 0xffffffff);
             endingA.root->M_101946b0(0, 0xffffffff);
             endingB.root->M_101946b0(0, 0xffffffff);
-            model.alpha = 1.0f;
+            DAT_10db6ee8[index].alpha = 1.0f;
             DAT_104c00c8 = 1;
             DAT_10453008[index] = -10001;
             endingA.alpha = 0.0f;
@@ -332,20 +312,24 @@ int Bs005_Update(int index)
         {
             if (clock < 90)
             {
-                model.alpha = 1.0f - (float)clock / 90.0f;
-                if (clock == 1)
+                DAT_10db6ee8[index].alpha = 1.0f - (float)clock / 90.0f;
+                if (clock == 0x4b)
                 {
                     for (int person = BS005_PEOPLE_FIRST; person < BS005_PEOPLE_FIRST + 0x1c; person++)
                     {
                         if (DAT_10daaae8[person].kind == 0x43)
                         {
-                            DAT_10255f08->Find("@prince", 0);
+                            Node *spot = DAT_10db6ee8[index].root->Find("@prince", 0);
                             DAT_10daaae8[person].m_0098 = -1;
                             DAT_10daaae8[person].stats[STAT_BUSY] = 1;
                             DAT_10daaae8[person].m_0141 = 1;
-                            DAT_10db6ee8[person].heading = DAT_10db6ee8[0].targetHeading;
-                            DAT_10db6ee8[person].targetHeading = DAT_10db6ee8[0].targetHeading;
-                            DAT_10db6ee8[person].SetPosition(BS005_OFFSTAGE_X, 0.0f, 0.0f);
+                            DAT_10db6ee8[person].targetHeading = DAT_10db6ee8[index].heading;
+                            DAT_10db6ee8[person].heading = DAT_10db6ee8[index].heading;
+                            if (spot != 0)
+                                DAT_10db6ee8[person].SetPosition(spot->worldMatrix.m[12], spot->worldMatrix.m[13],
+                                                                 spot->worldMatrix.m[14]);
+                            else
+                                DAT_10db6ee8[person].SetPosition(DAT_10db9240, DAT_10db9244, DAT_10db9248 + 550.0f);
                             break;
                         }
                     }
@@ -358,18 +342,28 @@ int Bs005_Update(int index)
             }
             else
             {
-                model.m_0294 = 1;
-                model.motionFrame = endingA.motionFrame;
-                model.alpha = 0.0f;
+                DAT_10db6ee8[index].m_0294 = 1;
+                DAT_10db6ee8[index].motionFrame = endingA.motionFrame;
+                DAT_10db6ee8[index].alpha = 0.0f;
             }
         }
         clock = DAT_1020b430[index].bs005.endingTimer;
         if (clock > 0)
         {
             if (clock < 0x3c)
-                endingA.scale.Set(1.0f, 0.0f, 0.0f, endingA.scale.w + (float)(0x3c - clock) / 1830.0f);
+                {
+                endingA.scale.x = 1.0f;
+                endingA.scale.y = 0.0f;
+                endingA.scale.z = 0.0f;
+                endingA.scale.w = endingA.scale.w + (float)(0x3c - clock) / 1830.0f;
+            }
             else if (clock < 90)
-                endingA.scale.Set(1.0f, 0.0f, 0.0f, 1.0f);
+                {
+                endingA.scale.x = 1.0f;
+                endingA.scale.y = 0.0f;
+                endingA.scale.z = 0.0f;
+                endingA.scale.w = 1.0f;
+            }
             else if (clock < 0xa8)
             {
                 if (clock == 90)
@@ -417,9 +411,9 @@ int Bs005_Update(int index)
         }
         endingA.m_0294 = 1;
         endingB.m_0294 = 1;
-        endingA.motionFrame = model.motionFrame;
+        endingA.motionFrame = DAT_10db6ee8[index].motionFrame;
         DAT_1020b430[index].bs005.endingTimer++;
-        endingB.motionFrame = model.motionFrame;
+        endingB.motionFrame = DAT_10db6ee8[index].motionFrame;
         endingA.SetPosition(DAT_10db9240, DAT_10db9244, DAT_10db9248);
         endingB.SetPosition(DAT_10db9240, DAT_10db9244, DAT_10db9248);
         endingA.alpha = endingA.scale.w;
@@ -427,8 +421,10 @@ int Bs005_Update(int index)
         look.Fill(0.0f);
         look.y += 1425.0f;
         look.z -= 50.0f;
-        look.RotateZ(-(Atan2(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y) + BS005_PI));
-        DAT_10edbd48.Copy(model.matrix.GetTranslation());
+        float swing = -(FUN_10001f80(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y) + BS005_PI);
+        float elapsed = (float)(DAT_1020b430[index].bs005.endingTimer + 30);
+        look.RotateZ(swing - elapsed * elapsed * 3e-05f - 0.04363f);
+        DAT_10edbd48.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
         DAT_10edbd48.z += 600.0f;
         DAT_10866d98.Copy(DAT_10edbd48 + look * 1.6f);
         if (DAT_1020b430[index].bs005.endingTimer < 0xa1)
@@ -440,18 +436,19 @@ int Bs005_Update(int index)
             DAT_10866d98.Copy(DAT_10da9150 + (DAT_10866d98 - DAT_10da9150) * blend);
             DAT_10edbd48.Copy(DAT_10868818 + (DAT_10edbd48 - DAT_10868818) * blend);
         }
-        reach.Fill(0.0f);
+        Vec4 contact;
         if (DAT_10866d98.Length2D() > 2325.0f && DAT_10255f08 != 0 &&
-            DAT_10255f08->CastSegment("CA", 4, &DAT_10866d98, &DAT_10edbd48, &toPlayer, 0) != 0)
+            DAT_10255f08->CastSegment("CA", 4, &DAT_10866d98, &DAT_10edbd48, &contact, 0) != 0)
         {
-            float gap = (DAT_10edbd48 - toPlayer).Length();
+            float gap = (contact - DAT_10edbd48).Length();
             gap = gap <= 60.0f ? gap * 0.75f : gap - 50.0f;
-            away.Copy(DAT_10edbd48 - DAT_10866d98);
-            away.Copy(away.Normalized3() * gap);
-            DAT_10866d98.Copy(toPlayer + away);
-            away.Copy(DAT_10866d98 - DAT_10868818);
-            away.RotateZ(0.0f);
-            DAT_10da9150.Copy(DAT_10868818 + away);
+            look.Copy(DAT_10866d98 - DAT_10edbd48);
+            look.Normalized3();
+            look.Copy(look * gap);
+            DAT_10866d98.Copy(DAT_10edbd48 + look);
+            look.Copy(DAT_10da9150 - DAT_10868818);
+            look.RotateZ(-0.1309f);
+            DAT_10da9150.Copy(DAT_10868818 + look);
         }
         float distance = (DAT_10edbd48 - DAT_10866d98).Length();
         float &closest = DAT_10255160[index][0];
@@ -460,10 +457,12 @@ int Bs005_Update(int index)
         else
         {
             closest = (distance - closest) * 0.3f + closest;
-            away.Copy(DAT_10edbd48 - DAT_10866d98);
-            away.Copy(away.Normalized3() * closest);
-            DAT_10866d98.Copy(DAT_10edbd48 - away);
+            look.Copy(DAT_10866d98 - DAT_10edbd48);
+            look.Normalized3();
+            DAT_10866d98.Copy(DAT_10edbd48 + look * closest);
         }
+        DAT_11af3e28.Copy(DAT_10866d98);
+        DAT_118e6c78.Copy(DAT_10edbd48);
         return 1;
     }
     DAT_1021f9c0[index] = 0;
@@ -472,62 +471,155 @@ int Bs005_Update(int index)
     unsigned char level = DAT_102550e0[index];
     if (level == 0)
     {
-        if (model.m_0294 != 0)
-            model.m_0294 = 0;
+        if (DAT_10db6ee8[index].m_0294 != 0)
+            DAT_10db6ee8[index].m_0294 = 0;
     }
     else
     {
-        if ((difficulty == 2 && DAT_10c66cc0 == 2 && level > 2) || level > 0x14)
+        refreshMotion = 0;
+        if ((DAT_10c635f8 == 2 && DAT_10c66cc0 == 2 && level > 2) || level > 0x14)
         {
             if (DAT_1020b430[index].bs005.motionFrame < 0)
-                model.PlayMotion(DAT_1020b430[index].bs005.motionLayer, 1, 3, 1.0f);
+                DAT_10db6ee8[index].PlayMotion(DAT_1020b430[index].bs005.motionLayer, 1, 3, 1.0f);
             else
             {
-                model.PlayMotion(DAT_1020b430[index].bs005.motionLayer, 1, 0, 1.0f);
-                model.motion->m_0004 = (float)DAT_1020b430[index].bs005.motionFrame;
-                model.motion->frame = DAT_1020b430[index].bs005.motionFrame;
-                model.motionFrame = DAT_1020b430[index].bs005.motionFrame;
-                model.motion->Advance();
+                DAT_10db6ee8[index].PlayMotion(DAT_1020b430[index].bs005.motionLayer, 1, 0, 1.0f);
+                DAT_10db6ee8[index].motion->m_0004 = (float)DAT_1020b430[index].bs005.motionFrame;
+                DAT_10db6ee8[index].motion->frame = DAT_1020b430[index].bs005.motionFrame;
+                DAT_10db6ee8[index].motionFrame = DAT_1020b430[index].bs005.motionFrame;
+                DAT_10db6ee8[index].motion->Advance();
             }
-            model.m_0294 = 1;
-            if (difficulty == 0)
+            DAT_10db6ee8[index].m_0294 = 1;
+            if (DAT_10c635f8 == 0)
                 DAT_102550e0[index] = 4;
             else
-                DAT_102550e0[index] = difficulty == 1 ? 7 : 1;
+                DAT_102550e0[index] = DAT_10c635f8 == 1 ? 7 : 1;
             if (DAT_1020b430[index].bs005.attacking != 0)
                 DAT_102550e0[index] = 1;
         }
         if (DAT_102550e0[index] == 1)
         {
             DAT_102550e0[index] = 0;
-            model.m_0294 = 0;
+            DAT_10db6ee8[index].m_0294 = 0;
         }
     }
-    int frame = model.motionFrame;
-    if (model.m_0294 == 0)
+    if (DAT_10db6ee8[index].m_0294 == 0)
     {
-        if (frame == 0x2b4)
-            FUN_10065b10(index, 0x217, 1, 0);
-        else if (frame == 0x2c2)
-            FUN_10065b10(index, 0x21c, 1, 0);
-        else if (frame == 0x422)
-            FUN_10065b10(index, 0x216, 1, 0);
-        else if (frame == 0x458)
-            FUN_10065b10(index, 0x215, 1, 0);
-        else if (frame == 0x6d || frame == 0x77)
-            FUN_10065b10(index, 0x21a, 1, 0);
-        else
+        switch (DAT_10db6ee8[index].motionFrame)
         {
-            for (int entry = 0; entry < (int)(sizeof(sBs005StepSounds) / sizeof(sBs005StepSounds[0])); entry++)
-            {
-                if (sBs005StepSounds[entry].frame == frame)
-                {
-                    Node *fist = DAT_1021bdf8[index][sBs005StepSounds[entry].fist];
-                    Vec4 heard = fist->worldMatrix.GetTranslation();
-                    FUN_1003ad20(sBs005StepSounds[entry].sound, &heard, 1.0f);
-                    break;
-                }
-            }
+        case 0x6d: case 0x77:
+            FUN_10065b10(index, 0x21a, 1, 0);
+            break;
+        case 0x12d:
+        {
+            Vec4 heard = DAT_1021bdf8[index][0]->worldMatrix.GetTranslation();
+            FUN_1003ad20(0x20d, &heard, 1.0f);
+            break;
+        }
+        case 0x142:
+        {
+            Vec4 heard = DAT_1021bdf8[index][0]->worldMatrix.GetTranslation();
+            FUN_1003ad20(0x21b, &heard, 1.0f);
+            break;
+        }
+        case 0x18b:
+        {
+            Vec4 heard = DAT_1021bdf8[index][1]->worldMatrix.GetTranslation();
+            FUN_1003ad20(0x20d, &heard, 1.0f);
+            break;
+        }
+        case 0x19c:
+        {
+            Vec4 heard = DAT_1021bdf8[index][1]->worldMatrix.GetTranslation();
+            FUN_1003ad20(0x21b, &heard, 1.0f);
+            break;
+        }
+        case 0x20c: case 0x23b: case 0x267:
+        {
+            Vec4 heard = DAT_1021bdf8[index][0]->worldMatrix.GetTranslation();
+            FUN_1003ad20(0x212, &heard, 1.0f);
+            break;
+        }
+        case 0x1f5: case 0x224: case 0x251:
+        {
+            Vec4 heard = DAT_1021bdf8[index][1]->worldMatrix.GetTranslation();
+            FUN_1003ad20(0x212, &heard, 1.0f);
+            break;
+        }
+        case 0x2b4:
+            FUN_10065b10(index, 0x217, 1, 0);
+            break;
+        case 0x3b4:
+        {
+            Vec4 heard = (DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() +
+                          DAT_1021bdf8[index][1]->worldMatrix.GetTranslation()) * 0.5f;
+            FUN_1003ad20(0x214, &heard, 1.0f);
+            break;
+        }
+        case 0x2c2:
+            FUN_10065b10(index, 0x21c, 1, 0);
+            break;
+        case 0x3bd:
+        {
+            Vec4 heard = (DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() +
+                          DAT_1021bdf8[index][1]->worldMatrix.GetTranslation()) * 0.5f;
+            FUN_1003ad20(0x213, &heard, 1.0f);
+            break;
+        }
+        case 0x458:
+            FUN_10065b10(index, 0x215, 1, 0);
+            break;
+        case 0x422:
+            FUN_10065b10(index, 0x216, 1, 0);
+            break;
+        case 0x88: case 0x4ad:
+        {
+            Vec4 heard = DAT_1021bdf8[index][0]->worldMatrix.GetTranslation();
+            FUN_1003ad20(0x20e, &heard, 1.0f);
+            break;
+        }
+        case 0x99: case 0x4bd:
+        {
+            Vec4 heard = DAT_1021bdf8[index][1]->worldMatrix.GetTranslation();
+            FUN_1003ad20(0x20e, &heard, 1.0f);
+            break;
+        }
+        case 0xb7: case 0x4e0:
+        {
+            Vec4 heard = DAT_1021bdf8[index][0]->worldMatrix.GetTranslation();
+            FUN_1003ad20(0x20f, &heard, 1.0f);
+            break;
+        }
+        case 0xed: case 0x51a:
+        {
+            Vec4 heard = DAT_1021bdf8[index][1]->worldMatrix.GetTranslation();
+            FUN_1003ad20(0x20f, &heard, 1.0f);
+            break;
+        }
+        case 0x216: case 0x243: case 0x270: case 0x584: case 0x5ac: case 0x5d4:
+        {
+            Vec4 heard = DAT_1021bdf8[index][0]->worldMatrix.GetTranslation();
+            FUN_1003ad20(0x210, &heard, 1.0f);
+            break;
+        }
+        case 0x200: case 0x22d: case 0x25a: case 0x570: case 0x598: case 0x5c0:
+        {
+            Vec4 heard = DAT_1021bdf8[index][1]->worldMatrix.GetTranslation();
+            FUN_1003ad20(0x210, &heard, 1.0f);
+            break;
+        }
+        case 0x57d: case 0x5a4: case 0x5cc:
+        {
+            Vec4 heard = DAT_1021bdf8[index][0]->worldMatrix.GetTranslation();
+            FUN_1003ad20(0x211, &heard, 1.0f);
+            break;
+        }
+        case 0x56a: case 0x590: case 0x5b7:
+        {
+            Vec4 heard = DAT_1021bdf8[index][1]->worldMatrix.GetTranslation();
+            FUN_1003ad20(0x211, &heard, 1.0f);
+            break;
+        }
         }
     }
     if (DAT_102550e0[index] != 0)
@@ -535,10 +627,10 @@ int Bs005_Update(int index)
     if (DAT_1020b430[index].bs005.state == BS005_STATE_SET_UP)
     {
         DAT_1020b430[index].bs005.state = BS005_STATE_WAKE_PIECES;
-        model.PlayMotion(BS005_MOTION_IDLE, 1, 0, 1.0f);
-        DAT_1021bdf8[index][0] = model.root->Find("Dummy01", 0);
-        DAT_1021bdf8[index][1] = model.root->Find("Dummy02", 0);
-        DAT_1021bdf8[index][2] = model.root->Find("Bip01 Pelvis", 0);
+        DAT_10db6ee8[index].PlayMotion(BS005_MOTION_IDLE, 1, 0, 1.0f);
+        DAT_1021bdf8[index][0] = DAT_10db6ee8[index].root->Find("Dummy01", 0);
+        DAT_1021bdf8[index][1] = DAT_10db6ee8[index].root->Find("Dummy02", 0);
+        DAT_1021bdf8[index][2] = DAT_10db6ee8[index].root->Find("Bip01 Pelvis", 0);
         DAT_10db6ee8[BS005_ENDING_MODEL_A].LoadFile(FUN_1013f8a0("bs_005en.it3", 0));
         DAT_10db6ee8[BS005_ENDING_MODEL_B].LoadFile(FUN_1013f8a0("bs_005pa.it3", 0));
         DAT_10db6ee8[BS005_ENDING_MODEL_A].LoadModel(FUN_1013f8a0("bs_005m.it3", 0));
@@ -572,7 +664,7 @@ int Bs005_Update(int index)
         }
         DAT_1020b430[index].bs005.lastHealth = DAT_10daaae8[index].stats[STAT_HEALTH];
         DAT_1020b430[index].bs005.healthMark = DAT_10daaae8[index].stats[STAT_HEALTH];
-        if (difficulty == 1)
+        if (DAT_10c635f8 == 1)
             DAT_10daaae8[index].stats[4] -= 8;
         goto finish;
     }
@@ -580,10 +672,10 @@ int Bs005_Update(int index)
     {
         DAT_1020b430[index].bs005.frames++;
         motion = BS005_MOTION_IDLE;
-        if (!((difficulty != 0 || DAT_1020b430[index].bs005.frames < 0x5b || FUN_1013f880() % 100 > 9) &&
-              (difficulty != 1 || DAT_1020b430[index].bs005.frames < 0x97 || FUN_1013f880() % 100 > 9) &&
-              (difficulty != 2 || DAT_1020b430[index].bs005.frames < 0x2e || FUN_1013f880() % 100 > 9) &&
-              DAT_10daaae8[index].stats[STAT_HEALTH] == DAT_1020b430[index].bs005.lastHealth))
+        if ((DAT_10c635f8 == 0 && DAT_1020b430[index].bs005.frames > 0x5a && FUN_1013f880() % 100 < 10) ||
+            (DAT_10c635f8 == 1 && DAT_1020b430[index].bs005.frames > 0x96 && FUN_1013f880() % 100 < 10) ||
+            (DAT_10c635f8 == 2 && DAT_1020b430[index].bs005.frames > 0x2d && FUN_1013f880() % 100 < 10) ||
+            DAT_10daaae8[index].stats[STAT_HEALTH] != DAT_1020b430[index].bs005.lastHealth)
         {
             DAT_1020b430[index].bs005.state = BS005_STATE_PICK;
             motion = BS005_MOTION_NONE;
@@ -594,26 +686,26 @@ int Bs005_Update(int index)
     {
         DAT_1020b430[index].bs005.frames++;
         motion = 9;
-        if (DAT_1020b430[index].bs005.frames == 1 && DAT_1020b430[index].bs005.motionLayer == 2 && DAT_10c66cc0 != 0)
+        if (DAT_1020b430[index].bs005.frames == 1 && DAT_1020b430[index].bs005.motionLayer == 2)
         {
             restart = 1;
-            SayLine(index, 0x45, BS005_VOICE_COOLDOWN_SHORT);
+            if (DAT_10c66cc0 != 0)
+                SayLine(index, 0x45, BS005_VOICE_COOLDOWN_SHORT);
         }
         if (DAT_1020b430[index].bs005.frames > 0x1e && DAT_1020b430[index].bs005.motionLayer == 2)
         {
             DAT_1020b430[index].bs005.state = BS005_STATE_PICK;
             motion = BS005_MOTION_NONE;
         }
-        frame = model.motionFrame;
-        if (frame >= 0x88 && frame <= 0x92)
+        if (DAT_10db6ee8[index].motionFrame > 0x87 && DAT_10db6ee8[index].motionFrame < 0x93)
         {
-            power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM] - 3;
             rightHit = 1;
-        }
-        else if (frame > 0x98 && frame < 0xa5)
-        {
             power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM] - 3;
+        }
+        else if (DAT_10db6ee8[index].motionFrame > 0x98 && DAT_10db6ee8[index].motionFrame < 0xa5)
+        {
             leftHit = 1;
+            power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM] - 3;
         }
         goto finish;
     }
@@ -627,23 +719,22 @@ int Bs005_Update(int index)
             if (DAT_10c66cc0 != 0)
                 SayLine(index, 0x43, BS005_VOICE_COOLDOWN_SHORT);
         }
-        frame = model.motionFrame;
-        if (DAT_1020b430[index].bs005.variant == 0)
+        if (DAT_1020b430[index].bs005.variant)
         {
-            motion = 0xc;
-            if (frame > 0xec && frame < 0x109)
+            motion = 0xb;
+            if (DAT_10db6ee8[index].motionFrame > 0xb6 && DAT_10db6ee8[index].motionFrame < 0xce)
             {
+                rightHit = 1;
                 power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM] - 2;
-                leftHit = 1;
             }
         }
         else
         {
-            motion = 0xb;
-            if (frame > 0xb6 && frame < 0xce)
+            motion = 0xc;
+            if (DAT_10db6ee8[index].motionFrame > 0xec && DAT_10db6ee8[index].motionFrame < 0x109)
             {
+                leftHit = 1;
                 power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM] - 2;
-                rightHit = 1;
             }
         }
         if (DAT_1020b430[index].bs005.frames > 0x1e && DAT_1020b430[index].bs005.motionLayer == 2)
@@ -662,22 +753,21 @@ int Bs005_Update(int index)
             restart = 1;
             FUN_100b9bb0(index, 0x42, 0, 0);
         }
-        frame = model.motionFrame;
-        if (DAT_1020b430[index].bs005.variant == 0)
+        if (DAT_1020b430[index].bs005.variant)
         {
-            motion = 0xe;
-            if ((frame >= 0x18b && frame <= 0x198) || (frame >= 0x19c && frame < 0x1b3))
+            motion = 0xd;
+            if ((DAT_10db6ee8[index].motionFrame > 0x12c && DAT_10db6ee8[index].motionFrame < 0x140) || (DAT_10db6ee8[index].motionFrame > 0x141 && DAT_10db6ee8[index].motionFrame < 0x15e))
             {
-                leftHit = 1;
+                rightHit = 1;
                 power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
             }
         }
         else
         {
-            motion = 0xd;
-            if ((frame >= 0x12d && frame <= 0x13f) || (frame >= 0x142 && frame <= 0x15d))
+            motion = 0xe;
+            if ((DAT_10db6ee8[index].motionFrame > 0x18a && DAT_10db6ee8[index].motionFrame < 0x199) || (DAT_10db6ee8[index].motionFrame > 0x19b && DAT_10db6ee8[index].motionFrame < 0x1b3))
             {
-                rightHit = 1;
+                leftHit = 1;
                 power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
             }
         }
@@ -688,70 +778,33 @@ int Bs005_Update(int index)
         }
         goto finish;
     }
-    if (DAT_1020b430[index].bs005.state == BS005_STATE_STOMP || DAT_1020b430[index].bs005.state == BS005_STATE_CLOSE_STOMP)
+    if (DAT_1020b430[index].bs005.state == BS005_STATE_STOMP)
     {
-        bool closeStomp = DAT_1020b430[index].bs005.state == BS005_STATE_CLOSE_STOMP;
         DAT_1020b430[index].bs005.frames++;
-        motion = closeStomp ? 0x21 : 0xf;
-        if (DAT_1020b430[index].bs005.frames == 1 && DAT_1020b430[index].bs005.motionLayer == 2 && (closeStomp || DAT_10c66cc0 != 0))
+        motion = 0xf;
+        if (DAT_1020b430[index].bs005.frames == 1 && DAT_1020b430[index].bs005.motionLayer == 2)
         {
             restart = 1;
-            if (closeStomp)
-                FUN_100b9bb0(index, 0x41, 0, 1);
-            else
+            if (DAT_10c66cc0 != 0)
                 SayLine(index, 0x41, BS005_VOICE_COOLDOWN_LONG);
         }
         if (DAT_1020b430[index].bs005.frames == 0x1e)
             FUN_100b9bb0(index, 0x43, 0, 0);
-        frame = model.motionFrame;
-        bool burstA = closeStomp ? (frame == 0x570 || frame == 0x598 || frame == 0x5c0)
-                                 : (frame == 0x200 || frame == 0x22d || frame == 0x25a);
-        bool burstB = closeStomp ? (frame == 0x584 || frame == 0x5ac || frame == 0x5d4)
-                                 : (frame == 0x216 || frame == 0x243 || frame == 0x270);
-        if (burstA)
+        if (DAT_10db6ee8[index].motionFrame == 0x200 || DAT_10db6ee8[index].motionFrame == 0x22d || DAT_10db6ee8[index].motionFrame == 0x25a)
+            StompBurst(index, playerPos, 5, 3, flameB, effectScale);
+        else if (DAT_10db6ee8[index].motionFrame == 0x216 || DAT_10db6ee8[index].motionFrame == 0x243 || DAT_10db6ee8[index].motionFrame == 0x270)
+            StompBurst(index, playerPos, 3, 2, flameA, effectScale);
+        if ((DAT_10db6ee8[index].motionFrame > 0x20b && DAT_10db6ee8[index].motionFrame < 0x219) || (DAT_10db6ee8[index].motionFrame > 0x23a && DAT_10db6ee8[index].motionFrame < 0x247) ||
+            (DAT_10db6ee8[index].motionFrame > 0x266 && DAT_10db6ee8[index].motionFrame < 0x273))
         {
-            FUN_1016b230("46283746");
-            effectScale = 0.9f;
-            flameB = 1;
-            StartDebrisBurst(index, ownPos, 5, 3, 0.9f, FUN_1013f880() % 0x1e);
+            rightHit = 1;
+            power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
         }
-        else if (burstB)
+        if ((DAT_10db6ee8[index].motionFrame > 0x1f4 && DAT_10db6ee8[index].motionFrame < 0x203) || (DAT_10db6ee8[index].motionFrame > 0x223 && DAT_10db6ee8[index].motionFrame < 0x230) ||
+            (DAT_10db6ee8[index].motionFrame > 0x250 && DAT_10db6ee8[index].motionFrame < 0x25c))
         {
-            FUN_1016b230("46283746");
-            effectScale = 0.9f;
-            flameA = 1;
-            StartDebrisBurst(index, ownPos, 3, 2, 0.9f, FUN_1013f880() % 0x1e);
-        }
-        frame = model.motionFrame;
-        if (closeStomp)
-        {
-            if ((frame > 0x57c && frame < 0x585) || (frame > 0x5a3 && frame < 0x5ad) ||
-                (frame > 0x5cb && frame < 0x5d5))
-            {
-                power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
-                rightHit = 1;
-            }
-            if ((frame > 0x569 && frame < 0x571) || (frame > 0x58f && frame < 0x599) ||
-                (frame >= 0x5b7 && frame < 0x5c1))
-            {
-                leftHit = 1;
-                power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
-            }
-        }
-        else
-        {
-            if ((frame > 0x20b && frame < 0x219) || (frame > 0x23a && frame < 0x247) ||
-                (frame > 0x266 && frame < 0x273))
-            {
-                power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
-                rightHit = 1;
-            }
-            if ((frame >= 0x1f5 && frame <= 0x202) || (frame >= 0x224 && frame <= 0x22f) ||
-                (frame >= 0x251 && frame <= 0x25b))
-            {
-                leftHit = 1;
-                power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
-            }
+            leftHit = 1;
+            power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
         }
         if (DAT_1020b430[index].bs005.frames > 0x1e && DAT_1020b430[index].bs005.motionLayer == 2)
         {
@@ -771,16 +824,15 @@ int Bs005_Update(int index)
             DAT_1020b430[index].bs005.variant = FUN_1013f880() % BS005_ROCK_COUNT;
             FUN_100b9bb0(index, 0x44, 0, 0);
         }
-        frame = model.motionFrame;
-        if (frame > 0x2b3 && frame < 0x2ff)
+        if (DAT_10db6ee8[index].motionFrame > 0x2b3 && DAT_10db6ee8[index].motionFrame < 0x2ff)
         {
             rightHit = 1;
             leftHit = 1;
             power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM] + 2;
         }
-        if (frame >= 0x2c2 && frame < 0x2d0)
+        if (DAT_10db6ee8[index].motionFrame > 0x2c0 && DAT_10db6ee8[index].motionFrame < 0x2d0 && DAT_10db6ee8[index].motionFrame > 0x2c1)
         {
-            int rock = ((DAT_1020b430[index].bs005.variant - 0x2c2 + frame) * 3) % BS005_ROCK_COUNT + BS005_FIRST_ROCK;
+            int rock = ((DAT_1020b430[index].bs005.variant - 0x2c2 + DAT_10db6ee8[index].motionFrame) * 3) % BS005_ROCK_COUNT + BS005_FIRST_ROCK;
             int target = DAT_1020b430[rock].words[BS005_PIECE_TARGET_WORD];
             if (DAT_1021f3c0[target] > 0)
             {
@@ -813,14 +865,15 @@ int Bs005_Update(int index)
     {
         DAT_1020b430[index].bs005.frames++;
         DAT_1020b430[index].bs005.attacking = 1;
-        int limit = difficulty == 0 ? 0x78 : (difficulty == 1 ? 0xb4 : 0x3c);
-        if (DAT_1020b430[index].bs005.frames < limit)
+        if ((DAT_10c635f8 == 0 && DAT_1020b430[index].bs005.frames < 0x78) || (DAT_10c635f8 == 1 && DAT_1020b430[index].bs005.frames < 0xb4) ||
+            (DAT_10c635f8 == 2 && DAT_1020b430[index].bs005.frames < 0x3c))
         {
             motion = 0x11;
-            if (DAT_1020b430[index].bs005.frames == 1 && DAT_1020b430[index].bs005.motionLayer == 2 && DAT_10c66cc0 != 0)
+            if (DAT_1020b430[index].bs005.frames == 1 && DAT_1020b430[index].bs005.motionLayer == 2)
             {
                 restart = 1;
-                SayLine(index, 0x40, BS005_VOICE_COOLDOWN_LONG);
+                if (DAT_10c66cc0 != 0)
+                    SayLine(index, 0x40, BS005_VOICE_COOLDOWN_LONG);
             }
         }
         else if (DAT_1020b430[index].bs005.frames < BS005_FRAMES_PART_TWO)
@@ -829,33 +882,38 @@ int Bs005_Update(int index)
             restart = 1;
             DAT_1020b430[index].bs005.frames = BS005_FRAMES_PART_TWO;
         }
+        else if ((DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) == 0 && DAT_1020b430[index].bs005.frames < 0x44c) ||
+                 (DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) == 1 && DAT_1020b430[index].bs005.frames < 0x415) ||
+                 (DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) == 2 && DAT_1020b430[index].bs005.frames < 0x47e))
+        {
+            if (DAT_1020b430[index].bs005.motionLayer == 0x19)
+                motion = 0x19;
+            DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI;
+            turnScale = DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) == 2 ? 0.4f : 0.5f;
+            if (DAT_1020b430[index].bs005.frames % 0x1e == 0)
+            {
+                Matrix4 pose;
+                EffectOptions options;
+                Vec4 spot;
+                spot.Copy(DAT_1021bdf8[index][2]->worldMatrix.GetTranslation());
+                pose = RotationX(-BS005_QUARTER_TURN) * RotationZ(DAT_10db6ee8[index].heading);
+                pose.SetTranslation(spot);
+                spot.Fill(0.0f);
+                options.m_0000 = 0;
+                options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
+                options.m_0008 = 1.3f;
+                options.m_000e = 0;
+                FUN_1001d8b0(index, 0x7ba, spot, -1, -1, 0, 0, 0, &pose, &options);
+                FUN_10065b10(index, 0x21d, 1, 0);
+            }
+        }
         else
         {
-            int hardness = DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY);
-            if ((hardness == 0 && DAT_1020b430[index].bs005.frames < 0x44c) || (hardness == 1 && DAT_1020b430[index].bs005.frames < 0x415) ||
-                (hardness == 2 && DAT_1020b430[index].bs005.frames < 0x47e))
+            motion = 0x1c;
+            if (DAT_1020b430[index].bs005.frames < BS005_FRAMES_PART_THREE)
             {
-                if (DAT_1020b430[index].bs005.motionLayer == 0x19)
-                    motion = 0x19;
-                model.targetHeading = Atan2(ownPos.x - playerPos.x, ownPos.y - playerPos.y) + BS005_PI;
-                turnScale = DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) == 2 ? 0.4f : 0.5f;
-                if (DAT_1020b430[index].bs005.frames % 0x1e == 0)
-                {
-                    Matrix4 pose = RotationX(-BS005_QUARTER_TURN) * RotationZ(model.heading);
-                    Vec4 spot = model.matrix.GetTranslation();
-                    pose.SetTranslation(spot);
-                    StartPoseEffect(index, 0x7ba, pose, 1.3f, 0, 0);
-                    FUN_10065b10(index, 0x21d, 1, 0);
-                }
-            }
-            else
-            {
-                motion = 0x1c;
-                if (DAT_1020b430[index].bs005.frames < BS005_FRAMES_PART_THREE)
-                {
-                    restart = 1;
-                    DAT_1020b430[index].bs005.frames = BS005_FRAMES_PART_THREE;
-                }
+                restart = 1;
+                DAT_1020b430[index].bs005.frames = BS005_FRAMES_PART_THREE;
             }
         }
         if (DAT_1020b430[index].bs005.frames > 0x1e && DAT_1020b430[index].bs005.motionLayer == 2)
@@ -870,13 +928,22 @@ int Bs005_Update(int index)
         DAT_1020b430[index].bs005.attacking = 1;
         if (DAT_1020b430[index].bs005.cameraHidden == 0)
         {
-            away.Copy((ownPos - playerPos).Normalized3() * 1000.0f);
-            away.z = 300.0f;
-            if (DAT_10255f08 != 0 && DAT_10255f08->Find("CAboss", 0) != 0 &&
-                DAT_10255f08->Collide(0, 0xffffffff, &look, &toPlayer, &reach) == 0)
+            Vec4 look;
+            Vec4 camPos;
+            Vec4 hit;
+            look.Copy(playerPos - ownPos);
+            look.Normalized3();
+            look.Copy(look * 1000.0f);
+            look.z = 300.0f;
+            camPos.Copy(DAT_118e6cb8);
+            if (DAT_10255f08 != 0)
             {
-                DAT_10255f08->Find("CAboss", 0)->SetFlags(BS005_HIT_CAMERA_FLAG);
-                DAT_1020b430[index].bs005.cameraHidden = 1;
+                Node *camera = DAT_10255f08->Find("CAboss", 0);
+                if (camera != 0 && camera->Collide(0, -1, &look, &camPos, &hit) == 0)
+                {
+                    camera->SetFlags(BS005_HIT_CAMERA_FLAG);
+                    DAT_1020b430[index].bs005.cameraHidden = 1;
+                }
             }
         }
         DAT_1020b430[index].bs005.frames++;
@@ -901,13 +968,13 @@ int Bs005_Update(int index)
         else
         {
             motion = 0x13;
-            int hardness = DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY);
             if (DAT_1020b430[index].bs005.frames < BS005_FRAMES_PART_TWO)
             {
-                if (model.motionFrame == 0x387)
+                if (DAT_10db6ee8[index].motionFrame == 0x387)
                     DAT_1020b430[index].bs005.variant++;
-                if ((DAT_1020b430[index].bs005.variant > 0 && hardness == 2) || (DAT_1020b430[index].bs005.variant > 1 && hardness == 1) ||
-                    (DAT_1020b430[index].bs005.variant > 2 && hardness == 0))
+                if ((DAT_1020b430[index].bs005.variant > 0 && DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) == 2) ||
+                    (DAT_1020b430[index].bs005.variant > 1 && DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) == 1) ||
+                    (DAT_1020b430[index].bs005.variant > 2 && DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) == 0))
                 {
                     DAT_1020b430[index].bs005.frames = BS005_FRAMES_PART_TWO;
                     DAT_1020b430[index].bs005.variant = 0;
@@ -924,18 +991,40 @@ int Bs005_Update(int index)
             }
             else
             {
-                if (model.motionFrame == 0x387)
+                if (DAT_10db6ee8[index].motionFrame == 0x387)
                 {
                     DAT_1020b430[index].bs005.variant++;
                     if (DAT_1020b430[index].bs005.variant > 2)
                     {
                         DAT_10daaae8[index].stats[4] = DAT_1020b430[index].bs005.savedStat4;
                         DAT_1020b430[index].bs005.state = BS005_STATE_PICK;
-                        if (DAT_1020b430[index].bs005.cameraHidden == 0 && DAT_10255f08 != 0 && DAT_10255f08->Find("CAboss", 0) != 0)
+                        if (DAT_1020b430[index].bs005.cameraHidden == 0 && DAT_10255f08 != 0)
                         {
-                            DAT_10255f08->Find("CAboss", 0)->SetFlags(BS005_HIT_CAMERA_FLAG);
-                            DAT_1020b430[index].bs005.cameraHidden = 1;
+                            Node *camera = DAT_10255f08->Find("CAboss", 0);
+                            if (camera != 0)
+                            {
+                                camera->SetFlags(BS005_HIT_CAMERA_FLAG);
+                                DAT_1020b430[index].bs005.cameraHidden = 1;
+                            }
                         }
+                    }
+                    Vec4 toward;
+                    Vec4 camPos;
+                    Vec4 hit;
+                    toward.Copy(playerPos - ownPos);
+                    toward.Normalized3();
+                    toward.Copy(toward * 1000.0f);
+                    toward.z = 300.0f;
+                    camPos.Copy(DAT_118e6cb8);
+                    if (DAT_10255f08 != 0 && DAT_10255f08->Find("CAboss", 0)->Collide(0, 0xffffff, &toward, &camPos, &hit) != 0)
+                    {
+                        hit.Copy(playerPos);
+                        hit.y -= 900.0f;
+                        hit.z = 0.0f;
+                        hit.Normalized3();
+                        hit.Copy(hit * 400.0f);
+                        DAT_10db9240 = hit.x;
+                        DAT_10db9244 = hit.y + 900.0f;
                     }
                 }
                 if (DAT_1020b430[index].bs005.frames < 0x40a)
@@ -949,11 +1038,22 @@ int Bs005_Update(int index)
                 }
             }
         }
-        if (DAT_1020b430[index].bs005.frames >= 0x65 && DAT_1020b430[index].bs005.frames <= 0x405 && DAT_1020b430[index].bs005.frames % period == 0 && FUN_1013f880() % 3 == 0)
+        if (DAT_1020b430[index].bs005.frames > 0x64 && DAT_1020b430[index].bs005.frames < 0x406 &&
+            DAT_1020b430[index].bs005.frames % period == 0 && FUN_1013f880() % 3 == 0)
         {
-            Matrix4 pose = RotationZ(FUN_10001f80(ownPos.x, ownPos.y));
-            pose.SetTranslation(ownPos);
-            StartPoseEffect(index, 0x7a4, pose, 0.9f, 0, 0);
+            Vec4 at;
+            Matrix4 pose;
+            EffectOptions options;
+            options.m_0000 = 0;
+            options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
+            options.m_0008 = 0.9f;
+            float yaw = FUN_10001f80(playerPos.x, playerPos.y);
+            pose.SetIdentity();
+            pose = RotationZ(yaw);
+            pose.SetTranslation(playerPos);
+            at.Fill(0.0f);
+            pose.m[14] = 0.0f;
+            FUN_1001d8b0(index, 0x7a4, at, -1, -1, 0, 0, 0, &pose, &options);
         }
         goto finish;
     }
@@ -968,35 +1068,39 @@ int Bs005_Update(int index)
         }
         if (DAT_1020b430[index].bs005.frames == 0x1e)
             FUN_100b9bb0(index, 0x43, 0, 1);
-        if (model.motionFrame == 0x3bd)
+        if (DAT_10db6ee8[index].motionFrame == 0x3bd)
         {
             FUN_1016b230("19191919191919191928283737464646");
             FUN_10055ee0();
+            Vec4 middle;
             Matrix4 pose;
-            Vec4 middle = (DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() +
-                           DAT_1021bdf8[index][1]->worldMatrix.GetTranslation()) * 0.5f;
+            EffectOptions options;
+            options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
+            options.m_0008 = 1.1f;
+            options.m_000e = 0;
+            middle.Copy((DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() + DAT_1021bdf8[index][1]->worldMatrix.GetTranslation()) * 0.5f);
             middle.z = 0.0f;
             pose.SetIdentity();
             pose.SetTranslation(middle);
-            float scale = 1.1f;
+            middle.Fill(0.0f);
             if (DAT_1021f3c0[DAT_1020b430[BS005_FIST_A_PIECE].words[BS005_PIECE_TARGET_WORD]] < 0)
-                scale *= 0.9f;
-            if (DAT_1021f3c0[DAT_1020b430[BS005_FIST_B_PIECE].words[BS005_PIECE_TARGET_WORD]] < 0)
-                scale *= 0.9f;
-            StartPoseEffect(index, 0x70c, pose, scale, 0, 0);
+                options.m_0008 *= 0.9f;
+            if (DAT_1021f3c0[DAT_1020b430[BS005_FIST_A_PIECE].words[1]] < 0)
+                options.m_0008 *= 0.9f;
+            FUN_1001d8b0(index, 0x70c, middle, -1, -1, 0, 0, 0, &pose, &options);
         }
-        if (model.motionFrame > 0x3b3 && model.motionFrame < 0x3be)
+        if (DAT_10db6ee8[index].motionFrame > 0x3b3 && DAT_10db6ee8[index].motionFrame < 0x3be)
         {
             rightHit = 1;
             leftHit = 1;
             power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM] + 2;
         }
-        int hardness = DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY);
-        if ((hardness == 0 && DAT_1020b430[index].bs005.frames > 0xa5) || (hardness == 1 && DAT_1020b430[index].bs005.frames > 0x78) ||
-            (hardness == 2 && DAT_1020b430[index].bs005.frames > 0x5a))
+        if ((DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) == 0 && DAT_1020b430[index].bs005.frames > 0xa5) ||
+            (DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) == 1 && DAT_1020b430[index].bs005.frames > 0x78) ||
+            (DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) == 2 && DAT_1020b430[index].bs005.frames > 0x5a))
             motion = 0x23;
         if (DAT_1020b430[index].bs005.frames < 0x1e)
-            model.targetHeading = Atan2(ownPos.x - playerPos.x, ownPos.y - playerPos.y) + BS005_PI;
+            DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI;
         if (DAT_1020b430[index].bs005.frames > 0x1e && DAT_1020b430[index].bs005.motionLayer == 2)
         {
             DAT_1020b430[index].bs005.state = BS005_STATE_PICK;
@@ -1020,7 +1124,7 @@ int Bs005_Update(int index)
         if (DAT_1020b430[index].bs005.frames < 100)
         {
             motion = 0x15;
-            if (model.motionFrame == 0x421)
+            if (DAT_10db6ee8[index].motionFrame == 0x421)
                 DAT_1020b430[index].bs005.frames = 100;
             goto finish;
         }
@@ -1029,86 +1133,108 @@ int Bs005_Update(int index)
             motion = 0x15;
             float lift = 95.0f - (float)(DAT_1020b430[index].bs005.frames - 100);
             if (lift > 0.0f)
-                DAT_10db9248 += lift;
+                DAT_10db6ee8[index].matrix.m[14] += lift;
             if (DAT_1020b430[index].bs005.frames % (period / 2) == 0)
             {
                 Matrix4 pose;
+                Vec4 at;
+                EffectOptions options;
+                options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
+                options.m_0008 = 0.65f;
+                options.m_000e = 0;
+                options.m_0000 = 0;
                 pose.SetIdentity();
-                pose.SetTranslation(ownPos);
-                StartPoseEffect(index, 0x7b9, pose, 0.65f, FUN_1013f880() % period, &model.root->worldMatrix);
+                pose.SetTranslation(playerPos);
+                FUN_1001d8b0(index, 0x7b9, at, -1, -1, &DAT_10db6ee8[index].root->worldMatrix, 0, FUN_1013f880() % period, &pose, &options);
             }
-            if (model.motionFrame == 0x455)
+            if (DAT_10db6ee8[index].motionFrame == 0x455)
             {
                 motion = 0x16;
                 DAT_1020b430[index].bs005.frames = BS005_FRAMES_PART_TWO;
             }
-            model.targetHeading = Atan2(ownPos.x - playerPos.x, ownPos.y - playerPos.y) + BS005_PI;
+            DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI;
             goto finish;
         }
-        if (DAT_1020b430[index].bs005.frames >= BS005_FRAMES_PART_FOUR)
+        if (DAT_1020b430[index].bs005.frames < BS005_FRAMES_PART_FOUR)
         {
-            if (DAT_1020b430[index].bs005.frames < 4000)
+            motion = 0x16;
+            if (ownPos.z >= 600.0f)
+                DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI;
+            else
             {
+                DAT_1020b430[index].bs005.frames = BS005_FRAMES_PART_FOUR;
                 motion = 0x17;
-                if (model.motionFrame == 0x458)
-                {
-                    FUN_1016b230("191919191919283746");
-                    FUN_10055ee0();
-                    Matrix4 pose;
-                    pose.SetIdentity();
-                    pose.m[12] = playerPos.x;
-                    pose.m[13] = playerPos.y;
-                    StartPoseEffect(index, 0x6ec, pose, 0.8f, 0, 0);
-                }
-                if (model.motionFrame == 0x472)
-                {
-                    DAT_1020b430[index].bs005.state = BS005_STATE_PICK;
-                    DAT_1020b430[index].bs005.attacking = 0;
-                }
+                DAT_10db6ee8[index].targetHeading = DAT_10db6ee8[index].heading;
+            }
+            if (DAT_1020b430[index].bs005.frames % (period / 2) == 0)
+            {
+                Matrix4 pose;
+                Vec4 at;
+                EffectOptions options;
+                options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
+                options.m_0008 = 0.65f;
+                options.m_000e = 0;
+                options.m_0000 = 0;
+                pose.SetIdentity();
+                pose.SetTranslation(playerPos);
+                FUN_1001d8b0(index, 0x7b9, at, -1, -1, &DAT_10db6ee8[index].root->worldMatrix, 0, FUN_1013f880() % period, &pose, &options);
             }
             goto finish;
         }
-        motion = 0x16;
-        if (playerPos.z >= 600.0f)
-            model.targetHeading = Atan2(ownPos.x - playerPos.x, ownPos.y - playerPos.y) + BS005_PI;
-        else
+        if (DAT_1020b430[index].bs005.frames < 4000)
         {
-            DAT_1020b430[index].bs005.frames = BS005_FRAMES_PART_FOUR;
             motion = 0x17;
-            model.targetHeading = model.heading;
-        }
-        if (DAT_1020b430[index].bs005.frames % (period / 2) == 0)
-        {
-            Matrix4 pose;
-            pose.SetIdentity();
-            pose.SetTranslation(ownPos);
-            StartPoseEffect(index, 0x7b9, pose, 0.65f, FUN_1013f880() % period, &model.root->worldMatrix);
+            if (DAT_10db6ee8[index].motionFrame == 0x458)
+            {
+                FUN_1016b230("191919191919283746");
+                FUN_10055ee0();
+                Vec4 at;
+                Matrix4 pose;
+                EffectOptions options;
+                options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
+                options.m_0008 = 1.0f;
+                options.m_000e = 0;
+                pose.SetIdentity();
+                options.m_0008 *= 0.8f;
+                pose.m[12] = ownPos.x;
+                pose.m[13] = ownPos.y;
+                FUN_1001d8b0(index, 0x6ec, at, -1, -1, 0, 0, 0, &pose, &options);
+            }
+            if (DAT_10db6ee8[index].motionFrame == 0x472)
+            {
+                DAT_1020b430[index].bs005.state = BS005_STATE_PICK;
+                DAT_1020b430[index].bs005.attacking = 0;
+            }
         }
         goto finish;
     }
     if (DAT_1020b430[index].bs005.state == BS005_STATE_TURN)
     {
-        int maxHealth = DAT_10daaae8[index].stats[STAT_MAX_HEALTH];
         if (DAT_1020b430[index].bs005.frames < 100)
         {
             motion = 4;
             if (DAT_1020b430[index].bs005.motionLayer == 5)
                 DAT_1020b430[index].bs005.frames = 100;
-            if (maxHealth / 4 < DAT_1020b430[index].bs005.healthMark - DAT_10daaae8[index].stats[STAT_HEALTH])
+            if (DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 4 < DAT_1020b430[index].bs005.healthMark - DAT_10daaae8[index].stats[STAT_HEALTH])
                 DAT_1020b430[index].bs005.frames = BS005_FRAMES_PART_TWO;
         }
         else if (DAT_1020b430[index].bs005.frames < BS005_FRAMES_PART_TWO)
         {
-            float wanted = Atan2(ownPos.x - playerPos.x, ownPos.y - playerPos.y) + BS005_PI;
-            float error = WrapAngle(wanted - model.heading);
+            float heading = DAT_10db6ee8[index].heading;
+            float wanted = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI;
+            float error = wanted - heading;
+            while (error > BS005_PI)
+                error -= BS005_TWO_PI;
+            while (error < -BS005_PI)
+                error += BS005_TWO_PI;
             if (error > 0.0f)
                 motion = 6;
             else if (error < 0.0f)
                 motion = 7;
-            model.targetHeading = wanted;
-            if (fabs(error) < 0.17453f)
+            DAT_10db6ee8[index].targetHeading = wanted;
+            if (floorf(error) < 0.17453f)
                 DAT_1020b430[index].bs005.frames = BS005_FRAMES_PART_TWO;
-            if (maxHealth / 4 < DAT_1020b430[index].bs005.healthMark - DAT_10daaae8[index].stats[STAT_HEALTH])
+            if (DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 4 < DAT_1020b430[index].bs005.healthMark - DAT_10daaae8[index].stats[STAT_HEALTH])
                 DAT_1020b430[index].bs005.frames = BS005_FRAMES_PART_TWO;
         }
         else
@@ -1133,14 +1259,29 @@ int Bs005_Update(int index)
             DAT_1020b430[index].bs005.state = BS005_STATE_PICK;
             motion = BS005_MOTION_NONE;
         }
-        frame = model.motionFrame;
-        if (frame >= 0x4ac && frame <= 0x4b3)
+        // The hit effect of the swing is set up here but never started.
+        if (DAT_10db6ee8[index].motionFrame > 0x4ab && DAT_10db6ee8[index].motionFrame < 0x4b4)
+        {
+            Matrix4 pose;
+            Vec4 at;
+            EffectOptions options;
+            pose = DAT_1021bdf8[index][0]->matrix;
+            pose.SetTranslation(DAT_1021bdf8[index][0]->worldMatrix.GetTranslation());
             rightHit = 1;
-        else if (frame >= 0x4bd && frame <= 0x4c2)
+            options.followOwner = 1;
+            power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM] - 3;
+        }
+        else if (DAT_10db6ee8[index].motionFrame > 0x4bc && DAT_10db6ee8[index].motionFrame < 0x4c3)
+        {
+            Matrix4 pose;
+            Vec4 at;
+            EffectOptions options;
+            pose = DAT_1021bdf8[index][1]->matrix;
+            pose.SetTranslation(DAT_1021bdf8[index][1]->worldMatrix.GetTranslation());
             leftHit = 1;
-        else
-            goto finish;
-        power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM] - 3;
+            options.followOwner = 1;
+            power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM] - 3;
+        }
         goto finish;
     }
     if (DAT_1020b430[index].bs005.state == BS005_STATE_CLOSE_ATTACK_B)
@@ -1152,24 +1293,57 @@ int Bs005_Update(int index)
             restart = 1;
             FUN_100b9bb0(index, 0x43, 0, 1);
         }
-        frame = model.motionFrame;
-        if (DAT_1020b430[index].bs005.variant == 0)
+        if (DAT_1020b430[index].bs005.variant)
         {
-            motion = 0x20;
-            if (frame > 0x519 && frame < 0x52d)
+            motion = 0x1f;
+            if (DAT_10db6ee8[index].motionFrame > 0x4df && DAT_10db6ee8[index].motionFrame < 0x4f5)
             {
-                leftHit = 1;
+                rightHit = 1;
                 power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM] - 2;
             }
         }
         else
         {
-            motion = 0x1f;
-            if (frame > 0x4df && frame < 0x4f5)
+            motion = 0x20;
+            if (DAT_10db6ee8[index].motionFrame > 0x519 && DAT_10db6ee8[index].motionFrame < 0x52d)
             {
-                rightHit = 1;
+                leftHit = 1;
                 power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM] - 2;
             }
+        }
+        if (DAT_1020b430[index].bs005.frames > 0x1e && DAT_1020b430[index].bs005.motionLayer == 2)
+        {
+            DAT_1020b430[index].bs005.state = BS005_STATE_PICK;
+            motion = BS005_MOTION_NONE;
+        }
+        goto finish;
+    }
+    if (DAT_1020b430[index].bs005.state == BS005_STATE_CLOSE_STOMP)
+    {
+        DAT_1020b430[index].bs005.frames++;
+        motion = 0x21;
+        if (DAT_1020b430[index].bs005.frames == 1 && DAT_1020b430[index].bs005.motionLayer == 2)
+        {
+            restart = 1;
+            FUN_100b9bb0(index, 0x41, 0, 1);
+        }
+        if (DAT_1020b430[index].bs005.frames == 0x1e)
+            FUN_100b9bb0(index, 0x43, 0, 0);
+        if (DAT_10db6ee8[index].motionFrame == 0x570 || DAT_10db6ee8[index].motionFrame == 0x598 || DAT_10db6ee8[index].motionFrame == 0x5c0)
+            StompBurst(index, playerPos, 5, 3, flameB, effectScale);
+        else if (DAT_10db6ee8[index].motionFrame == 0x584 || DAT_10db6ee8[index].motionFrame == 0x5ac || DAT_10db6ee8[index].motionFrame == 0x5d4)
+            StompBurst(index, playerPos, 3, 2, flameA, effectScale);
+        if ((DAT_10db6ee8[index].motionFrame > 0x57c && DAT_10db6ee8[index].motionFrame < 0x585) || (DAT_10db6ee8[index].motionFrame > 0x5a3 && DAT_10db6ee8[index].motionFrame < 0x5ad) ||
+            (DAT_10db6ee8[index].motionFrame > 0x5cb && DAT_10db6ee8[index].motionFrame < 0x5d5))
+        {
+            rightHit = 1;
+            power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
+        }
+        if ((DAT_10db6ee8[index].motionFrame > 0x569 && DAT_10db6ee8[index].motionFrame < 0x571) || (DAT_10db6ee8[index].motionFrame > 0x58f && DAT_10db6ee8[index].motionFrame < 0x599) ||
+            (DAT_10db6ee8[index].motionFrame > 0x5b6 && DAT_10db6ee8[index].motionFrame < 0x5c1))
+        {
+            leftHit = 1;
+            power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
         }
         if (DAT_1020b430[index].bs005.frames > 0x1e && DAT_1020b430[index].bs005.motionLayer == 2)
         {
@@ -1184,19 +1358,72 @@ int Bs005_Update(int index)
     DAT_1020b430[index].bs005.variant = 0;
     DAT_1020b430[index].bs005.attacking = 0;
     {
-        int hardness = DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY);
-        int maxHealth = DAT_10daaae8[index].stats[STAT_MAX_HEALTH];
-        int lost = DAT_1020b430[index].bs005.healthMark - DAT_10daaae8[index].stats[STAT_HEALTH];
-        unsigned pick;
-        if (DAT_10daaae8[index].held == 0)
+        float turnLimit = 0.0f;
+        int pick;
+        if (DAT_10daaae8[index].held)
+        {
+            pick = FUN_1013f880() % 9;
+            int gone = 0;
+            for (int piece = BS005_FIRST_ROCK; piece < BS005_FIRST_ROCK + BS005_ROCK_COUNT; piece++)
+                if (DAT_1021f3c0[DAT_1020b430[piece].words[BS005_PIECE_TARGET_WORD]] < 0)
+                    gone++;
+            if (pick == 4 || FUN_1013f880() % 100 < gone * 8)
+            {
+                if (FUN_1013f880() % 100 > gone * 8)
+                {
+                    if (pick == 4)
+                        do
+                            pick = FUN_1013f880() % 9;
+                        while (pick == 4);
+                }
+                else
+                    pick = 4;
+            }
+            switch (pick)
+            {
+            case 0:
+                turnLimit = 0.17453f;
+                DAT_1020b430[index].bs005.state = BS005_STATE_REST;
+                break;
+            case 1:
+            case 7:
+                turnLimit = 0.8f;
+                DAT_1020b430[index].bs005.state = BS005_STATE_SLAM;
+                break;
+            case 2:
+            case 6:
+            case 8:
+                turnLimit = 1.5f;
+                DAT_1020b430[index].bs005.state = BS005_STATE_BACKHAND;
+                break;
+            case 3:
+                DAT_1020b430[index].bs005.state = BS005_STATE_STOMP;
+                turnLimit = BS005_PI;
+                break;
+            case 4:
+                DAT_1020b430[index].bs005.state = BS005_STATE_ROCK_THROW;
+                turnLimit = BS005_PI;
+                break;
+            case 5:
+                turnLimit = 1.4f;
+                DAT_1020b430[index].bs005.state = BS005_STATE_BEAM;
+                break;
+            }
+        }
+        else
         {
             pick = FUN_1013f880() % 10;
-            bool angry = pick == 4 || DAT_1020b430[index].bs005.calmFrames > FUN_1013f880() % 10000 || (lost > maxHealth / 4 && hardness != 1) ||
-                         (lost > maxHealth / 2 && hardness == 1);
-            if (angry)
+            if (pick == 4 || FUN_1013f880() % 10000 < DAT_1020b430[index].bs005.calmFrames ||
+                (DAT_1020b430[index].bs005.healthMark - DAT_10daaae8[index].stats[STAT_HEALTH] > DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 4 &&
+                 DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) != 1) ||
+                (DAT_1020b430[index].bs005.healthMark - DAT_10daaae8[index].stats[STAT_HEALTH] > DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 2 &&
+                 DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) == 1))
             {
-                if (DAT_1020b430[index].bs005.calmFrames < FUN_1013f880() % 10000 &&
-                    ((lost < maxHealth / 4 && hardness != 1) || (lost < maxHealth / 2 && hardness == 1)))
+                if (FUN_1013f880() % 10000 > DAT_1020b430[index].bs005.calmFrames &&
+                    ((DAT_1020b430[index].bs005.healthMark - DAT_10daaae8[index].stats[STAT_HEALTH] < DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 4 &&
+                      DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) != 1) ||
+                     (DAT_1020b430[index].bs005.healthMark - DAT_10daaae8[index].stats[STAT_HEALTH] < DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 2 &&
+                      DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) == 1)))
                     pick = FUN_1013f880() % 10;
                 else
                     pick = 4;
@@ -1223,66 +1450,17 @@ int Bs005_Update(int index)
                 turnLimit = 1.5f;
                 DAT_1020b430[index].bs005.state = BS005_STATE_ROAR_WAVES;
                 break;
+            case 4:
+                DAT_1020b430[index].bs005.state = BS005_STATE_SHATTER;
+                turnLimit = BS005_PI;
+                break;
             case 9:
                 DAT_1020b430[index].bs005.state = BS005_STATE_LIFT;
                 turnLimit = BS005_PI;
                 break;
-            default:
-                DAT_1020b430[index].bs005.state = BS005_STATE_SHATTER;
-                turnLimit = BS005_PI;
-                break;
             }
         }
-        else
-        {
-            pick = FUN_1013f880() % 9;
-            int gone = 0;
-            for (int piece = BS005_FIRST_ROCK; piece < BS005_FIRST_ROCK + BS005_ROCK_COUNT; piece++)
-                if (DAT_1021f3c0[DAT_1020b430[piece].words[BS005_PIECE_TARGET_WORD]] < 0)
-                    gone++;
-            if (pick == 4 || FUN_1013f880() % 100 < gone * 8)
-            {
-                if (gone * 8 < FUN_1013f880() % 100)
-                {
-                    while (pick == 4)
-                        pick = FUN_1013f880() % 9;
-                }
-                else
-                    pick = 4;
-            }
-            switch (pick)
-            {
-            case 0:
-                turnLimit = 0.17453f;
-                DAT_1020b430[index].bs005.state = BS005_STATE_REST;
-                break;
-            case 1:
-            case 7:
-                turnLimit = 0.8f;
-                DAT_1020b430[index].bs005.state = BS005_STATE_SLAM;
-                break;
-            case 2:
-            case 6:
-            case 8:
-                turnLimit = 1.5f;
-                DAT_1020b430[index].bs005.state = BS005_STATE_BACKHAND;
-                break;
-            case 3:
-                DAT_1020b430[index].bs005.state = BS005_STATE_STOMP;
-                turnLimit = BS005_PI;
-                break;
-            case 5:
-                turnLimit = 1.4f;
-                DAT_1020b430[index].bs005.state = BS005_STATE_BEAM;
-                break;
-            default:
-                DAT_1020b430[index].bs005.state = BS005_STATE_ROCK_THROW;
-                turnLimit = BS005_PI;
-                break;
-            }
-        }
-        toPlayer = ownPos - playerPos;
-        if (toPlayer.Length2D() < 700.0f)
+        if ((playerPos - ownPos).Length2D() < 700.0f)
         {
             switch (DAT_1020b430[index].bs005.state)
             {
@@ -1303,14 +1481,18 @@ int Bs005_Update(int index)
                 break;
             }
         }
-        float error = WrapAngle(Atan2(ownPos.x - playerPos.x, ownPos.y - playerPos.y) + BS005_PI - model.targetHeading);
-        if (turnLimit < (float)fabs(error))
+        float error = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI - DAT_10db6ee8[index].targetHeading;
+        while (error > BS005_PI)
+            error -= BS005_TWO_PI;
+        while (error < -BS005_PI)
+            error += BS005_TWO_PI;
+        if (floorf(error) > turnLimit)
             DAT_1020b430[index].bs005.state = BS005_STATE_TURN;
     }
 finish:
     if (refreshMotion != 0)
     {
-        Playback *playing = model.motion;
+        Playback *playing = DAT_10db6ee8[index].motion;
         if (playing->blending == 0)
         {
             DAT_1020b430[index].bs005.motionFrame = (int)playing->m_0004;
@@ -1323,7 +1505,7 @@ finish:
         }
     }
     if (motion >= 0)
-        model.PlayMotion(motion, restart, 5, 1.0f);
+        DAT_10db6ee8[index].PlayMotion(motion, restart, 5, 1.0f);
     DAT_1020b430[index].bs005.hitLevel = DAT_102550e0[index];
     int pieceNo = 2;
     for (int piece = BS005_FIRST_PIECE + 2; piece < BS005_FIRST_PIECE + BS005_PIECE_COUNT; piece++, pieceNo++)
@@ -1343,104 +1525,208 @@ finish:
         if (wasHeld != 0)
             DAT_10daaa80.RemoveOwnedBy(index + BS005_EFFECT_OWNER_BASE);
     }
-    float heading = WrapAngle(model.heading);
-    float wanted = WrapAngle(model.targetHeading);
-    float turn = WrapAngle(heading - wanted);
-    float turnCap = difficulty == 0 ? 0.225f : (difficulty == 1 ? 0.15f : 0.3f);
-    if ((float)fabs(turn) > turnCap)
-        turn = turn <= 0.0f ? -turnCap : turnCap;
+    float heading = DAT_10db6ee8[index].heading;
+    float wanted = DAT_10db6ee8[index].targetHeading;
+    while (heading > BS005_PI)
+        heading -= BS005_TWO_PI;
+    while (wanted > BS005_PI)
+        wanted -= BS005_TWO_PI;
+    while (heading < -BS005_PI)
+        heading += BS005_TWO_PI;
+    while (wanted < -BS005_PI)
+        wanted += BS005_TWO_PI;
+    float turn = heading - wanted;
+    while (turn > BS005_PI)
+        turn -= BS005_TWO_PI;
+    while (turn < -BS005_PI)
+        turn += BS005_TWO_PI;
+    if (DAT_10c635f8 == 0)
+    {
+        if ((float)floor(turn) > 0.225f)
+            turn = turn > 0.0f ? 0.225f : -0.225f;
+    }
+    else if (DAT_10c635f8 == 1)
+    {
+        if ((float)floor(turn) > 0.15f)
+            turn = turn > 0.0f ? 0.15f : -0.15f;
+    }
+    else
+    {
+        if ((float)floor(turn) > 0.3f)
+            turn = turn > 0.0f ? 0.3f : -0.3f;
+    }
     turn = turn * turnScale;
     DAT_1020b430[index].bs005.lastHealth = DAT_10daaae8[index].stats[STAT_HEALTH];
-    model.targetHeading = model.heading - turn;
-    for (int fist = 0; fist < 2; fist++)
+    DAT_10db6ee8[index].targetHeading = DAT_10db6ee8[index].heading - turn;
+    if (rightHit != 0)
     {
-        if ((fist == 0 && rightHit == 0) || (fist == 1 && leftHit == 0))
-            continue;
-        Node *hand = DAT_1021bdf8[index][fist];
-        Vec4 &last = fist == 0 ? DAT_10802bf8[index].position : DAT_10802bf8[index].step;
-        int pieceSlot = fist == 0 ? BS005_FIST_A_PIECE : BS005_FIST_B_PIECE;
-        Vec4 swing = hand->worldMatrix.GetTranslation() - last;
-        float yaw = Atan2(swing.x, swing.y) + BS005_PI;
+        Vec4 swing;
+        swing.Copy(DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() - DAT_10802bf8[index].position);
+        float yaw = (float)atan2(swing.x, swing.y) + BS005_PI;
         float pitch = (float)acos(swing.Length2D() / swing.Length());
-        swing.Copy(swing.Normalized3() * 100.0f);
+        swing.Normalized3();
+        swing.Copy(swing * 100.0f);
         if (swing.z < 0.0f)
             pitch = pitch * -1.0f;
-        Matrix4 pose = RotationX(pitch) * RotationZ(yaw);
-        Vec4 at = hand->worldMatrix.GetTranslation() + swing;
-        pose.SetTranslation(at);
-        at.Fill(0.0f);
-        bool broken = DAT_1021f3c0[DAT_1020b430[pieceSlot].words[BS005_PIECE_TARGET_WORD]] > 0;
+        Matrix4 pose;
         EffectOptions options;
-        options.m_0000 = 0;
-        options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
-        options.m_0008 = 1.0f;
+        pose = RotationX(pitch) * RotationZ(yaw);
+        pose.SetTranslation(DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() + swing);
         options.followOwner = 1;
-        FUN_1001d8b0(index, broken ? 0x7a6 : 0x7a8, at, -1, -1, 0, 0, 0, &pose, broken ? 0 : &options);
-        Matrix4 sideways = RotationX(1.5708f) * pose;
-        pose = sideways;
-        pose.SetTranslation(hand->worldMatrix.GetTranslation() - swing * 0.5f);
-        FUN_1001d8b0(index, broken ? 0x7a5 : 0x7a7, at, -1, -1, 0, 0, 0, &pose, &options);
+        swing.Fill(0.0f);
+        if (DAT_1021f3c0[DAT_1020b430[BS005_FIST_A_PIECE].words[BS005_PIECE_TARGET_WORD]] > 0)
+        {
+            FUN_1001d8b0(index, 0x7a6, swing, -1, -1, 0, 0, 0, &pose, &options);
+            pose = RotationX(BS005_QUARTER_TURN) * pose;
+            pose.SetTranslation(DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() - swing * 0.5f);
+            FUN_1001d8b0(index, 0x7a5, swing, -1, -1, 0, 0, 0, &pose, &options);
+            pose.SetTranslation(DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() - swing);
+            FUN_1001d8b0(index, 0x7a5, swing, -1, -1, 0, 0, 0, &pose, &options);
+        }
+        else
+        {
+            FUN_1001d8b0(index, 0x7a8, swing, -1, -1, 0, 0, 0, &pose, &options);
+            pose = RotationX(BS005_QUARTER_TURN) * pose;
+            pose.SetTranslation(DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() - swing * 0.5f);
+            FUN_1001d8b0(index, 0x7a7, swing, -1, -1, 0, 0, 0, &pose, &options);
+            pose.SetTranslation(DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() - swing);
+            FUN_1001d8b0(index, 0x7a7, swing, -1, -1, 0, 0, 0, &pose, &options);
+        }
         if (power > 0)
         {
-            EffectOptions strike;
-            strike.m_0000 = 0;
-            strike.m_0004 = power;
-            strike.m_000e = 5;
-            strike.m_0008 = broken ? 1.0f : 0.75f;
-            Matrix4 strikePose;
-            strikePose.SetIdentity();
-            strikePose.SetTranslation(hand->worldMatrix.GetTranslation());
-            FUN_1001d8b0(index, broken ? 0x7a9 : 0x7aa, at, -1, -1, 0, 0, 0, &strikePose, &strike);
+            options.m_0000 = 0;
+            options.m_0004 = power;
+            options.m_000e = 5;
+            options.m_0008 = 1.0f;
+            pose.SetIdentity();
+            pose.SetTranslation(DAT_1021bdf8[index][0]->worldMatrix.GetTranslation());
+            if (DAT_1021f3c0[DAT_1020b430[BS005_FIST_A_PIECE].words[BS005_PIECE_TARGET_WORD]] > 0)
+                FUN_1001d8b0(index, 0x7a9, swing, -1, -1, 0, 0, 0, &pose, &options);
+            else
+            {
+                options.m_0008 = 0.75f;
+                FUN_1001d8b0(index, 0x7aa, swing, -1, -1, 0, 0, 0, &pose, &options);
+            }
         }
     }
-    for (int fist = 0; fist < 2; fist++)
+    if (leftHit != 0)
     {
-        if ((fist == 0 && flameA == 0) || (fist == 1 && flameB == 0))
-            continue;
-        EffectOptions options;
+        Vec4 swing;
+        swing.Copy(DAT_1021bdf8[index][1]->worldMatrix.GetTranslation() - DAT_10802bf8[index].step);
+        float yaw = (float)atan2(swing.x, swing.y) + BS005_PI;
+        float pitch = (float)acos(swing.Length2D() / swing.Length());
+        swing.Normalized3();
+        swing.Copy(swing * 100.0f);
+        if (swing.z < 0.0f)
+            pitch = pitch * -1.0f;
         Matrix4 pose;
+        EffectOptions options;
+        pose = RotationX(pitch) * RotationZ(yaw);
+        pose.SetTranslation(DAT_1021bdf8[index][1]->worldMatrix.GetTranslation() + swing);
+        options.followOwner = 1;
+        swing.Fill(0.0f);
+        if (DAT_1021f3c0[DAT_1020b430[BS005_FIST_B_PIECE].words[BS005_PIECE_TARGET_WORD]] > 0)
+        {
+            FUN_1001d8b0(index, 0x7a6, swing, -1, -1, 0, 0, 0, &pose, &options);
+            pose = RotationX(BS005_QUARTER_TURN) * pose;
+            pose.SetTranslation(DAT_1021bdf8[index][1]->worldMatrix.GetTranslation() - swing * 0.5f);
+            FUN_1001d8b0(index, 0x7a5, swing, -1, -1, 0, 0, 0, &pose, &options);
+            pose.SetTranslation(DAT_1021bdf8[index][1]->worldMatrix.GetTranslation() - swing);
+            FUN_1001d8b0(index, 0x7a5, swing, -1, -1, 0, 0, 0, &pose, &options);
+        }
+        else
+        {
+            FUN_1001d8b0(index, 0x7a8, swing, -1, -1, 0, 0, 0, &pose, &options);
+            pose = RotationX(BS005_QUARTER_TURN) * pose;
+            pose.SetTranslation(DAT_1021bdf8[index][1]->worldMatrix.GetTranslation() - swing * 0.5f);
+            FUN_1001d8b0(index, 0x7a7, swing, -1, -1, 0, 0, 0, &pose, &options);
+            pose.SetTranslation(DAT_1021bdf8[index][1]->worldMatrix.GetTranslation() - swing);
+            FUN_1001d8b0(index, 0x7a7, swing, -1, -1, 0, 0, 0, &pose, &options);
+        }
+        if (power > 0)
+        {
+            options.m_0000 = 0;
+            options.m_0004 = power;
+            options.m_000e = 5;
+            options.m_0008 = 1.0f;
+            pose.SetIdentity();
+            pose.SetTranslation(DAT_1021bdf8[index][1]->worldMatrix.GetTranslation());
+            if (DAT_1021f3c0[DAT_1020b430[BS005_FIST_B_PIECE].words[BS005_PIECE_TARGET_WORD]] > 0)
+                FUN_1001d8b0(index, 0x7a9, swing, -1, -1, 0, 0, 0, &pose, &options);
+            else
+            {
+                options.m_0008 = 0.75f;
+                FUN_1001d8b0(index, 0x7aa, swing, -1, -1, 0, 0, 0, &pose, &options);
+            }
+        }
+    }
+    if (flameA != 0)
+    {
         Vec4 at;
-        int pieceSlot = fist == 0 ? BS005_FIST_A_PIECE : BS005_FIST_B_PIECE;
-        options.m_0000 = 0;
+        Matrix4 pose;
+        EffectOptions options;
         options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
         options.m_0008 = effectScale;
+        options.m_000e = 0;
         pose.SetIdentity();
-        pose.m[12] = DAT_1021bdf8[index][fist]->matrix.m[12];
-        pose.m[13] = DAT_1021bdf8[index][fist]->matrix.m[13];
-        bool broken = DAT_1021f3c0[DAT_1020b430[pieceSlot].words[BS005_PIECE_TARGET_WORD]] < 0;
-        if (broken)
-            options.m_0008 = effectScale * 0.8f;
-        at.Fill(0.0f);
-        FUN_1001d8b0(index, broken ? 0x7b2 : 0x7ad, at, -1, -1, 0, 0, 0, &pose, &options);
+        pose.m[12] = DAT_1021bdf8[index][0]->worldMatrix.m[12];
+        pose.m[13] = DAT_1021bdf8[index][0]->worldMatrix.m[13];
+        if (DAT_1021f3c0[DAT_1020b430[BS005_FIST_A_PIECE].words[BS005_PIECE_TARGET_WORD]] < 0)
+        {
+            options.m_0008 = options.m_0008 * 0.8f;
+            FUN_1001d8b0(index, 0x7b2, at, -1, -1, 0, 0, 0, &pose, &options);
+        }
+        else
+            FUN_1001d8b0(index, 0x7ad, at, -1, -1, 0, 0, 0, &pose, &options);
     }
-    for (int fist = 0; fist < 2; fist++)
+    if (flameB != 0)
     {
-        Vec4 &last = fist == 0 ? DAT_10802bf8[index].position : DAT_10802bf8[index].step;
-        Vec4 moved = DAT_1021bdf8[index][fist]->worldMatrix.GetTranslation() - last;
-        if (moved.LengthSquared3() > 5.0f)
-            last.Copy(DAT_1021bdf8[index][fist]->worldMatrix.GetTranslation());
+        Vec4 at;
+        Matrix4 pose;
+        EffectOptions options;
+        options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
+        options.m_0008 = effectScale;
+        options.m_000e = 0;
+        pose.SetIdentity();
+        pose.m[12] = DAT_1021bdf8[index][1]->worldMatrix.m[12];
+        pose.m[13] = DAT_1021bdf8[index][1]->worldMatrix.m[13];
+        if (DAT_1021f3c0[DAT_1020b430[BS005_FIST_B_PIECE].words[BS005_PIECE_TARGET_WORD]] < 0)
+        {
+            options.m_0008 = options.m_0008 * 0.8f;
+            FUN_1001d8b0(index, 0x7b2, at, -1, -1, 0, 0, 0, &pose, &options);
+        }
+        else
+            FUN_1001d8b0(index, 0x7ad, at, -1, -1, 0, 0, 0, &pose, &options);
     }
+    if ((DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() - DAT_10802bf8[index].position).LengthSquared3() > 5.0f)
+        DAT_10802bf8[index].position.Copy(DAT_1021bdf8[index][0]->worldMatrix.GetTranslation());
+    if ((DAT_1021bdf8[index][1]->worldMatrix.GetTranslation() - DAT_10802bf8[index].step).LengthSquared3() > 5.0f)
+        DAT_10802bf8[index].step.Copy(DAT_1021bdf8[index][1]->worldMatrix.GetTranslation());
     if (DAT_104c0380 % 5 == 0)
     {
-        Vec4 aimAway = ownPos - playerPos;
-        aimAway.z = 0.0f;
-        aimAway = aimAway.Normalized3() * 1000.0f;
-        aimAway.z = 300.0f;
+        Vec4 aim;
+        Vec4 from;
+        Vec4 hit;
+        aim.Copy(playerPos - ownPos);
+        aim.z = 0.0f;
+        aim.Normalized3();
+        aim.Copy(aim * 1000.0f);
+        aim.z = 300.0f;
+        from.Copy(DAT_118e6cb8);
         if (DAT_10255f08 != 0)
         {
             Node *first = DAT_10255f08->Find("CAboss", 0);
             Node *second = DAT_10255f08->Find("CAboss2", 0);
-            Vec4 from = playerPos;
-            Vec4 hit;
-            if ((first != 0 && first->Collide(0, 4, &from, &aimAway, &hit) != 0) ||
-                (second != 0 && second->Collide(0, 4, &from, &aimAway, &hit) != 0))
+            if (first->Collide(0, 4, &aim, &from, &hit) != 0 || second->Collide(0, 4, &aim, &from, &hit) != 0)
             {
-                away.Copy(hit);
-                away.y -= 900.0f;
-                away.z = 0.0f;
-                away.Copy(away.Normalized3() * 700.0f);
-                DAT_10db9244 = away.y + 900.0f;
-                DAT_10db9240 = away.x;
+                hit.Copy(playerPos);
+                hit.y -= 900.0f;
+                hit.z = 0.0f;
+                hit.Normalized3();
+                hit.Copy(hit * 700.0f);
+                DAT_10db9240 = hit.x;
+                hit.y += 900.0f;
+                DAT_10db9244 = hit.y;
             }
         }
     }

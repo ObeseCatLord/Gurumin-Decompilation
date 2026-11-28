@@ -625,9 +625,9 @@ int BandStatistics(PlaneModel *model, const unsigned short *words, int count)
     unsigned short level = 0;
     unsigned short previous = 0;
     int consumed = 0;
-    const unsigned short *word = words;
+    int wordIndex = 0;
     while (consumed < count) {
-        unsigned short entry = *word++;
+        unsigned short entry = words[wordIndex++];
         unsigned short run = entry & WORD_RUN_MASK;
         level = (entry >> WORD_LEVEL_SHIFT) & WORD_LEVEL_MASK;
         consumed += run + 1;
@@ -653,10 +653,10 @@ int BandStatistics(PlaneModel *model, const unsigned short *words, int count)
     double current = mean;
     double retain = (FULL_WEIGHT - slope) * NO_WEIGHT;
     double inject = (FULL_WEIGHT - slope) * mean;
-    word = words;
+    wordIndex = 0;
     consumed = 0;
     while ((double)consumed < total) {
-        unsigned short entry = *word++;
+        unsigned short entry = words[wordIndex++];
         unsigned short run = entry & WORD_RUN_MASK;
         level = (entry >> WORD_LEVEL_SHIFT) & WORD_LEVEL_MASK;
         consumed += run + 1;
@@ -684,10 +684,10 @@ int BandStatistics(PlaneModel *model, const unsigned short *words, int count)
     lagged = mean;
     retain = FULL_WEIGHT - slope;
     inject = (FULL_WEIGHT - slope) * mean * NO_WEIGHT;
-    word = words;
+    wordIndex = 0;
     consumed = 0;
     while ((double)consumed < total) {
-        unsigned short entry = *word++;
+        unsigned short entry = words[wordIndex++];
         unsigned short run = entry & WORD_RUN_MASK;
         level = (entry >> WORD_LEVEL_SHIFT) & WORD_LEVEL_MASK;
         consumed += run + 1;

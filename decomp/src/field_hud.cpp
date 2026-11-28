@@ -124,20 +124,20 @@ int FieldHud_Draw(void)
         HUD_TEXTURE(texWaku02).DrawTinted(0x49, 0x1a6, 0x59, 0x1b6, 0.25f, 0.0f, 0.3125f, 0.0625f, 0.7f, 1.0f, 0.0f,
                                           0.0f);
         // One digit of the maximum health per iteration, drawn twice (columns 77 and 124, both stepping left by 12).
+        // digitX[1] is the left column (drawn first), digitX[0] the right one; the two are kept as separate counters.
         int place = 10;
-        int digitX = 0x4d;
-        int digitX2 = 0x7c;
+        int digitX[2] = {0x7c, 0x4d};
         while (DAT_10daaae8[0].stats[STAT_MAX_HEALTH] / (place / 10 > 1 ? place / 10 : 1) != 0)
         {
-            FUN_10012d90(digitX, 0x1a7,
+            FUN_10012d90(digitX[1], 0x1a7,
                          DAT_10daaae8[0].stats[STAT_MAX_HEALTH] % place / (place / 10 > 1 ? place / 10 : 1), 1.0f, 0,
                          -0.1f, 0.0f);
-            FUN_10012d90(digitX2, 0x1a7,
+            FUN_10012d90(digitX[0], 0x1a7,
                          DAT_10daaae8[0].stats[STAT_MAX_HEALTH] % place / (place / 10 > 1 ? place / 10 : 1), 1.0f, 0,
                          -0.1f, 0.0f);
+            digitX[1] -= 12;
+            digitX[0] -= 12;
             place *= 10;
-            digitX -= 12;
-            digitX2 -= 12;
         }
     }
     DAT_10202b34 += DAT_10f654b4;
@@ -160,12 +160,13 @@ int FieldHud_Draw(void)
         int drillLevel = DAT_10c64ad4;
         int stamina = DAT_10c64ad8;
         int rows = (bank != 0) + 2;
+        // The stamina is clamped to the capacity of the gauge (the original writes the test as "above capacity - 1").
         if (rows == 2)
         {
-            if (stamina >= GAUGE_SMALL_CAPACITY)
+            if (stamina > GAUGE_SMALL_CAPACITY - 1)
                 stamina = GAUGE_SMALL_CAPACITY;
         }
-        else if (rows == 3 && stamina >= GAUGE_LARGE_CAPACITY)
+        else if (rows == 3 && stamina > GAUGE_LARGE_CAPACITY - 1)
             stamina = GAUGE_LARGE_CAPACITY;
         int frameX = -329;
         if (rows == 3)
@@ -193,24 +194,6 @@ int FieldHud_Draw(void)
         {
             HUD_TEXTURE(texWaku03).DrawTinted(barX + 0x2b2, 0x1cb, barX + 0x2d2, 0x1da, 0.375f, 0.12890625f, 0.5f,
                                               0.1875f, 0.68f, 0.7f, 0.0f, 0.0f);
-            if (stamina >= GAUGE_SMALL_CAPACITY)
-            {
-                HUD_TEXTURE(texWaku03).DrawTinted(
-                    barLeft, 0x1cd, (int)((float)((drillLevel + 1) * 5000) / 100.0f + (float)barLeft), 0x1d5,
-                    0.00390625f, 0.6328125f, 0.00390625f, 0.63671875f, 0.69f, 0.7f, 0.0f,
-                    (float)DAT_104bf88c * 0.049999997f);
-            }
-            else
-            {
-                int filledRight = (int)((float)(drillLevel * 5000) / 100.0f + (float)barLeft);
-                HUD_TEXTURE(texWaku03).DrawTinted(barLeft, 0x1cd, filledRight, 0x1d5, 0.00390625f, 0.6328125f,
-                                                  0.00390625f, 0.63671875f, 0.69f, 0.7f, 0.0f,
-                                                  (float)DAT_104bf88c * 0.049999997f);
-                HUD_TEXTURE(texWaku03).DrawTinted(filledRight, 0x1cd,
-                                                  (int)((float)(stamina * 50) / 100.0f + (float)barLeft), 0x1d5,
-                                                  0.46875f, 0.9453125f, 0.46875f, 0.9453125f, 0.69f, 0.7f, 0.0f,
-                                                  0.0f);
-            }
         }
         else
         {
@@ -218,34 +201,43 @@ int FieldHud_Draw(void)
                                               0.37109375f, 0.1875f, 0.68f, 0.7f, 0.0f, 0.0f);
             HUD_TEXTURE(texWaku03).DrawTinted(barX + 0x2e4, 0x1cb, barX + 0x304, 0x1da, 0.375f, 0.12890625f, 0.5f,
                                               0.1875f, 0.68f, 0.7f, 0.0f, 0.0f);
-            if (rows == 3 && stamina >= GAUGE_LARGE_CAPACITY)
-            {
-                HUD_TEXTURE(texWaku03).DrawTinted(
-                    barLeft, 0x1cd, (int)((float)((drillLevel + 1) * 5000) / 100.0f + (float)barLeft), 0x1d5,
-                    0.00390625f, 0.6328125f, 0.00390625f, 0.63671875f, 0.69f, 0.7f, 0.0f,
-                    (float)DAT_104bf88c * 0.049999997f);
-            }
-            else
-            {
-                int filledRight = (int)((float)(drillLevel * 5000) / 100.0f + (float)barLeft);
-                HUD_TEXTURE(texWaku03).DrawTinted(barLeft, 0x1cd, filledRight, 0x1d5, 0.00390625f, 0.6328125f,
-                                                  0.00390625f, 0.63671875f, 0.69f, 0.7f, 0.0f,
-                                                  (float)DAT_104bf88c * 0.049999997f);
-                HUD_TEXTURE(texWaku03).DrawTinted(filledRight, 0x1cd,
-                                                  (int)((float)(stamina * 50) / 100.0f + (float)barLeft), 0x1d5,
-                                                  0.46875f, 0.9453125f, 0.46875f, 0.9453125f, 0.69f, 0.7f, 0.0f,
-                                                  0.0f);
-            }
+        }
+        // The bar fill: a full gauge is one bar as long as the drill level, a partial one the drill part followed by the
+        // stamina part. The not-full pair is shared by both row counts.
+        if (rows == 2 && stamina >= GAUGE_SMALL_CAPACITY)
+        {
+            HUD_TEXTURE(texWaku03).DrawTinted(
+                barLeft, 0x1cd, (int)((float)((drillLevel + 1) * 5000) / 100.0f + (float)barLeft), 0x1d5,
+                0.00390625f, 0.6328125f, 0.00390625f, 0.63671875f, 0.69f, 0.7f, 0.0f,
+                (float)DAT_104bf88c * 0.049999997f);
+        }
+        else if (rows == 3 && stamina >= GAUGE_LARGE_CAPACITY)
+        {
+            HUD_TEXTURE(texWaku03).DrawTinted(
+                barLeft, 0x1cd, (int)((float)((drillLevel + 1) * 5000) / 100.0f + (float)barLeft), 0x1d5,
+                0.00390625f, 0.6328125f, 0.00390625f, 0.63671875f, 0.69f, 0.7f, 0.0f,
+                (float)DAT_104bf88c * 0.049999997f);
+        }
+        else
+        {
+            int filledRight = (int)((float)(drillLevel * 5000) / 100.0f + (float)barLeft);
+            HUD_TEXTURE(texWaku03).DrawTinted(barLeft, 0x1cd, filledRight, 0x1d5, 0.00390625f, 0.6328125f,
+                                              0.00390625f, 0.63671875f, 0.69f, 0.7f, 0.0f,
+                                              (float)DAT_104bf88c * 0.049999997f);
+            HUD_TEXTURE(texWaku03).DrawTinted(filledRight, 0x1cd,
+                                              (int)((float)(stamina * 50) / 100.0f + (float)barLeft), 0x1d5,
+                                              0.46875f, 0.9453125f, 0.46875f, 0.9453125f, 0.69f, 0.7f, 0.0f, 0.0f);
         }
 
         // The pickup counter right of the gauge.
         int pickupX = 0;
         if (DAT_10c64ad0 != 0)
             pickupX = 0x10;
-        HUD_TEXTURE(texWaku01).DrawTinted(pickupX + GAUGE_SHIFT_X + 0x190, 0x1ca, pickupX + GAUGE_SHIFT_X + 0x1b0,
-                                          0x1da, 0.1875f, 0.4375f, 0.3125f, 0.5f, 0.0f, 1.0f, 0.0f, 0.0f);
+        pickupX += GAUGE_SHIFT_X;
+        HUD_TEXTURE(texWaku01).DrawTinted(pickupX + 0x190, 0x1ca, pickupX + 0x1b0, 0x1da, 0.1875f, 0.4375f, 0.3125f,
+                                          0.5f, 0.0f, 1.0f, 0.0f, 0.0f);
         float pickupShake = (float)DAT_104c0119 / 10.0f;
-        FUN_10012990(pickupX + GAUGE_SHIFT_X + 0x1b0, 0x1ca, DAT_10daaae8[0].stats[STAT_PICKUPS], 1.0f, 3,
+        FUN_10012990(pickupX + 0x1b0, 0x1ca, DAT_10daaae8[0].stats[STAT_PICKUPS], 1.0f, 3,
                      pickupShake, pickupShake);
     }
     if (DAT_104bfe6c == 0)
@@ -262,10 +254,12 @@ int FieldHud_Draw(void)
         int barX = 0x104;
         for (int bar = 0; bar < BAR_COUNT; bar++)
         {
-            float height = scale * DAT_104bff24[bar] * 0.2f;
-            if (height >= 0.0f)
+            float height = DAT_104bff24[bar];
+            height = scale * height * 0.2f;
+            // Clamp to 0..64 pixels (written as "not below zero", so a NaN falls into the upper test).
+            if (!(height < 0.0f))
             {
-                if (64.0f < height)
+                if (height > 64.0f)
                     height = 64.0f;
             }
             else
@@ -283,10 +277,12 @@ int FieldHud_Draw(void)
         barX = 0xe4;
         for (int bar = 0; bar < BAR_COUNT; bar++)
         {
-            float height = scale * DAT_104bffa4[bar] * 0.2f;
-            if (height >= 0.0f)
+            float height = DAT_104bffa4[bar];
+            height = scale * height * 0.2f;
+            // Clamp to 0..64 pixels (written as "not below zero", so a NaN falls into the upper test).
+            if (!(height < 0.0f))
             {
-                if (64.0f < height)
+                if (height > 64.0f)
                     height = 64.0f;
             }
             else
@@ -373,15 +369,18 @@ int FieldHud_Draw(void)
     DAT_10202b38 += DAT_10f654b8;
     if (DAT_10c63384 == 0 && DAT_104c02e6 == 0)
     {
-        int slot;
-        for (slot = 0; slot < WINDOW_SLOT_COUNT; slot++)
+        // True while a window slot is open or opening for more than WINDOW_BUSY_FRAMES frames.
+        bool windowBusy = false;
+        for (int slot = 0; slot < WINDOW_SLOT_COUNT; slot++)
         {
-            if (DAT_104b7200.m_0110[slot] != 0)
+            if (DAT_104b7200.m_0110[slot] != 0 ||
+                (DAT_104b7200.m_008c[slot] != 0 && DAT_104b7200.m_0098[slot] > WINDOW_BUSY_FRAMES))
+            {
+                windowBusy = true;
                 break;
-            if (DAT_104b7200.m_008c[slot] != 0 && DAT_104b7200.m_0098[slot] > WINDOW_BUSY_FRAMES)
-                break;
+            }
         }
-        if (slot == WINDOW_SLOT_COUNT)
+        if (!windowBusy)
             FUN_1001ed80(DAT_10c64a5c);
     }
     DAT_10202b34 -= DAT_10f654b4;
@@ -408,9 +407,9 @@ int FieldHud_Draw(void)
     {
         float arrival = (float)DAT_1020c2f4 / PROMPT_FADE_FRAMES;
         float opening = 1.0f - (float)abs(STATUS_PANEL_OPEN - DAT_1020c330) / PROMPT_FADE_FRAMES;
-        FUN_1001e340(arrival <= opening ? arrival : opening);
+        FUN_1001e340(arrival > opening ? opening : arrival);
     }
-    if (0.1f < DAT_104bf8f0)
+    if (DAT_104bf8f0 > 0.1f)
         FUN_1000dba0();
     FUN_1007d0a0();
     DAT_1020d9e0.M_100014b0();

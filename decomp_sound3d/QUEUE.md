@@ -189,3 +189,15 @@ Round H11 (named locals that were temporaries, function-scope address-taken loca
   ternary flag forms, `!= 2` arm order and `+` operand order leave them unchanged (moving lpwfxFormat is far worse).
 - Not reworked (no new idea within the lane): FindOrLoadSound (its archived branch differs structurally, not only in the
   zero constant's register), StartDecoder.
+
+## Round H18
+
+- No change. FindOrLoadSound: the original keeps the address-taken local's fields in registers across calls, ours reloads them; the source shape is unknown. StartDecoder tried without success. WaveStream::Read and _MixOpen not attempted.
+
+## Round H19
+
+- No new MATCH (140 of 156). _MixOpen restructured: the control query is split into PrepareControlQuery + FetchControlId, and FetchControlId stores the id per branch (`*controlId = id` / `= MIXER_NO_CONTROL`, like the original's per-arm stores). The original fetches cdPanAgain with a second FetchControlId only (no second memset/field setup: 10 setups, 11 mixerGetLineControls calls). Instruction mismatches against the original dropped from about 490 to about 170 (remaining are relocation noise and the items below); size 1696 -> 1712 (original 1663), compare_obj diff count 777 -> 802 because the stream is now aligned differently.
+- _MixOpen still open: the original promotes &g_mixerControl into ebp (memset base `mov edi,ebp` and the pamxctrl store) and leaves 0x18 immediate; ours promotes 0x18 into ebp and keeps the address immediate. Passing the address through a pointer local or parameter, and putting the pamxctrl store first, change nothing (cl folds the constant). Likely the address constant's memset use is not counted in ours.
+- WaveStream::Read: first difference is the original loading decodeHeader.pbDst into edx before the compare in the blockOffset arm (shared by both arms) where ours loads it per arm; a pbDst local, a pbDst+SKIP local, and using `buffer` instead of a `dest` local (the original does have a `dest` local in the dead `bytes` slot 0x70) did not help. Not matched.
+- Packs BandStatistics: loop 1 pointer: stepping the index after `run` (`words[wordIndex]; run; wordIndex++`) reproduces the original's schedule (add after `mov cl,al`); the pointer web still takes ecx and `run` ebx where the original has pointer ebx, run ecx (the pointer outranks `run`). Statement-order permutations were started but not completed. `current`/`lagged` declaration order flips the double slots 0x10/0x20 (original: lagged 0x10, current 0x20 is what ours has after swapping, but byte diffs rose 711 -> 717), not adopted.
+- DequantizeLevels: records[index][..] and `&records[index]` give byte-identical code to the `rec++` form; the original hoists nine record-field displacements as run-time `records - esi + k` values in a 0x54 frame (ours 0x24), so it has several separate record pointers, not one. EncodeStream: `models->bandModel(index,k)` with a counting-up loop is 336 bytes (320 with the countdown), original 345; no change in shape. InverseWaveletLevel and TransformLevel already use index expressions; not changed (harnesses not needed).

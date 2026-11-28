@@ -125,7 +125,7 @@ enum GalaxyState
 #define GALAXY_ATTACK_FINAL_SPARK 8
 
 // Sets the three-slot bodies' alpha together (the three bodies fade as one).
-static void SetBodyAlpha(int index, float alpha)
+static __forceinline void SetBodyAlpha(int index, float alpha)
 {
     DAT_10db6ee8[index + 4].alpha = alpha;
     DAT_10db6ee8[index + 2].alpha = alpha;
@@ -133,7 +133,7 @@ static void SetBodyAlpha(int index, float alpha)
 }
 
 // Plays the "hit" sound and slows the player while the player is restricted, in the first frames of a fade.
-static void SlowRestrictedBodies(int index, int firstStepLimit)
+static __forceinline void SlowRestrictedBodies(int index, int firstStepLimit)
 {
     if (DAT_1020b430[index].words[1] < firstStepLimit && DAT_10db6ee8[index].m_238c != 0)
     {
@@ -143,7 +143,7 @@ static void SlowRestrictedBodies(int index, int firstStepLimit)
 }
 
 // The other two bodies' restricted checks of the same fade.
-static void SlowOtherBodies(int index, int firstStepLimit)
+static __forceinline void SlowOtherBodies(int index, int firstStepLimit)
 {
     if (STEP < firstStepLimit && DAT_10db6ee8[index + 2].m_238c != 0)
     {
@@ -158,7 +158,7 @@ static void SlowOtherBodies(int index, int firstStepLimit)
 }
 
 // Clears the health of every helper of `kind` that is placed in the scene (kind 0x2a only counts when it is placed).
-static void RemoveHelpers(int kind, int onlyPlaced)
+static __forceinline void RemoveHelpers(int kind, int onlyPlaced)
 {
     for (int slot = GALAXY_FIRST_SLOT; slot < GALAXY_SLOT_END; slot++)
     {
@@ -171,7 +171,7 @@ static void RemoveHelpers(int kind, int onlyPlaced)
 }
 
 // The backdrop of the ending: the map in front, the galaxy hidden.
-static void ShowMapHideGalaxy(Node *galaxy)
+static __forceinline void ShowMapHideGalaxy(Node *galaxy)
 {
     if (galaxy != 0)
         galaxy->SetFlags(GALAXY_NODE_HIDDEN);
@@ -211,7 +211,7 @@ static void ShowMapHideGalaxy(Node *galaxy)
 }
 
 // The backdrop of the finale: the galaxy in front, the map hidden.
-static void ShowGalaxyHideMap(Node *galaxy)
+static __forceinline void ShowGalaxyHideMap(Node *galaxy)
 {
     if (galaxy != 0)
         galaxy->ClearFlags(GALAXY_NODE_HIDDEN);
@@ -250,41 +250,54 @@ static void ShowGalaxyHideMap(Node *galaxy)
     }
 }
 
-// Starts an effect at the origin of `matrix` (the matrices carry the placement).
-static void StartAt(int index, int effect, const Matrix4 *matrix, const EffectOptions *options, Node *anchor, int frame)
+// Starts effect `effect` of the boss: the matrix `pose` carries its place and turn, `owner` is the node matrix it follows
+// (0 = none) and `frame` the frames it waits.
+static __forceinline void StartPose(int index, int effect, const Vec4 &origin, const Matrix4 *owner, int frame,
+                                    const Matrix4 *pose, const EffectOptions *options)
 {
-    Vec4 origin;
-    FUN_1001d8b0(index, effect, origin, -1, -1, anchor != 0 ? &anchor->worldMatrix : 0, 0, frame, matrix, options);
+    FUN_1001d8b0(index, effect, origin, -1, -1, owner, 0, frame, pose, options);
 }
 
 // Starts an effect of the boss at `where`, turned by `angle` about z and lifted by `lift`. The options belong to the
 // main body; `param` and `scale` are what the effect reads from them, `edge` the byte at 0x0e (0 = the default).
-static void FireEffect(int index, int effect, const Vec4 &where, float angle, float lift, int param, float scale, int edge,
-                       Node *anchor, int frame)
+static __forceinline void FireEffectImpl(int index, int effect, const Vec4 &where, float angle, float lift, int param, float scale,
+                                         int edge, const Matrix4 *owner, int frame, int clearOrigin)
 {
     EffectOptions options;
-    Matrix4 placement = RotationZ(angle);
-    placement.SetTranslation(where);
-    placement.translation.z += lift;
+    Matrix4 pose;
+    Vec4 origin;
     options.m_0000 = 0;
     options.m_0004 = param;
     options.m_0008 = scale;
     if (edge != 0)
         options.m_000e = (char)edge;
     options.owner = GALAXY_FIRST_SLOT;
-    StartAt(index, effect, &placement, &options, anchor, frame);
+    pose.SetIdentity();
+    pose = RotationZ(angle);
+    pose.SetTranslation(where);
+    if (lift != 0.0f)
+        pose.translation.z += lift;
+    if (clearOrigin != 0)
+        origin.Fill(0.0f);
+    StartPose(index, effect, origin, owner, frame, &pose, &options);
 }
 
-// A matrix at `position` turned by `angle` about z.
-static Matrix4 Placed(const Vec4 &position, float angle)
+// FireEffectImpl with the origin left as the constructor made it.
+static __forceinline void FireEffect(int index, int effect, const Vec4 &where, float angle, float lift, int param, float scale, int edge,
+                       const Matrix4 *owner, int frame)
 {
-    Matrix4 turn = RotationZ(angle);
-    turn.SetTranslation(position);
-    return turn;
+    FireEffectImpl(index, effect, where, angle, lift, param, scale, edge, owner, frame, 0);
+}
+
+// FireEffectImpl with the origin cleared again before the call.
+static __forceinline void FireEffectCleared(int index, int effect, const Vec4 &where, float angle, float lift, int param, float scale,
+                              int edge, const Matrix4 *owner, int frame)
+{
+    FireEffectImpl(index, effect, where, angle, lift, param, scale, edge, owner, frame, 1);
 }
 
 // The ring of three bodies: three points on a circle around the player, a third of a turn apart.
-static void PlaceRing(Vec4 *ring, float angle)
+static __forceinline void PlaceRing(Vec4 *ring, float angle)
 {
     for (int body = 0; body < 3; body++)
         ring[body].Fill(0.0f);
@@ -300,7 +313,7 @@ static void PlaceRing(Vec4 *ring, float angle)
 }
 
 // Moves the three bodies to the ring points.
-static void MoveBodiesToRing(int index, const Vec4 *ring)
+static __forceinline void MoveBodiesToRing(int index, const Vec4 *ring)
 {
     for (int body = 0; body < 3; body++)
     {
@@ -310,7 +323,7 @@ static void MoveBodiesToRing(int index, const Vec4 *ring)
 }
 
 // Fades the three bodies in over 15 frames, then (frame 15) shows them at full alpha and starts their idle motion.
-static void FadeBodiesIn(int index, int step)
+static __forceinline void FadeBodiesIn(int index, int step)
 {
     if (step < 15)
         SetBodyAlpha(index, (float)step / GALAXY_FADE_FRAMES);
@@ -318,25 +331,25 @@ static void FadeBodiesIn(int index, int step)
 
 // The 0x100e7280 behaviour proper.
 // Turns the body towards the player.
-static void FacePlayer(AnimModel &self, const Vec4 &toPlayer)
+static __forceinline void FacePlayer(AnimModel &self, const Vec4 &toPlayer)
 {
     self.targetHeading = (float)FUN_10001f80(toPlayer.x, toPlayer.y) + GALAXY_PI;
 }
 
 // A quick brightening: `frames` frames of the screen fade towards white.
-static void FlashWhite(int frames)
+static __forceinline void FlashWhite(int frames)
 {
     FUN_1000ec70(frames, 1.0f, 1.0f, 1.0f, 1.0f);
 }
 
 // A fade to half grey for the long attack names.
-static void FlashGrey()
+static __forceinline void FlashGrey()
 {
     FUN_1000ec70(0xf, 0.5f, 0.5f, 0.5f, 1.0f);
 }
 
 // The matrix 0x100e7280 writes into the model's root node: a turn about x by `angle`.
-static void TiltRoot(AnimModel &self, float angle)
+static __forceinline void TiltRoot(AnimModel &self, float angle)
 {
     self.root->matrix = RotationX(angle);
 }
@@ -350,10 +363,9 @@ int NeoGalaxy_Update(int index)
     int motion = -1;                    // motion to start at the end of the frame (-1 = keep the current one)
     int moveMode = 0;                   // 1 = walk by `step` through the map probe, 2 = place at position + step
     Vec4 step;                          // movement of this frame, relative to the body's heading
-    Vec4 playerPos;
-    Vec4 ownPos;
-    Vec4 toPlayer;                      // from the body to the player
-    int hard = DAT_10c635f8 == 2;
+    int hard = 0;                       // 1 on the hardest difficulty
+    if (DAT_10c635f8 == 2)
+        hard = 1;
 
     if (index < GALAXY_FIRST_SLOT)
     {
@@ -380,9 +392,15 @@ int NeoGalaxy_Update(int index)
         DAT_10daaae8[index].stats[STAT_BUSY] = 1;
     DAT_1021f6c0[index] = 0;
 
-    playerPos = DAT_10db6ee8[0].matrix.GetTranslation();
-    ownPos = DAT_10db6ee8[index].matrix.GetTranslation();
-    toPlayer = playerPos - ownPos;
+    Vec4 playerPos;
+    Vec4 ownPos;
+    Vec4 toPlayer;                      // from the body to the player
+    playerPos.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
+    ownPos.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
+    toPlayer.Copy(playerPos - ownPos);
+    // The original measures the distance between the two bodies here and drops the results.
+    (ownPos - playerPos).Length2D();
+    (ownPos - playerPos).Length();
 
     if (WORD_ENDED != 0 && DAT_10db6ee8[0].m_238c != 0)
     {
@@ -410,10 +428,14 @@ int NeoGalaxy_Update(int index)
         if (DAT_1020c2b0 == 0x2a)
         {
             // The galaxy backdrop turns with the player's view.
-            Vec4 fromCamera = playerPos - DAT_118e69e8;
-            float angle = (float)atan2(fromCamera.x, fromCamera.y) + GALAXY_PI;
-            Matrix4 spin = RotationZ(-angle) * RotationX(-0.01f) * RotationZ(angle);
-            DAT_1021c628->matrix = DAT_1021c628->matrix * spin;
+            {
+                Matrix4 spin;
+                Vec4 fromCamera;
+                fromCamera.Copy(DAT_118e6cb8 - DAT_118e69e8);
+                float angle = (float)atan2(fromCamera.x, fromCamera.y) + GALAXY_PI;
+                spin = RotationZ(-angle) * RotationX(-0.01f) * RotationZ(angle);
+                DAT_1021c628->matrix = DAT_1021c628->matrix * spin;
+            }
             DAT_1020c2b4 = DAT_1020c2b4 + 1;
             DAT_104c00c8 = 1;
             if (DAT_1020c2b4 < 0x1c2)
@@ -437,91 +459,71 @@ int NeoGalaxy_Update(int index)
         int fade = DAT_1020c2f0[0].galaxyFade + 1;
         DAT_104c00c8 = 1;
         DAT_1021f9fa = 0;
-        DAT_10daaae8[index].stats[STAT_BUSY] = 1;
-        DAT_10daaae8[index].m_0141 = 1;
+        DAT_1020c2f0[0].galaxyFade = fade;
+        DAT_10daaae8[GALAXY_FIRST_SLOT].stats[STAT_BUSY] = 1;
+        DAT_10daaae8[GALAXY_FIRST_SLOT].m_0141 = 1;
         if (fade < 0xf)
         {
-            DAT_1020c2f0[0].galaxyFade = fade;
-            DAT_10db6ee8[index].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
+            DAT_10db6ee8[GALAXY_FIRST_SLOT].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
+            if (DAT_1020c2f0[0].galaxyFade < 5 && DAT_10e3ddcc != 0)
+            {
+                DAT_10db6ee8[0].AddMotionSpeed(GALAXY_MOTION_SPEED);
+                FUN_10065b10(GALAXY_FIRST_SLOT, GALAXY_SOUND_FLASH, 1, 0);
+            }
+        }
+        else if (fade == 0xf)
+        {
+            DAT_10e3c78c = 0.0f;
+            DAT_10db6ee8[GALAXY_FIRST_SLOT].SetPosition(0.0f, 0.0f, 200.0f);
+            DAT_10e3dec0 = (float)FUN_10001f80(toPlayer.x, toPlayer.y) + GALAXY_PI;
+            return 0;
+        }
+        else if (fade < 0x1e)
+        {
+            DAT_10e3c78c = (float)(fade - 0xf) / 15.0f;
+            return 0;
+        }
+        else if (fade == 0x1e)
+        {
+            DAT_10e3c78c = 1.0f;
+            FUN_10056260(GALAXY_FIRST_SLOT, GALAXY_LINE_DAMN, GALAXY_LINE_DEFEAT, "", "");
+            return 0;
+        }
+        else if (fade < 0x5a)
+            return 0;
+        else if (fade == 0x5a)
+        {
+            FUN_10056260(GALAXY_FIRST_SLOT, GALAXY_LINE_REMEMBER, "", "", "");
+            return 0;
+        }
+        else if (fade < 0xa5)
+        {
+            DAT_10db6ee8[GALAXY_FIRST_SLOT].PlayMotion(GALAXY_MOTION_WALK, 0, 5, 1.0f);
+            DAT_10e3dec0 = (float)FUN_10001f80(toPlayer.x, toPlayer.y);
+            step.y = -18.0f;
+            step.RotateZ(-DAT_10db6ee8[GALAXY_FIRST_SLOT].heading);
+            FUN_100241e0(GALAXY_FIRST_SLOT, step.x, step.y, step.z);
+            if (DAT_1020c2f0[0].galaxyFade <= 0x96)
+                return 0;
+            if (fade < 0x9b && DAT_10e3ddcc != 0)
+            {
+                DAT_10db6ee8[0].AddMotionSpeed(GALAXY_MOTION_SPEED);
+                FUN_10065b10(GALAXY_FIRST_SLOT, GALAXY_SOUND_FLASH, 1, 0);
+            }
         }
         else
         {
-            if (fade == 0xf)
-            {
-                DAT_10e3c78c = 0.0f;
-                DAT_1020c2f0[0].galaxyFade = fade;
-                DAT_10db6ee8[index].SetPosition(0.0f, 0.0f, 200.0f);
-                DAT_10e3dec0 = (float)FUN_10001f80(toPlayer.x, toPlayer.y) + GALAXY_PI;
+            if (fade != 0xa5)
                 return 0;
-            }
-            if (fade < 0x1e)
-            {
-                DAT_1020c2f0[0].galaxyFade = fade;
-                DAT_1021f9fa = 0;
-                DAT_104c00c8 = 1;
-                DAT_10daaae8[index].stats[STAT_BUSY] = 1;
-                DAT_10daaae8[index].m_0141 = 1;
-                DAT_10e3c78c = (float)(fade - 0xe) / 15.0f;
-                return 0;
-            }
-            if (fade == 0x1e)
-            {
-                DAT_10e3c78c = 1.0f;
-                DAT_1020c2f0[0].galaxyFade = fade;
-                FUN_10056260(GALAXY_FIRST_SLOT, GALAXY_LINE_DAMN, GALAXY_LINE_DEFEAT, "", "");
-                return 0;
-            }
-            if (fade < 0x5a)
-            {
-                DAT_1020c2f0[0].galaxyFade = fade;
-                DAT_1021f9fa = 0;
-                DAT_104c00c8 = 1;
-                DAT_10daaae8[index].stats[STAT_BUSY] = 1;
-                DAT_10daaae8[index].m_0141 = 1;
-                return 0;
-            }
-            if (fade == 0x5a)
-            {
-                DAT_1020c2f0[0].galaxyFade = fade;
-                FUN_10056260(GALAXY_FIRST_SLOT, GALAXY_LINE_REMEMBER, "", "", "");
-                return 0;
-            }
-            if (fade > 0xa4)
-            {
-                if (fade != 0xa5)
-                {
-                    DAT_1020c2f0[0].galaxyFade = fade;
-                    DAT_1021f9fa = 0;
-                    DAT_104c00c8 = 1;
-                    DAT_10daaae8[index].stats[STAT_BUSY] = 1;
-                    DAT_10daaae8[index].m_0141 = 1;
-                    return 0;
-                }
-                // The fight is recorded as won and the credits flag is set (bit 0, or bit 1 when the pictures are skipped).
-                DAT_1020c2f0[0].galaxyFade = fade;
-                DAT_10db6ee8[index].SetPosition(GALAXY_GONE_X, 0.0f, 0.0f);
-                DAT_10874848.MarkKilled(DAT_10daaae8[GALAXY_FIRST_SLOT].routeRecord);
-                int flagIndex = DAT_10c63ffc * 2 + GALAXY_SCORE_FLAG_BASE;
-                unsigned int flags = DAT_10874848.TestScriptFlag(flagIndex);
-                unsigned int wanted = flags | (DAT_10c64f8c == 0 ? 1 : 2);
-                if (flags != wanted)
-                    DAT_10874848.SetScriptFlag(flagIndex, wanted);
-                return 0;
-            }
-            DAT_1020c2f0[0].galaxyFade = fade;
-            DAT_10db6ee8[index].PlayMotion(GALAXY_MOTION_WALK, 0, 5, 1.0f);
-            DAT_10e3dec0 = (float)FUN_10001f80(toPlayer.x, toPlayer.y);
-            step.x = 0.0f;
-            step.y = -18.0f;
-            step.RotateZ(DAT_10e3dec0);
-            FUN_100241e0(GALAXY_FIRST_SLOT, step.x, step.y, step.z);
-            if (DAT_1020c2f0[0].galaxyFade < 0x97)
-                return 0;
-        }
-        if (fade >= 0x9b && DAT_10e3ddcc != 0)
-        {
-            DAT_10db6ee8[0].AddMotionSpeed(GALAXY_MOTION_SPEED);
-            FUN_10065b10(GALAXY_FIRST_SLOT, GALAXY_SOUND_FLASH, 1, 0);
+            // The fight is recorded as won and the credits flag is set (bit 0, or bit 1 when the pictures are skipped).
+            DAT_10db6ee8[GALAXY_FIRST_SLOT].SetPosition(GALAXY_GONE_X, 0.0f, 0.0f);
+            DAT_10874848.MarkKilled(DAT_10daaae8[GALAXY_FIRST_SLOT].routeRecord);
+            int flagIndex = DAT_10c63ffc * 2 + GALAXY_SCORE_FLAG_BASE;
+            unsigned int flags = DAT_10874848.TestScriptFlag(flagIndex);
+            unsigned int wanted = flags | (DAT_10c64f8c == 0 ? 1 : 2);
+            if (flags != wanted)
+                DAT_10874848.SetScriptFlag(flagIndex, wanted);
+            return 0;
         }
         if (DAT_10e3c78c - 0.066667f < 0.0f)
             DAT_10e3c78c = 0.0f;
@@ -599,7 +601,7 @@ int NeoGalaxy_Update(int index)
             FacePlayer(DAT_10db6ee8[index], toPlayer);
         if (STEP == 0x1e)
         {
-            FireEffect(index, 0x519, ownPos, DAT_10db6ee8[index].heading, 0.0f, DAT_10daaae8[index].stats[3], 1.0f, 0, 0, 0);
+            FireEffectCleared(index, 0x519, ownPos, DAT_10db6ee8[index].heading, 0.0f, DAT_10daaae8[index].stats[3], 1.0f, 0, 0, 0);
             goto finish;
         }
         if (STEP > 0x1f && STEP < 0x2f)
@@ -623,27 +625,45 @@ int NeoGalaxy_Update(int index)
         }
         if (STEP == 0x1e)
         {
-            Matrix4 tilt = RotationX(1.5708f);
-            Node *root = DAT_10db6ee8[index].root;
-            root->matrix = tilt;
-            FireEffect(index, 0x3e9, DAT_10db6ee8[index].matrix.GetTranslation(), 0.0f, 0.0f, 0, 1.0f, 0, 0, 0);
-            FireEffect(index, 0x3ec, DAT_10db6ee8[index].matrix.GetTranslation(), 0.0f, 0.0f, DAT_10daaae8[index].stats[3], 1.0f, 0, 0, 0x14);
+            // The sparks start at the head bone, the pose turned a quarter turn about x.
+            Matrix4 pose;
+            Vec4 origin;
+            EffectOptions options;
+            options.owner = GALAXY_FIRST_SLOT;
+            pose = RotationX(1.5708f);
+            pose.SetTranslation(headBone->worldMatrix.GetTranslation());
+            StartPose(index, 0x3e9, origin, 0, 0, &pose, &options);
+            options.m_0004 = DAT_10daaae8[index].stats[3];
+            options.m_0008 = 1.0f;
+            options.m_0000 = 0;
+            StartPose(index, 0x3ec, origin, 0, 0x14, &pose, &options);
             FUN_10065b10(index, 0x2f8, 1, 0);
-            FUN_10054550(0x2f8, 0, &ownPos);
+            FUN_10054550(0x2f9, 0x14, &ownPos);
             goto finish;
         }
         if (STEP == 0x5a)
         {
             for (int burst = 0; burst < 6; burst++)
             {
-                Vec4 spot = DAT_10db6ee8[index].matrix.GetTranslation();
+                EffectOptions options;
+                Matrix4 pose;
+                Vec4 spot;
+                spot.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
                 if (burst != 0)
                 {
-                    spot.x = spot.x + ((float)(FUN_1013f880() % 1000) - 800.0f);
-                    spot.y = spot.y + ((float)(FUN_1013f880() % 1000) - 800.0f);
+                    spot.x = (float)(FUN_1013f880() % 1000) - 800.0f + spot.x;
+                    spot.y = (float)(FUN_1013f880() % 1000) - 800.0f + spot.y;
                 }
                 spot.z = 0.0f;
-                FireEffect(index, 0x160, spot, 0.0f, 0.0f, DAT_10daaae8[index].stats[3], 0.75f, 5, 0, 0);
+                pose.SetIdentity();
+                pose.SetTranslation(spot);
+                spot.Fill(0.0f);
+                options.m_0004 = DAT_10daaae8[index].stats[3];
+                options.m_0008 = 0.75f;
+                options.m_0000 = 0;
+                options.m_000e = 5;
+                options.owner = GALAXY_FIRST_SLOT;
+                StartPose(index, 0x160, spot, 0, FUN_1013f880() % 0x1e, &pose, &options);
             }
             goto finish;
         }
@@ -659,25 +679,28 @@ int NeoGalaxy_Update(int index)
         FacePlayer(DAT_10db6ee8[index], toPlayer);
         if (STEP == 0x1e)
         {
+            // Balls of light leave the spine bone, turned by ringAngle; on the hard levels each comes with a twin.
+            Matrix4 pose;
+            Vec4 origin;
+            EffectOptions options;
             float ringAngle = DAT_10db6ee8[index].heading + 2.35619f;
-            for (int ball = 4; ball != 0; ball--)
+            options.m_0004 = DAT_10daaae8[index].stats[3];
+            options.m_0008 = 0.8f;
+            options.m_0000 = 0;
+            options.owner = GALAXY_FIRST_SLOT;
+            for (int ball = 2; ball != 0; ball--)
             {
-                Matrix4 placement = RotationZ(ringAngle);
-                placement.SetTranslation(DAT_10db6ee8[index].matrix.GetTranslation());
-                EffectOptions options;
-                options.m_0000 = 0;
-                options.m_0004 = DAT_10daaae8[index].stats[3];
-                options.m_0008 = 0.8f;
-                options.owner = GALAXY_FIRST_SLOT;
-                StartAt(index, 0x51e, &placement, &options, DAT_10db6ee8[0].headNode, 0);
+                pose = RotationZ(ringAngle);
+                pose.SetTranslation(spineBone->worldMatrix.GetTranslation());
+                StartPose(index, 0x51e, origin, &DAT_10db6ee8[0].headNode->worldMatrix, 0, &pose, &options);
                 if (DAT_10c635f8 < 2)
                     ringAngle = ringAngle + 1.5708f;
                 else
                 {
                     ringAngle = ringAngle + 0.5236f;
-                    Matrix4 second = RotationZ(ringAngle - 0.5236f - 0.5236f);
-                    second.SetTranslation(DAT_10db6ee8[index].matrix.GetTranslation());
-                    StartAt(index, 0x51e, &second, &options, DAT_10db6ee8[0].headNode, 0);
+                    pose = RotationZ(ringAngle);
+                    pose.SetTranslation(spineBone->worldMatrix.GetTranslation());
+                    StartPose(index, 0x51e, origin, &DAT_10db6ee8[0].headNode->worldMatrix, 0, &pose, &options);
                     ringAngle = ringAngle + 0.5236f;
                 }
             }
@@ -706,13 +729,23 @@ int NeoGalaxy_Update(int index)
         motion = GALAXY_MOTION_WALK;
         moveMode = 1;
         step.y = -24.0f;
-        step.RotateZ(DAT_10db6ee8[index].heading);
+        step.RotateZ(-DAT_10db6ee8[index].heading);
         if (STEP % 0x14 == 0)
         {
+            EffectOptions options;
+            Vec4 origin;
+            Matrix4 pose;
+            options.m_0004 = DAT_10daaae8[index].stats[3];
+            options.m_0008 = 1.1f;
+            options.m_0000 = 0;
+            options.owner = GALAXY_FIRST_SLOT;
+            pose.SetIdentity();
+            pose = RotationZ(DAT_10db6ee8[index].heading);
+            pose.SetTranslation(ownPos);
             int effect = (FUN_1013f880() & 1) == 0 ? 0x525 : 0x523;
-            FireEffect(index, effect, ownPos, DAT_10db6ee8[index].heading, 0.0f, 0, 1.1f, 0, DAT_10db6ee8[0].headNode, 0);
+            StartPose(index, effect, origin, &DAT_10db6ee8[0].headNode->worldMatrix, 0, &pose, &options);
         }
-        if (DAT_10db6ee8[index].IsClearOfMapLimited(0) == 0)
+        if (DAT_10db6ee8[index].IsClearOfMapLimited(&step) == 0)
             STEP = 0x95;
         goto finish;
     }
@@ -728,9 +761,21 @@ int NeoGalaxy_Update(int index)
             goto finish;
         }
         FacePlayer(DAT_10db6ee8[index], toPlayer);
-        Vec4 where = DAT_10db6ee8[index].matrix.GetTranslation();
-        where.z += 50.0f;
-        FireEffect(index, 0x451, where, DAT_10db6ee8[index].targetHeading, 0.0f, 0, 0.7f, 0, 0, 0);
+        {
+            // The homing orb leaves the head bone, 50 above it.
+            Matrix4 pose;
+            EffectOptions options;
+            Vec4 origin;
+            pose.SetIdentity();
+            pose = RotationZ(DAT_10db6ee8[index].targetHeading);
+            pose.SetTranslation(headBone->worldMatrix.GetTranslation());
+            pose.translation.z += 50.0f;
+            options.m_0004 = DAT_10daaae8[index].stats[3];
+            options.m_0008 = 0.7f;
+            options.m_0000 = 0;
+            options.owner = GALAXY_FIRST_SLOT;
+            StartPose(index, 0x451, origin, 0, 0, &pose, &options);
+        }
         FUN_10065b10(index, 0x18d, 1, 0);
         goto finish;
     }
@@ -741,12 +786,17 @@ int NeoGalaxy_Update(int index)
         motion = GALAXY_MOTION_WALK;
         moveMode = 1;
         step.y = -16.0f;
-        step.RotateZ(DAT_10db6ee8[index].heading);
+        step.RotateZ(-DAT_10db6ee8[index].heading);
         STEP++;
         if (STEP == 1)
         {
+            // The charge aura follows the spine bone, turned to the player.
             FacePlayer(DAT_10db6ee8[index], toPlayer);
-            FireEffect(index, 0x655, ownPos, DAT_10db6ee8[index].targetHeading, 0.0f, 0, 1.0f, 0, spineBone, 0);
+            Matrix4 pose;
+            Vec4 origin;
+            pose = RotationZ(DAT_10db6ee8[index].targetHeading);
+            EffectOptions options;
+            StartPose(index, 0x655, origin, &spineBone->worldMatrix, 0, &pose, &options);
         }
         if (STEP < 0x28)
         {
@@ -780,18 +830,18 @@ int NeoGalaxy_Update(int index)
             {
                 // Reappear at a random spot near the player.
                 Vec4 spot;
+                spot.Fill(0.0f);
                 spot.y = (float)(FUN_1013f880() % 0xfa) + 200.0f;
-                spot.RotateZ((float)(FUN_1013f880() % 0x168));
-                Vec4 target = playerPos + spot;
-                if (spot.Length2D() > 1600.0f)
+                spot.RotateZ((float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f);
+                if ((spot + playerPos).Length2D() > 1600.0f)
                 {
                     spot.Fill(0.0f);
                     spot.y = (float)(FUN_1013f880() % 0x640);
-                    spot.RotateZ((float)(FUN_1013f880() % 0x168));
-                    target = playerPos - spot;
+                    spot.RotateZ((float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f);
+                    spot.Copy(spot - playerPos);
                 }
-                DAT_10db6ee8[index].matrix.translation.x = spot.x + toPlayer.x;
-                DAT_10db6ee8[index].matrix.translation.y = spot.y + toPlayer.y;
+                DAT_10db6ee8[index].matrix.translation.x = spot.x + playerPos.x;
+                DAT_10db6ee8[index].matrix.translation.y = spot.y + playerPos.y;
                 DAT_10db6ee8[index].targetHeading = (float)FUN_10001f80(-spot.x, -spot.y) + GALAXY_PI;
                 DAT_10db6ee8[index].heading = DAT_10db6ee8[index].targetHeading;
             }
@@ -824,7 +874,7 @@ int NeoGalaxy_Update(int index)
         }
         if (STEP < 0x33)
         {
-            if ((STEP - 1 - 0x1d) % 3 == 0)
+            if ((STEP - 0x1e) % 3 == 0)
             {
                 if (STEP == 0x24)
                 {
@@ -840,7 +890,7 @@ int NeoGalaxy_Update(int index)
             }
             step.y = -200.0f;
             moveMode = 2;
-            step.RotateZ(DAT_10db6ee8[index].heading);
+            step.RotateZ(-DAT_10db6ee8[index].targetHeading);
             goto finish;
         }
         if (STEP == 0x4b)
@@ -874,102 +924,96 @@ int NeoGalaxy_Update(int index)
         }
         if (STEP == 0xf)
         {
+            // The leap starts: a ring of light on the ground under the body.
             DAT_10255160[index][1] = 60.0f;
             motion = GALAXY_MOTION_IDLE;
-            Vec4 where = DAT_10db6ee8[index].matrix.GetTranslation();
-            where.z = 0.0f;
-            FireEffect(index, 0x754, ownPos, 0.0f, 0.0f, DAT_10daaae8[index].stats[3], 1.8f, 0, 0, 2);
+            Matrix4 pose;
+            EffectOptions options;
+            Vec4 origin;
+            pose.SetIdentity();
+            pose.SetTranslation(ownPos);
+            pose.translation.z = 0.0f;
+            options.m_0004 = DAT_10daaae8[index].stats[3];
+            options.m_0008 = 1.8f;
+            options.m_0000 = 0;
+            options.owner = GALAXY_FIRST_SLOT;
+            StartPose(index, 0x754, origin, 0, 2, &pose, &options);
             goto finish;
         }
         if (STEP < 0x2d)
         {
             FacePlayer(DAT_10db6ee8[index], toPlayer);
             step.z = DAT_10255160[index][1];
-            moveMode = 2;
             DAT_10255160[index][1] = DAT_10255160[index][1] - 4.0f;
+            moveMode = 2;
             motion = GALAXY_MOTION_IDLE;
-            if (STEP >= 0x1a && STEP <= 0x1e)
+            if (STEP > 0x19 && STEP < 0x1f)
                 DAT_10db6ee8[index].root->matrix = RotationX((float)(STEP - 0x19) * -0.62832f);
             goto finish;
         }
-        if (STEP > 0x3f)
+        if (STEP < 0x40)
         {
-            if (STEP == 0x40)
+            // Steps 0x2d..0x3f: the landing, the ground shakes and the body slides back.
+            if (STEP == 0x2e)
             {
-                if (FUN_1013f880() % 3 == 0)
-                    STEP = 1000;
-                else
-                {
-                    FlashGrey();
-                    FUN_10056260(index, GALAXY_LINE_FLAME_ATTACK, "", "", "");
-                    FacePlayer(DAT_10db6ee8[index], toPlayer);
-                    moveMode = 2;
-                    step.z = -DAT_10db6ee8[index].matrix.translation.z;
-                }
-                goto finish;
+                DAT_10255160[index][1] = DAT_10255160[index][1] * -0.5f;
+                FUN_10055ee0();
+                FUN_1016b230("");
             }
-            if (STEP < 0x4b)
+            motion = GALAXY_MOTION_IDLE;
+            moveMode = 2;
+            step.z = DAT_10255160[index][1];
+            if (STEP > 0x2e)
             {
-                if (STEP == 0x41)
-                {
-                    FireEffect(index, 0x756, ownPos, 0.0f, 0.0f, DAT_10daaae8[index].stats[3], 1.9f, 5, spineBone, 0);
-                    FUN_10065b10(index, 0x22d, 0, 0);
-                }
-                goto finish;
+                step.y = -10.0f;
+                step.RotateZ(GALAXY_PI - DAT_10db6ee8[index].heading);
             }
-            if (STEP > 0x68)
+            DAT_10255160[index][1] = DAT_10255160[index][1] - 4.0f;
+            if (STEP < 0x33)
+                DAT_10db6ee8[index].root->matrix = RotationX((float)(0x32 - STEP) * -0.62832f);
+            goto finish;
+        }
+        if (STEP == 0x40)
+        {
+            if (FUN_1013f880() % 3 == 0)
+                STEP = 1000;
+            else
             {
-                if (STEP == 0x69)
-                {
-                    if (FUN_1013f880() % 3 == 0)
-                        STEP = 1000;
-                    else
-                    {
-                        FlashGrey();
-                        FacePlayer(DAT_10db6ee8[index], toPlayer);
-                        FUN_10056260(index, GALAXY_LINE_COLD_UPPER, "", "", "");
-                    }
-                    goto finish;
-                }
-                if (STEP < 0xaa)
-                {
-                    if (STEP == 0x78)
-                    {
-                        // Three whirls of slashes, one frame after the other.
-                        Vec4 offset;
-                        offset.y = -200.0f;
-                        offset.RotateZ(DAT_10db6ee8[index].heading);
-                        Vec4 spot = ownPos + offset;
-                        FireEffect(index, 0x71b, spot, 0.0f, 0.0f, DAT_10daaae8[index].stats[3], 2.2f, 0, 0, 0);
-                        spot = DAT_10db6ee8[0].matrix.GetTranslation() + offset;
-                        FireEffect(index, 0x71b, spot, 0.0f, 0.0f, DAT_10daaae8[index].stats[3], 2.2f, 0, 0, 7);
-                        FUN_1003ad20(0x71b, &spot, 1.0f);
-                        spot = DAT_10db6ee8[0].matrix.GetTranslation() + offset;
-                        FireEffect(index, 0x71b, spot, 0.0f, 0.0f, DAT_10daaae8[index].stats[3], 2.2f, 0, 0, 0xe);
-                        FUN_1003ad20(0x71b, &spot, 1.0f);
-                    }
-                    goto finish;
-                }
-                FlashWhite(0xf);
-                STATE = GALAXY_STATE_CHOOSE;
-                DAT_10db6ee8[index].mode = 1;
-                DAT_10db6ee8[index].m_238c = 1;
-                step.z = -DAT_10db6ee8[index].matrix.translation.z;
+                FlashGrey();
+                FUN_10056260(index, GALAXY_LINE_FLAME_ATTACK, "", "", "");
+                FacePlayer(DAT_10db6ee8[index], toPlayer);
                 moveMode = 2;
-                motion = GALAXY_MOTION_IDLE;
-                if (DAT_104bfb08[index] == 3)
-                    DAT_10467c20[index] = 0x3c;
-                goto finish;
+                step.z = -DAT_10db6ee8[index].matrix.translation.z;
             }
+            goto finish;
+        }
+        if (STEP < 0x4b)
+        {
+            if (STEP == 0x41)
+            {
+                EffectOptions options;
+                Vec4 origin;
+                options.m_0004 = DAT_10daaae8[index].stats[3];
+                options.m_0008 = 1.9f;
+                options.m_000e = 5;
+                options.m_0000 = 0;
+                options.owner = GALAXY_FIRST_SLOT;
+                StartPose(index, 0x756, origin, &spineBone->worldMatrix, 0, 0, &options);
+                FUN_10065b10(index, 0x22d, 0, 0);
+            }
+            goto finish;
+        }
+        if (STEP < 0x69)
+        {
             // Steps 0x4b..0x68: the upper cut, tilting the body up and down while it flies.
             motion = GALAXY_MOTION_IDLE;
             step.y = -50.0f;
             if (STEP < 0x50)
             {
-                DAT_10db6ee8[index].root->matrix = RotationX((float)(STEP - 0x4a) * -0.31416f);
+                DAT_10db6ee8[index].root->matrix = RotationX((float)(STEP - 0x4b) * -0.31416f);
                 step.z = 20.0f;
             }
-            if (STEP >= 100)
+            if (STEP > 0x63)
             {
                 DAT_10db6ee8[index].root->matrix = RotationX((float)(0x68 - STEP) * -0.31416f);
                 step.z = -20.0f;
@@ -979,29 +1023,73 @@ int NeoGalaxy_Update(int index)
             else if (STEP > 0x62)
                 step.y = (1.0f / (float)(STEP - 0x62)) * step.y;
             if (STEP % 3 == 0)
-                FireEffect(index, 0x600, ownPos, 0.0f, 0.0f, 0, 1.0f, 0, 0, 0);
+            {
+                Matrix4 pose;
+                Vec4 origin;
+                EffectOptions options;
+                options.owner = GALAXY_FIRST_SLOT;
+                pose.SetIdentity();
+                pose.SetTranslation(spineBone->worldMatrix.GetTranslation());
+                pose.translation.z = 0.0f;
+                StartPose(index, 0x600, origin, 0, 0, &pose, &options);
+            }
             moveMode = 2;
-            step.RotateZ(DAT_10db6ee8[index].heading);
+            step.RotateZ(-DAT_10db6ee8[index].targetHeading);
             goto finish;
         }
-        // Steps 0x2d..0x3f: the landing, the ground shakes and the body slides back.
-        if (STEP == 0x2e)
+        if (STEP == 0x69)
         {
-            DAT_10255160[index][1] = DAT_10255160[index][1] * -0.5f;
-            FUN_10055ee0();
-            FUN_1016b230("");
+            if (FUN_1013f880() % 3 == 0)
+                STEP = 1000;
+            else
+            {
+                FlashGrey();
+                FacePlayer(DAT_10db6ee8[index], toPlayer);
+                FUN_10056260(index, GALAXY_LINE_COLD_UPPER, "", "", "");
+            }
+            goto finish;
         }
-        motion = GALAXY_MOTION_IDLE;
+        if (STEP < 0xaa)
+        {
+            if (STEP == 0x78)
+            {
+                // Three whirls of slashes, each one a step further along the offset, one frame after the other.
+                EffectOptions options;
+                Matrix4 pose;
+                Vec4 offset;
+                Vec4 spot;
+                options.m_0004 = DAT_10daaae8[index].stats[3];
+                options.m_0000 = 0;
+                options.m_0008 = 2.2f;
+                options.owner = GALAXY_FIRST_SLOT;
+                offset.y = -200.0f;
+                offset.RotateZ(-DAT_10db6ee8[index].targetHeading);
+                pose.SetIdentity();
+                pose.SetTranslation(ownPos + offset);
+                StartPose(index, 0x71b, spot, 0, 0, &pose, &options);
+                Vec4 hit1 = pose.GetTranslation();
+                FUN_1003ad20(0x22e, &hit1, 1.0f);
+                pose.SetTranslation(pose.GetTranslation() + offset);
+                StartPose(index, 0x71b, spot, 0, 7, &pose, &options);
+                Vec4 hit2 = pose.GetTranslation();
+                FUN_10054550(0x22e, 7, &hit2);
+                pose.SetTranslation(pose.GetTranslation() + offset);
+                StartPose(index, 0x71b, spot, 0, 0xe, &pose, &options);
+                Vec4 hit3 = pose.GetTranslation();
+                FUN_10054550(0x22e, 0xe, &hit3);
+            }
+            goto finish;
+        }
+        FlashWhite(0xf);
+        STATE = GALAXY_STATE_CHOOSE;
+        DAT_10db6ee8[index].mode = 1;
+        DAT_10db6ee8[index].m_238c = 1;
+        DAT_10db6ee8[index].matrix.SetIdentity();
+        step.z = -DAT_10db6ee8[index].matrix.translation.z;
         moveMode = 2;
-        step.z = DAT_10255160[index][1];
-        if (STEP > 0x2e)
-        {
-            step.y = -10.0f;
-            step.RotateZ(DAT_10db6ee8[index].heading);
-        }
-        DAT_10255160[index][1] = DAT_10255160[index][1] - 4.0f;
-        if (STEP <= 0x32)
-            DAT_10db6ee8[index].root->matrix = RotationX((float)(0x32 - STEP) * -0.62832f);
+        motion = GALAXY_MOTION_IDLE;
+        if (DAT_104bfb08[index] == 3)
+            DAT_10467c20[index] = 0x3c;
         goto finish;
     }
 
@@ -1037,11 +1125,20 @@ int NeoGalaxy_Update(int index)
                 DAT_10daaae8[helper].m_0141 = 1;
                 DAT_10daaae8[helper].coins = 0;
                 DAT_1021b4c8[helper] = (char)(helper % 5);
+                DAT_10867e18[helper].Copy(DAT_10db6ee8[helper].matrix.GetTranslation());
                 DAT_102199b8[helper] = 2;
                 DAT_10db6ee8[helper].alpha = 1.0f;
                 DAT_10db6ee8[helper].shadowOpacity = 0xf;
-                FireEffect(index, 0x5fc, ownPos, 0.0f, 0.0f, 0, 1.0f, 0, 0, 0);
-                FUN_10065b10(index, 0x18c, 1, 0);
+                {
+                    Matrix4 pose;
+                    Vec4 origin;
+                    EffectOptions options;
+                    options.owner = GALAXY_FIRST_SLOT;
+                    pose.SetIdentity();
+                    pose.SetTranslation(ownPos);
+                    StartPose(index, 0x5fc, origin, 0, 0, &pose, &options);
+                    FUN_10065b10(index, 0x18c, 1, 0);
+                }
             }
         }
         if (STEP == 2)
@@ -1052,13 +1149,16 @@ int NeoGalaxy_Update(int index)
     // State 0x15: the summoned helper walks in and then waits for its turn.
     if (STATE == GALAXY_STATE_HELPER_WAIT)
     {
-        int before = STEP;
         STEP++;
         if (STEP >= 0x3d && STEP < 0x5a)
         {
             moveMode = 1;
-            step.y = -30.0f / (float)(before - 0x3b);
-            step.RotateZ(DAT_10db6ee8[index].heading);
+            step.y = -30.0f / (float)(STEP - 0x3c);
+            // The helper walks in from the side its slot picked (WORD_COUNT).
+            if (WORD_COUNT != 0)
+                step.RotateZ(1.5708f - DAT_10db6ee8[index].heading);
+            else
+                step.RotateZ(-DAT_10db6ee8[index].heading - 1.5708f);
             DAT_10daaae8[index].m_0141 = 0;
             DAT_10db6ee8[index].locked = 0;
             goto finish;
@@ -1201,6 +1301,170 @@ int NeoGalaxy_Update(int index)
             STATE = GALAXY_STATE_CHOOSE;
             DAT_10db6ee8[index].alpha = 1.0f;
             RemoveHelpers(GALAXY_GHOST_KIND, 0);
+        }
+        goto finish;
+    }
+
+    // State 0x28: the three bodies take their places on a ring around the player and take turns firing at it.
+    if (STATE == GALAXY_STATE_RING_A)
+    {
+        STEP++;
+        if (STEP == 1)
+        {
+            Vec4 ring[3];
+            Vec4 center;
+            center.z = GALAXY_RING_HEIGHT;
+            for (int body = 0; body < 3; body++)
+                DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].mode = 1;
+            float angle = (float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f;
+            DAT_10255160[index][0] = angle;
+            PlaceRing(ring, angle);
+            for (int body = 0; body < 3; body++)
+            {
+                Vec4 hit;
+                if (FUN_100246b0(&ring[body], &center, &hit, 0, 0) != 0)
+                {
+                    float reach = hit.Length2D();
+                    float around = (float)FUN_10001f80(ring[body].x, ring[body].y) + GALAXY_PI;
+                    ring[body].x = 0.0f;
+                    ring[body].y = -(reach - 100.0f);
+                    ring[body].RotateZ(around);
+                }
+                if (DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].matrix.translation.x > GALAXY_OFF_SCENE)
+                    DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].SetPosition(ring[body].x, ring[body].y, ring[body].z);
+            }
+            for (int body = 0; body < 3; body++)
+                DAT_10daaae8[index + body * GALAXY_BODY_STRIDE].stats[STAT_BUSY] = 0;
+            FlashWhite(0xf);
+        }
+        if (STEP < 0xf)
+            SetBodyAlpha(index, (float)STEP / GALAXY_FADE_FRAMES);
+        else if (STEP == 0xf)
+        {
+            SetBodyAlpha(index, 1.0f);
+            DAT_10db6ee8[index].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
+            DAT_10db6ee8[index + 2].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
+            motion = GALAXY_MOTION_IDLE;
+        }
+        if (STEP >= 0x10 && STEP <= 0x11c)
+        {
+            Vec4 ring[3];
+            Vec4 center;
+            center.z = GALAXY_RING_HEIGHT;
+            FlashGrey();
+            float angle = DAT_10255160[index][0];
+            PlaceRing(ring, -angle);
+            for (int body = 0; body < 3; body++)
+            {
+                Vec4 hit;
+                if (FUN_100246b0(&ring[body], &center, &hit, 0, 0) != 0)
+                {
+                    float reach = hit.Length2D() - 100.0f;
+                    float around = (float)FUN_10001f80(ring[body].x, ring[body].y) + GALAXY_PI;
+                    ring[body].x = 0.0f;
+                    ring[body].y = -reach;
+                    ring[body].RotateZ(around);
+                }
+                Vec4 offset = ring[body] - DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].matrix.GetTranslation();
+                offset.z = 0.0f;
+                float length = offset.Length2D();
+                if (length <= 2.0f)
+                    DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
+                else
+                {
+                    offset = offset.Normalized3() * 12.0f;
+                    FUN_100241e0(index + body * GALAXY_BODY_STRIDE, offset.x, offset.y, offset.z);
+                    DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].PlayMotion(GALAXY_MOTION_WALK, 0, 5, 1.0f);
+                }
+                DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].targetHeading = (float)FUN_10001f80(ring[body].x, ring[body].y) + GALAXY_PI;
+            }
+            if (STEP % 0xf == 0)
+            {
+                int shooter = ((STEP / 0xf) % 3) * 2 + GALAXY_FIRST_SLOT;
+                if (DAT_10db6ee8[shooter].matrix.translation.x > GALAXY_OFF_SCENE)
+                {
+                    Vec4 spot;
+                    Matrix4 pose;
+                    EffectOptions options;
+                    EffectOptions auraOptions;
+                    options.owner = GALAXY_FIRST_SLOT;
+                    auraOptions.owner = GALAXY_FIRST_SLOT;
+                    options.m_0004 = DAT_10daaae8[index].stats[3];
+                    options.m_0008 = 0.4f;
+                    options.m_0000 = 0;
+                    StartPose(index, 0x74f, spot, &DAT_10db6ee8[shooter].root->worldMatrix, 0, 0, 0);
+                    switch (FUN_1013f880() % (hard * 2 + 6))
+                    {
+                    case 0:
+                    case 3:
+                        pose = RotationZ(DAT_10db6ee8[shooter].targetHeading);
+                        pose.SetTranslation(DAT_10db6ee8[shooter].matrix.GetTranslation());
+                        StartPose(index, 0x41a, spot, 0, 0, &pose, &options);
+                        StartPose(index, 0x422, spot, 0, 0, &pose, &options);
+                        break;
+                    case 1:
+                    case 4:
+                        pose.SetIdentity();
+                        pose.SetTranslation(DAT_10db6ee8[shooter].matrix.GetTranslation());
+                        pose.translation.z += 50.0f;
+                        StartPose(index, 0x25, spot, 0, 0, &pose, &auraOptions);
+                        StartPose(index, 0x52, spot, 0, 0, &pose, &auraOptions);
+                        for (int orb = 0; orb < 5; orb++)
+                        {
+                            pose = RotationZ((float)orb * 1.256637f + DAT_10db6ee8[shooter].targetHeading);
+                            pose.SetTranslation(DAT_10db6ee8[shooter].matrix.GetTranslation());
+                            pose.translation.z += 50.0f;
+                            StartPose(index, 0x423, spot, 0, 5, &pose, &options);
+                        }
+                        FUN_10065b10(shooter, 0x397, 1, 0);
+                        break;
+                    case 2:
+                    case 7:
+                        spot.y = (float)(FUN_1013f880() % 0x15e);
+                        spot.RotateZ((float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f);
+                        spot.Copy(spot + toPlayer);
+                        spot.z = 0.0f;
+                        pose.SetIdentity();
+                        pose.SetTranslation(spot);
+                        FUN_10054550(0x2fc, 0x1c, &spot);
+                        spot.Fill(0.0f);
+                        StartPose(index, 0x71a, spot, 0, 0, &pose, &options);
+                        break;
+                    case 5:
+                    case 6:
+                        spot.y = (float)(FUN_1013f880() % 0x15e);
+                        spot.RotateZ((float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f);
+                        spot.Copy(spot + toPlayer);
+                        spot.z = 0.0f;
+                        pose.SetIdentity();
+                        pose.SetTranslation(spot);
+                        spot.Fill(0.0f);
+                        StartPose(index, 0x72f, spot, 0, 0, &pose, &options);
+                        break;
+                    }
+                }
+            }
+        }
+        if (STEP >= 0x11d && STEP <= 299)
+        {
+            FlashWhite(0xf);
+            if (STEP < 0x122)
+            {
+                SlowRestrictedBodies(index, 0x122);
+                SlowOtherBodies(index, 0x122);
+            }
+            SetBodyAlpha(index, (float)(300 - STEP) / GALAXY_FADE_FRAMES);
+        }
+        else if (STEP == 300)
+        {
+            WORD_DEFEATED = 0;
+            WORD_GONE = 0;
+            BODY_WORD(index + 2, 7) = 0;
+            BODY_WORD(index + 2, 8) = 0;
+            BODY_WORD(index + 4, 7) = 0;
+            BODY_WORD(index + 4, 8) = 0;
+            STEP = 0;
+            STATE = GALAXY_STATE_RETURN;
         }
         goto finish;
     }
@@ -1645,159 +1909,6 @@ int NeoGalaxy_Update(int index)
             STATE = GALAXY_STATE_DEFEATED;
         }
         STEP = 0;
-        goto finish;
-    }
-
-    // State 0x28: the three bodies take their places on a ring around the player and take turns firing at it.
-    if (STATE == GALAXY_STATE_RING_A)
-    {
-        STEP++;
-        if (STEP == 1)
-        {
-            Vec4 ring[3];
-            Vec4 center;
-            center.z = GALAXY_RING_HEIGHT;
-            for (int body = 0; body < 3; body++)
-                DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].mode = 1;
-            float angle = (float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f;
-            DAT_10255160[index][0] = angle;
-            PlaceRing(ring, angle);
-            for (int body = 0; body < 3; body++)
-            {
-                Vec4 hit;
-                if (FUN_100246b0(&ring[body], &center, &hit, 0, 0) != 0)
-                {
-                    float reach = hit.Length2D();
-                    float around = (float)FUN_10001f80(ring[body].x, ring[body].y) + GALAXY_PI;
-                    ring[body].x = 0.0f;
-                    ring[body].y = -(reach - 100.0f);
-                    ring[body].RotateZ(around);
-                }
-                if (DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].matrix.translation.x > GALAXY_OFF_SCENE)
-                    DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].SetPosition(ring[body].x, ring[body].y, ring[body].z);
-            }
-            for (int body = 0; body < 3; body++)
-                DAT_10daaae8[index + body * GALAXY_BODY_STRIDE].stats[STAT_BUSY] = 0;
-            FlashWhite(0xf);
-        }
-        if (STEP < 0xf)
-            SetBodyAlpha(index, (float)STEP / GALAXY_FADE_FRAMES);
-        else if (STEP == 0xf)
-        {
-            SetBodyAlpha(index, 1.0f);
-            DAT_10db6ee8[index].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
-            DAT_10db6ee8[index + 2].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
-            motion = GALAXY_MOTION_IDLE;
-        }
-        if (STEP >= 0x10 && STEP <= 0x11c)
-        {
-            Vec4 ring[3];
-            Vec4 center;
-            center.z = GALAXY_RING_HEIGHT;
-            FlashGrey();
-            float angle = DAT_10255160[index][0];
-            PlaceRing(ring, -angle);
-            for (int body = 0; body < 3; body++)
-            {
-                Vec4 hit;
-                if (FUN_100246b0(&ring[body], &center, &hit, 0, 0) != 0)
-                {
-                    float reach = hit.Length2D() - 100.0f;
-                    float around = (float)FUN_10001f80(ring[body].x, ring[body].y) + GALAXY_PI;
-                    ring[body].x = 0.0f;
-                    ring[body].y = -reach;
-                    ring[body].RotateZ(around);
-                }
-                Vec4 offset = ring[body] - DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].matrix.GetTranslation();
-                offset.z = 0.0f;
-                float length = offset.Length2D();
-                if (length <= 2.0f)
-                    DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
-                else
-                {
-                    offset = offset.Normalized3() * 12.0f;
-                    FUN_100241e0(index + body * GALAXY_BODY_STRIDE, offset.x, offset.y, offset.z);
-                    DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].PlayMotion(GALAXY_MOTION_WALK, 0, 5, 1.0f);
-                }
-                DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].targetHeading = (float)FUN_10001f80(ring[body].x, ring[body].y) + GALAXY_PI;
-            }
-            if (STEP % 0xf == 0)
-            {
-                int shooter = ((STEP / 0xf) % 3) * 2 + GALAXY_FIRST_SLOT;
-                if (DAT_10db6ee8[shooter].matrix.translation.x > GALAXY_OFF_SCENE)
-                {
-                    Vec4 muzzle = DAT_10db6ee8[shooter].matrix.GetTranslation();
-                    Vec4 origin;
-                    EffectOptions options;
-                    options.m_0000 = 0;
-                    options.m_0004 = DAT_10daaae8[index].stats[3];
-                    options.m_0008 = 0.9f;
-                    options.owner = GALAXY_FIRST_SLOT;
-                    options.m_000e = 5;
-                    FUN_1001d8b0(index, 0x74f, origin, -1, -1, &DAT_10db6ee8[shooter].root->worldMatrix, 0, 0, 0, 0);
-                    switch (FUN_1013f880() % (hard * 2 + 6))
-                    {
-                    case 0:
-                    case 3:
-                        FireEffect(index, 0x41a, muzzle, DAT_10db6ee8[shooter].targetHeading, 0.0f, 0, 1.0f, 0, 0, 0);
-                        FireEffect(index, 0x422, muzzle, DAT_10db6ee8[shooter].targetHeading, 0.0f, 0, 1.0f, 0, 0, 0);
-                        break;
-                    case 1:
-                    case 4:
-                        FireEffect(index, 0x25, muzzle, 0.0f, 50.0f, 0, 1.0f, 0, 0, 0);
-                        FireEffect(index, 0x52, muzzle, 0.0f, 50.0f, 0, 1.0f, 0, 0, 0);
-                        for (int orb = 0; orb < 5; orb++)
-                            FireEffect(index, 0x423, muzzle, (float)orb * 1.256637f + DAT_10db6ee8[shooter].targetHeading, 50.0f, 0, 1.0f, 0, 0, 0);
-                        FUN_10065b10(shooter, 0x397, 1, 0);
-                        break;
-                    case 2:
-                    case 7:
-                    {
-                        Vec4 spot;
-                        spot.y = (float)(FUN_1013f880() % 0x15e);
-                        spot.RotateZ((float)(FUN_1013f880() % 0x168));
-                        spot = spot + toPlayer;
-                        spot.z = 0.0f;
-                        FUN_10054550(0x71a, 0, &spot);
-                        FireEffect(index, 0x71a, spot, 0.0f, 0.0f, 0, 1.0f, 0, 0, 0);
-                        break;
-                    }
-                    case 5:
-                    case 6:
-                    {
-                        Vec4 spot;
-                        spot.y = (float)(FUN_1013f880() % 0x15e);
-                        spot.RotateZ((float)(FUN_1013f880() % 0x168));
-                        spot = spot + toPlayer;
-                        spot.z = 0.0f;
-                        FireEffect(index, 0x72f, spot, 0.0f, 0.0f, 0, 1.0f, 0, 0, 0);
-                        break;
-                    }
-                    }
-                }
-            }
-        }
-        if (STEP >= 0x11d && STEP <= 299)
-        {
-            FlashWhite(0xf);
-            if (STEP < 0x122)
-            {
-                SlowRestrictedBodies(index, 0x122);
-                SlowOtherBodies(index, 0x122);
-            }
-            SetBodyAlpha(index, (float)(300 - STEP) / GALAXY_FADE_FRAMES);
-        }
-        else if (STEP == 300)
-        {
-            WORD_DEFEATED = 0;
-            WORD_GONE = 0;
-            BODY_WORD(index + 2, 7) = 0;
-            BODY_WORD(index + 2, 8) = 0;
-            BODY_WORD(index + 4, 7) = 0;
-            BODY_WORD(index + 4, 8) = 0;
-            STEP = 0;
-            STATE = GALAXY_STATE_RETURN;
-        }
         goto finish;
     }
 

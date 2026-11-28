@@ -876,3 +876,11 @@ answers for every toy below, so its allocator is the same family).
   its 'none' value and one check after the switch returns 0. With a return in every default, cl kept the last
   copy of the return-0 epilogue.
 - _SetParam: a `||` guard split into two `if (...) return 0;` tests (271 to 13 bytes), then one store moved.
+
+## Running pointers vs index expressions (round 21)
+
+cl 13.00 merges a user-written running pointer (`p++` walking a row) with the loop induction variable and rebases it, giving biased displacements the original does not have. Writing the access as an int offset or index expression (`src + rowOffset`, `words[wordIndex++]`, `rowStart + x`) reproduces the original's unbiased code (Packs EncodeJpegRgb, SaveJpeg, BMPUnpack matched; BandStatistics 1186 -> 711 diffs).
+
+Related (ListBank::FindVariable): when a count is spilled only after a loop in the original, keep the loop index in its own variable and assign `count = i` after the loop; a count used as the loop variable is spilled at its initialisation too.
+
+Operand order of `fmul` between two plain locals is not under source control: cl loads the plain local defined first (FieldHud_Draw residue). A value loaded into eax vs ecx before a `this` call: cl prefers ecx for a pointer later passed as this (Event_RunTrigger residue).

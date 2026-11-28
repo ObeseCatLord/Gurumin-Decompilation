@@ -16,13 +16,4 @@
 // frame).
 int Bs005_Update(int index);
 
-// One footstep or fist landing: the frame it plays on, the sound and which fist's node it is heard at.
-struct Bs005StepSound
-{
-    int frame;
-    int sound;
-    int fist;
-};
-
-
 #endif

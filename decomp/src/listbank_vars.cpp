@@ -11,6 +11,19 @@
 // "添え字の次元が違います。" ("The number of indexes is wrong."), Shift-JIS.
 #define INDEX_DIMENSION_TEXT "\x93\x59\x82\xa6\x8e\x9a\x82\xcc\x8e\x9f\x8c\xb3\x82\xaa\x88\xe1\x82\xa2\x82\xdc\x82\xb7\x81\x42"
 
+// Reports an error exactly like ListBank::ReportError (which the original compiler expanded at the range check only).
+static __forceinline int ReportErrorExpanded(ListBank *bank, const char *message)
+{
+    bank->failed = 1;
+    printf("%s\n", message);
+    if (bank->callback != 0)
+        bank->callback(1, (int)message);
+    if (bank->callback != 0)
+        bank->callback(5000, bank->cursor[bank->depth] - bank->text);
+    bank->FreeAll();
+    return 0;
+}
+
 // 0x10037090 (ListBank::FindVariable). Finds the declared variable `name` from the current nesting level outwards
 // and stores its level (`group`), its slot (`index`) and the element offset (`element`). For an array reference
 // such as "name[i][j]" every index expression is evaluated; their count must match the variable's dimensions and
@@ -23,6 +36,7 @@ int ListBank::FindVariable(const char *name, int *index, int *group, int *elemen
     char part[0x100];
     int indices[8];
     int bracket = 0;
+    int count;
     int i;
     for (i = (int)strlen(name) - 1; i > 0; i--)
     {
@@ -33,16 +47,17 @@ int ListBank::FindVariable(const char *name, int *index, int *group, int *elemen
     int k;
     if (bracket != 0)
     {
+        // Evaluate every "[...]" index expression in turn (the loop counter `i` is the number found so far).
+        i = 0;
         strcpy(base, name);
-        int count = 0;
         int found = GetIndexPart(base, part, 0);
         while (found != 0)
         {
             Evaluate(part, 0);
-            indices[count] = *result;
-            count++;
-            found = GetIndexPart(base, part, count);
+            indices[i++] = *result;
+            found = GetIndexPart(base, part, i);
         }
+        count = i;
         for (i = 0; base[i] != '['; i++)
             ;
         base[i] = 0;
@@ -58,11 +73,17 @@ int ListBank::FindVariable(const char *name, int *index, int *group, int *elemen
                     *group = g;
                     *element = 0;
                     if (dimensions[g][k] != count)
-                        return ReportError(INDEX_DIMENSION_TEXT);
+                    {
+                        ReportError(INDEX_DIMENSION_TEXT);
+                        return 0;
+                    }
                     for (int d = 0; d < dimensions[g][k]; d++)
                     {
                         if (indices[d] >= sizes[g][k][d])
-                            return ReportError(INDEX_RANGE_TEXT);
+                        {
+                            ReportErrorExpanded(this, INDEX_RANGE_TEXT);
+                            return 0;
+                        }
                         int stride = 1;
                         for (int e = dimensions[g][k] - 1; e > d; e--)
                             stride *= sizes[g][k][e];
@@ -82,14 +103,15 @@ int ListBank::FindVariable(const char *name, int *index, int *group, int *elemen
                 return 0;
             if (strcmp(name, variableNames[g][k]) == 0)
             {
-                if (dimensions[g][k] == 0)
+                if (dimensions[g][k] != 0)
                 {
-                    *element = 0;
-                    *index = k;
-                    *group = g;
-                    return 1;
+                    ReportError(INDEX_DIMENSION_TEXT);
+                    return 0;
                 }
-                return ReportError(INDEX_DIMENSION_TEXT);
+                *element = 0;
+                *index = k;
+                *group = g;
+                return 1;
             }
         }
     }

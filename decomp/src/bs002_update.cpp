@@ -7,6 +7,7 @@
 
 #include <math.h>
 #include <windows.h>
+#include "math_float.h"
 #include "vec4.h"
 #include "matrix4.h"
 #include "node.h"
@@ -124,18 +125,18 @@
 static const int sRingAngles[BS002_RING_STEPS] = {0x260,  0x442,  0x514,  0x72b,  0x7d5,  0x9f6, 0xb45,
                                                   0xd48,  0xea6,  0x10bd, 0x1156, 0x1374, 0x143c, 0x1642};
 
-static inline float Atan2(float y, float x)
+static __forceinline float Atan2(float y, float x)
 {
-    return (float)atan2(y, x);
+    return FUN_10001f80(y, x);
 }
 
-static inline Node *Bs002Bone(int which)
+static __forceinline Node *Bs002Bone(int which)
 {
     return (Node *)DAT_1042d918[which];
 }
 
 // Keeps the ring angle inside 0..0x188b (the full turn in 1/1000 radians plus a little).
-static int WrapRingAngle(int angle)
+static __forceinline int WrapRingAngle(int angle)
 {
     if (angle < 0)
         angle += 0x188b + ((unsigned)(-angle - 1) / 0x188b) * 0x188b;
@@ -145,7 +146,7 @@ static int WrapRingAngle(int angle)
 }
 
 // Distance of `angle` to ring angle `step`.
-static int RingAngleGap(int angle, int step)
+static __forceinline int RingAngleGap(int angle, int step)
 {
     int gap = angle - step;
     return gap < 0 ? -gap : gap;
@@ -154,20 +155,20 @@ static int RingAngleGap(int angle, int step)
 
 // Starts effect `effect` for the boss at `where`. `owner` is the node matrix it follows (0 = none), `pose` the matrix
 // it is placed with and `options` the start options (0 = defaults).
-static void StartEffect(int index, int effect, const Vec4 &where, const Matrix4 *owner, int value, int frame,
+static __forceinline void StartEffect(int index, int effect, const Vec4 &where, const Matrix4 *owner, int value, int frame,
                         const Matrix4 *pose, const EffectOptions *options)
 {
     FUN_1001d8b0(index, effect, where, -1, -1, owner, value, frame, pose, options);
 }
 
 // The goal on the ring round the arena's middle: (cos, sin) of `angle` times `radius` at `height`.
-static void RingGoal(Vec4 &goal, float angle, float radius, int height)
+static __forceinline void RingGoal(Vec4 &goal, float angle, float radius, int height)
 {
-    goal.Set((float)cos(angle) * radius, (float)sin(angle) * radius, (float)height, 0.0f);
+    goal.Set(FUN_10001fb0(angle) * radius, FUN_10001ff0(angle) * radius, (float)height, 0.0f);
 }
 
 // Dust and rubble (effect 0x2e5, twice: plain and 5 frames late) at `count` random places round the boss.
-static void StartDebrisPuffs(int index, AnimModel &model, int count)
+static __forceinline void StartDebrisPuffs(int index, AnimModel &model, int count)
 {
     Matrix4 pose;
     pose.SetIdentity();
@@ -187,7 +188,7 @@ static void StartDebrisPuffs(int index, AnimModel &model, int count)
 
 // A shock wave (effect 0x44e) between the two arm bones, `drop` below them and turned to the boss's back, followed
 // by `count` puffs of rubble.
-static void StartRoarBurst(int index, AnimModel &model, int boneA, int boneB, float drop, int count)
+static __forceinline void StartRoarBurst(int index, AnimModel &model, int boneA, int boneB, float drop, int count)
 {
     Vec4 a;
     Vec4 b;
@@ -204,7 +205,7 @@ static void StartRoarBurst(int index, AnimModel &model, int boneA, int boneB, fl
 }
 
 // The glow (effect 0x454) between the arm bones, 200 below them, while the boss pushes up from the floor.
-static void StartArmGlow(int index, AnimModel &model, int boneA, int boneB)
+static __forceinline void StartArmGlow(int index, AnimModel &model, int boneA, int boneB)
 {
     Vec4 a;
     Vec4 b;
@@ -220,7 +221,7 @@ static void StartArmGlow(int index, AnimModel &model, int boneA, int boneB)
 }
 
 // Splashes (effects 0x707 twice, 0x9b and 0x708, each with its own chance) at 36 places along the pool's edge.
-static void StartStaggerSplashes(int index, AnimModel &model)
+static __forceinline void StartStaggerSplashes(int index, AnimModel &model)
 {
     Matrix4 pose;
     pose.SetIdentity();
@@ -245,7 +246,7 @@ static void StartStaggerSplashes(int index, AnimModel &model)
 }
 
 // A pillar of light (effect 0x6fa) 300 above the boss that follows it, with its roar.
-static void StartPillar(int index, AnimModel &model)
+static __forceinline void StartPillar(int index, AnimModel &model)
 {
     Matrix4 pose;
     EffectOptions options;
@@ -262,7 +263,7 @@ static void StartPillar(int index, AnimModel &model)
 }
 
 // Rubble thrown up on the floor round the boss while it whirls.
-static void StartFloorSplash(int index, AnimModel &model, const Vec4 &ownPos)
+static __forceinline void StartFloorSplash(int index, AnimModel &model, const Vec4 &ownPos)
 {
     Matrix4 pose;
     Vec4 spot;
@@ -278,7 +279,7 @@ static void StartFloorSplash(int index, AnimModel &model, const Vec4 &ownPos)
 
 // The fan of shots (5, or 7 on the hardest setting) of the ring shots state: effect 0x451 straight ahead and 0x700 for
 // the others, spread over a fan that is wider on the easier settings.
-static void FireShotFan(int index, AnimModel &model, CharSlot &slot, Bs002Extra &ex)
+static __forceinline void FireShotFan(int index, AnimModel &model, CharSlot &slot, Bs002Extra &ex)
 {
     int difficulty = DAT_10874848.TestScriptFlag(BS002_DIFFICULTY_FLAG);
     int count = difficulty == 2 ? 7 : 5;
@@ -311,7 +312,7 @@ static void FireShotFan(int index, AnimModel &model, CharSlot &slot, Bs002Extra 
 
 // The end of the ring shots and the glare: stomp when the player is close and above the floor, else take off while the
 // boss is near the middle, else climb when it is hurt, else pick.
-static void ChooseFollowUp(Bs002State &st, CharSlot &slot, float distance2D, Vec4 &ownPos, const Vec4 &playerPos)
+static __forceinline void ChooseFollowUp(Bs002State &st, CharSlot &slot, float distance2D, Vec4 &ownPos, const Vec4 &playerPos)
 {
     if (distance2D < 400.0f && DAT_104bfe24 < playerPos.z)
     {
@@ -337,7 +338,7 @@ static void ChooseFollowUp(Bs002State &st, CharSlot &slot, float distance2D, Vec
 
 // The trail of the claw run: every third frame three effects (0x6a2..0x6a4) at the claw side, every sixth a dust cloud
 // (0xbca) and a floor effect (0x714), and the balloons are blasted every frame.
-static void ClawTrail(int index, AnimModel &model, CharSlot &slot, Bs002State &st, Vec4 &ownPos, const Vec4 &playerPos)
+static __forceinline void ClawTrail(int index, AnimModel &model, CharSlot &slot, Bs002State &st, Vec4 &ownPos, const Vec4 &playerPos)
 {
     EffectOptions options;
     options.flags |= 2;
@@ -369,7 +370,7 @@ static void ClawTrail(int index, AnimModel &model, CharSlot &slot, Bs002State &s
 
 // Brings a bystander slot (0x3c..0x40) that was gone for a while back: a random place on the ring of 1000, full health
 // (at least 5), every table of the slot cleared like Char_SpawnEnemy (0x10050510) does and its equipment put back on.
-static void RespawnBystander(int slot)
+static __forceinline void RespawnBystander(int slot)
 {
     AnimModel &bystander = DAT_10db6ee8[slot];
     CharSlot &bystanderSlot = DAT_10daaae8[slot];
@@ -750,6 +751,7 @@ int Bs002_Update(int index)
     playerPos.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
     model.important = 1;
     float distance2D = (ownPos - playerPos).Length2D();
+    (ownPos - playerPos).Length();   // the original also measures the 3D distance and discards it
     float weighted = (ownPos.z - playerPos.z) * (ownPos.z - playerPos.z) * 0.01f + distance2D;
     if (weighted >= 8000.0f)
         DAT_1020344c = 1.48f;
@@ -764,7 +766,71 @@ int Bs002_Update(int index)
     int hitLevel = DAT_102550e0[index];
     DAT_1020b3f0[index].variant = 0;
 
-    if (hitLevel == 0)
+    if (hitLevel != 0)
+    {
+        // The reaction to a hit: the first time it falls below half health it roars (reaction 1), and after enough
+        // damage since the last stagger it staggers (reaction 2); every hit gets a voice line.
+        DAT_1020b430[index].bs002.motion = -1;
+        reaction = 0;
+        if (DAT_10c635f8 != 1 && DAT_1020b3f0[index].phase == 0 && slot.stats[STAT_HEALTH] < slot.stats[STAT_MAX_HEALTH] / 2)
+        {
+            reaction = 1;
+            DAT_1020b3f0[index].phase = 1;
+            if (DAT_1020b430[index].bs002.state > 0 && (DAT_1020b430[index].bs002.state < 8 || DAT_1020b430[index].bs002.state == 9))
+                DAT_1020b430[index].bs002.state = BS002_STATE_PICK;
+            DAT_1020b3f0[index].lastHealth = slot.stats[STAT_HEALTH];
+        }
+        else if (DAT_1020b3f0[index].lastHealth != slot.stats[STAT_HEALTH])
+        {
+            if (DAT_1020b3f0[index].phase == 1 || DAT_1020b430[index].bs002.state == BS002_STATE_STAGGER)
+                DAT_1020b3f0[index].damageTaken = 0;
+            else
+            {
+                DAT_1020b3f0[index].damageTaken += DAT_1020b3f0[index].lastHealth - slot.stats[STAT_HEALTH];
+                bool normalPlay = DAT_10c635f8 != 1;
+                if ((normalPlay && slot.stats[STAT_MAX_HEALTH] / 9 < DAT_1020b3f0[index].damageTaken) ||
+                    slot.stats[STAT_MAX_HEALTH] * 3 / 10 < DAT_1020b3f0[index].damageTaken)
+                {
+                    reaction = 2;
+                    DAT_1020b430[index].bs002.state = BS002_STATE_CLIMB;
+                    DAT_1020b430[index].bs002.frames = 0;
+                    DAT_1020b3f0[index].damageTaken = 0;
+                }
+            }
+            DAT_1020b3f0[index].lastHealth = slot.stats[STAT_HEALTH];
+        }
+        if (hitLevel > 6)
+            DAT_102550e0[index] = 6;
+        if (slot.stats[13] != 0 || DAT_1020b3f0[index].attacking != 0)
+        {
+            int savedFrame = DAT_1020b430[index].bs002.motionFrame;
+            DAT_102550e0[index] = 0;
+            if (savedFrame < 0)
+                model.PlayMotion(DAT_1020b430[index].bs002.motionLayer, 1, 3, 1.0f);
+            else
+            {
+                model.PlayMotion(DAT_1020b430[index].bs002.motionLayer, 1, 0, 1.0f);
+                model.motion->frame = DAT_1020b430[index].bs002.motionFrame;
+                model.motion->m_0004 = (float)DAT_1020b430[index].bs002.motionFrame;
+                model.motion->Advance();
+            }
+        }
+        if (reaction == 0)
+        {
+            if (DAT_10219770[index] == 0 || FUN_1013f880() % 3 != 1)
+            {
+                if (DAT_10874848.TestScriptFlag(BS002_DIFFICULTY_FLAG) == 0)
+                    FUN_100b9bb0(index, FUN_1013f880() % 2 + 0x28, 0, 0);
+                else
+                    FUN_100b9bb0(index, FUN_1013f880() % 4 + 0x28, 0, 0);
+            }
+            else
+                FUN_100b9bb0(index, 0x2e, 0, 0);
+        }
+        else if (reaction == 1 || reaction == 2)
+            FUN_100b9bb0(index, FUN_1013f880() % 2 + 0x2c, 0, 0);
+    }
+    else
     {
         if (DAT_1020b430[index].bs002.state == BS002_STATE_SET_UP)
         {
@@ -816,14 +882,13 @@ int Bs002_Update(int index)
                 DAT_10daaae8[piece].kind = BS002_PIECE_KIND;
             DAT_10db6ee8[prev].SetPosition(BS002_FAR_X, 0.0f, 0.0f);
         }
-        else if (DAT_1020b430[index].bs002.state == BS002_STATE_CIRCLE_LEFT || DAT_1020b430[index].bs002.state == BS002_STATE_CIRCLE_RIGHT)
+        else if (DAT_1020b430[index].bs002.state == BS002_STATE_CIRCLE_LEFT)
         {
             // Circles to the left (1) or right (2) while the ring grows, then goes back to the ring walk.
-            bool left = DAT_1020b430[index].bs002.state == BS002_STATE_CIRCLE_LEFT;
             slot.stats[13] = 1;
             int frames = DAT_1020b430[index].bs002.frames;
             DAT_1020b430[index].bs002.targetHeight = -250;
-            DAT_1020b430[index].bs002.angle = left ? DAT_1020b430[index].bs002.angle + frames - 3 : DAT_1020b430[index].bs002.angle + (3 - frames);
+            DAT_1020b430[index].bs002.angle = DAT_1020b430[index].bs002.angle + frames - 3;
             float angle = (float)DAT_1020b430[index].bs002.angle / 1000.0f;
             if (frames == 0)
                 DAT_1020b430[index].bs002.radiusBoost = 0;
@@ -837,9 +902,33 @@ int Bs002_Update(int index)
             {
                 DAT_1020b430[index].bs002.state = BS002_STATE_RING_WALK;
                 DAT_1020b430[index].bs002.frames = 0;
-                DAT_1020b430[index].bs002.direction = left ? 1 : -1;
+                DAT_1020b430[index].bs002.direction = 1;
             }
-            motion = left ? 4 : 5;
+            motion = 4;
+        }
+        else if (DAT_1020b430[index].bs002.state == BS002_STATE_CIRCLE_RIGHT)
+        {
+            // Circles to the left (1) or right (2) while the ring grows, then goes back to the ring walk.
+            slot.stats[13] = 1;
+            int frames = DAT_1020b430[index].bs002.frames;
+            DAT_1020b430[index].bs002.targetHeight = -250;
+            DAT_1020b430[index].bs002.angle = DAT_1020b430[index].bs002.angle + (3 - frames);
+            float angle = (float)DAT_1020b430[index].bs002.angle / 1000.0f;
+            if (frames == 0)
+                DAT_1020b430[index].bs002.radiusBoost = 0;
+            DAT_1020b430[index].bs002.radiusBoost += ((0x25 - frames) * 8) / 0x25;
+            RingGoal(goal, angle, (float)DAT_1020b430[index].bs002.radiusBoost + 1000.0f, DAT_1020b430[index].bs002.height);
+            move.Copy(goal - ownPos);
+            moveMode = BS002_MOVE_TOWARDS;
+            model.targetHeading = Atan2(move.x, move.y) + BS002_PI;
+            DAT_1020b430[index].bs002.frames++;
+            if (DAT_1020b430[index].bs002.frames > 0x25)
+            {
+                DAT_1020b430[index].bs002.state = BS002_STATE_RING_WALK;
+                DAT_1020b430[index].bs002.frames = 0;
+                DAT_1020b430[index].bs002.direction = -1;
+            }
+            motion = 5;
         }
         else if (DAT_1020b430[index].bs002.state == BS002_STATE_RING_LUNGE)
         {
@@ -1416,58 +1505,6 @@ int Bs002_Update(int index)
                 DAT_1020b430[index].bs002.frames++;
             }
         }
-        else if (DAT_1020b430[index].bs002.state == BS002_STATE_CLAW_RUN)
-        {
-            // Runs round the ring clawing at the player (one swing every few frames, rolled for the end).
-            slot.stats[13] = 1;
-            DAT_1021f6c0[index] = 1;
-            motion = 0x21;
-            DAT_1020b430[index].bs002.angle += DAT_1020b430[index].bs002.direction * 0xf;
-            DAT_1020b430[index].bs002.targetHeight = (int)(DAT_104bfe24 * 0.0f);
-            RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, DAT_10255160[index][1], DAT_1020b430[index].bs002.height);
-            move.Copy(goal - ownPos);
-            moveMode = BS002_MOVE_TOWARDS;
-            model.targetHeading = Atan2(move.x, move.y) + BS002_PI - (float)DAT_1020b430[index].bs002.direction * 0.6f;
-            DAT_1020b430[index].bs002.frames++;
-            DAT_1020b430[index].bs002.angle = WrapRingAngle(DAT_1020b430[index].bs002.angle);
-            bool atStop = false;
-            for (int step = 0; step < BS002_RING_STEPS; step++)
-            {
-                if (RingAngleGap(DAT_1020b430[index].bs002.angle, sRingAngles[step]) < 0x14)
-                    atStop = true;
-            }
-            if (DAT_1020b430[index].bs002.frames == 1)
-                FUN_100b9bb0(index, 0x23, 0, 1);
-            int frames = DAT_1020b430[index].bs002.frames;
-            if (frames >= 0x97 && (frames - 0x96) > FUN_1013f880() % 5000)
-                DAT_1020b430[index].bs002.state = BS002_STATE_PICK;
-            else if (frames > 299 && atStop)
-            {
-                DAT_1020b430[index].bs002.state = BS002_STATE_PICK;
-                DAT_1020b430[index].bs002.lunging = 1;
-            }
-            if ((float)DAT_1020b430[index].bs002.height > DAT_104bfe24 - 150.0f && DAT_1020b430[index].bs002.frames > 10)
-                ClawTrail(index, model, slot, DAT_1020b430[index].bs002, ownPos, playerPos);
-        }
-        else if (DAT_1020b430[index].bs002.state == BS002_STATE_SWIPE)
-        {
-            int frames = ++DAT_1020b430[index].bs002.frames;
-            slot.stats[13] = 1;
-            motion = 10;
-            goal.Copy(ownPos);
-            goal.z = (float)DAT_1020b430[index].bs002.height;
-            moveMode = BS002_MOVE_TOWARDS;
-            if (frames > 0x14)
-            {
-                DAT_1020b430[index].bs002.state = BS002_STATE_CLIMB;
-                DAT_1020b430[index].bs002.frames = 0;
-                DAT_1020b3f0[index].lungeReady = 1;
-                FUN_100543a0(ownPos);
-            }
-            if (DAT_1020b430[index].bs002.frames == 0xf)
-                FUN_100b9bb0(index, 0x25, 0, 1);
-            DAT_1020b430[index].bs002.targetHeight = DAT_1020b430[index].bs002.frames > 0xf ? 0 : -400;
-        }
         else if (DAT_1020b430[index].bs002.state == BS002_STATE_STAGGER)
         {
             // Staggers back and slumps (a long motion; the height follows a fixed table of frames), then comes
@@ -1627,6 +1664,58 @@ int Bs002_Update(int index)
                 DAT_1101dddc = (float)((frames * 5 - 0x4c4) * 2) - 150.0f;
             if (splash != 0)
                 StartStaggerSplashes(index, model);
+        }
+        else if (DAT_1020b430[index].bs002.state == BS002_STATE_CLAW_RUN)
+        {
+            // Runs round the ring clawing at the player (one swing every few frames, rolled for the end).
+            slot.stats[13] = 1;
+            DAT_1021f6c0[index] = 1;
+            motion = 0x21;
+            DAT_1020b430[index].bs002.angle += DAT_1020b430[index].bs002.direction * 0xf;
+            DAT_1020b430[index].bs002.targetHeight = (int)(DAT_104bfe24 * 0.0f);
+            RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, DAT_10255160[index][1], DAT_1020b430[index].bs002.height);
+            move.Copy(goal - ownPos);
+            moveMode = BS002_MOVE_TOWARDS;
+            model.targetHeading = Atan2(move.x, move.y) + BS002_PI - (float)DAT_1020b430[index].bs002.direction * 0.6f;
+            DAT_1020b430[index].bs002.frames++;
+            DAT_1020b430[index].bs002.angle = WrapRingAngle(DAT_1020b430[index].bs002.angle);
+            bool atStop = false;
+            for (int step = 0; step < BS002_RING_STEPS; step++)
+            {
+                if (RingAngleGap(DAT_1020b430[index].bs002.angle, sRingAngles[step]) < 0x14)
+                    atStop = true;
+            }
+            if (DAT_1020b430[index].bs002.frames == 1)
+                FUN_100b9bb0(index, 0x23, 0, 1);
+            int frames = DAT_1020b430[index].bs002.frames;
+            if (frames >= 0x97 && (frames - 0x96) > FUN_1013f880() % 5000)
+                DAT_1020b430[index].bs002.state = BS002_STATE_PICK;
+            else if (frames > 299 && atStop)
+            {
+                DAT_1020b430[index].bs002.state = BS002_STATE_PICK;
+                DAT_1020b430[index].bs002.lunging = 1;
+            }
+            if ((float)DAT_1020b430[index].bs002.height > DAT_104bfe24 - 150.0f && DAT_1020b430[index].bs002.frames > 10)
+                ClawTrail(index, model, slot, DAT_1020b430[index].bs002, ownPos, playerPos);
+        }
+        else if (DAT_1020b430[index].bs002.state == BS002_STATE_SWIPE)
+        {
+            int frames = ++DAT_1020b430[index].bs002.frames;
+            slot.stats[13] = 1;
+            motion = 10;
+            goal.Copy(ownPos);
+            goal.z = (float)DAT_1020b430[index].bs002.height;
+            moveMode = BS002_MOVE_TOWARDS;
+            if (frames > 0x14)
+            {
+                DAT_1020b430[index].bs002.state = BS002_STATE_CLIMB;
+                DAT_1020b430[index].bs002.frames = 0;
+                DAT_1020b3f0[index].lungeReady = 1;
+                FUN_100543a0(ownPos);
+            }
+            if (DAT_1020b430[index].bs002.frames == 0xf)
+                FUN_100b9bb0(index, 0x25, 0, 1);
+            DAT_1020b430[index].bs002.targetHeight = DAT_1020b430[index].bs002.frames > 0xf ? 0 : -400;
         }
         else if (DAT_1020b430[index].bs002.state == BS002_STATE_CLAW_B)
         {
@@ -1857,70 +1946,6 @@ int Bs002_Update(int index)
             DAT_1020b3f0[index].lungeReady = 0;
         }
     }
-    else
-    {
-        // The reaction to a hit: the first time it falls below half health it roars (reaction 1), and after enough
-        // damage since the last stagger it staggers (reaction 2); every hit gets a voice line.
-        DAT_1020b430[index].bs002.motion = -1;
-        reaction = 0;
-        if (DAT_10c635f8 != 1 && DAT_1020b3f0[index].phase == 0 && slot.stats[STAT_HEALTH] < slot.stats[STAT_MAX_HEALTH] / 2)
-        {
-            reaction = 1;
-            DAT_1020b3f0[index].phase = 1;
-            if (DAT_1020b430[index].bs002.state > 0 && (DAT_1020b430[index].bs002.state < 8 || DAT_1020b430[index].bs002.state == 9))
-                DAT_1020b430[index].bs002.state = BS002_STATE_PICK;
-            DAT_1020b3f0[index].lastHealth = slot.stats[STAT_HEALTH];
-        }
-        else if (DAT_1020b3f0[index].lastHealth != slot.stats[STAT_HEALTH])
-        {
-            if (DAT_1020b3f0[index].phase == 1 || DAT_1020b430[index].bs002.state == BS002_STATE_STAGGER)
-                DAT_1020b3f0[index].damageTaken = 0;
-            else
-            {
-                DAT_1020b3f0[index].damageTaken += DAT_1020b3f0[index].lastHealth - slot.stats[STAT_HEALTH];
-                bool normalPlay = DAT_10c635f8 != 1;
-                if ((normalPlay && slot.stats[STAT_MAX_HEALTH] / 9 < DAT_1020b3f0[index].damageTaken) ||
-                    slot.stats[STAT_MAX_HEALTH] * 3 / 10 < DAT_1020b3f0[index].damageTaken)
-                {
-                    reaction = 2;
-                    DAT_1020b430[index].bs002.state = BS002_STATE_CLIMB;
-                    DAT_1020b430[index].bs002.frames = 0;
-                    DAT_1020b3f0[index].damageTaken = 0;
-                }
-            }
-            DAT_1020b3f0[index].lastHealth = slot.stats[STAT_HEALTH];
-        }
-        if (hitLevel > 6)
-            DAT_102550e0[index] = 6;
-        if (slot.stats[13] != 0 || DAT_1020b3f0[index].attacking != 0)
-        {
-            int savedFrame = DAT_1020b430[index].bs002.motionFrame;
-            DAT_102550e0[index] = 0;
-            if (savedFrame < 0)
-                model.PlayMotion(DAT_1020b430[index].bs002.motionLayer, 1, 3, 1.0f);
-            else
-            {
-                model.PlayMotion(DAT_1020b430[index].bs002.motionLayer, 1, 0, 1.0f);
-                model.motion->frame = DAT_1020b430[index].bs002.motionFrame;
-                model.motion->m_0004 = (float)DAT_1020b430[index].bs002.motionFrame;
-                model.motion->Advance();
-            }
-        }
-        if (reaction == 0)
-        {
-            if (DAT_10219770[index] == 0 || FUN_1013f880() % 3 != 1)
-            {
-                if (DAT_10874848.TestScriptFlag(BS002_DIFFICULTY_FLAG) == 0)
-                    FUN_100b9bb0(index, FUN_1013f880() % 2 + 0x28, 0, 0);
-                else
-                    FUN_100b9bb0(index, FUN_1013f880() % 4 + 0x28, 0, 0);
-            }
-            else
-                FUN_100b9bb0(index, 0x2e, 0, 0);
-        }
-        else if (reaction == 1 || reaction == 2)
-            FUN_100b9bb0(index, FUN_1013f880() % 2 + 0x2c, 0, 0);
-    }
 
     // The end of every frame: remember the state, vary the mood now and then, keep the lunge on the ring's steps.
     if (DAT_1020b430[index].bs002.state != BS002_STATE_PICK)
@@ -2001,7 +2026,6 @@ int Bs002_Update(int index)
     if ((DAT_104bf890 & 1) == 0)
     {
         Matrix4 pose;
-        EffectOptions options;
         Vec4 where2;
         int spawned = 0;
         int first = DAT_1020b3f0[index].shotRing;
@@ -2017,10 +2041,11 @@ int Bs002_Update(int index)
                 pose.SetTranslation(Bs002Bone(next)->worldMatrix.GetTranslation());
                 if (DAT_104bfe24 - 120.0f < pose._43 && pose._43 <= DAT_104bfe24 + 120.0f)
                 {
+                    EffectOptions options;
                     pose._43 = DAT_104bfe24 + 10.0f;
                     spawned++;
                     options.list = (unsigned char)((DAT_104bf890 & 1) + 1);
-                    StartEffect(index, 3000, where2, 0, 0, 0, &pose, 0);
+                    StartEffect(index, 3000, where2, 0, 0, 0, &pose, &options);
                 }
                 next++;
             }
@@ -2034,10 +2059,11 @@ int Bs002_Update(int index)
                 pose.SetTranslation(Bs002Bone(next)->worldMatrix.GetTranslation());
                 if (DAT_104bfe24 - 120.0f < pose._43 && pose._43 <= DAT_104bfe24 + 120.0f)
                 {
+                    EffectOptions options;
                     pose._43 = DAT_104bfe24 + 10.0f;
                     spawned++;
                     options.list = (unsigned char)((DAT_104bf890 & 1) + 1);
-                    StartEffect(index, 3000, where2, 0, 0, 0, &pose, 0);
+                    StartEffect(index, 3000, where2, 0, 0, 0, &pose, &options);
                 }
                 next++;
             }
@@ -2063,21 +2089,24 @@ int Bs002_Update(int index)
             StartEffect(index, 0xbbd, splash, 0, 0, 0, 0, 0);
             pose = RotationZ(model.heading + BS002_TWO_PI);
             pose.SetTranslation(splash);
-            for (int puff = 0; puff < 5; puff++)
-                StartEffect(index, 0x6c8, splash, 0, 0, 0, &pose, 0);
+            // Five puffs of rubble and two rings, written out one after the other as the original does.
+            StartEffect(index, 0x6c8, splash, 0, 0, 0, &pose, 0);
+            StartEffect(index, 0x6c8, splash, 0, 0, 0, &pose, 0);
+            StartEffect(index, 0x6c8, splash, 0, 0, 0, &pose, 0);
+            StartEffect(index, 0x6c8, splash, 0, 0, 0, &pose, 0);
+            StartEffect(index, 0x6c8, splash, 0, 0, 0, &pose, 0);
             pose._43 += 5.0f;
-            for (int ring = 0; ring < 3; ring++)
-                StartEffect(index, 0x6a6, splash, 0, 0, 0, &pose, 0);
-            for (int balloon = BS002_BALLOON_FIRST; balloon < BS002_BALLOON_END - 1; balloon++)
+            StartEffect(index, 0x6a6, splash, 0, 0, 0, &pose, 0);
+            StartEffect(index, 0x6a6, splash, 0, 0, 0, &pose, 0);
+            for (int balloon = BS002_BALLOON_FIRST; balloon < BS002_BALLOON_END; balloon++)
             {
                 if (DAT_1021f3c0[balloon] == 'B' && DAT_10db6ee8[balloon].burst == 0)
                 {
                     Vec4 spot;
                     spot.Copy(DAT_10db6ee8[balloon].matrix.GetTranslation());
-                    DAT_10db6ee8[balloon].blastAngle = (int)(Atan2(spot.x - ownPos.x, spot.y - ownPos.y) * 1000.0f);
-                    float reach = 600.0f - (spot - ownPos).Length2D();
-                    int push = reach > 0.0f ? (int)reach : 0;
-                    DAT_10db6ee8[balloon].blastPush = push / 13 * 13 + 3;
+                    DAT_10db6ee8[balloon].blastAngle = (int)((float)atan2(spot.x - ownPos.x, spot.y - ownPos.y) * 1000.0f);
+                    float reach = 600.0f - (spot - ownPos).Length2D() > 0.0f ? 600.0f - (spot - ownPos).Length2D() : 0.0f;
+                    DAT_10db6ee8[balloon].blastPush = (int)(reach * 0.1f) / 13 * 13 + 3;
                 }
             }
         }
@@ -2086,22 +2115,40 @@ int Bs002_Update(int index)
 
     // The movement the state asked for: the step towards the goal is at most 32 long; the ring walk blends it with the
     // step of the frame before.
-    if (moveMode == BS002_MOVE_TOWARDS || moveMode == BS002_MOVE_BLEND)
+    if (moveMode == BS002_MOVE_TOWARDS)
     {
         Vec4 step;
         step.Copy(goal - ownPos);
         float length = step.Length2D();
-        float rise = step.z;
         if (length > 32.0f)
             length = 32.0f;
-        if (length > 1.0f)
+        if (length > 0.0f)
         {
-            step.z = 0.0f;
+            float rise = step.z;
+            step.w = 0.0f;
             step.Copy(step.Normalized3() * length);
             step.z = rise;
         }
-        if (moveMode == BS002_MOVE_BLEND)
-            step.Copy(step * 0.8f + move * 0.2f);
+        DAT_10802bf8[index].step.Copy(step);
+        step.Copy(step + ownPos);
+        model.SetPosition(step.x, step.y, step.z);
+    }
+    if (moveMode == BS002_MOVE_BLEND)
+    {
+        Vec4 step;
+        step.Copy(goal - ownPos);
+        float length = step.Length2D();
+        if (length > 32.0f)
+            length = 32.0f;
+        if (length > 0.0f)
+        {
+            float rise = step.z;
+            step.w = 0.0f;
+            step.Copy(step.Normalized3() * length);
+            step.z = rise;
+        }
+        step.Copy(step * 0.2f + DAT_10802bf8[index].step * 0.8f);
+        DAT_10802bf8[index].step.Copy(step);
         step.Copy(step + ownPos);
         model.SetPosition(step.x, step.y, step.z);
     }

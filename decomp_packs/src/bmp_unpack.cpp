@@ -616,24 +616,21 @@ extern "C" int BMPUnpack(const unsigned char *data, int unused, unsigned char *o
         short *scratch = plane0 + pixels * 3;
 
         if (heights[info.levels] > 0) {
-            int coarseWidth = widths[info.levels];
-            int coarseHeight = heights[info.levels];
-            short *row0 = plane0;
-            short *row1 = plane1;
-            short *row2 = plane2;
-            for (int y = 0; y < coarseHeight; y++) {
-                for (int x = 0; x < coarseWidth; x++) {
+            // The coarsest level is stored raw: four bytes per cell, one cell in each of the three planes. The
+            // row start is an offset into the planes (not three running row pointers), and the level size is
+            // read from the tables at each use rather than held in locals.
+            int rowStart = 0;
+            for (int y = 0; y < heights[info.levels]; y++) {
+                for (int x = 0; x < widths[info.levels]; x++) {
                     unsigned char b0 = data[position++];
                     unsigned char b1 = data[position++];
                     unsigned char b2 = data[position++];
                     unsigned char b3 = data[position++];
-                    row0[x] = (((b1 & 7) - 2) * 0x100 + b0) * 16;
-                    row1[x] = (((b2 & 0x3f) - 0x20) * 0x20 + (b1 >> 3)) * 16;
-                    row2[x] = (((b2 >> 6) - 0x200) + b3 * 4) * 16;
+                    plane0[rowStart + x] = (((b1 & 7) - 2) * 0x100 + b0) * 16;
+                    plane1[rowStart + x] = (((b2 & 0x3f) - 0x20) * 0x20 + (b1 >> 3)) * 16;
+                    plane2[rowStart + x] = (((b2 >> 6) - 0x200) + b3 * 4) * 16;
                 }
-                row0 += widths[0];
-                row1 += widths[0];
-                row2 += widths[0];
+                rowStart += widths[0];
             }
         }
         GetTickCount();

@@ -57,7 +57,6 @@ extern "C" int FUN_10137b10(void);                     // Screenshot_Capture
 #include "value_command.h"
 #include "game_script_flag.h"
 extern "C" int FUN_10188fb0(void);                     // Texture_ReloadMissing
-extern "C" int FUN_1015fea0(const char *path, int index, unsigned int value);   // SystemSav_WriteRecord
 int FUN_100425f0(const Vec4 *position, const char *model, int radius, float heading, float force);   // Shaga_Create
 int FUN_100fc4a0(int map, const char *startMarker, int heightOffset);             // Map_SetupByNumber
 int ClearMarkers_Create();

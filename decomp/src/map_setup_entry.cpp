@@ -46,17 +46,13 @@ extern "C" int FUN_10011fb0(int frozen);          // Water_SetFrozen
 extern "C" int FUN_100135b0(void);
 extern "C" int FUN_10023900(void);                // Map_ResetOnEnter
 extern "C" int FUN_100fb7b0(void);                // Scene_Reset
-extern "C" int FUN_10057c40(int holder, Node *light, int kind);
 #include "map_trigger_setup.h"
-extern "C" int FUN_1013f880(void);                // the game's random number
-extern "C" int FUN_1013faf0(void);                // FrameTimer_ResetNext2
 extern "C" int FUN_101619a0(void);
 extern "C" int FUN_1016a8e0(void);
 extern "C" int FUN_1016a8f0(void);
 extern "C" int FUN_1016af50(Node *mapRoot);       // starts a camera move (camera.cpp declares the argument as an int)
 extern "C" int FUN_1016b010(int mode);
 extern "C" int FUN_10161920(const char *name);    // Texture_FindByName
-extern "C" int FUN_10001b40(void);                // SoundArc_Message221
 extern "C" void FUN_10147760(void);               // BufferPool_ReleaseDynamic
 extern "C" int FUN_10148350(void);                // TexCache_ReleaseAll
 int Camera_Refresh(void);                         // camera_refresh.cpp

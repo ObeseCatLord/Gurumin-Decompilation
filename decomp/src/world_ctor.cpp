@@ -37,7 +37,6 @@ WorldRenderer::WorldRenderer()
 
 #include "render_vars.h"
 
-extern "C" int FUN_10161120(char *out, const char *path);   // Path_GetBaseName
 extern "C" int FUN_101615d0(char *data, int size, const char *name, int sum, unsigned int check);  // ItmDescramble
 
 // 0x1017c9c0 (WorldRenderer::Bind). Resets the scene for a new map: the character slots get their default names

@@ -12,7 +12,7 @@
 #include "game_vars.h"
 #include "map_vars.h"
 
-extern "C" int FUN_101ae4d0(const Vec4 *point, const Matrix4 *matrix, float margin);  // View_ContainsPoint
+#include "anim_step_vars.h"
 
 // 0x10021070 (Region_IsVisible). 1 when one of the four corners of region `index` (at half its height) lies in the
 // view volume widened by 50, else 0 (also for hidden regions).

@@ -15,8 +15,8 @@
 #include "tutorial_book.h"
 
 extern "C" int FUN_1000ed70(const char *text, int style, int frames);  // shows a message
-extern "C" int FUN_10174c70(int slot, int force);                      // Texture_Release
-extern "C" void FUN_10194360(const Vec4 *eye, const Vec4 *target, Matrix4 *view, Matrix4 *projection, int a);  // Camera_SetMatrices
+#include "field_item_menu.h"
+#include "game_load_data.h"
 Matrix4 RotationY(float angle);                                        // 0x101b1bb0
 Matrix4 Scaling(float x, float y, float z);                            // 0x101b13c0
 

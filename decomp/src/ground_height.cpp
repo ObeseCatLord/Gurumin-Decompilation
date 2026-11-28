@@ -73,7 +73,7 @@ extern "C" float FUN_10016700(int x, int y)
 #include "script_vars.h"
 
 int FUN_1014b1c0(short value);                   // 0x1014b1c0: seeds the random table position
-extern "C" int FUN_1013f880(void);               // the game's random number
+#include "char_hikari.h"
 
 #define HEIGHT_GRID 14                           // samples per side of a ground object's height map
 #define HEIGHT_STEP 25                           // distance between samples

@@ -5,9 +5,7 @@
 extern "C" int DAT_1101d840;
 // Non-zero = the image loader below is not asked to generate the alpha channel itself.
 extern "C" int DAT_1101d844;
-// Image file decoder of the engine library (JPEG or similar): reads the file `path` into the RGB buffer `rgb` and,
-// when `alpha` is not 0, the alpha buffer; `flag` 1 = the decoder only reads what it needs for a generated alpha.
-extern "C" int (*DAT_11b1bb7c)(const char *path, void *rgb, void *alpha, int flag);
+#include "engine_library.h"
 // 0x10161770: halves a `width` x `height` RGB image in place; returns 0 for a null image, else 1.
 extern "C" int FUN_10161770(void *rgb, int width, int height);
 // 0x1013edb0: error report (empty in the release build).

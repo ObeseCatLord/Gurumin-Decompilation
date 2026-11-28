@@ -16,8 +16,8 @@
 Matrix4 Transpose(const Matrix4 &matrix);   // 0x101b1090
 Matrix4 IdentityMatrix();                   // 0x101b0ba0
 
-extern "C" void FUN_10143b50(void);                   // Render_UnbindTexture0
-extern "C" void FUN_1013ef30(int state, int value);   // Render_SetRenderState (cached)
+#include "debug_shape.h"
+#include "render_overlay.h"
 
 #define D3DPT_LINELIST_ 2
 #define D3DPT_TRIANGLELIST_ 4

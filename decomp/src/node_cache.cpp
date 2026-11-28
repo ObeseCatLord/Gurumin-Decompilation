@@ -7,7 +7,7 @@
 
 #include "char_tables.h"
 #include "engine_memory.h"
-extern "C" int FUN_1013f880(void);            // the game's random number
+#include "char_hikari.h"
 
 // 0x101ac010 (Node::Load). Releases this node and gives it model `path`: from the cache when that file is cached
 // (returns 1), else after loading it into a free cache slot or, with the cache full, into a random slot whose model

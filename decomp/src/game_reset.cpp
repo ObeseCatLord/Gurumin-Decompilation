@@ -44,23 +44,20 @@ Matrix4 IdentityMatrix();                        // 0x101b0ba0
 #include "switch_slots.h"
 #include "win_vars.h"
 
-extern "C" int FUN_10001b40(void);               // SoundArc_Message221
-extern "C" int FUN_10174c70(int slot, int force);  // Texture_Release
+#include "game_load_data.h"
+#include "field_item_menu.h"
+#include "minigame_hud.h"
+#include "game_main.h"
+#include "name_entry.h"
 extern "C" void FUN_10188fb0(void);              // Texture_ReloadMissing
 extern "C" int TestDat_Load(void);               // 0x1000beb0
 int FUN_1014b1c0(short value);                   // type_parse.cpp
 extern "C" int FUN_10001bf0(int stream, int fadeTime);
-extern "C" int FUN_10161920(const char *name);   // Texture_FindByName
-extern "C" int FUN_10023d30(void);
-extern "C" int FUN_100154c0(int value);
-extern "C" int FUN_1015fd30(void);
 extern "C" int FUN_1016b010(int value);
 extern "C" int FUN_1013fb10(int a, int b, int c);
 extern "C" void FUN_101997f0(void);
 extern "C" int FUN_1016a980(void);               // Camera_Reset
-extern "C" int FUN_101a5860(void);
 extern "C" void FUN_10161980(void);
-extern "C" int FUN_1000d9d0(void);
 
 // 0x1003e710 (Game_Reset). Clears the game globals and resets the subsystems for a new game (see above).
 extern "C" void FUN_1003e710(void)

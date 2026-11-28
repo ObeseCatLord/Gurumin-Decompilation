@@ -17,7 +17,7 @@
 
 #include "render_vars.h"
 #include "engine_memory.h"
-extern "C" int FUN_10174c70(int slot, int force);
+#include "field_item_menu.h"
 
 // Constructor: the member constructors do the work.
 Transform::Transform()

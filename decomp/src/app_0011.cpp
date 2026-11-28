@@ -7,7 +7,7 @@
 #include "char_state.h"
 #include "char_slot.h"
 #include "char_tables.h"
-extern "C" int FUN_1013f880(void);
+#include "char_hikari.h"
 extern "C" void FUN_10043cc0(int);
 
 // Returns the first free effect slot (of 0x40), or -1.

@@ -38,7 +38,6 @@ extern "C" int FUN_1003b260(const char *name)
     return FUN_100106e0(path);
 }
 
-extern "C" int FUN_10161120(char *name, const char *path);   // Path_GetBaseName
 extern "C" int FUN_101615d0(unsigned char *data, int size, char *name, int sum, unsigned int check);  // ItmDescramble
 
 // 0x10011240 (Save_ReadThumbnail, not called). Reads the 0x30000-byte thumbnail at the start of save `name` into

@@ -21,7 +21,7 @@ inline float Atan2(float y, float x)
 
 #include "char_tables.h"
 
-extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume);  // Sound_PlayEffect
+#include "doppler_loops.h"
 
 // 0x100543a0 (Balloon_Blast). Lets every balloon that has not burst react to a blast at `blast`: it gets the
 // direction of the blast and a push of a quarter of (600 - distance), rounded down to a multiple of 13 plus 3.

@@ -44,14 +44,12 @@
 #include "camera_point.h"
 #include "value_command.h"
 
-extern "C" int FUN_10174c70(int slot, int force);                          // Texture_Release
 extern "C" int FUN_10016580(const char *name);                             // Movie_PlayToTexture
 extern "C" int FUN_100120a0(const int *index, int *amount);                // Inventory_Remove
 extern "C" int FUN_10012130(int *item, int *count);                        // Inventory_Add
 extern "C" int FUN_10056260(int slot, const char *line1, const char *line2, const char *line3, const char *line4);   // Message_Open
 extern "C" int FUN_1000ed70(const char *text, const char *subtext, int frames);   // Message_Show
 extern "C" int FUN_100f9670(int index);                                    // Char_UpdateByKind
-extern "C" int FUN_100165e0(int on);                                       // Player_SetHeadTracking
 extern "C" int FUN_1003b670(int reason);                                   // GameOver_Start
 extern "C" int FUN_10055ee0(void);                                         // Player_KnockBack
 extern "C" int FUN_10057b90(int object);                                   // Switch_Release

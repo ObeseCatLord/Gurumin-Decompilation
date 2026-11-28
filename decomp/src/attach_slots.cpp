@@ -25,8 +25,8 @@
 
 #include "attach_slots.h"
 
-extern "C" int FUN_1013f880(void);                // the game's random number
-extern "C" int FUN_1001c510(Vec4 *point, Matrix4 *matrix);  // Point_Transform
+#include "char_hikari.h"
+#include "companion_update.h"
 
 // The matrix of the slot being run.
 #define ATTACH_FRAME DAT_10868838[index][slot]

@@ -4,7 +4,7 @@
 
 #include "texture_object.h"
 
-extern "C" int FUN_10161920(const char *name);   // Texture_FindByName: slot holding `name`, or -1
+#include "minigame_hud.h"
 #include "render_vars.h"
 #include "engine_memory.h"
 

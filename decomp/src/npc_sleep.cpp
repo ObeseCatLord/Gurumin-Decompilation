@@ -18,8 +18,8 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "char_tables.h"
 #include "char_vars.h"
 
-extern "C" int FUN_1000d620(int index, int key, int frames);                // KeyPrompt_Show
-extern "C" int FUN_10043cc0(int index);                                     // Char_ResetState
+#include "field_item_menu.h"
+#include "npc_route_walk.h"
 
 // 0x10045830 (Npc_SleepUntilWoken). A sleeper (motion 2 held at its current frame, prompt 10 shown) that wakes
 // when it saw the player and its talk id has hundreds, when the player comes within the talk id's line * 10 units

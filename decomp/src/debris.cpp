@@ -15,7 +15,7 @@
 #include "model_bank.h"
 #include "render_vars.h"
 
-extern "C" int FUN_1013f880(void);                     // the game's random number
+#include "char_hikari.h"
 
 // 0x1000dd90 (Debris_Spawn). Starts a simple piece of type `type` at (x, y, z) in the first free slot of 0-127:
 // random spin, a random sideways velocity (-5..5 each way) with 20 upwards, full scale. Returns 1, or 0 when the

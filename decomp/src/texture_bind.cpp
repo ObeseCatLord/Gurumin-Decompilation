@@ -226,9 +226,9 @@ int TextureObject::CaptureRgbRows(unsigned char *out)
     return 1;
 }
 
-extern "C" void FUN_1013ef30(int state, int value);                   // Render_SetRenderState (cached)
-extern "C" void FUN_1013ef90(int stage, int type, int value);         // Render_SetTextureStageState (cached)
-extern "C" void FUN_10143b80(void);                                   // Render_UnbindTexture1
+#include "render_overlay.h"
+#include "mesh_draw_vars.h"
+#include "debug_shape.h"
 
 // 0x1014bb70. Draws `triangles` triangles from `vertices` (FVF 0x1c4: position, diffuse colour, one texture
 // coordinate; 0x20 bytes per vertex) with this texture on stage 0: texture times vertex colour for both colour and
@@ -511,7 +511,6 @@ int TextureObject::HalveRgb24(unsigned char *pixels, int width, int height)
     return 1;
 }
 
-extern "C" void FUN_10143b50(void);                                   // Render_UnbindTexture0
 
 
 // 0x1014b750 (TextureObject::DrawScreenCopy). Draws this whole texture into the rectangle left..right, top..bottom

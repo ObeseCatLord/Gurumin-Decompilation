@@ -13,7 +13,7 @@ Matrix4 IdentityMatrix();                    // 0x101b0ba0
 #include "engine_memory.h"
 #include "char_vars.h"
 
-extern "C" int FUN_1013f880(void);           // the game's random number
+#include "char_hikari.h"
 
 // Size of a node allocation (sizeof(Node)) and of a motion playback state (sizeof(Playback)).
 #define NODE_ALLOC_SIZE 0x18a0

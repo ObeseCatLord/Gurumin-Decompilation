@@ -6,7 +6,7 @@
 
 #include "anim_model.h"
 
-extern "C" void FUN_101b21c0(void);
+#include "engine_library.h"
 extern "C" void FUN_1003ad20(int, int, float);
 #include "char_vars.h"
 #include "render_vars.h"

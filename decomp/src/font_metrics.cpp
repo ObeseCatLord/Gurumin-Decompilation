@@ -562,7 +562,7 @@ int FontRenderer::TextWidth(const char *text, float scale)
 
 #include "game_file.h"
 
-extern "C" const char *FUN_1013f8a0(const char *name, int folder);   // builds the data path of `name`
+#include "texture_load.h"
 #include "engine_memory.h"
 #include "win_vars.h"
 #include "render_vars.h"

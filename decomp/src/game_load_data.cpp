@@ -40,9 +40,8 @@
 #include "ui_vars.h"
 #include "win_vars.h"
 
-extern "C" void FUN_1014b480(void);      // Render_ResetSwapTarget
+#include "menu_save_load.h"
 extern "C" int FUN_101439e0(void);       // Render_ResetTarget
-extern "C" int FUN_10001b40(void);       // SoundArc_Message221
 
 // The original copies its strings with an open-coded loop (the intrinsic strcpy compares the character differently).
 #define CopyText(destination, source)     {         int index = 0;         char character;         do         {             character = (source)[index];             (destination)[index] = character;             index++;         } while (character != 0);     }

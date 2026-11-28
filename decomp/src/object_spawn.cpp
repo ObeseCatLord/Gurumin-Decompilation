@@ -12,7 +12,7 @@
 #include "char_vars.h"
 #include "game_vars.h"
 
-extern "C" const char *FUN_1013f8a0(const char *name, int folder);
+#include "texture_load.h"
 
 // Message window state (see Message_Show, app_0013.cpp).
 

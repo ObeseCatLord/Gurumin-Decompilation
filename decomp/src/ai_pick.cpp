@@ -7,7 +7,7 @@
 #include "world.h"
 #include "render_vars.h"
 
-extern "C" int FUN_1013f880(void);
+#include "char_hikari.h"
 
 #include "matrix4.h"
 #include "char_state.h"

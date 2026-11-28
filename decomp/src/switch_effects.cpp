@@ -13,8 +13,8 @@
 #include "switch_slots.h"
 #include "char_vars.h"
 
-extern "C" int FUN_10015860(Vec4 position);      // Vis_IsVisible
-extern "C" int FUN_10057b90(int holder);         // Switch_Release
+#include "hop_spit_enemy.h"
+#include "effect_hit_hook.h"
 
 // 0x10058500 (Switch_UpdateEffects). For each hold slot in use whose object is near (under 3000 units from the
 // camera target) and visible: the first time and then every 12 frames, objects with flag 0x20 release their

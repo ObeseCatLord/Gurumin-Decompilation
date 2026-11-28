@@ -102,9 +102,8 @@ extern "C" int FUN_10147a00(void)
     return 1;
 }
 
-extern "C" void FUN_1013ef30(int state, int value);              // Render_SetRenderState (cached)
-extern "C" void FUN_1013ef90(int stage, int type, int value);    // Render_SetTextureStageState (cached)
-extern "C" void FUN_1013f070(int mode, int a, int b);            // sets the 2D blend mode
+#include "render_overlay.h"
+#include "mesh_draw_vars.h"
 
 
 // 0x10143bc0 (Render_DrawGradientQuad). Draws an untextured rectangle from (left, top) to (right, bottom) given on

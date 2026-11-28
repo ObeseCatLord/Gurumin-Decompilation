@@ -19,7 +19,7 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
 
 extern "C" int FUN_1001b5b0(int index);                    // Char_UnpackParameter
-extern "C" int FUN_10043cc0(int index);                    // Char_ResetState
+#include "npc_route_walk.h"
 extern "C" int FUN_100b1520(int index);                    // Npc_WatchForPlayer
 extern "C" int FUN_100b2900(int index, int mode);
 extern "C" int FUN_100b1800(int index);

@@ -11,7 +11,7 @@
 
 Matrix4 ScaleMatrix(float x, float y, float z);                              // 0x101b13c0
 Matrix4 PerspectiveMatrix(float nearPlane, float farPlane, float fov);       // 0x101b0c10
-Matrix4 LookAtMatrix(Vec4 eye, Vec4 target, const Vec4 *up, float roll);     // 0x101b1c20
+#include "matrix_build.h"
 
 // How far the shadow camera stands from the caster, towards the light.
 #define SHADOW_CAMERA_DISTANCE 1000.0f
@@ -67,7 +67,7 @@ int Node::RenderShadowTexture(const Matrix4 *parent, const Matrix4 *sceneView, i
         float distance = SHADOW_CAMERA_DISTANCE;
         camera.Copy(camera * distance + caster);
     }
-    view = LookAtMatrix(camera, caster, &up, 0);
+    view = LookAt(camera, caster, &up, 0);
 
     projection = PerspectiveMatrix(SHADOW_NEAR_PLANE, SHADOW_FAR_PLANE, SHADOW_FIELD_OF_VIEW) *
                  ScaleMatrix(1.0f, SHADOW_ASPECT, 1.0f);
@@ -147,7 +147,7 @@ int Node::DrawShadow(const Matrix4 *parent, const Matrix4 *view, int a3, const V
         float distance = SHADOW_CAMERA_DISTANCE;
         eye.Copy(eye * distance + caster);
     }
-    camera = LookAtMatrix(eye, caster, &up, 0);
+    camera = LookAt(eye, caster, &up, 0);
 
     projection = PerspectiveMatrix(SHADOW_NEAR_PLANE, SHADOW_FAR_PLANE, SHADOW_FIELD_OF_VIEW) *
                  ScaleMatrix(1.0f, SHADOW_ASPECT, 1.0f);

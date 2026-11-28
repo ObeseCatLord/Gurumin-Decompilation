@@ -17,7 +17,9 @@
 #include "sound_vars.h"
 #include "ui_vars.h"
 
-extern "C" int FUN_10001b40(void);
+#include "game_load_data.h"
+#include "item_dictionary.h"
+#include "field_item_menu.h"
 extern "C" const char *FUN_1013f8a0(const char *format, ...);
 
 // Marks all 0x44c looping-sound slots free (-11) and stops the sound process' loops (command 0x221, sent
@@ -128,9 +130,6 @@ extern "C" int FUN_10017ad0(int id)
 #include "node.h"
 
 #include "engine_memory.h"
-extern "C" int FUN_1000cb30(const char *text);
-extern "C" int FUN_1000cb90(const char *text);      // Caption_Set
-extern "C" int FUN_10174c70(int slot, int force);   // releases a texture slot
 
 // 0x1003a9d0. Advances the fade (DAT_104bf8f0 by DAT_1032d4b0 per frame, the target on the last frame). Once the
 // fade is under way while the overlay mode is open, the mode is closed: its menus (0x22c, 0x218, 0x216) and caption,

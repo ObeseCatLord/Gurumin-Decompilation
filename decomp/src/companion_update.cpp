@@ -18,8 +18,8 @@ Matrix4 RotationZ(float angle);                      // 0x101b1b40
 #include "char_tables.h"
 #include "char_vars.h"
 
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
-extern "C" int FUN_1000e750(void);
+#include "hikari_button.h"
+#include "dodge_game.h"
 extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
                             int value, int frame, const Matrix4 *matrix, const void *options);
 

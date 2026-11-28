@@ -12,7 +12,7 @@
 
 #include "render_vars.h"
 
-extern "C" void FUN_10194360(const Vec4 *eye, const Vec4 *target, Matrix4 *view, Matrix4 *projection, int a);  // Camera_SetMatrices
+#include "game_load_data.h"
 extern "C" void FUN_1013f070(int mode, int a, int b);   // sets a 2D/3D render state
 
 // 0x100236c0 (Overlay_DrawModel). Draws the overlay model, if any, from the overlay camera with the render states

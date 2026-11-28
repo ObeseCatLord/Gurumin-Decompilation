@@ -61,7 +61,7 @@
 
 extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
                             int value, int frame, const Matrix4 *matrix, const void *options);   // Char_StartEffect
-extern "C" int FUN_10054550(int sound, int delay, const Vec4 *position);                          // queued sound
+#include "partner_follow.h"
 
 // 0x1007ad20 (Char_AreaZone). One frame of the area zone character `index`; its map record (the model's zone number)
 // holds the box (rows 0 and 1), the force (row 2), the push growth (row 3) and the effect and sound (rows 4 to 6).

@@ -19,9 +19,9 @@ struct VisData;
 
 #include "char_tables.h"
 
-extern "C" int FUN_1013f880(void);            // the game's random number
+#include "char_hikari.h"
+#include "npc_route_walk.h"
 extern "C" int FUN_10015860(Vec4 pos);        // Vis_IsVisible
-extern "C" int FUN_10043cc0(int index);       // Char_ResetState
 
 // 0x10046f10 (Enemy_AppearNearby). Remembers where it was placed (its home) and hides at x = -200000. Once the
 // player is within the talk id's units of the home it tries up to ten random directions from the home (1000 units

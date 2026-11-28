@@ -31,10 +31,10 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "enemy_cast_teleport.h"
 #include "shadow_ground.h"
 
-extern "C" int FUN_1013f880(void);                                            // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
+#include "char_hikari.h"
+#include "hikari_button.h"
+#include "enemy_chase_hop.h"
 extern "C" int FUN_10054550(int sound, int delay, const Vec4 &position);       // queued sound
-extern "C" int FUN_100241e0(int index, float x, float y, float z);             // Character_SetMove
 extern "C" int FUN_10015860(Vec4 pos);                                         // Vis_IsVisible
 extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
                             int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect

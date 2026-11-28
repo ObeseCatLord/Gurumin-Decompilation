@@ -24,7 +24,7 @@
 
 #include "char_vars.h"
 
-extern "C" int FUN_10174c70(int slot, int force);    // Texture_Release
+#include "field_item_menu.h"
 
 // 0x10023d30 (Map_Unload). Frees the map object records, the held models and their data, resets the per-map
 // matrices and vectors to identity and zero, clears the per-map tables, the character states and last positions,

@@ -9,9 +9,9 @@
 #include "camera_vars.h"
 #include "render_vars.h"
 
-extern "C" int FUN_101ae4d0(const Vec4 *point, const Matrix4 *matrix, float margin);  // 0x101ae4d0 (vec4.cpp)
+#include "anim_step_vars.h"
+#include "menu_save_load.h"
 #include "depth_sort.h"
-extern "C" void FUN_1014b480(void);                                                   // 0x1014b480 (render_reset.cpp)
 
 // Node::flags of a light node: it makes a lens flare / it lights models.
 #define LIGHT_NODE_LENS_FLARE 0x8

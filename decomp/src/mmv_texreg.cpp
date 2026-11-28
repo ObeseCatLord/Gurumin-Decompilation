@@ -111,8 +111,7 @@ void MmvPlayer::ReadFrame()
 
 #include "texture_object.h"
 
-extern "C" void FUN_10143b50(void);
-extern "C" void FUN_10143b80(void);
+#include "debug_shape.h"
 
 // Constructor: nothing open yet.
 MmvPlayer::MmvPlayer()
@@ -301,7 +300,6 @@ void MmvPlayer::DecodeFrameRle(int count)
 }
 
 #include "game_file.h"
-extern "C" int FUN_10161120(char *out, const char *path);       // Path_GetBaseName
 
 // 0x10160a90 (MmvPlayer::Open). Loads movie `path` (looked for as .in\<base name>.MMV first) whole into memory:
 // the size, the 255-colour palette (as RGB565, colour 255 set to 0xfbff), a frame buffer of width x height and the

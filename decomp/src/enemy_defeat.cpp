@@ -37,7 +37,7 @@
 #define DROP_CHANCE_ITEM_C0 4
 #define DROP_CHANCE_ITEM_BC 6
 
-extern "C" int FUN_1013f880(void);   // the game's random number
+#include "char_hikari.h"
 
 // 0x100627d0 (Enemy_Defeat). Handles character `index` once it has been defeated (state 0 or 1000, else returns 0):
 // zeroes its health, moves it far below the world, throws a burst of 15 debris pieces around its position, and the

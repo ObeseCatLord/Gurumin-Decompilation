@@ -58,7 +58,6 @@ extern "C" int FUN_100e2110(int index);   // Enemy_UpdateAI_B
 extern "C" int FUN_100e2440(int index);   // Enemy_UpdateAI_C
 extern "C" int FUN_100e24d0(int index);   // Enemy_UpdateAI_D
 extern "C" int FUN_100e2560(int index);
-extern "C" int FUN_100e21a0(int index);   // Enemy_DefaultStep
 extern "C" int FUN_1002a110(int index, int run);   // Char_WalkRoute
 extern "C" int FUN_1002a740(int index);   // Char_SpiritUpdate
 extern "C" int FUN_1002a490(int index);   // Block_Update

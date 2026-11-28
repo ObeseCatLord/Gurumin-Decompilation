@@ -62,19 +62,15 @@ extern "C" int FUN_1016afa0(int mode, int r, int g, int b);
 extern "C" int FUN_1016b230(const char *text);
 extern "C" int FUN_10012130(int *item, int *count);                            // Inventory_Add
 extern "C" int FUN_10012450(int index, int attach, const char *name);
-extern "C" int FUN_10012510(int mode, int index);
 extern "C" void FUN_100123d0(void);
 extern "C" void FUN_100102e0(void);
 extern "C" int FUN_10012100(int value);
 extern "C" int FUN_10014d30(int item);
-extern "C" int FUN_100154c0(int item);
-extern "C" int FUN_10016580(const char *name);                                 // Movie_PlayToTexture
 extern "C" int FUN_10017aa0(int id);                                           // Enemy_FindByKind
 extern "C" int FUN_10017ad0(int id);                                           // Enemy_FindById
 extern "C" int FUN_10017bb0(int id);
 #include "value_command.h"
 #include "game_script_flag.h"
-extern "C" int FUN_1013faf0(void);                                             // FrameTimer_ResetNext2
 extern "C" int FUN_1013fb10(int active, int target, int frames);
 extern "C" const char *FUN_1013f8a0(const char *name, int folder);             // builds the data path of `name`
 extern "C" int FUN_10092af0(int code, int value);                              // scene callback
@@ -82,15 +78,9 @@ extern "C" int FUN_1015c9e0(int mode);                                         /
 extern "C" int FUN_1015d500(int value);
 extern "C" int FUN_1015f310(char *text);
 extern "C" int FUN_1015fd30(void);
-extern "C" int FUN_10161120(char *out, const char *path);                      // Path_GetBaseName
-extern "C" void FUN_101b2580(void);                                            // starts the movie library
-extern "C" void FUN_101b2610(void);                                            // closes it
-extern "C" void FUN_101b27d0(const char *path);                                // opens a movie file in it
-extern "C" int FUN_1000e750(void);                                             // AntiTamper_Store
-extern "C" void FUN_1000e810(void);
-extern "C" void FUN_1003b6e0(int index, int variant);                          // Costume_LoadPlayerModel
+#include "engine_library.h"
+#include "game_file.h"
 extern "C" unsigned int FUN_100144c0(unsigned int flags, char *text);          // Ability_GetDescription
-extern "C" int FUN_10017a60(const void *first, const void *second);            // compares two item numbers
 extern "C" int FUN_100fc4a0(int map, const char *startMarker, int heightOffset);   // Map_SetupByNumber
 extern "C" int FUN_101008e0(GameTrigger *trigger);                            // queued event callback
 

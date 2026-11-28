@@ -13,7 +13,6 @@
 #include "texture_load_iti.h"
 #include "texture_object.h"
 
-extern "C" int FUN_10161120(char *out, const char *path);   // Path_GetBaseName
 extern "C" int FUN_10161920(const char *name);              // Texture_FindByName
 
 #define SEARCH_FOLDER_COUNT 4       // the extra folders in DAT_10202b40

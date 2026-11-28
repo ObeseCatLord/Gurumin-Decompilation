@@ -22,8 +22,8 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "char_tables.h"
 #include "char_vars.h"
 
-extern "C" int FUN_100241e0(int index, float x, float y, float z);   // Character_SetMove
-extern "C" int FUN_10043cc0(int index);       // Char_ResetState
+#include "enemy_chase_hop.h"
+#include "npc_route_walk.h"
 
 // 0x10044560 (Enemy_Pendulum). Fades in (over 30 frames) while dropping from 500 units above its place to 100
 // above it, then swings on a 400 unit line about that pivot, turned with its heading: the speed grows by 2 a frame

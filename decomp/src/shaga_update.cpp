@@ -28,8 +28,8 @@
 #include "doppler_loops.h"
 #include "shaga.h"
 
-extern "C" int FUN_1000e750(void); // AntiTamper_Store
-extern "C" int FUN_1013f880(void); // the game's random number
+#include "dodge_game.h"
+#include "char_hikari.h"
 
 #define SHAGA_FALL_LEVEL (-3000.0f) // a piece below this height is lost into the pit
 #define SHAGA_GRAVITY 3.0f

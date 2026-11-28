@@ -61,7 +61,7 @@ extern "C" int FUN_1003a940(void);               // 0x1003a940
 extern "C" int FUN_1000dab0(int id, int value, int frames, int mode);   // 0x1000dab0 (volume_fade.cpp)
 extern "C" int FUN_10011fb0(int frozen);         // 0x10011fb0 (Water_SetFrozen)
 
-extern "C" int FUN_101b25a0(int a);              // 0x101b25a0: decodes the next frame of the movie library
+#include "engine_library.h"
 
 extern "C" char DAT_1065cb40;                // a key of the current input frame (DemoRecording::buttons_now[0x14]): camera reset request
 extern "C" char DAT_1065cb41;                // a key of the current input frame (buttons_now[0x15]): lock-on

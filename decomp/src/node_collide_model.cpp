@@ -19,9 +19,6 @@
 #define NODE_DISTANCE_LIMIT_SQUARED 640000.0f  // nodes further apart than this (squared) cannot touch
 #define COLLIDE_MISSED_RETRIED (-2)      // no touch, after a probe already moved on
 #define COLLIDE_STOP (-1)                // probes exhausted, or a map hit recorded
-#define CONTACT_PASS_EVENT 0x1869b
-#define CONTACT_FAIL_EVENT 0x1869f
-#define CONTACT_CODE_LIMIT 0x5c          // colour values from here are not contact codes
 #define TOUCHED_PUSH_SCALE 0.9f
 #define PUSH_STEP 1.0f
 #define MODE_COUNT_ONLY (-1)

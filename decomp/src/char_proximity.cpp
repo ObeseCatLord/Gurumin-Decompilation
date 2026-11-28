@@ -8,7 +8,7 @@
 #include "char_state.h"
 #include "char_slot.h"
 
-extern "C" int FUN_10043cc0(int index);
+#include "npc_route_walk.h"
 #include "char_tables.h"
 #include "char_vars.h"
 

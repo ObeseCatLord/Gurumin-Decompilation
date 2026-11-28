@@ -15,7 +15,7 @@
 
 #include "camera_vars.h"
 
-extern "C" int FUN_1015c9e0(int mode);               // Screen_StartTransition
+#include "football_state.h"
 
 // 0x1016b050 (Camera_SelectPath). Id -1 stops the path camera. Otherwise the path with that id becomes current (if
 // the camera already runs on it nothing changes; switching paths starts transition 0xf), and the camera starts at

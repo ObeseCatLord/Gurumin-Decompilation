@@ -15,6 +15,7 @@
 #include "bgm_spectrum.h"
 #include "game_load_data.h"
 #include "node_collision.h"
+#include "touch_event.h"
 #include "script_game_builtin.h"
 
 // The game's entry point (GuruMain 0x1013dfb0 jumps here). `instance` is the icon's module, `commandLine` may hold
@@ -72,7 +73,7 @@ extern "C" int DAT_10f6551c;    // GAMMA2 setting
 extern "C" HICON DAT_10f657c0;  // the window icon
 
 // Engine calls that have no header yet.
-extern "C" void FUN_101b2670(void);                             // Packs_Load: loads bin\packs.dll
+#include "engine_library.h"
 extern "C" int FUN_1013dfc0(char *path, const char *user, const char *suffix, const char *base);   // Path_UserData
 extern "C" int FUN_1013e0c0(const char *path);                  // Path_CreateDirectories
 extern "C" void FUN_1013f8f0(const char *text, int index);      // SetStringSlot
@@ -94,7 +95,6 @@ extern "C" int FUN_10137b10(void);                              // Game_FrameSte
 extern "C" int FUN_1013fb10(int active, int target, int frames);   // FrameBlend_Start
 int Event_RunTrigger(GameTrigger *trigger);                     // 0x101008e0 (event_trigger_run.cpp, C++ linkage: EH frame)
 void Footstep_Play(int a, int b, Vec4 *position);                // 0x1005c2e0 (footstep_callback.cpp, C++ linkage: EH frame)
-extern "C" void __cdecl FUN_10091e10(int event, int code, int flag);   // model contact callback
 extern "C" int FUN_101602d0(const char *path, int *sum, unsigned int *check);   // File_Checksum
 extern "C" int FUN_10160360(const char *path, int base, int index, void *first, void *second);   // File_ReadRecord
 

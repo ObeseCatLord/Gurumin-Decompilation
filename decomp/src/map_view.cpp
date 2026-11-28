@@ -7,7 +7,7 @@
 #include "camera_vars.h"
 
 Vec4 Project(const Vec4 &point, const Matrix4 &matrix);   // 0x101ae060: to -1..1 screen space
-Matrix4 LookAt(Vec4 eye, Vec4 target, const Vec4 *up, int a);        // 0x101b1c20
+#include "matrix_build.h"
 Matrix4 Multiply(const Matrix4 &left, const Matrix4 &right);         // 0x101b10f0
 
 // A scene node (scene_node.cpp Node), only what is used here.
@@ -62,9 +62,9 @@ Node *FUN_1000f5a0(Matrix4 *out, const Matrix4 &matrix)
 }
 
 extern "C" void FUN_1013f070(int mode, int a, int b);              // sets a 2D/3D render state
-extern "C" void FUN_10199860(void);                                // RenderQueue_Clear
+#include "game_load_data.h"
+#include "scene_draw_vars.h"
 // 0x101999a0 (draw_list.cpp DrawList_DrawPass): draws the queued nodes of pass `pass` (the first argument is unused).
-extern "C" int FUN_101999a0(const Matrix4 *unused, const Matrix4 *view, Vec4 *lights, unsigned int pass);
 
 // 0x1000f7f0 (Map_DrawTopView). Builds the overhead view of the map; when the overhead pass is on (and render
 // targets work, and the map node is not a switched-off collision region) it draws the map (with its model hidden)

@@ -11,7 +11,7 @@
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
-extern "C" int FUN_100248e0(Vec4 position, Vec4 *ground, float height);     // Collision_ProbeDown
+#include "enemy_chase_hop.h"
 
 // 0x10050df0 (Char_ProbeSideLedge). Casts down from character `index` for the ground (*ground; *drop = its depth
 // below the character, -1 without ground), then from 10 units above that ground, pulled 10 units back, a ray

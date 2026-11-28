@@ -10,7 +10,7 @@
 #include "char_vars.h"
 #include "map_vars.h"
 
-extern "C" int FUN_1013f880(void);
+#include "char_hikari.h"
 
 // Clears the timers of every kind-0x58 object whose timer value lies in [low, high].
 extern "C" int FUN_1001c4c0(int low, int high)

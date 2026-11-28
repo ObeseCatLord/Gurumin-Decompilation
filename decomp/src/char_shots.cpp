@@ -11,7 +11,7 @@
 
 #include "last_position.h"
 
-extern "C" int FUN_1013f880(void);  // the game's random number
+#include "char_hikari.h"
 #include "char_vars.h"
 
 // The shot's values in DAT_10255160 (char_tables.h).

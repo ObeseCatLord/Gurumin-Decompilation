@@ -25,7 +25,7 @@ int WorldRenderer::AdvanceFrame()
     return 0;
 }
 
-extern "C" int FUN_10174c70(int slot, int force);  // releases one reference to a texture slot (texture_mgr.cpp)
+#include "field_item_menu.h"
 
 // Unloads the current map: sends the pending 0x5e0 notification, releases the map's texture slots and the 32
 // model nodes, and marks the world as not loaded. Returns 0.

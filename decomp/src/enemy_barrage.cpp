@@ -27,13 +27,13 @@
 
 #include "strafe_enemy.h"
 
-extern "C" int FUN_1013f880(void);                                          // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
+#include "char_hikari.h"
+#include "hikari_button.h"
+#include "companion_update.h"
 extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
                             int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 Matrix4 RotationZ(float angle);                                             // 0x101b1b40
 Matrix4 RotationX(float angle);                                             // 0x101b1ad0
-extern "C" int FUN_1001bfb0(int index, float maxTurn);                      // Char_LimitTurn (char_turn.cpp)
 
 #define FULL_TURN 6.283f               // two pi as the game writes it
 

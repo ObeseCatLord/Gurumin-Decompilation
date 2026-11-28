@@ -44,11 +44,11 @@ extern "C" int FUN_100241e0(int index, float x, float y, float z)
 #include "char_tables.h"
 #include "char_vars.h"
 #include "world.h"
-extern "C" int FUN_1013f880(void);                                          // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
-extern "C" int FUN_1000d620(int index, int key, int frames);                // KeyPrompt_Show
-extern "C" int FUN_1001b670(int index, float range, int count, ...);       // Enemies_WakeNearby
-extern "C" int FUN_10043cc0(int index);                                     // Char_ResetState
+#include "char_hikari.h"
+#include "hikari_button.h"
+#include "field_item_menu.h"
+#include "npc_route_walk.h"
+#include "partner_follow.h"
 
 // atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
 inline float Atan2(float y, float x)
@@ -946,7 +946,6 @@ int FUN_100b4f00(int index)
 
 #include "game.h"
 
-extern "C" void FUN_1000ec70(int frames, float r, float g, float b, float a);   // ColourFade_Start
 
 // 0x100b4300 (Npc_RaiseAlarm). A lookout that idles (motion 2) until it sees the player (within the talk id's
 // hundreds * 200 units) or is hurt or flagged in DAT_10468730: it shows prompt 15, plays voice 0x20c and wakes the

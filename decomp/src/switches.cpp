@@ -36,7 +36,7 @@ extern "C" int FUN_10057b90(int holder)
     return 0;
 }
 
-extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume);
+#include "doppler_loops.h"
 
 // Turns the switch in slot `slot` on: kind 0x13 shows frame 1 and plays sound 0x38a, kind 0x14 shows frame 0x1f and
 // plays 0x389. Both set their script flag and switch their gimmick (on for 0x13, off for 0x14). Returns 0.

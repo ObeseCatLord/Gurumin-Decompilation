@@ -9,7 +9,8 @@
 #include "last_position.h"
 
 // Char_ProbeAhead (collide_query.cpp): casts a ray `depth` ahead of character `index`.
-extern "C" int FUN_100242c0(int index, Vec4 *ground, float depth, int fromHead, int testOnly, const Vec4 *offset);
+#include "hop_spit_enemy.h"
+#include "char_hikari.h"
 
 #include "node.h"
 #include "anim_model.h"
@@ -17,7 +18,6 @@ extern "C" int FUN_100242c0(int index, Vec4 *ground, float depth, int fromHead, 
 
 #include "char_tables.h"
 
-extern "C" int FUN_1013f880(void);  // the game's random number
 
 // atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
 inline float Atan2(float y, float x)

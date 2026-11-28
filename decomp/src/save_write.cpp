@@ -17,7 +17,6 @@
 
 extern "C" int FUN_101603c0(const char *name, int record, unsigned int *value);   // SystemSav_ReadRecord
 extern "C" int FUN_1015fea0(const char *name, int record, unsigned int value);    // SystemSav_WriteRecord
-extern "C" int FUN_10161120(char *out, const char *path);                         // Path_GetBaseName
 extern "C" int FUN_101614c0(unsigned char *data, int size, char *name, int *sum, unsigned int *check);   // ItmScramble
 
 // 0x100106e0 (Save_Write). Adds the items obtained so far to the bit sets in system.sav records 0x81-0x83, then

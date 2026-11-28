@@ -1,5 +1,5 @@
-// Vector and matrix math library (APP.dll 0x101ac000-0x101ae000, plus the matrix product at 0x101b0670, which sees
-// the Matrix4 constructor defined here).
+// Vector and matrix math library (APP.dll 0x101ac000-0x101ae000; the Matrix4 constructor and the matrix
+// product moved to matrix_build.cpp, which sees them in the original order).
 //
 // All math is single-precision float on the x87 FPU. The game was compiled with /Op (float consistency), so every
 // intermediate result is rounded through memory, sqrt/sin/cos/atan2 are real CRT calls (no inline fsqrt), and float
@@ -53,13 +53,6 @@ void Matrix4::Translate(float x, float y, float z)
     m[14] += z;
 }
 
-// Matrix4 constructor. It zeroes every element except m[5], m[9] and m[13] (no identity is set); callers that need
-// a defined matrix overwrite it. The chained assignment reproduces the original store order (right to left).
-Matrix4::Matrix4()
-{
-    m[12] = m[1] = m[14] = m[15] = m[8] = m[10] = m[11] = m[4] = m[6] = m[7] = m[0] = m[2] = m[3] = 0;
-}
-
 // Squared 3D distance to `other`.
 float Vec4::DistanceSquared(const Vec4 &other)
 {
@@ -103,12 +96,6 @@ int Vec4::InBox(const Box2 *box)
     if (x < box->min.x || x > box->max.x || y < box->min.y || y > box->max.y || z < box->min.z || z > box->max.z)
         return 0;
     return 1;
-}
-
-// Length of the x/y/z part of a vector (free function, cdecl; declared in vec4.h).
-extern "C" float Vec3_Length(const Vec4 *v)
-{
-    return (float)sqrt(Vec3_LengthSquared(v));
 }
 
 // Sets the upper-left 3x3 block to a rotation of `angle` radians about the z axis (m[3], m[7], m[11] and the
@@ -294,24 +281,6 @@ Vec4 Pitch(const Vec4 &v, float angle)
 }
 
 // Length of all four components. An inline helper like LengthSquared: its float arguments are spilled to the stack.
-inline float Length4(float x, float y, float z, float w)
-{
-    return (float)sqrt(x * x + y * y + z * z + w * w);
-}
-
-// Scales all four components to unit length; a zero vector is left unchanged.
-void Vec4::Normalize()
-{
-    float length = Length4(x, y, z, w);
-    if (length > 0.0f)
-    {
-        x /= length;
-        y /= length;
-        z /= length;
-        w /= length;
-    }
-}
-
 // Scales x/y/z to unit length in place and returns the normalised vector (w = 0). A zero vector stays as it is and
 // the zero vector is returned.
 Vec4 Vec4::Normalized3()
@@ -339,32 +308,5 @@ Vec4 QuatMultiply(const Vec4 &a, const Vec4 &b)
     result.y = a.z * b.x - a.x * b.z + a.y * b.w + a.w * b.y;
     result.z = a.x * b.y - a.y * b.x + a.z * b.w + a.w * b.z;
     result.w = a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z;
-    return result;
-}
-
-
-// 0x101b0670: the matrix product this * other: result[row][column] = sum over k of this[row][k] * other[k][column],
-// written out element by element as in the original (elements 9 and 14 have their products the other way round).
-// Counts the product in DAT_11b07528, a per-frame counter that the frame step clears.
-Matrix4 Matrix4::operator*(const Matrix4 &other)
-{
-    Matrix4 result;
-    result.m[0] = m[0] * other.m[0] + m[1] * other.m[4] + m[2] * other.m[8] + m[3] * other.m[12];
-    result.m[1] = m[0] * other.m[1] + m[1] * other.m[5] + m[2] * other.m[9] + m[3] * other.m[13];
-    result.m[2] = m[0] * other.m[2] + m[1] * other.m[6] + m[2] * other.m[10] + m[3] * other.m[14];
-    result.m[3] = m[0] * other.m[3] + m[1] * other.m[7] + m[2] * other.m[11] + m[3] * other.m[15];
-    result.m[4] = m[4] * other.m[0] + m[5] * other.m[4] + m[6] * other.m[8] + m[7] * other.m[12];
-    result.m[5] = m[4] * other.m[1] + m[5] * other.m[5] + m[6] * other.m[9] + m[7] * other.m[13];
-    result.m[6] = m[4] * other.m[2] + m[5] * other.m[6] + m[6] * other.m[10] + m[7] * other.m[14];
-    result.m[7] = m[4] * other.m[3] + m[5] * other.m[7] + m[6] * other.m[11] + m[7] * other.m[15];
-    result.m[8] = m[8] * other.m[0] + m[9] * other.m[4] + m[10] * other.m[8] + m[11] * other.m[12];
-    result.m[9] = other.m[1] * m[8] + other.m[5] * m[9] + other.m[9] * m[10] + other.m[13] * m[11];
-    result.m[10] = m[8] * other.m[2] + m[9] * other.m[6] + m[10] * other.m[10] + m[11] * other.m[14];
-    result.m[11] = m[8] * other.m[3] + m[9] * other.m[7] + m[10] * other.m[11] + m[11] * other.m[15];
-    result.m[12] = m[12] * other.m[0] + m[13] * other.m[4] + m[14] * other.m[8] + m[15] * other.m[12];
-    result.m[13] = m[12] * other.m[1] + m[13] * other.m[5] + m[14] * other.m[9] + m[15] * other.m[13];
-    result.m[14] = other.m[2] * m[12] + other.m[6] * m[13] + other.m[10] * m[14] + other.m[14] * m[15];
-    result.m[15] = m[12] * other.m[3] + m[13] * other.m[7] + m[14] * other.m[11] + m[15] * other.m[15];
-    DAT_11b07528++;
     return result;
 }

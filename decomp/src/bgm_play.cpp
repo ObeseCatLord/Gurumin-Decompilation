@@ -18,7 +18,6 @@
 #include "game_vars.h"
 #include "win_vars.h"
 extern "C" void FUN_10010480(const char *name, int a, int b, int c, int d, int fade);   // Bgm_StartStream
-extern "C" int FUN_10161120(char *out, const char *path);                              // Path_GetBaseName
 extern "C" int Bgm_CheckHeader(char *name, int sum, unsigned int check);               // 0x10001cb0
 
 // 0x1003aef0 (Bgm_Play). Starts track `index` (0-0x40; any number plays track 0 while DAT_104c033c is set) unless

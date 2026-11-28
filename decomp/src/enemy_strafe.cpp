@@ -34,8 +34,8 @@
 
 #include "model_bank.h"
 
-extern "C" int FUN_1013f880(void);                                          // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
+#include "char_hikari.h"
+#include "hikari_button.h"
 extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
                             int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 extern "C" int FUN_1003a7d0(const char *path, float x, float y, float z, int start, float ox, float oy,

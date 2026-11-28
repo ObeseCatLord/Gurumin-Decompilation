@@ -7,7 +7,7 @@ extern "C" int FUN_10001b70(int);
 extern "C" int FUN_10001ba0(int stream);
 extern "C" int FUN_10001bf0(int stream, int fadeTime);
 extern "C" int FUN_10001a90(int stream, const char *path, int a, int b, int c, int d);
-extern "C" char *FUN_1013f910(const char *name);
+#include "game_load_data.h"
 
 // Plays music file `name`: sets the master music level from the volume option (DAT_102027d8, 0..10),
 // stops or fades out (2 s) the stream that is playing, switches to the other stream and starts the new track

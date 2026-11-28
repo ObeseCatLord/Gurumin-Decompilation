@@ -5,7 +5,7 @@
 #include "matrix4.h"
 #include "render_vars.h"
 
-Matrix4 LookAt(Vec4 eye, Vec4 target, const Vec4 *up, int a);                   // 0x101b1c20
+#include "matrix_build.h"
 Matrix4 Perspective(float nearPlane, float farPlane, float fieldOfView);          // 0x101b0c10
 Matrix4 RotationX(float angle);                                                   // 0x101b1ad0
 Matrix4 RotationY(float angle);                                                   // 0x101b1bb0

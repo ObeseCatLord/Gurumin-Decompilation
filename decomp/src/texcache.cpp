@@ -10,9 +10,7 @@
 #include "render_vars.h"
 
 #include "render_overlay.h"
-extern "C" int FUN_1013ed60(void);
-extern "C" void FUN_101439e0(void);
-extern "C" void FUN_1014b480(void);
+#include "menu_save_load.h"
 
 // Clears the buffer pool tables and its VRAM counters without releasing anything (start-up).
 extern "C" void FUN_10148310(void)

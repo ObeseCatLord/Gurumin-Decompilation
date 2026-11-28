@@ -22,11 +22,11 @@
 
 #include "weapon_fetch.h"
 
-extern "C" int FUN_1013f880(void);                                          // the game's random number
+#include "char_hikari.h"
+#include "hop_spit_enemy.h"
+#include "enemy_chase_hop.h"
+#include "char_equip_models.h"
 extern "C" int FUN_1001a450(int slot, const Vec4 *point);                   // Slot_HasNoGround
-extern "C" int FUN_100242c0(int index, Vec4 *ground, float depth, int fromHead, int testOnly, const Vec4 *offset);
-extern "C" int FUN_100241e0(int index, float x, float y, float z);          // Character_SetMove
-extern "C" int FUN_1001b0a0(int index, int alternative, int quiet);         // Char_SelectKind
 #include "char_equipment.h"
 extern "C" int FUN_1001a990(int index, int weapon, int right, int left, int slot);  // Char_AttachWeapon
 

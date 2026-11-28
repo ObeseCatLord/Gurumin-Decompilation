@@ -38,7 +38,7 @@ static __forceinline void CopyString(char *dest, const char *source)
 }
 
 
-extern "C" int FUN_1001e1a0(const char *name, const char *alphaName);  // Texture_Load
+#include "mole_game.h"
 extern "C" int FUN_1000ed70(const char *text, int style, int frames);  // shows a message
 extern "C" int FUN_1003ad20(int id, const float *position, float volume);  // Sound_PlayEffect
 

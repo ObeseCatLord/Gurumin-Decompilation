@@ -17,7 +17,7 @@
 #include "sound_vars.h"
 
 #include "matrix_transform.h"
-Matrix4 LookAtMatrix(Vec4 eye, Vec4 target, const Vec4 *up, float roll);     // 0x101b1c20
+#include "matrix_build.h"
 Matrix4 Multiply(const Matrix4 &left, const Matrix4 &right);                 // 0x101b10f0
 
 #include "camera_update.h"
@@ -63,7 +63,7 @@ int Camera_Refresh(void)
         frame.m[MATRIX_TRANSLATION_Z] = 0;
         frame.SetTranslation(DAT_104c01dc->frameMatrices[DAT_104c01e4 > 0 ? DAT_104c01e4 : 0].GetTranslation());
         Matrix4 frameInverse = InverseMatrix(frame);
-        DAT_10836330 = LookAtMatrix(eye, target, &up, 0);
+        DAT_10836330 = LookAt(eye, target, &up, 0);
         DAT_10836330 = frameInverse * DAT_10836330;
         eye.Copy(Project(eye, frame));
         target.Copy(Project(target, frame));
@@ -88,7 +88,7 @@ int Camera_Refresh(void)
         frame.m[MATRIX_TRANSLATION_Z] = 0;
         frame.SetTranslation(DAT_104c01dc->frameMatrices[DAT_104c01e4 > 0 ? DAT_104c01e4 : 0].GetTranslation());
         Matrix4 frameInverse = InverseMatrix(frame);
-        DAT_10836330 = LookAtMatrix(eye, target, &up, 0);
+        DAT_10836330 = LookAt(eye, target, &up, 0);
         DAT_10836330 = frameInverse * DAT_10836330;
         eye.Copy(Project(eye, frame));
         target.Copy(Project(target, frame));
@@ -100,9 +100,9 @@ int Camera_Refresh(void)
     {
         Camera_Update(&eye, &target);
         if (DAT_104bfe6c != 0)
-            DAT_10836330 = LookAtMatrix(eye, target, &up, DAT_10c68944[DAT_10c6897c] * CAMERA_ROLL_PI / 180.0f);
+            DAT_10836330 = LookAt(eye, target, &up, DAT_10c68944[DAT_10c6897c] * CAMERA_ROLL_PI / 180.0f);
         else
-            DAT_10836330 = LookAtMatrix(eye, target, &up, 0);
+            DAT_10836330 = LookAt(eye, target, &up, 0);
         DAT_108392d8 = Multiply(DAT_10866da8, DAT_10836330);
         DAT_10836cd8 = Multiply(DAT_104c03f8, DAT_10836330);
     }

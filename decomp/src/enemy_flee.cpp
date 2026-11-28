@@ -16,8 +16,8 @@
 
 #include "enemy_flee.h"
 
-extern "C" int FUN_1013f880(void);            // the game's random number
-extern "C" int FUN_100241e0(int index, float x, float y, float z);   // Character_SetMove
+#include "char_hikari.h"
+#include "enemy_chase_hop.h"
 
 #define FLEE_VEER_ANGLE 0.0872664f         // radians the escape direction is turned to one side (about 5 degrees)
 #define FLEE_MIN_RANGE 50.0f            // the point aimed for is kept this far

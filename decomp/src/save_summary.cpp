@@ -16,7 +16,7 @@
 #include "ui_vars.h"
 
 extern "C" int FUN_1001e1a0(const char *name, const char *fallback);  // loads a texture, `fallback` if missing
-extern "C" int FUN_10174c70(int slot, int force);                      // Texture_Release
+#include "field_item_menu.h"
 
 #define COIN_DIGITS_FIRST_DIVISOR 100000   // the coin count has six digits
 #define COIN_DIGITS_X 0x6a

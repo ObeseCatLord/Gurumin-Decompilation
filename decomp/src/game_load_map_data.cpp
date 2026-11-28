@@ -8,7 +8,7 @@
 #include "map_front.h"
 #include "texture_load_bmp.h"
 
-extern "C" int FUN_10161120(char *out, const char *path);   // Path_GetBaseName
+#include "game_file.h"
 
 // Lines of the file between two calls of the progress callback.
 #define PROGRESS_LINE_INTERVAL 10

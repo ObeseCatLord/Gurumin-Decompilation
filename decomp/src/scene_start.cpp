@@ -11,8 +11,10 @@
 #include "effect_manager.h"
 
 #include "world_renderer.h"
-extern "C" void FUN_100114a0(void);                   // Scene_ResetBattleState
-extern "C" const char *FUN_1013f8a0(const char *name, int folder);
+#include "game_frame.h"
+#include "texture_load.h"
+#include "football_state.h"
+#include "game_load_data.h"
 extern "C" int FUN_10092af0(int code, int value);     // scene callback
 #include "anim_model.h"
 #include "camera_vars.h"
@@ -45,8 +47,6 @@ extern "C" void FUN_100cc1d0(const char *characterFile, int value)
 }
 
 extern "C" void FUN_100123d0(void);              // Chars_ReloadModels
-extern "C" int FUN_1015c9e0(int mode);           // Screen_StartTransition (0 = end the transition)
-extern "C" int FUN_10001b40(void);               // SoundArc_Message221
 
 // Finishes a pending scene start (DAT_104bfeb0) unless a cut-scene runs: reloads the character models, ends the
 // screen transition, clears the effects, resets the per-object sound table (when DAT_104c01b0 is clear), fills the

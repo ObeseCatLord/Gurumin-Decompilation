@@ -37,7 +37,7 @@
 #define MARKER_VANISH_DISPLAY_STATE 0x1e
 #define MARKER_PUFF_EFFECT 0x2da
 
-extern "C" int FUN_10043cc0(int index);       // Char_ResetState
+#include "npc_route_walk.h"
 extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
                             int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 

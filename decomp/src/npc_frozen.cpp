@@ -22,8 +22,8 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "char_tables.h"
 #include "char_vars.h"
 
-extern "C" int FUN_1013f880(void);            // the game's random number
-extern "C" int FUN_10043cc0(int index);       // Char_ResetState
+#include "char_hikari.h"
+#include "npc_route_walk.h"
 
 // 0x100469d0 (Npc_Held). On its first frame it saves the slot's m_0140 and starts effect 0x36c6 (turned at random,
 // following the model's "Bip01 Spine" node or else the character); every eighth frame after that it adds sparkle

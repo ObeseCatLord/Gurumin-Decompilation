@@ -47,8 +47,11 @@ typedef int (__cdecl *ExecUnpackFunction)(const void *packed, void *unpacked, in
 typedef int (__cdecl *BmpUnpackFunction)(const void *packed, int packedSize, void *rgb, int *width, int *height);
 typedef int (__cdecl *BmpPackFunction)(void *, void *, int, int, int);
 typedef int (__cdecl *BmpSaveFunction)(void *, void *, int, int, int);
-typedef int (__cdecl *BmpLoadFunction)(void *, void *, int, int, int);
-typedef int (__cdecl *SaveJpegFunction)(void *, void *, int, int, int);
+// BMPLoad: the image file decoder (JPEG or similar): reads the file `path` into the RGB buffer `rgb` and, when `alpha`
+// is not 0, the alpha buffer; `flag` 1 = the decoder only reads what it needs for a generated alpha.
+typedef int (__cdecl *BmpLoadFunction)(const char *path, void *rgb, void *alpha, int flag);
+// SaveJpeg: saves a BGR picture as a JPEG.
+typedef void (__cdecl *SaveJpegFunction)(const char *path, unsigned char *pixels, int width, int height, int quality, int flags);
 // MMV3 reads Gurumin's movie container: command = a file name to open, 0 = continue, 1 = close, 2 = next block;
 // decodes one frame into pixels and its size into *width / *height.
 typedef int (__cdecl *Mmv3Function)(int command, void *pixels, int bufferSize, int *width, int *height, int unused);

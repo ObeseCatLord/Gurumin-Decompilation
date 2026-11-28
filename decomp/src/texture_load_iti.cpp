@@ -10,7 +10,6 @@
 #include "texture_load_iti.h"
 #include "texture_object.h"
 
-extern "C" int FUN_10161120(char *out, const char *path);   // Path_GetBaseName
 extern "C" int FUN_10161920(const char *name);              // Texture_FindByName
 
 #define ITP_MAGIC_RGB555 999        // .itp: 16-bit pixels, the top bit is the alpha flag

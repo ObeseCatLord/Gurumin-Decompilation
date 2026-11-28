@@ -3,8 +3,7 @@
 
 #include "game.h"
 
-extern "C" int FUN_1000cb30(const char *text);
-extern "C" int FUN_1000cb90(const char *text);
+#include "item_dictionary.h"
 
 #define TEXT_YES "\x82\xcd\x82\xa2"
 #define TEXT_NO "\x82\xa2\x82\xa2\x82\xa6"

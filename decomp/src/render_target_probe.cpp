@@ -11,12 +11,12 @@
 
 extern "C" int FUN_10175c90(const char *name, int width, int height, const unsigned char *pixels, int alpha,
                             int flags);          // Texture_CreateFromPixels
-extern "C" int FUN_10174c70(int slot, int force);  // Texture_Release
+#include "field_item_menu.h"
+#include "menu_save_load.h"
 extern "C" void FUN_1013f070(int mode, int a, int b);   // sets a 2D/3D render state
 extern "C" int FUN_101441b0(void);               // draws the 257x257 black background square
 extern "C" int FUN_10144040(void);               // draws the 34x34 blue square in the corner
 extern "C" int FUN_101439e0(void);               // Render_ResetTarget
-extern "C" void FUN_1014b480(void);              // Render_ResetSwapTarget
 
 // 0x10017d30 (RenderTarget_Probe). Creates the texture "crtcc" (256x256, black) and renders into it twice: first
 // only the clear and the background square, read back with CaptureRgbFirst (when that does not give bright blue

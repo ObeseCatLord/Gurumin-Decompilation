@@ -24,8 +24,8 @@ Matrix4 RotationY(float angle);                         // 0x101b1bb0
 Matrix4 RotationZ(float angle);                         // 0x101b1b40
 Matrix4 Scaling(float x, float y, float z);             // 0x101b13c0
 
-extern "C" void FUN_1000cc30(void);                     // Hud_DrawNameBanners (name_banners.cpp)
-extern "C" void FUN_1000dba0(void);                     // Fade_Draw (screen_fade.cpp)
+#include "hud_frame.h"
+#include "game_load_data.h"
 
 // Position of the item name and the sizes of the preview model.
 #define ITEM_PREVIEW_TEXT_X 0xcc

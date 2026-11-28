@@ -17,12 +17,11 @@
 #include "game_vars.h"
 #include "map_vars.h"
 
-extern "C" int FUN_1013f880(void);                    // the game's random number
-extern "C" int FUN_1000e750(void);                    // AntiTamper_StoreValues
-extern "C" int FUN_10011aa0(int id, int value);       // EventSlots_AddWaiting
-extern "C" int FUN_1005dbf0(int damage);              // Player_TakeDamage
-extern "C" int FUN_1016a8c0(void);                    // camera mode 1
-extern "C" int FUN_1016a8e0(void);                    // camera mode 0
+#include "char_hikari.h"
+#include "dodge_game.h"
+#include "game_frame.h"
+#include "scene_command_ids.h"
+#include "touch_event.h"
 
 // Effect ids the map holds in DAT_1020dcf8 for the lava and the floor lights.
 #define EFFECT_LAVA_SPARK 0x740

@@ -5,7 +5,7 @@
 
 #include "render_vars.h"
 
-extern "C" void FUN_10143b50(void);
+#include "debug_shape.h"
 
 // Render_ResetState: unbinds the textures of stages 0..3, resets the cached stage states, and when an off-screen
 // target was active (DAT_10f654cc) restores the back buffer, depth buffer and full-screen viewport.

@@ -15,7 +15,6 @@
 #include "texture_manager.h"
 #include "ui_vars.h"
 
-extern "C" int FUN_1013f070(int command, int value, int extra);
 
 // _control87 arguments: the floating-point control word value and mask set before the tables are cleared.
 #define FPU_CONTROL_VALUE 0x9001f

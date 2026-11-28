@@ -41,9 +41,7 @@
 int Scene_HostCallback(int code, int *args);   // 0x10092af0 (C++: the matrix temporaries give it an unwind frame)
 
 extern "C" unsigned char DAT_10da7dd8;     // set by the flag command 0xa29
-extern "C" void *DAT_11b1bb54;             // pixels of the movie frame decoded by the library at 0x101b27d0
-extern "C" int DAT_11b1bb58;               // its width
-extern "C" int DAT_11b1bb64;               // its height
+#include "engine_library.h"
 extern "C" DShowStream DAT_10836e98;       // the DirectShow movie player
 
 #endif

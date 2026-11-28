@@ -117,11 +117,8 @@ extern "C" int FUN_1007ad20(int index);                       // AreaZone_Update
 extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
                             int value, int frame, const Matrix4 *matrix, const void *options);
 extern "C" int FUN_10174c70(int slot, int force);             // Texture_Release
-extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume);   // Sound_PlayEffect
 extern "C" void FUN_10001c50(int);                            // SoundArc_Command224
-extern "C" int FUN_1013f880(void);                            // the game's random number
 extern "C" const char *FUN_1013f8a0(const char *name, int folder);
-extern "C" int FUN_100241e0(int index, float x, float y, float z);   // Character_SetMove
 extern "C" double FUN_101b2b50(double y, double x);            // atan2
 int Map_UpdateSpecial();
 int FUN_10049650(void);                                       // Wave_Update

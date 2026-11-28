@@ -732,7 +732,7 @@ int Game_Main(HINSTANCE instance, const char *commandLine, HINSTANCE moduleInsta
     DAT_1032d86c = debugMode;
     DAT_104b7894 = &DAT_1065cb28;
     DAT_104be860 = FUN_1003b160;
-    DAT_11b044fc = FUN_10091e10;
+    DAT_11b044fc = World_HandleTouchEvent;
     DAT_102026d0 = 1;
     DAT_102026d4 = 1;
     DAT_104c0174 = 0;

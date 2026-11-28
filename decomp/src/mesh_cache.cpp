@@ -62,7 +62,7 @@ extern "C" int FUN_10169c00(const TextureRef *texture)
     return DAT_10faae88[index];
 }
 #include "engine_memory.h"
-extern "C" int FUN_1013f880(void);                // the game's random number
+#include "char_hikari.h"
 
 // 0x10169c60. Creates the texture from `width` x `height` RGB `pixels` (at most TEXTURE_MAX_SIDE on each side).
 // `alpha` is ALPHA_NONE, ALPHA_GENERATED_1 / ALPHA_GENERATED_2 or a buffer of alpha pixels (one per RGB triple).

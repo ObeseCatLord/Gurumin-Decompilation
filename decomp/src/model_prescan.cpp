@@ -9,9 +9,8 @@
 #include "node.h"
 #include "render_vars.h"
 
-extern "C" int FUN_10161120(char *name, const char *path);  // Path_GetBaseName
 
-extern "C" int FUN_1013edb0(const char *format, ...);  // error report (empty in the release build)
+#include "texture_load_iti.h"
 
 // Opens model file `path` and runs the chunk pre-pass (Node::ScanChunks) on it. Returns 1, or 0 after reporting
 // "3Dデータがない" ("no 3D data") when the file cannot be opened.

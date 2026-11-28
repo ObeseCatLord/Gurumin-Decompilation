@@ -16,7 +16,7 @@
 #include "camera_vars.h"
 #include "render_vars.h"
 
-extern "C" int FUN_101ae4d0(const Vec4 *point, const Matrix4 *matrix, float margin);   // View_ContainsPoint
+#include "anim_step_vars.h"
 
 // 0x101995a0 (Node::Draw). Draws this node unless its subtree is skipped (flag 0x8000) or it is a collision region
 // "CDLnn" that is switched off: a drawn (0x10), shown, normal node with a mesh is culled against the view volume (its

@@ -16,7 +16,6 @@
 extern "C" int FUN_100235e0(int mode);
 extern "C" int FUN_1001e1a0(const char *name, const char *alphaName);  // Texture_Load
 extern "C" int FUN_1003ad20(int id, const float *position, float volume);  // Sound_PlayEffect
-extern "C" const char *FUN_1013f8a0(const char *name, int folder);
 
 #define BOOK_PAGE_COUNT 0x22
 #define LOCKED_PAGE_SLOT 0x16

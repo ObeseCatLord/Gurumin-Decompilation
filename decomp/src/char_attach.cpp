@@ -6,9 +6,9 @@
 
 #include "anim_model.h"
 
-extern "C" const char *FUN_1013f8a0(const char *name, int folder);
-extern "C" int FUN_1013faf0(void);       // FrameTimer_ResetNext2
-extern "C" int FUN_100121e0(int index);  // Char_ReloadModel (app_0010.cpp)
+#include "texture_load.h"
+#include "game_load_data.h"
+#include "name_entry.h"
 extern "C" int FUN_10014d30(int item);   // the face settings of a helmet item
 
 // Item table entry (inventory.cpp ItemInfo).

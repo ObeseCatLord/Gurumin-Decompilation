@@ -648,6 +648,7 @@ _Enemy_IsBusy	100e1c40
 ?Char_HikariWarp@@YAHHH@Z	1002ae70
 ?FieldItemMenu_Draw@@YAHXZ	1003c570
 ?DrillClaws_Update@@YAHXZ	1008fea0
+?World_HandleTouchEvent@@YAHHHH@Z	10091e10
 ?SoccerGame_UpdateCpuPlayer@@YAHHHHHH@Z	10032240
 ?LoadMapData@Game@@QAEHPBDP6AX0H@Z@Z	10002440
 ?Char_UpdateByKind@@YAHH@Z	100f9670
@@ -712,6 +713,7 @@ _Enemy_IsBusy	100e1c40
 ?RotationX@@YA?AUMatrix4@@M@Z	101b1ad0
 ?RotationZ@@YA?AUMatrix4@@M@Z	101b1b40
 ?RotationY@@YA?AUMatrix4@@M@Z	101b1bb0
+?LookAt@@YA?AUMatrix4@@UVec4@@0PBU2@M@Z	101b1c20
 ?RotateAxis@Vec4@@QAEXABU1@M@Z	101b1290
 ?UnscaledMatrix@@YA?AUMatrix4@@PBU1@@Z	101b17a0
 ?DirectionMatrix@@YA?AUMatrix4@@UVec4@@@Z	101b1f30

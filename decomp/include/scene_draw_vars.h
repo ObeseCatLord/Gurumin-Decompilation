@@ -5,6 +5,7 @@
 
 #include "matrix4.h"
 #include "vec4.h"
+#include "matrix_build.h"
 
 extern "C" int DAT_104b7208;      // texture slot of the sheet with the radar markers and the gradient bars
 extern "C" int DAT_108360e8;      // texture slot of the first crossfade target
@@ -16,7 +17,6 @@ extern "C" unsigned char DAT_103088b0;   // the frame counter (low byte) the out
 extern "C" int DAT_10f65580;      // 1 while the crossfade pass draws
 extern "C" float DAT_10f66910;    // the height the radar markers fade around
 
-Matrix4 LookAt(Vec4 eye, Vec4 target, const Vec4 *up, int roll);      // 0x101b1c20
 Matrix4 Perspective(float nearPlane, float farPlane, float fieldOfView);   // 0x101b0c10
 Matrix4 Multiply(const Matrix4 &left, const Matrix4 &right);          // 0x101b10f0
 

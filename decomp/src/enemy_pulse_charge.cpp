@@ -30,9 +30,9 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
 Matrix4 Scaling(float x, float y, float z);   // 0x101b13c0
 
-extern "C" int FUN_1013f880(void);                                            // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
-extern "C" int FUN_100241e0(int index, float x, float y, float z);            // Character_SetMove
+#include "char_hikari.h"
+#include "hikari_button.h"
+#include "enemy_chase_hop.h"
 extern "C" int FUN_1001a390(int index);                                       // Char_PulseScale
 extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
                             int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect

@@ -16,9 +16,8 @@
 #include "char_vars.h"
 #include "camera_modes.h"
 
-extern "C" void FUN_1016a8d0(void);
-extern "C" int FUN_1016a8e0(void);
-extern "C" int FUN_1013f880(void);   // the game's random number
+#include "scene_command_ids.h"
+#include "char_hikari.h"
 
 // The orbit settings live in the first floats of the matrix DAT_10868838[0][0] (shared scratch memory).
 #define ORBIT_DISTANCE DAT_10868838[0][0].m[0]

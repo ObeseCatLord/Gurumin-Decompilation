@@ -15,7 +15,10 @@
 
 Vec4 Project(const Vec4 &point, const Matrix4 &matrix);  // 0x101ae060 (vec4.cpp)
 // 0x101ae4d0 (View_ContainsPoint, vec4.cpp): 1 when `point` transformed by `matrix` lies inside the view volume, widened by `margin`.
-extern "C" int FUN_101ae4d0(const Vec4 *point, const Matrix4 *matrix, float margin);
+#include "anim_step_vars.h"
+#include "render_overlay.h"
+#include "menu_save_load.h"
+#include "char_hikari.h"
 
 // Empties the bank: clears the light list, the 0x80-entry table, every model record's id and the counters.
 int ModelBank::Reset()
@@ -321,13 +324,9 @@ Vec4 *ModelBank::LightForRoot(Node *root, Vec4 *position, Vec4 *target)
 #include "render_vars.h"
 #include "texture_load.h"
 
-extern "C" const char *FUN_1013f8a0(const char *name, int folder);   // builds the data path of `name`
 
 extern "C" int FUN_10175c90(const char *name, int width, int height, const unsigned char *pixels, int alpha,
                             int flags);                              // Texture_CreateFromPixels
-extern "C" void FUN_1013f070(int mode, int a, int b);                // sets a 2D/3D render state
-extern "C" void FUN_101439e0(void);
-extern "C" void FUN_1014b480(void);
 
 // Loads BMP texture `name` from the data folder (the BMP branch of LoadTexture, texture_load.h).
 inline int LoadBmp(const char *name)
@@ -407,7 +406,6 @@ int ModelBank::CreateTextures()
     return 1;
 }
 
-extern "C" int FUN_1013f880(void);                   // the game's random number
 
 // 0x10166520 (ModelBank::DrawLensFlares). For every flare point collected this frame draws eight discs from the lens
 // textures on the line from the point through the screen centre: each with its size (half-width in 640x480 pixels,

@@ -18,7 +18,6 @@ extern "C" int FUN_10026d80(int index, float range);
 extern "C" int FUN_10027400(int index);
 extern "C" int FUN_10027560(int index);
 extern "C" int FUN_10027630(int index, int flag);
-extern "C" int FUN_10027da0(int index, int a);
 extern "C" int FUN_10028360(int index, int a);
 
 // Kind A: 0 = approach within 300 units (FUN_10026d80), 1 = FUN_10027560, 2 = FUN_10028360(2); picker A.

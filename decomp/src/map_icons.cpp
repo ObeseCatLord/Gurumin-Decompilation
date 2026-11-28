@@ -10,7 +10,7 @@
 #include "map_records.h"
 #include "ui_vars.h"
 
-extern "C" int FUN_10161920(const char *name);                    // Texture_FindByName (mmv_texreg.cpp)
+#include "minigame_hud.h"
 extern "C" int FUN_1001e1a0(const char *name, const char *fallback);  // loads a texture, `fallback` if missing
 
 // 0x1001e240 (Map_IconTexture). Returns the texture of the icon of the current map: the icon of the first table

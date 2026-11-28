@@ -1,6 +1,6 @@
 // The engine's 4x4 matrix (64 bytes). Row-major with row vectors multiplied on the left (the Direct3D convention):
 // m[0..2], m[4..6] and m[8..10] are the rotation/scale rows, m[12], m[13] and m[14] the translation. Defined in
-// vec_math.cpp (constructor, Translate, SetRotationZ), vec4.cpp (GetTranslation) and containers.cpp (SetTranslation,
+// vec_math.cpp (Translate, SetRotationZ), vec4.cpp (constructor, product, GetTranslation) and containers.cpp (SetTranslation,
 // ResetRotation, SetIdentity, SetRotationTransposed). This is the one declaration of Matrix4: include this header,
 // never redeclare it. Character records keep their world matrix in one (see world.h).
 #ifndef GURUMIN_MATRIX4_H

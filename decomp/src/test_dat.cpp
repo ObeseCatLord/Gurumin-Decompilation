@@ -11,8 +11,8 @@
 #include "game_vars.h"
 
 // Word tables, per group and word.
-extern "C" int FUN_1013f880(void);               // the game's random number
-extern "C" const char *FUN_1013f8a0(const char *name, int folder);   // Path_Data
+#include "char_hikari.h"
+#include "texture_load.h"
 
 // 0x1000beb0 (TestDat_Load). Reads test.dat from the data folder into the word groups (more than 256 words in a group
 // or 128 groups crash on purpose through fread(0, 1, 1, 0)). Returns 1, or 0 when the file is missing.

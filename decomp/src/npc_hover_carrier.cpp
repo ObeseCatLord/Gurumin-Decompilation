@@ -58,9 +58,9 @@
 #define HOVER_LIMIT_MIN_X 0x10
 #define HOVER_LIMIT_MIN_Y 0x20
 
-extern "C" int FUN_10043cc0(int index);                    // Char_ResetState
-extern "C" int FUN_100241e0(int index, float x, float y, float z);   // Character_SetMove
-extern "C" int FUN_1013f880(void);                         // the game's random number
+#include "npc_route_walk.h"
+#include "enemy_chase_hop.h"
+#include "char_hikari.h"
 extern "C" int FUN_10024750(int index, Vec4 *ground, float depth, int fromHead, const Vec4 *offset, int testOnly,
                             int smallObjects);              // Char_ProbeGround
 

@@ -1559,7 +1559,7 @@ int Node::M_1019eeb0(Node *root, Node **list, int *count)
 extern "C" int FUN_10169840(const char *folder, const char *name, int *freeSlot);  // ModelNames_Find: slot of folder+name, -1 = none (a free slot in *freeSlot)
 extern "C" int FUN_10169760(void);                   // ModelNames_FindFree
 extern "C" int FUN_10169780(int slot, const char *folder, const char *name);   // ModelNames_SetJoined
-extern "C" int FUN_10174ce0(const char *path, int a, int b);  // Texture_LoadIti
+#include "texture_load.h"
 
 // 0x1019b350. Gives this node the mesh of `source`: with `slot` 0 the cached mesh of this node's folder and name is
 // shared when there is one (otherwise the free cache slot found is used); with `slot` non-zero a new name slot is

@@ -5,7 +5,7 @@
 
 #include "sound_vars.h"
 
-extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume);
+#include "doppler_loops.h"
 
 // Queues `sound` to play after `delay` frames, at `position` (0 = not positional). When all slots are in use, the
 // sound that would play soonest is played now and its slot is reused (its position flag stays as it was).

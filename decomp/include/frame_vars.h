@@ -16,6 +16,6 @@ extern "C" int DAT_10f623c0;
 extern "C" int DAT_10f623c4;
 extern "C" int DAT_1101d858;
 extern "C" int DAT_10210f30;                              // controller state read by the frame step (non-zero ends it)
-extern "C" void (*DAT_11b1bb80)(const char *path, unsigned char *pixels, int width, int height, int quality, int flags);   // saves a BGR picture as a JPEG
+#include "engine_library.h"
 
 #endif

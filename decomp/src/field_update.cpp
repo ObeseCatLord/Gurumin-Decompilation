@@ -147,7 +147,6 @@ extern "C" int FUN_10021c80(void);                          // 0x10021c80 (Sound
 extern "C" int FUN_10058500(void);                          // 0x10058500 (switch_effects.cpp)
 extern "C" int FUN_1008fea0(void);                          // 0x1008fea0 (drill_claws.cpp)
 extern "C" int FUN_1000cdf0(void);                          // 0x1000cdf0 (Messages_Update)
-extern "C" int FUN_1005c680(void);                          // 0x1005c680 (Bgm_Update)
 extern "C" int FUN_1003a940(void);                          // 0x1003a940
 extern "C" int FUN_1015f4e0(void);                          // 0x1015f4e0 (TextInput_Update)
 #include "field_item_menu.h"

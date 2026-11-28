@@ -218,10 +218,8 @@ static __forceinline int SeparatedByEdge(const Vec4 &position, const Vec4 &corne
 static __forceinline void StartWeaponGlow(int index, int effect, float scale)
 {
     EffectOptions options;
-    Matrix4 pose;
     Vec4 where;
     where.Fill(0.0f);
-    pose.SetIdentity();
     SetUpOptions(index, options, scale, 1);
     StartEffect(index, effect, where, EffectAnchor(index, PRINCE_NODE_ROOT_NULL, PRINCE_NODE_HAND_R), 0, 0, 0,
                 &options);
@@ -251,20 +249,6 @@ static __forceinline void StartPunchEffects(int index, int tilted, float tilt, f
         Vec4 handPos = hand->worldMatrix.GetTranslation();
         FUN_1001a680(index, &handPos, 0);
     }
-}
-
-// A shot of the hand: effect `effect` at the right hand on a pose turned by the heading and the lean of the body.
-static __forceinline void StartTurnedHandEffect(int index, int effect, float tilt, float scale)
-{
-    Node *hand = PrinceNode(index, PRINCE_NODE_HAND_R);
-    if (hand == 0)
-        return;
-    Matrix4 pose = RotationX(-tilt) * RotationZ(DAT_10db6ee8[index].heading);
-    EffectOptions options;
-    Vec4 where;
-    pose.SetTranslation(where + hand->worldMatrix.GetTranslation());
-    SetUpOptions(index, options, scale, 0);
-    StartEffect(index, effect, where, 0, 0, 0, &pose, &options);
 }
 
 // Blends the movement vector of a punch: the stored step shrinks by `keep` every frame.
@@ -381,8 +365,9 @@ static __forceinline void StartLeftHandSwing(int index, int effect, float scale,
 }
 
 // The hand-and-root links of a weapon: the spark effect `spark` follows the right hand, and every 5th frame a link
-// effect `link` is drawn between the two nodes.
-static __forceinline void StartLinkedSparks(int index, int spark, int link)
+// effect `link` is drawn between the two nodes. With a `glowEffect` the weapon glow follows every tenth frame of
+// the state while the pose of the sparks is still alive.
+static __forceinline void StartLinkedSparks(int index, int spark, int link, int glowEffect = 0, float glowScale = 0.0f)
 {
     Vec4 where;
     Matrix4 pose;
@@ -406,6 +391,8 @@ static __forceinline void StartLinkedSparks(int index, int spark, int link)
             }
         }
     }
+    if (glowEffect != 0 && DAT_1020b430[index].kind43.frames % 10 == 1)
+        StartWeaponGlow(index, glowEffect, glowScale);
 }
 
 #define PRINCE_STATE_COUNT 17
@@ -888,14 +875,15 @@ int Prince_Update(int index)
     {
         if (DAT_1020b430[index].kind43.frames == 0)
         {
-            Vec4 away = ownPos - playerPos;
-            away.z = 0.0f;
-            Vec4 direction = away.Normalized3();
-            direction.RotateZ(((float)(FUN_1013f880() % 2000) - 1000.0f) / 3600.0f * PRINCE_PI);
-            DAT_10802bf8[index].step.Copy(direction * (float)(FUN_1013f880() % 1000 + 0x2ee));
+            // A step of 80 units away from the player, turned by up to 50 degrees either way.
+            DAT_10802bf8[index].step.Copy(ownPos - playerPos);
+            DAT_10802bf8[index].step.z = 0.0f;
+            DAT_10802bf8[index].step.Normalized3();
+            DAT_10802bf8[index].step.RotateZ(((float)(FUN_1013f880() % 2000) - 1000.0f) / 3600.0f * PRINCE_PI);
+            DAT_10802bf8[index].step.Copy(DAT_10802bf8[index].step * (float)(FUN_1013f880() % 1000 + 0x2ee));
             DAT_10802bf8[index].step.z = PRINCE_FLOOR_HEIGHT - ownPos.z;
-            direction = DAT_10802bf8[index].step.Normalized3();
-            DAT_10802bf8[index].step.Copy(direction * 80.0f);
+            DAT_10802bf8[index].step.Normalized3();
+            DAT_10802bf8[index].step.Copy(DAT_10802bf8[index].step * 80.0f);
             DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
             DAT_10db6ee8[index].root->matrix.SetIdentity();
             FUN_10065b10(index, 0x140, 1, 0);
@@ -943,7 +931,7 @@ int Prince_Update(int index)
         {
             float rise = distance3D;
             if (rise > 0.01f || rise < -0.01f)
-                elevation = 2.0f * (float)atan(distance2D / rise);
+                elevation = 2.0f * FUN_10001f60(distance2D / rise);
             else
                 elevation = 0.0f;
             elevation -= 0.25f;
@@ -1267,7 +1255,7 @@ int Prince_Update(int index)
             elevation = 0.0f;
         else
         {
-            elevation = (float)atan(distance2D / distance3D);
+            elevation = FUN_10001f60(distance2D / distance3D);
             if (elevation >= 1.5708f)
                 elevation = 1.5708f;
         }
@@ -1708,9 +1696,7 @@ int Prince_Update(int index)
                 DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
                 DAT_10802bf8[index].step.Fill(0.0f);
             }
-            StartLinkedSparks(index, 0x7c5, 0x7c7);
-            if (DAT_1020b430[index].kind43.frames % 10 == 1)
-                StartWeaponGlow(index, 0x3715, 1.75f);
+            StartLinkedSparks(index, 0x7c5, 0x7c7, 0x3715, 1.75f);
             DAT_1020b430[index].kind43.frames++;
             goto finish;
         }
@@ -1730,31 +1716,25 @@ int Prince_Update(int index)
             DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
             SayRandomLine(index);
         }
-        else if (mf < 0xb0 || mf > 0xc5)
-        {
-            if (mf < 0xcd || mf > 0xd7)
-            {
-                if (mf > 0xd9 && mf < 0xf3)
-                {
-                    float rise = (float)((0xf3 - mf) * (mf - 0xbf));
-                    moveMode = PRINCE_MOVE_PLACE;
-                    move.y = (rise / 26.0f) * -1.2f;
-                    move.RotateZ(-DAT_10db6ee8[index].targetHeading);
-                    arc = 1;
-                }
-            }
-            else
-            {
-                DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
-                if (DAT_10db6ee8[index].motionFrame == 0xd2)
-                    SayRandomLine(index);
-            }
-        }
-        else
+        else if (mf > 0xaf && mf < 0xc6)
         {
             float rise = (float)((0xc6 - mf) * (mf - 0x98));
             moveMode = PRINCE_MOVE_PLACE;
             move.y = -(rise / 23.0f);
+            move.RotateZ(-DAT_10db6ee8[index].targetHeading);
+            arc = 1;
+        }
+        else if (mf > 0xcc && mf < 0xd8)
+        {
+            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            if (DAT_10db6ee8[index].motionFrame == 0xd2)
+                SayRandomLine(index);
+        }
+        else if (mf > 0xd9 && mf < 0xf3)
+        {
+            float rise = (float)((0xf3 - mf) * (mf - 0xbf));
+            moveMode = PRINCE_MOVE_PLACE;
+            move.y = (rise / 26.0f) * -1.2f;
             move.RotateZ(-DAT_10db6ee8[index].targetHeading);
             arc = 1;
         }
@@ -1804,33 +1784,46 @@ int Prince_Update(int index)
             DAT_1020b430[index].kind43.frames++;
             goto finish;
         }
-        if (DAT_1020b430[index].kind43.frames >= PRINCE_FRAMES_PART_TWO)
+        if (DAT_1020b430[index].kind43.frames < PRINCE_FRAMES_PART_TWO)
         {
-            if (DAT_1020b430[index].kind43.frames >= PRINCE_FRAMES_PART_THREE)
+            DAT_1020b430[index].kind43.wobble = 0;
+            DAT_10db6ee8[index].mode = 1;
+            wantMotion = 2;
+            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            if (DAT_10db6ee8[index].m_238c != 0)
             {
-                if (DAT_1020b430[index].kind43.frames >= PRINCE_FRAMES_PART_FOUR)
-                {
-                    DAT_1020b430[index].kind43.state = PRINCE_STATE_PICK;
-                    DAT_1020b430[index].kind43.frames++;
-                    goto finish;
-                }
-                wantMotion = 0x18;
-                if (DAT_10db6ee8[index].motionFrame == 0x1c2)
-                {
-                    DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_FOUR + 1;
-                    goto finish;
-                }
-                DAT_1020b430[index].kind43.frames++;
-                goto finish;
+                DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_TWO;
+                FUN_100b9bb0(index, 0x4b, 0, 0);
             }
+            DAT_1020b430[index].kind43.frames++;
+            goto finish;
+        }
+        if (DAT_1020b430[index].kind43.frames < PRINCE_FRAMES_PART_THREE)
+        {
             wantMotion = 0x16;
             DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
             if (DAT_10db6ee8[index].motionFrame == 0x1b8)
             {
-                DAT_10255160[index][0] = (float)(FUN_1013f880() % 300 - 0x96) / 5000.0f - 0.87606f;
-                StartPunchEffects(index, 1, DAT_10255160[index][0],
-                                  (float)(FUN_1013f880() % 300 - 0x96) / 5000.0f - DAT_10db6ee8[index].targetHeading);
-                StartTurnedHandEffect(index, 0x3713, DAT_10255160[index][0], 1.3f);
+                // The burst at the right hand (effect 0x7ca) and its twin on a pose that leans with the body (0x3713).
+                Matrix4 pose;
+                EffectOptions options;
+                Vec4 where;
+                where.y = -60.0f;
+                where.z = 20.0f;
+                float lean = (float)(FUN_1013f880() % 300 - 0x96) / 5000.0f - 0.87606f;
+                DAT_10255160[index][0] = lean;
+                where.RotateX(-lean);
+                where.RotateZ((float)(FUN_1013f880() % 300 - 0x96) / 5000.0f - DAT_10db6ee8[index].targetHeading);
+                pose.SetIdentity();
+                Node *hand = PrinceNode(index, PRINCE_NODE_HAND_R);
+                pose.SetTranslation(where + hand->worldMatrix.GetTranslation());
+                where.Fill(0.0f);
+                SetUpOptions(index, options, 1.3f, 0);
+                options.m_0000 = 0;
+                StartEffect(index, 0x7ca, where, 0, 0, 0, &pose, &options);
+                pose = RotationX(-DAT_10255160[index][0]) * RotationZ(DAT_10db6ee8[index].targetHeading);
+                pose.SetTranslation(where + hand->worldMatrix.GetTranslation());
+                StartEffect(index, 0x3713, where, 0, 0, 0, &pose, &options);
                 DAT_10255160[index][0] = 0.0f;
                 FUN_10065b10(index, 0x145, 1, 0);
             }
@@ -1842,17 +1835,19 @@ int Prince_Update(int index)
                     DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_THREE;
                     // Thirty glowing hits fall from the sky over the arena (effect 0x7cc, each living 30..119 frames).
                     {
+                        Vec4 where;
                         EffectOptions options;
+                        Matrix4 pose;
                         SetUpOptions(index, options, 1.3f, 0);
+                        options.m_0000 = 0;
                         for (int hit = 0; hit < 0x1e; hit++)
                         {
                             float x = (float)(FUN_1013f880() % 0x10ae) - 2135.0f;
-                            float limit = 3100.0f - (float)fabs(x) * 1.732051f;
-                            float y = (float)(FUN_1013f880() % (int)limit) - 650.0f;
+                            float limit = 3100.0f - FUN_10001fd0(x) * 1.732051f;
+                            float y = (float)(FUN_1013f880() % (int)(limit + 650.0f)) - 650.0f;
                             float z = ownPos.z + 900.0f;
-                            Matrix4 pose = TranslationMatrix(x, y, z) * RotationZ(-1.5708f);
-                            Vec4 where;
-                            where.Set(x, y, z, 0.0f);
+                            pose = RotationX(-1.5708f) * TranslationMatrix(x, y, z);
+                            where.Fill(0.0f);
                             StartEffect(index, 0x7cc, where, 0, (int)&DAT_10db6ee8[0].matrix, FUN_1013f880() % 0x5a + 0x1e, &pose,
                                         &options);
                         }
@@ -1862,15 +1857,18 @@ int Prince_Update(int index)
             DAT_1020b430[index].kind43.frames++;
             goto finish;
         }
-        DAT_1020b430[index].kind43.wobble = 0;
-        DAT_10db6ee8[index].mode = 1;
-        wantMotion = 2;
-        DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
-        if (DAT_10db6ee8[index].m_238c != 0)
+        if (DAT_1020b430[index].kind43.frames < PRINCE_FRAMES_PART_FOUR)
         {
-            DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_TWO;
-            FUN_100b9bb0(index, 0x4b, 0, 0);
+            wantMotion = 0x18;
+            if (DAT_10db6ee8[index].motionFrame == 0x1c2)
+            {
+                DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_FOUR + 1;
+                goto finish;
+            }
+            DAT_1020b430[index].kind43.frames++;
+            goto finish;
         }
+        DAT_1020b430[index].kind43.state = PRINCE_STATE_PICK;
         DAT_1020b430[index].kind43.frames++;
     }
     else if (DAT_1020b430[index].kind43.state == PRINCE_STATE_SWAP_WEAPON)
@@ -1941,8 +1939,16 @@ int Prince_Update(int index)
                 else
                 {
                     wantMotion = 0x26;
-                    FUN_10012450(index, 1, picked == 3 ? "O_103.it3" : "O_100.it3");
-                    DAT_1021bdf8[index][PRINCE_NODE_ROOT_NULL] = DAT_10db6ee8[index].root->Find("@s_null", 0);
+                    if (picked == 3)
+                    {
+                        FUN_10012450(index, 1, "O_103.it3");
+                        DAT_1021bdf8[index][PRINCE_NODE_ROOT_NULL] = DAT_10db6ee8[index].root->Find("@s_null", 0);
+                    }
+                    else
+                    {
+                        FUN_10012450(index, 1, "O_100.it3");
+                        DAT_1021bdf8[index][PRINCE_NODE_ROOT_NULL] = DAT_10db6ee8[index].root->Find("@s_null", 0);
+                    }
                 }
                 FUN_10065b10(index, 0x13f, 1, 0);
                 DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_TWO;
@@ -1976,15 +1982,18 @@ int Prince_Update(int index)
         {
             DAT_10daaa80.RemoveOwnedBy(index + PRINCE_EFFECT_OWNER_BASE);
             DAT_10db6ee8[index].alpha = 0.0f;
-            Vec4 spot = playerPos;
-            spot.y -= 650.0f;
-            spot.z = 0.0f;
-            Vec4 direction = spot.Normalized3();
-            direction.RotateZ(PRINCE_PI);
-            spot.Copy(direction * 1000.0f);
-            spot.y += 650.0f;
-            spot.z = PRINCE_FLOOR_HEIGHT;
-            DAT_10db6ee8[index].SetPosition(spot.x, spot.y, spot.z);
+            // The prince reappears 1000 units from the player, on the line from the arena middle through the player
+            // (ownPos is the working vector; the model is placed at it).
+            ownPos.Copy(playerPos);
+            ownPos.y -= 650.0f;
+            ownPos.z = 0.0f;
+            ownPos.Normalized3();
+            ownPos.RotateZ(PRINCE_PI);
+            ownPos.Copy(ownPos * 1000.0f);
+            ownPos.y += 650.0f;
+            ownPos.z = PRINCE_FLOOR_HEIGHT;
+            DAT_10db6ee8[index].SetPosition(ownPos.x, ownPos.y, ownPos.z);
+            DAT_10db6ee8[index].root->matrix.SetIdentity();
             DAT_10255160[index][0] = 0.0f;
             if (DAT_1020b430[index].kind43.weapon == 2 && DAT_1021bdf8[index][PRINCE_NODE_GATLING] != 0)
             {
@@ -1994,9 +2003,8 @@ int Prince_Update(int index)
             wantMotion = PRINCE_MOTION_IDLE;
             motionLoop = 1;
             DAT_10db6ee8[index].holding = 0;
-            LeanBody(index, 0.0f);
             FUN_1001a760(index, 0, 0);
-            float heading = FUN_10001f80(playerPos.x - spot.x, playerPos.y - spot.y) + PRINCE_PI;
+            float heading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             DAT_10db6ee8[index].targetHeading = heading;
             DAT_10db6ee8[index].heading = heading;
             DAT_10802bf8[index].step.Fill(0.0f);
@@ -2081,8 +2089,7 @@ int Prince_Update(int index)
             }
             if (DAT_10802bf8[index].step.Length2D() > 30.0f)
                 DAT_10802bf8[index].step.Copy(DAT_10802bf8[index].step.Normalized3() * 30.0f);
-            move.x = DAT_10802bf8[index].step.x;
-            move.y = DAT_10802bf8[index].step.y;
+            move.Copy(DAT_10802bf8[index].step);
             // The sparks of both hands: the right hand (to the root node) and the left hand (to the lock node, turned
             // half a turn about x).
             Vec4 where;
@@ -2400,7 +2407,12 @@ finish:
         if (moveMode == PRINCE_MOVE_WALK)
         {
             if (DAT_1020b430[index].kind43.wobble != 0)
-                move.z += (float)(DAT_1020b430[index].kind43.heightPhase % 1000 - 0x19) / 12.5f;
+            {
+                // The bob of the body: the original builds a Vec4 (default constructor) and fills in its z only.
+                Vec4 bobOffset;
+                bobOffset.z = (float)(DAT_1020b430[index].kind43.heightPhase % 1000 - 0x19) / 12.5f;
+                move.z += bobOffset.z;
+            }
             move.Copy(DAT_10802bf8[index].position * 0.9f + move * 0.1f);
             FUN_100241e0(index, move.x, move.y, move.z);
             DAT_10802bf8[index].position.Copy(move);
@@ -2414,9 +2426,11 @@ finish:
         }
         else if (DAT_1020b430[index].kind43.wobble != 0)
         {
-            float bob = (float)(DAT_1020b430[index].kind43.heightPhase % 1000 - 0x19) / 12.5f;
+            // The same bob while the prince stands still (no movement mode): damp the offset and add the bob to its z.
+            Vec4 bobOffset;
+            bobOffset.z = (float)(DAT_1020b430[index].kind43.heightPhase % 1000 - 0x19) / 12.5f;
             DAT_10802bf8[index].position.Copy(DAT_10802bf8[index].position * 0.9f);
-            DAT_10802bf8[index].position.z = bob * 0.1f + DAT_10802bf8[index].position.z;
+            DAT_10802bf8[index].position.z = bobOffset.z * 0.1f + DAT_10802bf8[index].position.z;
             FUN_100241e0(index, DAT_10802bf8[index].position.x, DAT_10802bf8[index].position.y, DAT_10802bf8[index].position.z);
         }
     }

@@ -64,7 +64,7 @@
 #define COIN_SHOWER_EFFECT 0x2cee        // effect started where a fading enemy is hit once more and its coins fly out
 #define COIN_SHOWER_DIVISOR 10           // the fading enemy drops one coin per ten of its coins (at least one)
 #define FADE_STEP_LIMIT 6                // hits a fading enemy takes before it vanishes
-#define FADE_MOTION_SPEED 40.0f          // AnimModel::AddMotionSpeed while it fades
+#define FADE_MOTION_SPEED 80.0f          // AnimModel::AddMotionSpeed while it fades
 #define FADE_SPINE_HOLD 0.4f             // AnimModel::HoldAtSpine amount of a fading enemy
 #define PUFF_ABOVE 50.0f                 // dust of a hit starts this high above the character
 #define PUFF_FIRST_LIFT 50.0f
@@ -460,8 +460,7 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                 }
 
                 // 'z' (a pot) and 'P' (a treasure) break at once.
-                if (hitCount != 0 && ((DAT_104c01e0 == 0 && DAT_1021f3c0[slot] == HIT_KIND_POT) ||
-                                      DAT_1021f3c0[slot] == HIT_KIND_TREASURE))
+                if (hitCount != 0)
                 {
                     if (DAT_104c01e0 == 0 && DAT_1021f3c0[slot] == HIT_KIND_POT)
                     {
@@ -482,8 +481,9 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                          DAT_10db6ee8[slot].targetHeading * 180.0f / PI_APPROX, scale);
                             DAT_10db6ee8[slot].SetPosition(-250000.0f, 0, 0);
                         }
+                        continue;
                     }
-                    else if (DAT_1021f3c0[slot] == HIT_KIND_TREASURE)
+                    if (DAT_1021f3c0[slot] == HIT_KIND_TREASURE)
                     {
                         DAT_1021f3c0[slot] = HIT_KIND_TREASURE_DONE;
                         Vec4 position = DAT_10db6ee8[slot].matrix.GetTranslation();
@@ -576,8 +576,8 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                             break;
                         }
                         DAT_10db6ee8[slot].SetPosition(-250000.0f, 0, 0);
+                        continue;
                     }
-                    continue;
                 }
 
                 // The strike lands on every node it touched.
@@ -585,17 +585,19 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                 {
                     char element = options->m_000e;
                     int reacted = 0;
-                    if (element == ELEMENT_THUNDER && ((hitNodes[hit]->element & 1) != 0 || (hitNodes[hit]->element & options->m_000e) != 0))
+                    // The three early exits compare the options' element and mask the node's element with the local
+                    // copy: written the other way round cl threads the tests and keeps the exit blocks inline.
+                    if (options->m_000e == ELEMENT_THUNDER && ((hitNodes[hit]->element & 1) != 0 || (hitNodes[hit]->element & element) != 0))
                     {
                         FUN_10057b90(slot);
                         return 1;
                     }
-                    if (element == ELEMENT_ICE && (hitNodes[hit]->element & 2) != 0)
+                    if (options->m_000e == ELEMENT_ICE && (hitNodes[hit]->element & 2) != 0)
                     {
                         FUN_10057c40(slot, hitNodes[hit], 2);
                         return 1;
                     }
-                    if (element == ELEMENT_FIRE && (hitNodes[hit]->element & options->m_000e) != 0)
+                    if (options->m_000e == ELEMENT_FIRE && (hitNodes[hit]->element & element) != 0)
                     {
                         FUN_10057c40(slot, hitNodes[hit], 0);
                         return 1;
@@ -676,47 +678,46 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                 if (DAT_104686b0[slot] == 0)
                                 {
                                     // Elements the enemy is weak or resistant against.
-                                    char e = options->m_000e;
-                                    if (e == ELEMENT_FIRE && (DAT_10daaae8[slot].m_0143 & 1) != 0)
+                                    if (options->m_000e == ELEMENT_FIRE && (DAT_10daaae8[slot].m_0143 & 1) != 0)
                                     {
                                         damage *= 2;
                                         FUN_10011aa0(slot, REACTION_WEAK);
                                         reacted = 1;
                                     }
-                                    else if (e == ELEMENT_ICE && (DAT_10daaae8[slot].m_0143 & 4) != 0)
+                                    else if (options->m_000e == ELEMENT_ICE && (DAT_10daaae8[slot].m_0143 & 4) != 0)
                                     {
                                         damage *= 2;
                                         FUN_10011aa0(slot, REACTION_WEAK);
                                         reacted = 1;
                                     }
-                                    else if (e == ELEMENT_THUNDER && (DAT_10daaae8[slot].m_0143 & 2) != 0)
+                                    else if (options->m_000e == ELEMENT_THUNDER && (DAT_10daaae8[slot].m_0143 & 2) != 0)
                                     {
                                         damage *= 2;
                                         FUN_10011aa0(slot, REACTION_WEAK);
                                         reacted = 1;
                                     }
-                                    else if (e == ELEMENT_BLAST && (DAT_10daaae8[slot].m_0143 & 8) != 0)
+                                    else if (options->m_000e == ELEMENT_BLAST && (DAT_10daaae8[slot].m_0143 & 8) != 0)
                                     {
                                         damage *= 2;
                                         FUN_10011aa0(slot, REACTION_WEAK);
                                         reacted = 1;
                                     }
-                                    else if (e == ELEMENT_FIRE && (DAT_10daaae8[slot].m_0144 & 1) != 0)
+                                    else if (options->m_000e == ELEMENT_FIRE && (DAT_10daaae8[slot].m_0144 & 1) != 0)
                                     {
                                         FUN_10011aa0(slot, REACTION_RESIST);
                                         reacted = 1;
                                     }
-                                    else if (e == ELEMENT_ICE && (DAT_10daaae8[slot].m_0144 & 4) != 0)
+                                    else if (options->m_000e == ELEMENT_ICE && (DAT_10daaae8[slot].m_0144 & 4) != 0)
                                     {
                                         FUN_10011aa0(slot, REACTION_RESIST);
                                         reacted = 1;
                                     }
-                                    else if (e == ELEMENT_THUNDER && (DAT_10daaae8[slot].m_0144 & 2) != 0)
+                                    else if (options->m_000e == ELEMENT_THUNDER && (DAT_10daaae8[slot].m_0144 & 2) != 0)
                                     {
                                         FUN_10011aa0(slot, REACTION_RESIST);
                                         reacted = 1;
                                     }
-                                    else if (e == ELEMENT_BLAST && (DAT_10daaae8[slot].m_0144 & 8) != 0)
+                                    else if (options->m_000e == ELEMENT_BLAST && (DAT_10daaae8[slot].m_0144 & 8) != 0)
                                     {
                                         damage /= 2;
                                         FUN_10011aa0(slot, REACTION_RESIST);
@@ -1108,7 +1109,7 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                                     FUN_1000e750();
                                                 }
                                                 if (negativeHit != 0 && damage != 0)
-                                                    FUN_1003ab40(slot, 0);
+                                                    FUN_1003ab40(slot, reacted);
                                                 alreadyHit = 1;
                                             }
                                         }
@@ -1234,7 +1235,7 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                 continue;
                             DAT_10874848.RaiseFireEvents(atol(name + offset), 1);
                         }
-                        if (options->m_000e == ELEMENT_THUNDER && DAT_10254838[i] > 999)
+                        if (options->m_000e == ELEMENT_THUNDER && DAT_10254838[i] >= 1000)
                         {
                             FUN_10057b90(DAT_10254838[i] % 1000);
                             const char *name = (const char *)DAT_1049f0f8[i];
@@ -1320,7 +1321,7 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                             FUN_1000e750();
                             if (DAT_10253e58[prop] == 0)
                                 FUN_1016b230("656565");
-                            FUN_1003ad20(0x337, &DAT_1020af20[prop]->matrix.GetTranslation(), 1.0f);
+                            FUN_1003ad20(0x33a, &DAT_1020af20[prop]->matrix.GetTranslation(), 1.0f);
                             Vec4 where = DAT_1020af20[prop]->matrix.GetTranslation();
                             // The broken model turns to the prop's own heading (the y axis of its matrix) plus a quarter turn.
                             float yaw = HeadingOfYAxis(&DAT_1020af20[prop]->matrix) + 1.57075f;

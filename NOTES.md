@@ -992,3 +992,39 @@ Applied to the walls:
 - Npc_RoamZones 10049ec0: zero in ebp (fourth priority) in the original, ebx in ours: by the half-weight rule the
   original's zero web has fewer uses, or one more variable web outranks it; the locals still missing from the draft
   (open.tsv row) are candidates for that web.
+
+## Round 29 T1: effect hit hook early exits and argument flags
+
+- A local copy of the compared value (`char element = options->m_000e;`) makes cl 13.00 thread known values and keep early-return blocks inline. Comparing `options->m_000e` directly and masking the node's element with the local copy gives the original's sunk exit blocks.
+- An argument the bytes show must not be written as a literal 0: `FUN_1003ab40(slot, reacted)` pushes the flag the hit loop sets.
+- Cheap finders for constant/argument differences: call-anchored drift (sum of abs drift between aligned call sites), plus multiset scans of immediates, float constants, global addresses and `push 1.0f` counts per callee against the original disassembly.
+- Unsolved wall: frame 0xdd0 vs 0xcd0 (the sprintf name buffer takes its own slot) and constant 0/1 register webs (`mov esi,1`) per loop.
+
+## Round 29 T3: NeoGalaxy_Update layout levers
+
+- Table-element reference locals (`Node *&root = DAT_1021bdf8[index][2]`) make cl compute `index * 0x24` once at function entry (an extra callee-saved register web, a re-compare after the `jge`/`jne` pair, frame +0x40). Writing each access as the table expression (macros) removed that; frame size became exactly the original's 0x408.
+- A function-scope local whose only use is a short block (`Matrix4 spin` in state 0x2a) keeps its EH state live across the whole state body. The original's pose destructor tail stores unwind state -1, i.e. nothing else was alive there: scope the temporary in braces. This let the original's shared destructor and FlashWhite call tails (jumps to one `call ColourFade; add esp` block) appear in ours (calls 635 -> 627, size -96 bytes).
+- Statement order inside a block decides what the scheduler puts before the shared tail. `step.y = K; moveMode = 2; step.RotateZ(..)` left the `step.y` store between the pushes and the call, so the tail did not match the identical tail of another state; `moveMode = 2; step.y = K; ..` merged them.
+- An object scope that ends before a trailing call (`{ pose ... StartPose } PlaySound`) puts the destructor before the call; the original has the call inside the scope (destructor in the shared tail). Likewise `a = a - K; if (a < 0) a = 0;` (store, then compare the global) vs `if (a - K < 0) ..`.
+- `if (x) {A} else {B}` places A on the fall-through side: a `je` to the zero case in the original means the source tested `!= 0` first (flash block, `wanted |= 2` vs `|= 1`, `z > 300`).
+- Merges are order sensitive and global: a layout tweak elsewhere can fuse or split `FacePlayer; goto finish` tails (atan2f count 21 -> 20). Writing `FacePlayer(..); motion = WALK;` (store after the call, as the original schedules it) kept the original's separate copies.
+- Unsolved: which copy of a cross-jumped tail survives. The original keeps the later copy for the four FireEffect pose destructors (survivor after the 0x14a effect) but the earlier copy for the fade AddMotionSpeed block and for the state 8 0xf/0x78 + helper-summon pose destructor, and does not merge the two state 8 RotationX tails at all although they are identical; ours does the opposite in each of these three places.
+
+
+## Round 29 T4: Prince_Update call sequence (lane T4)
+
+Call-sequence similarity of Prince_Update 0.948 -> 0.989 (688 of 691 calls; size 31424 -> 31168 against 31708; the size gap grew because the original keeps more separate tail copies than ours). Facts, all read from the original's bytes:
+- The state dispatch is an if/else-if chain (0, 1, 2, ..., 16, 100), not a switch; the seven jump tables are the `% 9`, the two `% 4` and four weapon switches (ours has the same seven).
+- 0x10001f60 and 0x10001fd0 (math_float.h calls them acosf and floorf) are the out-of-line wrappers of the CRT calls at 0x101b2a94 and 0x101b2c1e (`_fabs`): the Prince calls `FUN_10001f60(ratio)` for its lean angles and `FUN_10001fd0(x)` for |x|; our calls to `atan`/`fabs` went straight to the CRT. (The header comment on 0x10001fd0 is stale: it is fabsf.)
+- A helper that takes arguments (`StartPunchEffects(..., rand expression)`) evaluates the arguments before the inline body's locals are constructed; when the original calls `rand()` between the `Matrix4`/`EffectOptions`/`Vec4` constructors, the block was written inline (BOMBARD burst: constructs, `lean = rand...`, `where.RotateX`, `where.RotateZ(rand ...)`, then both effects share pose/options). The sky-hit loop likewise constructs `where`, `options`, `pose` once before the loop.
+- `a * b` of two call results: the right operand's call is made first (`RotationX(-1.5708f) * TranslationMatrix(x, y, z)` gives Translation, Rotation, operator*); the original's order tells which side was written first.
+- A Matrix4 whose destructor runs after a second inline (sparks pose destroyed after the weapon glow) means the second inline was part of the first one's scope: `StartLinkedSparks` takes the glow effect as parameters. Dropping an unused `Matrix4` + `SetIdentity` from `StartWeaponGlow` matched the original's Matrix4/SetIdentity/destructor counts.
+- State arms written as plain range tests in ascending order (`frames == 0`, `< 1000`, `< 2000`, `< 3000`, else for BOMBARD; `mf == 0xaf`, `0xaf < mf < 0xc6`, `0xcc < mf < 0xd8`, `0xd9 < mf < 0xf3` for the LEAP end) instead of nested inverted tests changed which tails are cross-jumped and moved the finish block's walk body to the original's place (right after the stalk arm).
+- Objects the original builds but only partly reads: a `Vec4` (default constructor) whose z carries the bob in the finish block (twice); `options.m_0000 = 0` after `SetUpOptions` in the effect blocks that follow `SetUpOptions` with a 1.3 scale. Teleport and strafe work on `ownPos` / `DAT_10802bf8[index].step` in place (no `spot`/`away`/`direction` locals); teleport resets the root with `root->matrix.SetIdentity()` instead of `RotationX(0)`.
+- Unsolved: which copy of the cross-jumped `~Matrix4; frames++; goto finish` tail survives (the original keeps the one after the last user, 0x100f5169; ours keeps the first), the order of SetIdentity vs frames++ in HIT_RECOVER, the frame size (ours 0x29c, original 0x27c: ours keeps one more Vec4 temporary alive in the spark-trail loop of state 9, `a*s1 + b*s2` of two GetTranslation products).
+
+## Round 29 T2: Enemy_UpdateFighter swing arms, option order, constants in edi
+- Read a big function's arms for where the original stores things, not only which calls it makes. Fighter swing: the options struct is filled in *before* `turn = RotationZ(heading)` (stores ahead of the call), and the swing flag store follows the block, after the ~Matrix4 call. With those two moves the zero stores and `push 0` args became immediates like the original, and the swing arms came out nearly byte-identical.
+- Constant webs decide cross-jumping. The original loads constant 1 into edi at every state head and rematerialises it in the swing tails (`mov edi,1; mov [store],edi`); ours keeps immediates, so tails the original keeps apart (state 0xb vs 6-9) merge. Adding 12 extra stores of 1 to one state flipped only that state to edi, so the missing uses are not a handful of source statements. Call-sequence differences left in this function are all of this kind.
+- A pointer local hoisted at a state head (`Node *shotNode = ...`) takes edi from the constants; the original reads the node table at the use.
+- Calls with different literal arguments do not cross-jump: the blink grunt is `FUN_100b9bb0(index, voice, 1, 0)`, the held grunt `(index, voice, 0, 0)`.

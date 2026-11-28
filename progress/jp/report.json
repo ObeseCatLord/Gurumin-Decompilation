@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 53.7882,
+  "fuzzy_match_percent": 53.824,
   "total_code": "1835281",
   "matched_code": "476167",
   "matched_code_percent": 25.9452,
@@ -7327,7 +7327,7 @@
   {
    "name": "app/effect_hit_hook",
    "measures": {
-    "fuzzy_match_percent": 27.7634,
+    "fuzzy_match_percent": 26.8725,
     "total_code": "20243",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -7352,14 +7352,14 @@
     {
      "name": ".text",
      "size": "20243",
-     "fuzzy_match_percent": 27.7634
+     "fuzzy_match_percent": 26.8725
     }
    ],
    "functions": [
     {
      "name": "?FUN_10093cc0@@YAHMMMMPAUEffectOptions@@@Z",
      "size": "20243",
-     "fuzzy_match_percent": 27.7634,
+     "fuzzy_match_percent": 26.8725,
      "metadata": {
       "virtual_address": "269040832"
      }
@@ -8367,7 +8367,7 @@
   {
    "name": "app/enemy_fighter",
    "measures": {
-    "fuzzy_match_percent": 30.7607,
+    "fuzzy_match_percent": 30.6266,
     "total_code": "24296",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -8392,14 +8392,14 @@
     {
      "name": ".text",
      "size": "24296",
-     "fuzzy_match_percent": 30.7607
+     "fuzzy_match_percent": 30.6266
     }
    ],
    "functions": [
     {
      "name": "?Enemy_UpdateFighter@@YAHH@Z",
      "size": "24296",
-     "fuzzy_match_percent": 30.7607,
+     "fuzzy_match_percent": 30.6266,
      "metadata": {
       "virtual_address": "269212368"
      }
@@ -17213,7 +17213,7 @@
   {
    "name": "app/neo_galaxy_update",
    "measures": {
-    "fuzzy_match_percent": 28.0056,
+    "fuzzy_match_percent": 31.342,
     "total_code": "25232",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -17238,14 +17238,14 @@
     {
      "name": ".text",
      "size": "25232",
-     "fuzzy_match_percent": 28.0056
+     "fuzzy_match_percent": 31.342
     }
    ],
    "functions": [
     {
      "name": "?NeoGalaxy_Update@@YAHH@Z",
      "size": "25232",
-     "fuzzy_match_percent": 28.0056,
+     "fuzzy_match_percent": 31.342,
      "metadata": {
       "virtual_address": "269382272"
      }
@@ -20575,7 +20575,7 @@
   {
    "name": "app/prince_update",
    "measures": {
-    "fuzzy_match_percent": 27.1735,
+    "fuzzy_match_percent": 27.2619,
     "total_code": "31708",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -20600,14 +20600,14 @@
     {
      "name": ".text",
      "size": "31708",
-     "fuzzy_match_percent": 27.1735
+     "fuzzy_match_percent": 27.2619
     }
    ],
    "functions": [
     {
      "name": "?Prince_Update@@YAHH@Z",
      "size": "31708",
-     "fuzzy_match_percent": 27.1735,
+     "fuzzy_match_percent": 27.2619,
      "metadata": {
       "virtual_address": "269409952"
      }

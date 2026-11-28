@@ -92,6 +92,11 @@
 #define WORD_IDLE_FRAMES DAT_1020b430[index].words[0xd]
 #define WORD_WEAK DAT_1020b430[index].words[0xe]
 #define WORD_ENDED DAT_1020b430[index].words[0xf]               // 1 after the long finish (state 0x20 from step 500)
+// The bone nodes the slot looked up in state 0.
+#define HEAD_BONE DAT_1021bdf8[index][0]
+#define SPINE_BONE DAT_1021bdf8[index][1]
+#define ROOT_NODE DAT_1021bdf8[index][2]
+#define BIP_BONE DAT_1021bdf8[index][3]
 #define BODY_WORD(slot, n) DAT_1020b430[slot].words[n]
 
 #define GALAXY_LINE_ANGRY "\202\340\202\244\223{\202\301\202\275\202\274\201I"
@@ -404,10 +409,10 @@ static __forceinline void TiltRoot(AnimModel &self, float angle)
 // fade-out and the credits-flag handling instead. Returns 0.
 int NeoGalaxy_Update(int index)
 {
+    int hard = 0;                       // 1 on the hardest difficulty
     int motion = -1;                    // motion to start at the end of the frame (-1 = keep the current one)
     int moveMode = 0;                   // 1 = walk by `step` through the map probe, 2 = place at position + step
     Vec4 step;                          // movement of this frame, relative to the body's heading
-    int hard = 0;                       // 1 on the hardest difficulty
     if (DAT_10c635f8 == 2)
         hard = 1;
 
@@ -417,20 +422,15 @@ int NeoGalaxy_Update(int index)
         return 0;
     }
 
-    Node *&headBone = DAT_1021bdf8[index][0];
-    Node *&spineBone = DAT_1021bdf8[index][1];
-    Node *&rootNode = DAT_1021bdf8[index][2];
-    Node *&bipBone = DAT_1021bdf8[index][3];
-
     if (index == GALAXY_FIRST_SLOT)
     {
         DAT_104c0110 = GALAXY_FIRST_SLOT;
         DAT_10255ac2 = 0;
         DAT_1020344c = 1.25f;
-        if (DAT_10db6ee8[0].matrix.translation.z <= 300.0f)
-            DAT_1101dddc = 0.0f;
-        else
+        if (DAT_10db6ee8[0].matrix.translation.z > 300.0f)
             DAT_1101dddc = (300.0f - DAT_10db6ee8[0].matrix.translation.z) * 0.5f;
+        else
+            DAT_1101dddc = 0.0f;
     }
     else
         DAT_10daaae8[index].stats[STAT_BUSY] = 1;
@@ -549,7 +549,7 @@ int NeoGalaxy_Update(int index)
             FUN_100241e0(GALAXY_FIRST_SLOT, step.x, step.y, step.z);
             if (DAT_1020c2f0[0].galaxyFade <= 0x96)
                 return 0;
-            if (fade < 0x9b && DAT_10e3ddcc != 0)
+            if (DAT_1020c2f0[0].galaxyFade < 0x9b && DAT_10e3ddcc != 0)
             {
                 DAT_10db6ee8[0].AddMotionSpeed(GALAXY_MOTION_SPEED);
                 FUN_10065b10(GALAXY_FIRST_SLOT, GALAXY_SOUND_FLASH, 1, 0);
@@ -564,15 +564,18 @@ int NeoGalaxy_Update(int index)
             DAT_10874848.MarkKilled(DAT_10daaae8[GALAXY_FIRST_SLOT].routeRecord);
             int flagIndex = DAT_10c63ffc * 2 + GALAXY_SCORE_FLAG_BASE;
             unsigned int flags = DAT_10874848.TestScriptFlag(flagIndex);
-            unsigned int wanted = flags | (DAT_10c64f8c == 0 ? 1 : 2);
+            unsigned int wanted = flags;
+            if (DAT_10c64f8c != 0)
+                wanted |= 2;
+            else
+                wanted |= 1;
             if (flags != wanted)
                 DAT_10874848.SetScriptFlag(flagIndex, wanted);
             return 0;
         }
-        if (DAT_10e3c78c - 0.066667f < 0.0f)
+        DAT_10e3c78c = DAT_10e3c78c - 0.066667f;
+        if (DAT_10e3c78c < 0.0f)
             DAT_10e3c78c = 0.0f;
-        else
-            DAT_10e3c78c = DAT_10e3c78c - 0.066667f;
         DAT_10e3ded8 = 1;
         return 0;
     }
@@ -583,19 +586,22 @@ int NeoGalaxy_Update(int index)
     WORD_IDLE_FRAMES++;
 
     // The hit flash: it counts down while the DAT_10daaae8[index] is not stunned and rises while a stun lasts.
-    if (DAT_102550e0[index] == 0)
+    if (DAT_102550e0[index] != 0)
+    {
+        if (WORD_FLASH_LEVEL < (int)DAT_102550e0[index])
+        {
+            WORD_FLASH += 0x18;
+            int level = 0x14 - WORD_FLASH / 0xc;
+            level = ((level <= 0) - 1) & level;
+            DAT_102550e0[index] = (char)level;
+            WORD_FLASH_LEVEL = level & 0xff;
+        }
+    }
+    else
     {
         if (WORD_FLASH > 0)
             WORD_FLASH--;
         WORD_FLASH_LEVEL = 0;
-    }
-    else if (WORD_FLASH_LEVEL < (int)DAT_102550e0[index])
-    {
-        WORD_FLASH += 0x18;
-        int level = 0x14 - WORD_FLASH / 0xc;
-        level = ((level < 1) - 1) & level;
-        DAT_102550e0[index] = (char)level;
-        WORD_FLASH_LEVEL = level & 0xff;
     }
     if (DAT_10254390[index] != 0 || DAT_102550e0[index] != 0)
         goto finish;
@@ -604,9 +610,9 @@ int NeoGalaxy_Update(int index)
     if (STATE == GALAXY_STATE_START)
     {
         motion = GALAXY_MOTION_IDLE;
-        headBone = DAT_10db6ee8[index].root->Find("Bip01 Head", 0);
-        spineBone = DAT_10db6ee8[index].root->Find("Bip01 Spine", 0);
-        bipBone = DAT_10db6ee8[index].root->Find("Bip01", 0);
+        HEAD_BONE = DAT_10db6ee8[index].root->Find("Bip01 Head", 0);
+        SPINE_BONE = DAT_10db6ee8[index].root->Find("Bip01 Spine", 0);
+        BIP_BONE = DAT_10db6ee8[index].root->Find("Bip01", 0);
         STATE = GALAXY_STATE_CHOOSE;
         if (index != GALAXY_FIRST_SLOT)
         {
@@ -650,8 +656,9 @@ int NeoGalaxy_Update(int index)
         }
         if (STEP > 0x1f && STEP < 0x2f)
         {
-            DAT_10db6ee8[index].targetHeading = DAT_10db6ee8[index].heading + 0.41887894f;
-            DAT_10db6ee8[index].heading = DAT_10db6ee8[index].heading + 0.41887894f;
+            float turned = DAT_10db6ee8[index].heading + 0.41887894f;
+            DAT_10db6ee8[index].targetHeading = turned;
+            DAT_10db6ee8[index].heading = turned;
         }
         else if (STEP == 0x5a)
             STATE = GALAXY_STATE_CHOOSE;
@@ -675,7 +682,7 @@ int NeoGalaxy_Update(int index)
             EffectOptions options;
             options.owner = GALAXY_FIRST_SLOT;
             pose = RotationX(1.5708f);
-            pose.SetTranslation(headBone->worldMatrix.GetTranslation());
+            pose.SetTranslation(HEAD_BONE->worldMatrix.GetTranslation());
             StartPose(index, 0x3e9, origin, 0, 0, &pose, &options);
             options.m_0004 = DAT_10daaae8[index].stats[3];
             options.m_0008 = 1.0f;
@@ -735,7 +742,7 @@ int NeoGalaxy_Update(int index)
             for (int ball = 2; ball != 0; ball--)
             {
                 pose = RotationZ(ringAngle);
-                pose.SetTranslation(spineBone->worldMatrix.GetTranslation());
+                pose.SetTranslation(SPINE_BONE->worldMatrix.GetTranslation());
                 StartPose(index, 0x51e, origin, &DAT_10db6ee8[0].headNode->worldMatrix, 0, &pose, &options);
                 if (DAT_10c635f8 < 2)
                     ringAngle = ringAngle + 1.5708f;
@@ -743,7 +750,7 @@ int NeoGalaxy_Update(int index)
                 {
                     ringAngle = ringAngle + 0.5236f;
                     pose = RotationZ(ringAngle);
-                    pose.SetTranslation(spineBone->worldMatrix.GetTranslation());
+                    pose.SetTranslation(SPINE_BONE->worldMatrix.GetTranslation());
                     StartPose(index, 0x51e, origin, &DAT_10db6ee8[0].headNode->worldMatrix, 0, &pose, &options);
                     ringAngle = ringAngle + 0.5236f;
                 }
@@ -760,8 +767,8 @@ int NeoGalaxy_Update(int index)
         STEP++;
         if (STEP < 0x1e)
         {
-            motion = GALAXY_MOTION_WALK;
             FacePlayer(DAT_10db6ee8[index], toPlayer);
+            motion = GALAXY_MOTION_WALK;
             goto finish;
         }
         if (STEP > 0x95)
@@ -812,15 +819,15 @@ int NeoGalaxy_Update(int index)
             Vec4 origin;
             pose.SetIdentity();
             pose = RotationZ(DAT_10db6ee8[index].targetHeading);
-            pose.SetTranslation(headBone->worldMatrix.GetTranslation());
+            pose.SetTranslation(HEAD_BONE->worldMatrix.GetTranslation());
             pose.translation.z += 50.0f;
             options.m_0004 = DAT_10daaae8[index].stats[3];
             options.m_0008 = 0.7f;
             options.m_0000 = 0;
             options.owner = GALAXY_FIRST_SLOT;
             StartPose(index, 0x451, origin, 0, 0, &pose, &options);
+            FUN_10065b10(index, 0x18d, 1, 0);
         }
-        FUN_10065b10(index, 0x18d, 1, 0);
         goto finish;
     }
 
@@ -840,7 +847,7 @@ int NeoGalaxy_Update(int index)
             Vec4 origin;
             pose = RotationZ(DAT_10db6ee8[index].targetHeading);
             EffectOptions options;
-            StartPose(index, 0x655, origin, &spineBone->worldMatrix, 0, &pose, &options);
+            StartPose(index, 0x655, origin, &SPINE_BONE->worldMatrix, 0, &pose, &options);
         }
         if (STEP < 0x28)
         {
@@ -932,8 +939,8 @@ int NeoGalaxy_Update(int index)
                 }
                 FireEffect(index, 0x750, ownPos, DAT_10db6ee8[index].targetHeading, 5.0f, DAT_10daaae8[index].stats[3], 2.0f, 5, 0, 0);
             }
-            step.y = -200.0f;
             moveMode = 2;
+            step.y = -200.0f;
             step.RotateZ(-DAT_10db6ee8[index].targetHeading);
             goto finish;
         }
@@ -1042,7 +1049,7 @@ int NeoGalaxy_Update(int index)
                 options.m_000e = 5;
                 options.m_0000 = 0;
                 options.owner = GALAXY_FIRST_SLOT;
-                StartPose(index, 0x756, origin, &spineBone->worldMatrix, 0, 0, &options);
+                StartPose(index, 0x756, origin, &SPINE_BONE->worldMatrix, 0, 0, &options);
                 FUN_10065b10(index, 0x22d, 0, 0);
             }
             goto finish;
@@ -1073,7 +1080,7 @@ int NeoGalaxy_Update(int index)
                 EffectOptions options;
                 options.owner = GALAXY_FIRST_SLOT;
                 pose.SetIdentity();
-                pose.SetTranslation(spineBone->worldMatrix.GetTranslation());
+                pose.SetTranslation(SPINE_BONE->worldMatrix.GetTranslation());
                 pose.translation.z = 0.0f;
                 StartPose(index, 0x600, origin, 0, 0, &pose, &options);
             }
@@ -1671,6 +1678,7 @@ int NeoGalaxy_Update(int index)
             spot.Copy(spot + DAT_10edbd58[0]);
             if (spot.z > 1500.0f)
                 spot.z = 1500.0f;
+            DAT_10edbd58[0].Copy(spot);                // the anchor follows the placed spot
             DAT_10db6ee8[summoned].SetPosition(spot.x, spot.y, spot.z);
             pose.SetIdentity();
             pose.SetTranslation(spot);
@@ -1687,12 +1695,16 @@ int NeoGalaxy_Update(int index)
     {
         STEP++;
         WORD_FLASH = GALAXY_FLASH_FRAMES;
-        Matrix4 spin;
-        Vec4 fromCamera;
-        fromCamera.Copy(DAT_118e6cb8 - DAT_118e69e8);
-        float angle = (float)FUN_10001f80(fromCamera.x, fromCamera.y) + GALAXY_PI;
-        spin = RotationZ(-angle) * RotationX(-0.01f) * RotationZ(angle);
-        rootNode->matrix = rootNode->matrix * spin;
+        // The spin matrix lives only in this block: the original destroys it before the step logic (its effect
+        // blocks later share one destructor tail that resets the unwind state to -1).
+        {
+            Matrix4 spin;
+            Vec4 fromCamera;
+            fromCamera.Copy(DAT_118e6cb8 - DAT_118e69e8);
+            float angle = (float)FUN_10001f80(fromCamera.x, fromCamera.y) + GALAXY_PI;
+            spin = RotationZ(-angle) * RotationX(-0.01f) * RotationZ(angle);
+            ROOT_NODE->matrix = ROOT_NODE->matrix * spin;
+        }
         if (STEP == 1)
         {
             DAT_10db6ee8[index].mode = 1;
@@ -1752,7 +1764,7 @@ int NeoGalaxy_Update(int index)
         else if (STEP == 0x2d)
         {
             DAT_10da90d0.Set(0.0f, 0.0f, 0.0f, 1.0f);
-            ShowGalaxyHideMap(rootNode);
+            ShowGalaxyHideMap(ROOT_NODE);
             DAT_1042da68 = 0;
         }
         else if (STEP < 0x3c)
@@ -1855,7 +1867,7 @@ int NeoGalaxy_Update(int index)
         else if (STEP == 0x20d)
         {
             DAT_10da90d0.Set(0.0f, 0.0f, 0.0f, 1.0f);
-            ShowMapHideGalaxy(rootNode);
+            ShowMapHideGalaxy(ROOT_NODE);
             DAT_1042da68 = 0;
         }
         else if (STEP < 0x212)

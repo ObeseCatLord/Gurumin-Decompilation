@@ -70,8 +70,11 @@
 #define STATE_STEP W(FIGHTER_WORD_STEP)
 
 // Starts a swing effect and then its trail (the options follow the fighter). A macro, not a function: the original
-// opens the same locals in every case body, so all of them share one set of stack slots.
-#define Fighter_Swing(index, swingEffect, trailEffect, swingNode, trailNode, sound)     do     {         Vec4 origin;         Vec4 handOffset; /* constructed by the original's swing code; nothing reads it */         EffectOptions options;         Matrix4 turn;         turn.SetIdentity();         turn = RotationZ(DAT_10db6ee8[index].heading);         options.m_0000 = 0;         options.m_0004 = DAT_10daaae8[index].stats[3];         options.followOwner = 1;         options.m_000e = 5;         options.owner = index;         if ((swingEffect) != 0)             FUN_1001d8b0(index, swingEffect, origin, -1, -1, &(swingNode)->worldMatrix, 0, 0, &turn, &options);         if ((sound) != 0)             FUN_10065b10(index, sound, 1, 0);         options.m_0004 = 0;         if ((trailEffect) != 0)             FUN_1001d8b0(index, trailEffect, origin, -1, -1, &(trailNode)->worldMatrix, 0, 0, 0, &options);         DAT_10218fc0[index] = 1;     } while (0)
+// opens the same locals in every case body, so all of them share one set of stack slots. The options are filled in
+// before the turn matrix is built (the original stores them ahead of the RotationZ call), and the caller sets the
+// swing flag DAT_10218fc0 after the block, once the locals are destroyed (the original stores it after the
+// ~Matrix4 call).
+#define Fighter_Swing(index, swingEffect, trailEffect, swingNode, trailNode, sound)     do     {         Vec4 origin;         Vec4 handOffset; /* constructed by the original's swing code; nothing reads it */         EffectOptions options;         Matrix4 turn;         turn.SetIdentity();         options.m_0000 = 0;         options.m_0004 = DAT_10daaae8[index].stats[3];         options.followOwner = 1;         options.m_000e = 5;         options.owner = index;         turn = RotationZ(DAT_10db6ee8[index].heading);         if ((swingEffect) != 0)             FUN_1001d8b0(index, swingEffect, origin, -1, -1, &(swingNode)->worldMatrix, 0, 0, &turn, &options);         if ((sound) != 0)             FUN_10065b10(index, sound, 1, 0);         options.m_0004 = 0;         if ((trailEffect) != 0)             FUN_1001d8b0(index, trailEffect, origin, -1, -1, &(trailNode)->worldMatrix, 0, 0, 0, &options);     } while (0)
 
 // Plays one of the fighter's grunts: the long voice set when script flag 0xf79 is set, else the short one.
 #define Fighter_Grunt(index)     do     {         int voice;         if (DAT_10874848.TestScriptFlag(FIGHTER_VOICE_FLAG) == 0)             voice = FUN_1013f880() % 3 + 0x34;         else             voice = FUN_1013f880() % 6 + 0x31;         FUN_100b9bb0(index, voice, 0, 0);     } while (0)
@@ -116,8 +119,8 @@ int Enemy_UpdateFighter(int index)
     DAT_10210d30[index + FIGHTER_TWIN] = 0;
     DAT_1021f9c0[index + FIGHTER_TWIN] = 0;
     DAT_10255a88[index + FIGHTER_TWIN] = 0;
-    TWIN.targetHeading = MODEL.heading;
     TWIN.heading = MODEL.heading;
+    TWIN.targetHeading = MODEL.heading;
     if (TWIN.root != 0)
         TWIN.root->M_10194730(0x20, 0x400);
     if (MODEL.motionFrame > -1)
@@ -749,7 +752,7 @@ int Enemy_UpdateFighter(int index)
         }
         roll = index;
         if (blink != 0)
-            FUN_100b9bb0(index, FUN_1013f880() % 3 + 0x31, 0, 0);
+            FUN_100b9bb0(index, FUN_1013f880() % 3 + 0x31, 1, 0);
         else if (SLOT.held == 0)
         {
             DAT_10874848.TestScriptFlag(FIGHTER_VOICE_FLAG);
@@ -1061,17 +1064,18 @@ int Enemy_UpdateFighter(int index)
         DAT_1020b484[index].value = 1;
         if (STATE_FRAME == 3)
             Fighter_Grunt(index);
-        motion = 5;
+        // The motion is only chosen while the step runs (before frame 0x1d); later frames keep the default -1.
         if (STATE_FRAME < 6)
             MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
-        if (STATE_FRAME >= 7 && STATE_FRAME < 0x19)
+        if (STATE_FRAME > 6 && STATE_FRAME < 0x19)
             FIGHTER_STEP_FORWARD(12.0f);
-        if (STATE_FRAME >= 0x1d)
-            motion = -1;
+        if (STATE_FRAME < 0x1d)
+            motion = 5;
         if (STATE_FRAME == 6)
         {
             Fighter_Swing(index, 0x434, FIGHTER_SWING_SIDE, DAT_1021bdf8[index][FIGHTER_NODE_BODY],
                           DAT_1021bdf8[index][FIGHTER_NODE_BODY], 0);
+            DAT_10218fc0[index] = 1;
             break;
         }
         if (STATE_FRAME == 5)
@@ -1091,17 +1095,17 @@ int Enemy_UpdateFighter(int index)
         DAT_1020b484[index].value = 1;
         if (STATE_FRAME == 3)
             Fighter_Grunt(index);
-        motion = 6;
         if (STATE_FRAME < 6)
             MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
-        if (STATE_FRAME >= 7 && STATE_FRAME < 0x2a)
+        if (STATE_FRAME > 6 && STATE_FRAME < 0x2a)
             FIGHTER_STEP_FORWARD(12.0f);
-        if (STATE_FRAME >= 0x2c)
-            motion = -1;
+        if (STATE_FRAME < 0x2c)
+            motion = 6;
         if (STATE_FRAME == 0x13)
         {
             Fighter_Swing(index, 0x434, FIGHTER_SWING_SIDE, DAT_1021bdf8[index][FIGHTER_NODE_BODY],
                           DAT_1021bdf8[index][FIGHTER_NODE_BODY], 0);
+            DAT_10218fc0[index] = 1;
             break;
         }
         if (STATE_FRAME == 5)
@@ -1121,17 +1125,17 @@ int Enemy_UpdateFighter(int index)
         DAT_1020b484[index].value = 1;
         if (STATE_FRAME == 3)
             Fighter_Grunt(index);
-        motion = 7;
         if (STATE_FRAME < 6)
             MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
-        if (STATE_FRAME < 0x10)
+        if (STATE_FRAME > -1 && STATE_FRAME < 0x10)
             FIGHTER_STEP_FORWARD(12.0f);
-        if (STATE_FRAME >= 0x1d)
-            motion = -1;
+        if (STATE_FRAME < 0x1d)
+            motion = 7;
         if (STATE_FRAME == 0xc)
         {
             Fighter_Swing(index, FIGHTER_SWING_EFFECT, FIGHTER_SWING_OFF, DAT_1021bdf8[index][FIGHTER_NODE_LEFT_TOE],
                           DAT_1021bdf8[index][FIGHTER_NODE_LEFT_TOE], 0x181);
+            DAT_10218fc0[index] = 1;
             break;
         }
         if (STATE_FRAME == 5)
@@ -1151,17 +1155,17 @@ int Enemy_UpdateFighter(int index)
         DAT_1020b484[index].value = 1;
         if (STATE_FRAME == 3)
             Fighter_Grunt(index);
-        motion = 8;
         if (STATE_FRAME < 5)
             MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
-        if (STATE_FRAME < 0xf)
+        if (STATE_FRAME > -1 && STATE_FRAME < 0xf)
             FIGHTER_STEP_FORWARD(12.0f);
-        if (STATE_FRAME >= 0xe)
-            motion = -1;
+        if (STATE_FRAME < 0xe)
+            motion = 8;
         if (STATE_FRAME == 5)
         {
             Fighter_Swing(index, FIGHTER_SWING_EFFECT, FIGHTER_SWING_OFF, DAT_1021bdf8[index][FIGHTER_NODE_BODY],
                           DAT_1021bdf8[index][FIGHTER_NODE_LEFT_HAND], 0x180);
+            DAT_10218fc0[index] = 1;
             break;
         }
         if (STATE_FRAME == 4)
@@ -1187,18 +1191,19 @@ int Enemy_UpdateFighter(int index)
             motion = 9;
         if (STATE_FRAME == 8 || STATE_FRAME == 1 || STATE_FRAME == 0x10)
         {
+            {
             Vec4 origin;
             Vec4 handOffset; // constructed by the original's swing code; nothing reads it
             EffectOptions options;
             Matrix4 turn;
             Fighter_Grunt(index);
             turn.SetIdentity();
-            turn = RotationZ(DAT_10db6ee8[index].heading);
             options.m_0000 = 0;
             options.m_0004 = DAT_10daaae8[index].stats[3];
             options.followOwner = 1;
             options.m_000e = 5;
             options.owner = index;
+            turn = RotationZ(DAT_10db6ee8[index].heading);
             FUN_1001d8b0(index, FIGHTER_SWING_EFFECT, origin, -1, -1, &DAT_1021bdf8[index][FIGHTER_NODE_BODY]->worldMatrix, 0,
                          0, &turn, &options);
             if (STATE_FRAME == 1)
@@ -1212,6 +1217,7 @@ int Enemy_UpdateFighter(int index)
                 options.m_0004 = 0;
                 FUN_1001d8b0(index, FIGHTER_SWING_SIDE, origin, -1, -1, &DAT_1021bdf8[index][FIGHTER_NODE_BODY]->worldMatrix,
                              0, 0, 0, &options);
+            }
             }
             DAT_10218fc0[index] = 1;
             break;
@@ -1237,23 +1243,24 @@ int Enemy_UpdateFighter(int index)
         DAT_1020b484[index].value = 1;
         if (STATE_FRAME == 1 || STATE_FRAME == 0xf)
             Fighter_Grunt(index);
-        motion = 10;
         if (STATE_FRAME < 6)
             MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
-        if (STATE_FRAME >= 7 && STATE_FRAME < 0x1e)
+        if (STATE_FRAME > 6 && STATE_FRAME < 0x1e)
             FIGHTER_STEP_FORWARD(12.0f);
-        if (STATE_FRAME >= 0x2c)
-            motion = -1;
+        if (STATE_FRAME < 0x2c)
+            motion = 10;
         if (STATE_FRAME == 6)
         {
             Fighter_Swing(index, FIGHTER_SWING_EFFECT, FIGHTER_SWING_OFF, DAT_1021bdf8[index][FIGHTER_NODE_LEFT_TOE],
                           DAT_1021bdf8[index][FIGHTER_NODE_LEFT_TOE], 0x17b);
+            DAT_10218fc0[index] = 1;
             break;
         }
         if (STATE_FRAME == 0xe)
         {
             Fighter_Swing(index, FIGHTER_SWING_EFFECT, FIGHTER_SWING_OFF, DAT_1021bdf8[index][FIGHTER_NODE_RIGHT_TOE],
                           DAT_1021bdf8[index][FIGHTER_NODE_RIGHT_TOE], 0x17c);
+            DAT_10218fc0[index] = 1;
             break;
         }
         if (STATE_FRAME == 5)
@@ -1271,7 +1278,6 @@ int Enemy_UpdateFighter(int index)
     {
         // Step 0xc: the first ranged shot (hand effect on frame 1, hold, finish on frame 0xaa).
         int c;
-        Node *shotNode = DAT_1021bdf8[index][FIGHTER_NODE_RIGHT_HAND];
         MODEL.locked = 1;
         DAT_1020b484[index].value = 1;
         FIGHTER_HOLD_MOTION();
@@ -1287,7 +1293,7 @@ int Enemy_UpdateFighter(int index)
             motion = 0xe;
             motionSnap = 1;
             shotPos.Fill(0.0f);
-            shotHand.Copy(shotNode->worldMatrix.GetTranslation());
+            shotHand.Copy(DAT_1021bdf8[index][FIGHTER_NODE_RIGHT_HAND]->worldMatrix.GetTranslation());
             shotHand.z += 35.0f;
             shotMatrix = RotationZ(MODEL.heading);
             shotMatrix.SetTranslation(shotHand);
@@ -1322,7 +1328,6 @@ int Enemy_UpdateFighter(int index)
     {
         // Step 0xd: the rain of shots from above (an effect every 10 frames from 0x3d to 0x78, then the big shot).
         int c;
-        Node *shotNode = DAT_1021bdf8[index][FIGHTER_NODE_RIGHT_HAND];
         DAT_1020b484[index].value = 1;
         FIGHTER_HOLD_MOTION();
         MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
@@ -1360,7 +1365,7 @@ int Enemy_UpdateFighter(int index)
             motion = 0x13;
             motionSnap = 1;
             shotPos.Fill(0.0f);
-            shotHand.Copy(shotNode->worldMatrix.GetTranslation());
+            shotHand.Copy(DAT_1021bdf8[index][FIGHTER_NODE_RIGHT_HAND]->worldMatrix.GetTranslation());
             shotHand.z += 19.0f;
             shotMatrix = RotationZ(MODEL.heading);
             shotMatrix.SetTranslation(shotHand);
@@ -1394,7 +1399,6 @@ int Enemy_UpdateFighter(int index)
     {
         // Step 0xe: the charged shot (charge on frame 0, shot on frame 0xf, the second shot on frame 0x3c).
         int c;
-        Node *shotNode = DAT_1021bdf8[index][FIGHTER_NODE_RIGHT_HAND];
         MODEL.locked = 1;
         DAT_1020b484[index].value = 1;
         FIGHTER_HOLD_MOTION();
@@ -1413,7 +1417,7 @@ int Enemy_UpdateFighter(int index)
             Matrix4 shotMatrix;
             shotMatrix.SetIdentity();
             shotPos.Fill(0.0f);
-            shotHand.Copy(shotNode->worldMatrix.GetTranslation());
+            shotHand.Copy(DAT_1021bdf8[index][FIGHTER_NODE_RIGHT_HAND]->worldMatrix.GetTranslation());
             shotHand.z += 19.0f;
             shotMatrix = RotationZ(MODEL.heading);
             shotMatrix.SetTranslation(shotHand);
@@ -1435,7 +1439,7 @@ int Enemy_UpdateFighter(int index)
             motion = 0x12;
             motionSnap = 1;
             shotPos.Fill(0.0f);
-            shotHand.Copy(shotNode->worldMatrix.GetTranslation());
+            shotHand.Copy(DAT_1021bdf8[index][FIGHTER_NODE_RIGHT_HAND]->worldMatrix.GetTranslation());
             shotHand.z += 19.0f;
             shotMatrix = RotationZ(MODEL.heading);
             shotMatrix.SetTranslation(shotHand);
@@ -1476,7 +1480,6 @@ int Enemy_UpdateFighter(int index)
     {
         // Step 0x10: the heavy shot that knocks the player back (effect on frame 1, knock-back on frame 0x15).
         int c;
-        Node *shotNode = DAT_1021bdf8[index][FIGHTER_NODE_RIGHT_HAND];
         MODEL.locked = 1;
         DAT_1020b484[index].value = 1;
         FIGHTER_HOLD_MOTION();
@@ -1492,7 +1495,7 @@ int Enemy_UpdateFighter(int index)
             motion = 0x17;
             motionSnap = 1;
             shotPos.Fill(0.0f);
-            shotHand.Copy(shotNode->worldMatrix.GetTranslation());
+            shotHand.Copy(DAT_1021bdf8[index][FIGHTER_NODE_RIGHT_HAND]->worldMatrix.GetTranslation());
             shotHand.z += 20.0f;
             shotMatrix = RotationZ(MODEL.heading);
             shotMatrix.SetTranslation(shotHand);

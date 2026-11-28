@@ -5,10 +5,9 @@
 
 #include "render_vars.h"
 #include "win_vars.h"
-extern "C" int FUN_1013ed20(void);
-extern "C" int FUN_1013ed60(void);
-extern "C" int FUN_101439e0(void);
-extern "C" int FUN_1014b480(void);
+#include "football_state.h"
+#include "menu_save_load.h"
+#include "render_overlay.h"
 
 // Starts (mode != 0) or ends (mode 0) a transition: swaps the double-buffered capture target, records the mode,
 // resets the frame timer to now + 16 ms and redraws the frame once. Ignored while disabled or busy.

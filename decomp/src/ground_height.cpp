@@ -11,6 +11,8 @@
 
 #include "anim_model.h"
 #include "map_vars.h"
+#include "app_calls_1001.h"
+#include "game_frame.h"
 
 // 0x10016700 (Ground_HeightAt). Picks the ground object nearest to the player and averages its height samples
 // around (x, y): the samples within 72 units of the point on the 25-unit grid whose weight (60 minus a fifth of the

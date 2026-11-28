@@ -20,7 +20,11 @@
 #include "game_load_data.h"
 #include "item_dictionary.h"
 #include "field_item_menu.h"
-extern "C" const char *FUN_1013f8a0(const char *format, ...);
+#include "app_calls_1001.h"
+#include "menu_save_load.h"
+#include "name_entry.h"
+#include "scene_command_ids.h"
+#include "texture_load.h"
 
 // Marks all 0x44c looping-sound slots free (-11) and stops the sound process' loops (command 0x221, sent
 // twice when the first call succeeds) unless sound is muted.

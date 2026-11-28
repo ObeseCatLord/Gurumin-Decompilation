@@ -18,8 +18,8 @@
 #include "map_vars.h"
 
 #include "map_records.h"
-extern "C" int FUN_10016580(const char *name);       // Movie_PlayToTexture
-extern "C" int FUN_1001e240(void);                   // Map_IconTexture
+#include "app_calls_1001.h"
+#include "game_load_data.h"
 
 // 0x1001f270 (Map_SelectMovie). A C++ function (an extern "C" one gets no EH frame for the temporary matrix). Picks the camera point nearest to the player (within 100 units, else point 0x5c) and, when its movie
 // differs from the one playing, finishes decoding the old one's first 0x30 frames, opens the new movie, decodes as

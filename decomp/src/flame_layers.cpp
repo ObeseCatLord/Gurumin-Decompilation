@@ -25,10 +25,10 @@
 #include "game_vars.h"
 
 #include "render_vars.h"
+#include "anim_step_vars.h"
+#include "char_hikari.h"
+#include "doppler_loops.h"
 
-extern "C" int FUN_1013f880(void);                                                 // the game's random number
-extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume);        // Sound_PlayEffect
-extern "C" int FUN_101ae4d0(const Vec4 *point, const Matrix4 *viewProjection, float margin);   // InView
 
 // atan2 on floats (an inline helper: both arguments are rounded to float first).
 inline float Atan2(float y, float x)

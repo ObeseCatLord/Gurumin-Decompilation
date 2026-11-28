@@ -42,46 +42,29 @@
 #include "ui_vars.h"
 #include "script_game_builtin.h"
 
-extern "C" int FUN_1000ebf0(void);                     // opens the list window
-extern "C" int FUN_10137b10(void);                     // Screenshot_Capture
-extern "C" int FUN_100114a0(void);
-extern "C" int FUN_1013f880(void);                     // the game's random number
-extern "C" int FUN_1000db30(int id, int value, int frames);
-extern "C" int FUN_1000da40(int id, int value, int frames);
-extern "C" int FUN_1000da20(int text);
-extern "C" int FUN_1000ed70(const char *text, const char *subtext, int frames);
-extern "C" int FUN_1000c020(char *out, const char *text);     // Text_Substitute
-extern "C" void FUN_1000ec70(int frames, float r, float g, float b, float a);   // ColourFade_Start
-extern "C" int FUN_10056260(int slot, const char *line1, const char *line2, const char *line3, const char *line4);
-extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume);    // Sound_PlayEffect
-extern "C" int FUN_1003a880(const char *path, float x, float y, float z, int start, float ox, float oy, float oz,
-                            const Vec4 &colour);
-extern "C" int FUN_1000dd90(float x, float y, float z, int type);              // Debris_Spawn
-extern "C" void FUN_1003bc60(int x, int y, int mode, int radius);                                    // Ground_Dig
-extern "C" int FUN_1016afa0(int mode, int r, int g, int b);
-extern "C" int FUN_1016b230(const char *text);
-extern "C" int FUN_10012130(int *item, int *count);                            // Inventory_Add
-extern "C" int FUN_10012450(int index, int attach, const char *name);
-extern "C" void FUN_100123d0(void);
-extern "C" void FUN_100102e0(void);
-extern "C" int FUN_10012100(int value);
-extern "C" int FUN_10014d30(int item);
-extern "C" int FUN_10017aa0(int id);                                           // Enemy_FindByKind
-extern "C" int FUN_10017ad0(int id);                                           // Enemy_FindById
-extern "C" int FUN_10017bb0(int id);
 #include "value_command.h"
 #include "game_script_flag.h"
-extern "C" int FUN_1013fb10(int active, int target, int frames);
-extern "C" const char *FUN_1013f8a0(const char *name, int folder);             // builds the data path of `name`
-extern "C" int FUN_10092af0(int code, int value);                              // scene callback
-extern "C" int FUN_1015c9e0(int mode);                                         // Screen_StartTransition
-extern "C" int FUN_1015d500(int value);
-extern "C" int FUN_1015f310(char *text);
-extern "C" int FUN_1015fd30(void);
 #include "engine_library.h"
 #include "game_file.h"
-extern "C" unsigned int FUN_100144c0(unsigned int flags, char *text);          // Ability_GetDescription
-extern "C" int FUN_100fc4a0(int map, const char *startMarker, int heightOffset);   // Map_SetupByNumber
+#include "app_calls_1000.h"
+#include "app_calls_1001.h"
+#include "app_calls_1009.h"
+#include "bs003.h"
+#include "char_hikari.h"
+#include "debris.h"
+#include "enemy_fighter.h"
+#include "field_item_menu.h"
+#include "football_state.h"
+#include "game_frame.h"
+#include "game_main.h"
+#include "ground_height.h"
+#include "menu_main.h"
+#include "name_entry.h"
+#include "partner_follow.h"
+#include "target_race.h"
+#include "texture_load.h"
+#include "volume_fade.h"
+#include "doppler_loops.h"
 extern "C" int FUN_101008e0(GameTrigger *trigger);                            // queued event callback
 
 // Adds item `itemNumber` to the equipment list when the player has it, it has a name and is a helmet (type 1).

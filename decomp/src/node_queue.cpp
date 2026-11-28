@@ -13,11 +13,10 @@
 #include "render_vars.h"
 #include "camera_vars.h"
 #include "debug_shape.h"
+#include "anim_step_vars.h"
+#include "app_calls_1019.h"
 
-extern "C" int FUN_101ae4d0(const Vec4 *point, const Matrix4 *matrix, float margin);   // View_ContainsPoint
 // RenderQueue_Push (render_queue.cpp): queues `node` to be drawn later with colour `a` and added colour `b`.
-extern "C" int FUN_10199880(Node *node, const void *extra, const Matrix4 *matrix, const Vec4 *a, const Vec4 *b,
-                            int group);
 // The mesh range of a node that is not animated: every primitive.
 #define NODE_FULL_MESH_RANGE 0x1000
 // Size of the cube that stands for a bone without skinned children in the skeleton view.

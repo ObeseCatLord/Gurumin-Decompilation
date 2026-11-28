@@ -11,13 +11,13 @@
 #include "char_vars.h"
 #include "item_info.h"
 #include "gimmick_slot.h"
+#include "app_calls_1003.h"
+#include "char_hikari.h"
+#include "effect_hit_hook.h"
+#include "game_frame.h"
+#include "menu_main.h"
+#include "doppler_loops.h"
 
-extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume);
-extern "C" int FUN_1000ed70(const char *text, const char *subtext, int frames);
-extern "C" int FUN_10017b10(int index, int *high, int *low);
-extern "C" int FUN_10012130(int *item, int *count);
-extern "C" int FUN_1003b670(int value);
-extern "C" int FUN_1013f880(void);
 
 #define CURRENT_GIMMICK DAT_10860cec[DAT_104bf888]
 #define GIMMICK_TYPE_CHEST 10

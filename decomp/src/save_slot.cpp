@@ -12,6 +12,12 @@
 
 #include "char_vars.h"
 #include "game_vars.h"
+#include "app_calls_1001.h"
+#include "dodge_game.h"
+#include "game_load_data.h"
+#include "menu_save_load.h"
+#include "name_entry.h"
+#include "texture_load_bmp.h"
 
 int FUN_1003b2c0(const char *path, int mode);
 
@@ -38,7 +44,6 @@ extern "C" int FUN_1003b260(const char *name)
     return FUN_100106e0(path);
 }
 
-extern "C" int FUN_101615d0(unsigned char *data, int size, char *name, int sum, unsigned int check);  // ItmDescramble
 
 // 0x10011240 (Save_ReadThumbnail, not called). Reads the 0x30000-byte thumbnail at the start of save `name` into
 // `thumbnail`: a scrambled save (header 9999) is read whole and descrambled with its base name (every second of the
@@ -101,11 +106,6 @@ int FUN_10011240(const char *name, void *thumbnail)
 #include "anim_model.h"
 #include "char_slot.h"
 
-extern "C" int FUN_1013e6f0(int a, const char *text, const char *name);
-extern "C" int FUN_100154c0(int value);
-extern "C" void FUN_10015910(void);
-extern "C" int FUN_1000e750(void);
-extern "C" int FUN_1000e810(void);
 
 // 0x1003b2c0 (Save_Load). Loads save file `path`: a scrambled save (header 9999) is read whole, descrambled with
 // its base name (as in Save_ReadThumbnail) and its state is taken from behind the 0x30000-byte thumbnail: the map,

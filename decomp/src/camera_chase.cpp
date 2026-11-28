@@ -17,8 +17,8 @@
 #include "char_tables.h"
 #include "char_vars.h"
 #include "camera_modes.h"
+#include "scene_command_ids.h"
 
-extern "C" void FUN_1016a8d0(void);
 
 #define PI_UPPER 3.1415f
 #define PI_LOWER (-3.1415f)

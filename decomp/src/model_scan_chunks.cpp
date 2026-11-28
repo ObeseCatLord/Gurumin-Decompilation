@@ -11,11 +11,8 @@
 #include "texture_ref.h"
 #include "engine_memory.h"
 #include "render_vars.h"
+#include "app_calls_1016.h"
 
-extern "C" int FUN_10169ab0(const char *folder, const char *name, int *freeSlot);  // motion name slot, -1 = none
-extern "C" int FUN_101699d0(void);                   // a free motion name slot
-extern "C" int FUN_101699f0(int slot, const char *folder, const char *name);       // names a motion slot
-extern "C" int FUN_10169be0(TextureRef *texture);    // adds a reference
 
 #define SCAN_MAX_NODES 1024
 #define SCAN_NAME_SIZE 256

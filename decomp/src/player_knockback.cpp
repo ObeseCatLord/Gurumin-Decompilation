@@ -8,9 +8,10 @@
 #include "char_vars.h"
 #include "game_vars.h"
 #include "render_vars.h"
+#include "game_frame.h"
+#include "route_flier.h"
+extern "C" int FUN_1003ad20(int sound, const Vec4 &position, float volume);
 
-extern "C" int FUN_1003ad20(int sound, const Vec4 &position, float volume);  // Sound_PlayEffect
-extern "C" int FUN_100114a0(void);                                          // Scene_ResetBattleState
 
 // Map area in which greetings do not block the knock-back (DAT_104c00e8).
 #define AREA_KNOCKBACK_DURING_GREETING 0x2b

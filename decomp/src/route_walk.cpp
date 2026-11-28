@@ -13,11 +13,11 @@
 
 #include "char_tables.h"
 #include "char_vars.h"
+#include "app_calls_1002.h"
+#include "char_hikari.h"
 
 // 0x100286d0: the route target of character `slot` heading for `point` (writes the next point, the target and the
 // point's action, value and group).
-extern "C" int FUN_100286d0(int slot, int *state, int point, int *nextPoint, Vec4 *target, int *group, int *value,
-                            int *action);
 
 // Looks up the route target of character `slot` for its current route point and moves the point on (the route
 // lookup also reports the point's group, value and action, which this caller does not need). On the first call the

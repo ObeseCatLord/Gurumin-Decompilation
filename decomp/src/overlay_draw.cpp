@@ -13,7 +13,7 @@
 #include "render_vars.h"
 
 #include "game_load_data.h"
-extern "C" void FUN_1013f070(int mode, int a, int b);   // sets a 2D/3D render state
+#include "render_state.h"
 
 // 0x100236c0 (Overlay_DrawModel). Draws the overlay model, if any, from the overlay camera with the render states
 // of the 3D view, light direction (0.12, -1, 1) and full colour; its opacity rises as 1 - (1 - 2p)^2 with the

@@ -20,6 +20,11 @@
 #include "sound_vars.h"
 #include "ui_vars.h"
 #include "win_vars.h"
+#include "app_calls_1013.h"
+#include "game_main.h"
+#include "render_overlay.h"
+#include "render_state.h"
+#include "texture_load.h"
 
 // Highest health the player can have.
 #define PLAYER_HEALTH_LIMIT 100
@@ -51,10 +56,6 @@ int TitleScreen_Update();                    // 0x10114950 (title_screen.cpp)
 #include "game_load_data.h"
 #include "name_entry.h"
 #include "field_update.h"
-extern "C" int FUN_1013f070(int command, int value, int extra);
-extern "C" int FUN_101439e0(void);
-extern "C" const char *FUN_1013f8a0(const char *format, ...);
-extern "C" unsigned char *FUN_1013e9d0(int *width, int *height);
 
 // Sets the quit flag when any entry of the anti-tamper noise table DAT_104c0270 (16 entries, scanned in two rows of
 // eight) is non-zero.

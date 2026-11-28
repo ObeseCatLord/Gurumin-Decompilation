@@ -3,6 +3,7 @@
 // characters are kept, except the full-width space, which becomes the full-width underscore.
 
 #include <string.h>
+#include "menu_text.h"
 
 // 0x1015d520 (Text_ToFullWidth). Converts `text` in place (it must have room for twice its length). Returns 0.
 extern "C" int FUN_1015d520(char *text)

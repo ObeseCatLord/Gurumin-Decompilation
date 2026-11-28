@@ -12,6 +12,9 @@
 #include "char_tables.h"
 #include "char_vars.h"
 #include "game_vars.h"
+#include "app_calls_1005.h"
+#include "effect_hit_hook.h"
+#include "scene_command_ids.h"
 
 // Releases the hold slot of `holder`: a character's hold count drops by one and its switch node is turned off; an
 // object loses its "held" bonus of 1000. Returns 1, or 0 when `holder` holds nothing.
@@ -99,7 +102,7 @@ extern "C" int FUN_1005f640(int slot)
 // its "held" bonus of 1000. Returns 1, or 0 when the object is already held or no slot is free. (Without an
 // explicit object the original treats slot 0x40 as "none free", a leftover of a smaller table. Each branch stores the
 // object into its slot itself: the duplicated tail is what makes the compiler repeat the slot test per loop exit.)
-extern "C" int FUN_10057c40(int holder, SwitchObject *object, int kind)
+extern "C" int FUN_10057c40(int holder, Node *object, int kind)
 {
     int slot;
     if (object != 0)
@@ -120,7 +123,7 @@ extern "C" int FUN_10057c40(int holder, SwitchObject *object, int kind)
     }
     else
     {
-        object = (SwitchObject *)DAT_10db6ee8[holder].root;
+        object = DAT_10db6ee8[holder].root;
         for (slot = 0; slot < 0x80; slot++)
         {
             if (DAT_1030bbf8[slot] == object)

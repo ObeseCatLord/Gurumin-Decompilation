@@ -45,8 +45,8 @@
 #include "doppler_loops.h"
 
 #include "player_frame.h"
+#include "texture_load.h"
 
-extern "C" const char *FUN_1013f8a0(const char *name, int folder);
 
 #define PLAYER_FIELD_SCENE_LIMIT 2000                // DAT_104c00d0 up to this: the field scenes
 #define PLAYER_CUTSCENE_MOTION_FROM 2010             // DAT_104c00d0 above this: the scene motion plays

@@ -20,16 +20,16 @@ inline float AbsFloat(float value)
 
 
 // 0x10024e80 (Char_OutsideLimit). 1 when moving character `index` by (dx, dy) would take it further from its start
-// position than its x or y range allows, else 0.
-extern "C" int FUN_10024e80(int index, float dx, float dy)
+// position than its x or y range allows, else 0 (the step `move` is passed by value; only x and y are used).
+extern "C" int FUN_10024e80(int index, Vec4 move)
 {
     float rangeX = (float)DAT_102110b0[index].rangeX;
     float rangeY = (float)DAT_102110b0[index].rangeY;
     if (DAT_102110b0[index].limitX == 1 && rangeX != 0.0f &&
-        AbsFloat(dx + DAT_10db6ee8[index].matrix._41 - DAT_10802bf8[index].position.x) > rangeX)
+        AbsFloat(move.x + DAT_10db6ee8[index].matrix._41 - DAT_10802bf8[index].position.x) > rangeX)
         return 1;
     if (DAT_102110b0[index].limitY == 1 && rangeY != 0.0f &&
-        AbsFloat(dy + DAT_10db6ee8[index].matrix._42 - DAT_10802bf8[index].position.y) > rangeY)
+        AbsFloat(move.y + DAT_10db6ee8[index].matrix._42 - DAT_10802bf8[index].position.y) > rangeY)
         return 1;
     return 0;
 }

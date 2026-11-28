@@ -14,8 +14,9 @@
 #include "sound_vars.h"
 #include "camera_vars.h"
 #include "world.h"
+#include "char_hikari.h"
+#include "neo_galaxy.h"
 
-extern "C" int FUN_1013f880(void);   // the game random number
 
 // Slot range of the enemies and the slot kind (DAT_1021f3c0) used here.
 #define ENEMY_SLOT_FIRST 0x3a

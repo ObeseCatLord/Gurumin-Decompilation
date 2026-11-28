@@ -8,6 +8,7 @@
 #include "char_vars.h"
 #include "game_vars.h"
 #include "map_vars.h"
+#include "app_calls_1001.h"
 
 
 // Finds node `name` in the map model and sets or clears node state bits on it (when it exists).

@@ -6,6 +6,7 @@
 #include "anim_model.h"
 
 #include "effect_manager.h"
+#include "app_calls_1016.h"
 
 // Clears the collision flag of every loaded model in the 0x100-entry model table DAT_10faaa88.
 extern "C" int FUN_101619a0(void)

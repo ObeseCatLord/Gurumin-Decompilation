@@ -16,6 +16,7 @@
 #include "effect_manager.h"
 
 #include "anim_model.h"
+#include "hop_spit_enemy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -34,10 +35,7 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "char_hikari.h"
 #include "hikari_button.h"
 #include "enemy_chase_hop.h"
-extern "C" int FUN_10054550(int sound, int delay, const Vec4 &position);       // queued sound
-extern "C" int FUN_10015860(Vec4 pos);                                         // Vis_IsVisible
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
+extern "C" int FUN_10054550(int sound, int delay, const Vec4 &position);
 
 #define CAST_PI 3.1415f
 #define CAST_FULL_TURN 6.283f

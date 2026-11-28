@@ -9,14 +9,12 @@
 #include "char_vars.h"
 #include "render_vars.h"
 
-extern "C" int FUN_10175c90(const char *name, int width, int height, const unsigned char *pixels, int alpha,
-                            int flags);          // Texture_CreateFromPixels
 #include "field_item_menu.h"
 #include "menu_save_load.h"
-extern "C" void FUN_1013f070(int mode, int a, int b);   // sets a 2D/3D render state
-extern "C" int FUN_101441b0(void);               // draws the 257x257 black background square
-extern "C" int FUN_10144040(void);               // draws the 34x34 blue square in the corner
-extern "C" int FUN_101439e0(void);               // Render_ResetTarget
+#include "app_calls_1014.h"
+#include "game_load_data.h"
+#include "render_overlay.h"
+#include "render_state.h"
 
 // 0x10017d30 (RenderTarget_Probe). Creates the texture "crtcc" (256x256, black) and renders into it twice: first
 // only the clear and the background square, read back with CaptureRgbFirst (when that does not give bright blue

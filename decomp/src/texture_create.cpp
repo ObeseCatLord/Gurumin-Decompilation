@@ -7,6 +7,8 @@
 #include "minigame_hud.h"
 #include "render_vars.h"
 #include "engine_memory.h"
+#include "game_load_data.h"
+#include "model_load_vars.h"
 
 // 0x10175c90 (Texture_CreateFromPixels). Returns the slot of the texture named `name`: the existing one when that
 // name is loaded, else a free slot that gets a new texture from `pixels` (all white when `pixels` is 0) with one

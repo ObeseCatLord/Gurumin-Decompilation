@@ -17,6 +17,11 @@
 #include "effect_manager.h"
 
 #include "anim_model.h"
+#include "char_hikari.h"
+#include "enemy_chase_hop.h"
+#include "hikari_button.h"
+#include "hop_spit_enemy.h"
+#include "neo_galaxy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -31,13 +36,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
 #include "rolling_tire.h"
 
-extern "C" int FUN_1013f880(void);                                            // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
-extern "C" int FUN_100241e0(int index, float x, float y, float z);            // Character_SetMove
-extern "C" int FUN_100242c0(int index, Vec4 *ground, float depth, int fromHead, int testOnly, const Vec4 *offset);
-extern "C" int FUN_100246b0(const Vec4 *from, const Vec4 *to, Vec4 *hit, int testOnly, const char *name);
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 // The game's atan2 wrapper (float arguments, so each difference is rounded to a float first).
 inline float Atan2(float y, float x)

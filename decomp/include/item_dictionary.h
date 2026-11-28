@@ -2,6 +2,7 @@
 // globals and routines only it uses.
 #ifndef GURUMIN_ITEM_DICTIONARY_H
 #define GURUMIN_ITEM_DICTIONARY_H
+#include "game_load_data.h"
 
 #include "item_info.h"
 #include "menu_main.h"
@@ -39,9 +40,8 @@ extern "C" int FUN_1000cb30(const char *text);
 // 0x1000cb90 (Caption_Set): copies the text to the caption and starts its fade.
 extern "C" int FUN_1000cb90(const char *text);
 // 0x101603c0 (SystemSav_ReadRecord): reads record `record` of the save file `name` into *value.
-extern "C" int FUN_101603c0(const char *name, int record, int *value);
+extern "C" int FUN_101603c0(const char *path, int index, int *value);
 // 0x1003a9d0 (Overlay_UpdateFade, app_0010.cpp): advances the fade and closes the open overlay mode.
-extern "C" void FUN_1003a9d0(void);
 // 0x1015f4e0 (TextInput_Update): per-frame text input update.
 extern "C" int FUN_1015f4e0(void);
 // 0x1000cdf0 (Messages_Update, message_fades.cpp): fades the message boxes.

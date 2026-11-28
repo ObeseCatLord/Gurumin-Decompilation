@@ -9,10 +9,10 @@
 #include "render_vars.h"
 #include "render_state.h"
 #include "mesh_shader.h"
+#include "debug_shape.h"
+#include "mesh_draw_vars.h"
+#include "render_overlay.h"
 
-extern "C" void FUN_1013ef30(int state, int value);                   // Render_SetRenderState (cached)
-extern "C" void FUN_1013ef90(int stage, int type, int value);         // Render_SetTextureStageState (cached)
-extern "C" void FUN_10143b80(void);                                   // Render_UnbindTexture1
 
 #define MESH_VERTEX_STRIDE 0x70
 #define MESH_INDEX_FORMAT_16 0x65         // D3DFMT_INDEX16

@@ -23,16 +23,15 @@
 #include "ui_vars.h"
 #include "world.h"
 #include "scene_command.h"
+#include "app_calls_1000.h"
+#include "field_item_menu.h"
+#include "menu_main.h"
+#include "minigame_hud.h"
+#include "partner_follow.h"
+#include "scene_command_ids.h"
+#include "target_race.h"
+#include "wisp_caster_enemy.h"
 
-extern "C" int FUN_1000c020(char *out, const char *text);                   // Text_Substitute
-extern "C" int FUN_10161920(const char *name);                              // Texture_FindByName
-extern "C" int FUN_10174c70(int slot, int force);                           // Texture_Release
-extern "C" int FUN_1000ed70(const char *text, const char *subtext, int frames);   // opens the message window
-extern "C" int FUN_1000edf0(const char *text, const char *subtext, int frames);   // same, alternative style
-extern "C" int FUN_10056260(int slot, const char *line1, const char *line2, const char *line3, const char *line4);
-extern "C" int FUN_1016b230(const char *text);                              // sets the title caption
-extern "C" int FUN_1003a7d0(const char *path, float x, float y, float z, int start, float ox, float oy, float oz);
-extern "C" int FUN_10017b80(void);                                          // first free type-14 effect slot
 
 // Radians per degree as the original computes it (3.1415 / 180).
 #define SCENE_PI 3.1415f

@@ -8,6 +8,8 @@
 #include "node.h"
 
 #include "char_vars.h"
+#include "camera_modes.h"
+#include "scene_command_ids.h"
 
 // mode 1: starts head tracking, limited to +-1.22 rad around x, +-0.27 around y and +-0.17 around z;
 // mode 0: lets the head return to rest; mode -5: removes the tracking block. Returns 0.

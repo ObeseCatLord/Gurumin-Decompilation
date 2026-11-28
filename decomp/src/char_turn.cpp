@@ -6,6 +6,8 @@
 #include "char_state.h"
 
 #include "char_vars.h"
+#include "companion_update.h"
+#include "effect_hit_hook.h"
 
 // 0x1001bfb0 (Char_LimitTurn). Limits how far character `index` turns this step: the difference between its target
 // heading and its heading, wrapped into -pi..pi (pi = 3.1415, a full turn = 6.283 here), is clamped to

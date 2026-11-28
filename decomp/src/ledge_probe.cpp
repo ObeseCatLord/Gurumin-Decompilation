@@ -8,6 +8,8 @@
 #include "vec4.h"
 
 #include "anim_model.h"
+#include "app_calls_1005.h"
+#include "spit_charge_enemy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 

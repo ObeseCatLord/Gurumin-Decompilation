@@ -7,11 +7,12 @@
 #include "char_vars.h"
 #include "map_vars.h"
 #include "sound_vars.h"
+#include "app_calls_1000.h"
+#include "app_calls_1002.h"
+extern "C" int FUN_100017c0(float volume, float x, float y, float z, float dx, float dy, float dz, float ux, float uy, float uz);
 
 // Sound command 0x235 (app_0002.cpp, declared there with int parameters): the listener's volume, position,
 // direction and up vector.
-extern "C" int FUN_100017c0(float volume, float x, float y, float z, float dx, float dy, float dz, float ux, float uy,
-                            float uz);
 
 // 0x10021c80 (Sound_UpdateListener). Moves the camera position and target 20 % towards their goals (unless
 // DAT_104c0354 is set), then places the listener at 0.15 times the point halfway between target and position, with

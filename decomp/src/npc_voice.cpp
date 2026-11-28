@@ -9,6 +9,8 @@
 #include "anim_model.h"
 #include "char_state.h"
 #include "char_slot.h"
+#include "app_calls_100b.h"
+#include "hikari_button.h"
 
 // Absolute value of a float (an inline helper: its argument is rounded to float first).
 inline float AbsFloat(float value)
@@ -20,7 +22,6 @@ inline float AbsFloat(float value)
 #include "char_vars.h"
 #include "map_vars.h"
 
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
 
 // 0x100ba040 (Npc_PlayGreeting). While the player stands on the ground (m_239c == 1): if the character greeted
 // last is still within 125 units in x/y and 15 in height nothing changes; otherwise the first kind-0x140

@@ -2,6 +2,7 @@
 // flickering title pieces, the music and the main menu on top. Globals and routines only it uses.
 #ifndef GURUMIN_TITLE_SCREEN_H
 #define GURUMIN_TITLE_SCREEN_H
+#include "game_load_data.h"
 
 // Pieces of the title logo: DAT_10202808[0..12] are their texture slots (tit001.bmp..tit013.bmp). Each one flickers:
 // DAT_10202848[i] is set when piece i starts to flicker, DAT_10202888[i] is the current flicker height in pixels.
@@ -24,7 +25,6 @@ extern "C" char DAT_1065cb36;                             // buttons_now[0xa]
 extern "C" char DAT_1065cb37;                             // buttons_now[0xb]
 extern "C" char DAT_1065cb38;                             // buttons_now[0xc]
 
-extern "C" void FUN_10199860(void);                       // 0x10199860 (RenderQueue_Clear)
 extern "C" int FUN_1000ee60(void);                        // 0x1000ee60 (Message_Update, app_0009.cpp)
 
 // 0x10114950 (TitleScreen_Update, title_screen.cpp): one frame of the title screen. Returns 0 when the mode ends

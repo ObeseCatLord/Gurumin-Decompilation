@@ -7,13 +7,17 @@
 #include "anim_model.h"
 
 #include "engine_library.h"
-extern "C" void FUN_1003ad20(int, int, float);
 #include "char_vars.h"
 #include "render_vars.h"
 #include "sound_vars.h"
 #include "ui_vars.h"
+#include "app_calls_1003.h"
+#include "game_main.h"
+#include "menu_main.h"
+#include "script_system.h"
+#include "texture_load_iti.h"
+#include "doppler_loops.h"
 
-extern "C" int FUN_10001b70(int);
 
 // Empty base class constructor.
 Object::Object()
@@ -26,8 +30,9 @@ Object::~Object()
 {
 }
 
-// Stub that always returns 0 (an engine hook the game does not use).
-extern "C" int FUN_1013edb0(void)
+/// Stub that always returns 0 (a printf-style debug log hook that the retail build does not implement: callers pass a
+// message and arguments).
+extern "C" int FUN_1013edb0(const char *format, ...)
 {
     return 0;
 }

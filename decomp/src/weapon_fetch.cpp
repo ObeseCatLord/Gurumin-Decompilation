@@ -26,9 +26,8 @@
 #include "hop_spit_enemy.h"
 #include "enemy_chase_hop.h"
 #include "char_equip_models.h"
-extern "C" int FUN_1001a450(int slot, const Vec4 *point);                   // Slot_HasNoGround
 #include "char_equipment.h"
-extern "C" int FUN_1001a990(int index, int weapon, int right, int left, int slot);  // Char_AttachWeapon
+#include "app_calls_1001.h"
 
 // 0x100a8ac0 (Enemy_FetchDroppedWeapon). Character `index` has lost the weapon in one hand: a mark word holds
 // weapon number * 1000 + the slot whose node row carries the dropped weapon (-1 = none, -2 = unknown weapon). The

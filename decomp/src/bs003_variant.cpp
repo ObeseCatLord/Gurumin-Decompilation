@@ -2,6 +2,7 @@
 // are loaded for the variant and put on the model's parts (BS_003.lwo, BS_003w.lwo, ...).
 
 #include "texture_load.h"
+#include "bs003.h"
 
 // Loads ITI texture `name` from the data folder (the ITI branch of LoadTexture, as in face_anim.cpp).
 inline int LoadIti(const char *name)

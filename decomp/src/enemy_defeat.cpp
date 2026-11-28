@@ -38,6 +38,7 @@
 #define DROP_CHANCE_ITEM_BC 6
 
 #include "char_hikari.h"
+#include "scene_command_ids.h"
 
 // 0x100627d0 (Enemy_Defeat). Handles character `index` once it has been defeated (state 0 or 1000, else returns 0):
 // zeroes its health, moves it far below the world, throws a burst of 15 debris pieces around its position, and the

@@ -15,6 +15,8 @@
 #include "effect_manager.h"
 
 #include "anim_model.h"
+#include "app_calls_1001.h"
+#include "hop_spit_enemy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -33,9 +35,6 @@ Matrix4 Scaling(float x, float y, float z);   // 0x101b13c0
 #include "char_hikari.h"
 #include "hikari_button.h"
 #include "enemy_chase_hop.h"
-extern "C" int FUN_1001a390(int index);                                       // Char_PulseScale
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 #define CHARGER_PELVIS_NODE "Bip01 Pelvis"
 #define CHARGER_STEP_IDLE 0

@@ -19,6 +19,7 @@ Vec4 Project(const Vec4 &point, const Matrix4 &matrix);  // 0x101ae060 (vec4.cpp
 #include "render_overlay.h"
 #include "menu_save_load.h"
 #include "char_hikari.h"
+#include "game_load_data.h"
 
 // Empties the bank: clears the light list, the 0x80-entry table, every model record's id and the counters.
 int ModelBank::Reset()
@@ -325,8 +326,6 @@ Vec4 *ModelBank::LightForRoot(Node *root, Vec4 *position, Vec4 *target)
 #include "texture_load.h"
 
 
-extern "C" int FUN_10175c90(const char *name, int width, int height, const unsigned char *pixels, int alpha,
-                            int flags);                              // Texture_CreateFromPixels
 
 // Loads BMP texture `name` from the data folder (the BMP branch of LoadTexture, texture_load.h).
 inline int LoadBmp(const char *name)

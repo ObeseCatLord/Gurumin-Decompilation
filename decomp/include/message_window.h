@@ -2,6 +2,7 @@
 
 #ifndef MESSAGE_WINDOW_H
 #define MESSAGE_WINDOW_H
+#include "item_dictionary.h"
 
 #include <string.h>
 
@@ -12,7 +13,6 @@
 #define MESSAGE_WINDOW_CLOSING 2   // DAT_104bf8d4: fading out
 
 // Out-of-line copy of MessageWindow_SetTitle (0x1000cb30).
-extern "C" int FUN_1000cb30(const char *text);
 
 // Sets the message window title; 0 closes the window. Opening it the first time resets its fade-in
 // counter. The menus inline it (Menu_SaveLoad closes the window with it twice).

@@ -14,8 +14,8 @@
 #include "game_load_data.h"
 
 #include "matrix_transform.h"
+#include "char_hikari.h"
 
-extern "C" int FUN_1013f880(void);   // the game's random number
 
 // A record whose effect is over (id) stays this many frames after its children have gone, then is unlinked.
 #define EFFECT_ENDED (-2)

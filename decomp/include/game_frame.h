@@ -23,7 +23,7 @@ extern "C" Vec4 DAT_10864ce8;                    // world position of the sun: t
 extern "C" int FUN_1000e870(void);               // 0x1000e870 (anti_tamper.cpp, AntiTamper_Check)
 extern "C" void FUN_10189080(void);              // 0x10189080: runs once per tick in the mode where DAT_104bfe6c is 1
 extern "C" void FUN_1013fa10(int index, int frames, float z, float y, float x, float w);   // 0x1013fa10 (colour_fades.cpp)
-extern "C" int __cdecl FUN_1000c2f0(const void *first, const void *second);   // 0x1000c2f0: compares two model indices (qsort order of the model update)
+extern "C" int FUN_1000c2f0(const void *first, const void *second);
 
 extern "C" int DAT_104c024c;                 // swing power: level * 10 + sub-step (0 = at rest)
 extern "C" int DAT_104c0250;                 // swing power saved at the end of a beat
@@ -74,7 +74,7 @@ extern "C" int FUN_1016bdf0(float angle);    // 0x1016bdf0: puts the camera behi
 extern "C" Vec4 DAT_10836dd8[10];            // the pad stick's last 10 directions (unit vectors), the newest last
 
 extern "C" unsigned int DAT_1042dda8[30];    // the last 30 input codes (greetings, walking, action), newest last
-extern "C" void FUN_100114a0(void);          // 0x100114a0
+extern "C" int FUN_100114a0(void);
 extern "C" int FUN_1003a880(const char *path, float x, float y, float z, int start, float ox, float oy, float oz,
                             const Vec4 &colour);   // 0x1003a880 (effect_model.cpp, EffectModel_PlaceColoured)
 extern "C" Matrix4 DAT_10836c98;           // copy of the player's matrix, raised for the held item's effects
@@ -85,7 +85,7 @@ extern "C" int FUN_1016b260(float x, float y);   // 0x1016b260
 extern "C" Vec4 DAT_10867e08;                // the last position of the helmet pointer light
 extern "C" int FUN_10011520(int unused, int *lockedFlag, int *resetRequest, int input1, int input2, int input3, int restart);   // 0x10011520 (action_select.cpp): the attack the selector picks
 extern "C" float FUN_101ac810(float a, float b);   // 0x101ac810: difference of two angles (each wrapped to +-3.1415, the shorter way round)
-extern "C" void FUN_1005ecb0(int arg);   // 0x1005ecb0 (gimmick_use.cpp)
+extern "C" void FUN_1005ecb0(int unused);
 extern "C" float DAT_10202360[0x20];         // shove curve of a pushed object: speed factor per frame of the carry action (the second shove reads it two frames earlier)
 extern "C" float DAT_102023e0[0x1f];         // the same for the other push side
 extern "C" float DAT_102027f4;               // 1.0 normally, 2.0 while the leap runs at double speed

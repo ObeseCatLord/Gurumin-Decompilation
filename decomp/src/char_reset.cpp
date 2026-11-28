@@ -17,8 +17,9 @@
 #include "char_tables.h"
 
 #include "char_tables.h"
-extern "C" void FUN_1000ec70(int frames, float r, float g, float b, float a);   // ColourFade_Start
 #include "char_equip_models.h"
+#include "npc_route_walk.h"
+#include "partner_follow.h"
 
 // 0x10043cc0 (Char_ResetState). Starts character `index` over: a kind 0x62 character in mode 11 or 12 first fades
 // the screen to white over 15 frames. The AI state, the start vectors and the pose entry are cleared, a few flags

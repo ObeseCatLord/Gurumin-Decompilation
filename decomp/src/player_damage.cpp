@@ -6,6 +6,10 @@
 
 #include "matrix4.h"
 #include "char_tables.h"
+#include "char_hikari.h"
+#include "dodge_game.h"
+#include "scene_command_ids.h"
+#include "texture_load.h"
 
 struct Matrix4;
 #include "effect_manager.h"
@@ -27,10 +31,6 @@ struct Matrix4;
 #include "map_vars.h"
 #include "ui_vars.h"
 
-extern "C" int FUN_1013f880(void);                                          // the game's random number
-extern "C" int FUN_100119d0(int index, int damage, int a);                  // EventSlots_Add: shows the damage
-extern "C" void FUN_1000e750(void);                                         // AntiTamper_Store
-extern "C" const char *FUN_1013f8a0(const char *format, ...);               // builds a data path
 
 // 0x1005dbf0 (Player_TakeDamage). Takes `damage` from the player's health unless a scene, menu or other pause
 // state blocks it (none while invulnerable; at most 1 in costume 12, two thirds with DAT_104c0093). A hit plays a

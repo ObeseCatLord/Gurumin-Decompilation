@@ -12,6 +12,9 @@ Matrix4 RotationX(float angle);                  // 0x101b1ad0
 #include "node.h"
 
 #include "anim_model.h"
+#include "enemy_chase_hop.h"
+#include "hop_spit_enemy.h"
+#include "npc_route_walk.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -23,13 +26,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
 #include "char_vars.h"
 
-extern "C" int FUN_10043e20(const Vec4 *target, const Vec4 *eye, float heading, float range, float angleRange,
-                            float nearRange, int checkWalls);           // Char_CanSee
-extern "C" int FUN_1001b670(int index, float range, int count, ...);   // Enemies_WakeNearby
-extern "C" int FUN_100241e0(int index, float x, float y, float z);     // Character_SetMove
-extern "C" int FUN_10043cc0(int index);                                 // Char_ResetState
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 // atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
 inline float Atan2(float y, float x)

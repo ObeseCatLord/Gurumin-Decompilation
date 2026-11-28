@@ -4,9 +4,11 @@
 #include <windows.h>
 
 #include "sound_vars.h"
+#include "app_calls_1000.h"
+#include "game_load_data.h"
+#include "menu_main.h"
 
 extern "C" void __stdcall FUN_10001170(int, int, int, int, int, int);
-extern "C" HWND FUN_10001570(void);
 
 // Stops all sound (FUN_10001170 with no arguments). Returns 1.
 extern "C" int FUN_10001550(void)

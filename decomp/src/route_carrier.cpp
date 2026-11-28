@@ -9,6 +9,8 @@
 #include "matrix4.h"
 
 #include "anim_model.h"
+#include "app_calls_1004.h"
+#include "npc_route_walk.h"
 
 typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -21,9 +23,6 @@ typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "map_records.h"
 #include "char_tables.h"
 #include "world.h"
-extern "C" int FUN_10043cc0(int index);       // Char_ResetState
-extern "C" int FUN_1002f320(int walker, int route, int point, int *outPoint, float *position, int *outAction,
-                            int *outValue, int *outGroup, int radius);  // Route_Follow
 
 // atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
 inline float Atan2(float y, float x)

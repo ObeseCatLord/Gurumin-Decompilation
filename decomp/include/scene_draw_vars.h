@@ -2,6 +2,9 @@
 // the engine calls it makes. This is the one declaration of each of them: include this header, never redeclare one.
 #ifndef GURUMIN_SCENE_DRAW_VARS_H
 #define GURUMIN_SCENE_DRAW_VARS_H
+#include "game_load_data.h"
+#include "menu_save_load.h"
+#include "render_overlay.h"
 
 #include "matrix4.h"
 #include "vec4.h"
@@ -20,12 +23,9 @@ extern "C" float DAT_10f66910;    // the height the radar markers fade around
 Matrix4 Perspective(float nearPlane, float farPlane, float fieldOfView);   // 0x101b0c10
 Matrix4 Multiply(const Matrix4 &left, const Matrix4 &right);          // 0x101b10f0
 
-extern "C" void FUN_1014b480(void);                    // Render_ResetSwapTarget
-extern "C" void FUN_101439e0(void);                    // Render_ResetTarget
 void FUN_1000f7f0(int *slots, int count);              // Map_DrawTopView (map_view.cpp): the arguments are unused
-extern "C" void FUN_10199860(void);                    // RenderQueue_Clear
-extern "C" int FUN_101999a0(const Matrix4 *unused, const Matrix4 *view, Vec4 *lights, unsigned int pass);   // DrawList_DrawPass
-extern "C" void FUN_10149100(void);                    // SwapTarget_DrawPreview
+extern "C" int FUN_101999a0(const Matrix4 *world, const Matrix4 *view, Vec4 *lights, unsigned int pass);
+extern "C" int FUN_10149100(void);
 extern "C" void FUN_10166520(void);                    // ModelBank::DrawLensFlares
 extern "C" int FUN_101446b0(void);                     // Render_UnbindTextures
 extern "C" int FUN_1000c340(void);                     // Overlay_DrawFullScreen

@@ -5,6 +5,7 @@
 
 #include "game_vars.h"
 #include "ui_vars.h"
+#include "hud_frame.h"
 
 #define PANEL_MARGIN 40         // the panel is this much wider than its widest text
 #define SCREEN_CENTRE_X 320.0f

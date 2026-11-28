@@ -13,6 +13,10 @@
 #include "vec4.h"
 
 #include "matrix4.h"
+#include "app_calls_1016.h"
+#include "app_calls_1019.h"
+#include "game_load_data.h"
+#include "game_main.h"
 
 struct Node;
 
@@ -21,13 +25,9 @@ struct Node;
 #include "mesh.h"
 
 #include "texture_ref.h"
-extern "C" int FUN_10169c00(TextureRef *texture);
-extern "C" int FUN_10169be0(TextureRef *texture);  // adds a reference
 
 struct Node;
 
-extern "C" int FUN_10169990(MeshData *mesh);
-extern "C" int FUN_10169970(MeshData *mesh);     // MeshCache_AddRef
 
 #include "node_channel.h"
 
@@ -1556,9 +1556,6 @@ int Node::M_1019eeb0(Node *root, Node **list, int *count)
         children[child]->M_1019eeb0(root, list, count);
     return 1;
 }
-extern "C" int FUN_10169840(const char *folder, const char *name, int *freeSlot);  // ModelNames_Find: slot of folder+name, -1 = none (a free slot in *freeSlot)
-extern "C" int FUN_10169760(void);                   // ModelNames_FindFree
-extern "C" int FUN_10169780(int slot, const char *folder, const char *name);   // ModelNames_SetJoined
 #include "texture_load.h"
 
 // 0x1019b350. Gives this node the mesh of `source`: with `slot` 0 the cached mesh of this node's folder and name is
@@ -1691,9 +1688,6 @@ int Node::BlendFrames(int from, int to, int frameCount)
     return 1;
 }
 
-extern "C" int FUN_10169ab0(const char *folder, const char *name, int *freeSlot);  // motion name slot, -1 = none
-extern "C" int FUN_101699d0(void);                   // a free motion name slot
-extern "C" int FUN_101699f0(int slot, const char *folder, const char *name);       // names a motion slot
 
 // 0x1019b890. Gives this node the animation of `source`: the plug channels (copied whole), the extra key tracks
 // (the first three all from the source's second track, as in the original), the node matrix and the frame

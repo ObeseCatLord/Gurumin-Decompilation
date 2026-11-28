@@ -12,9 +12,9 @@
 #include "node.h"
 #include "engine_memory.h"
 #include "render_vars.h"
+#include "app_calls_1016.h"
 
 Matrix4 IdentityMatrix();                           // 0x101b0ba0
-extern "C" int FUN_10169990(MeshData *mesh);        // MeshCache_Release: drops one reference, returns those left
 
 // Only nodes with 1 to this many packs are split (the pack number is one factor of a cell's number).
 #define CELL_SPLIT_MAX_PACKS 0x40

@@ -36,8 +36,8 @@ WorldRenderer::WorldRenderer()
 }
 
 #include "render_vars.h"
+#include "texture_load_bmp.h"
 
-extern "C" int FUN_101615d0(char *data, int size, const char *name, int sum, unsigned int check);  // ItmDescramble
 
 // 0x1017c9c0 (WorldRenderer::Bind). Resets the scene for a new map: the character slots get their default names
 // ("キャラ0".. as Shift-JIS), the three 1000-entry tables -9999, the map slots, textures, node tables and fade state
@@ -246,7 +246,7 @@ int WorldRenderer::LoadCharacter(const char *path)
         file.Seek(0, SEEK_END);
         int size = file.Size() - 0xc;
         file.Seek(0, SEEK_SET);
-        char *text = (char *)operator new(size);
+        unsigned char *text = (unsigned char *)operator new(size);
         int bodySize;
         int sum;
         unsigned int check;
@@ -261,7 +261,7 @@ int WorldRenderer::LoadCharacter(const char *path)
             return 0;
         }
         messageCount = 0;
-        char *p = text;
+        char *p = (char *)text;
         char c = *p++;
         int position = 1;
         while (c != 0 && position < size)

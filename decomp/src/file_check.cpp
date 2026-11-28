@@ -1,6 +1,7 @@
 // Data file checks and record reads.
 
 #include <stdio.h>
+#include "game_main.h"
 
 // Computes a file's check values: the sum and the xor (seeded 0xcc82) of all its 32-bit words. Used to detect
 // modified data files. Returns 0 when the file cannot be opened.

@@ -35,6 +35,9 @@
 #include "char_spawn.h"
 
 #include "rolling_ball.h"
+#include "app_calls_1001.h"
+#include "route_flier.h"
+#include "target_race.h"
 
 #define BALL_STATE_DROP_IN 1
 #define BALL_STATE_DROP_LAST 0x1e
@@ -91,10 +94,6 @@ inline float Atan2(float y, float x)
     return (float)atan2(y, x);
 }
 
-extern "C" int FUN_10017bb0(int id);
-extern "C" int FUN_1016b230(const char *text);
-extern "C" void FUN_100102a0(int stream);
-extern "C" int FUN_10055ee0(void);
 Matrix4 RotationZ(float angle);   // 0x101b1b40
 
 // 0x1007a370 (Char_RollingBall). One frame of the ball scene character `index`. On its first frame it takes the

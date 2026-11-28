@@ -17,6 +17,7 @@
 #include "char_state.h"
 
 #include "char_tables.h"
+#include "app_calls_1002.h"
 
 
 // atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
@@ -31,12 +32,11 @@ inline float AbsFloat(float value)
     return (float)fabs(value);
 }
 
-// 0x10024d00 (Enemy_CanReturnHome). 1 when enemy `index` may head for its start position in direction (dirX, dirY):
+// 0x10024d00 (Enemy_CanReturnHome). 1 when enemy `index` may head for its start position in direction (step.x, step.y):
 // always when `distance` is below `minimum` or below `minimumHome`; otherwise only when nothing blocks the way to the
-// start position (a test ray 10 units up) and that way is less than 150 degrees away from the direction. The sixth
-// and seventh parameters are not used.
-extern "C" int FUN_10024d00(int index, float distance, float minimumHome, float dirX, float dirY, int unused6,
-                            int unused7, float minimum)
+// start position (a test ray 10 units up) and that way is less than 150 degrees away from the direction. Only the
+// x and y of the step are used.
+extern "C" int FUN_10024d00(int index, float distance, float minimumHome, Vec4 step, float minimum)
 {
     if (distance < minimum || distance < minimumHome)
         return 1;
@@ -48,7 +48,7 @@ extern "C" int FUN_10024d00(int index, float distance, float minimumHome, float 
         return 0;
     Vec4 home;
     home.Copy(DAT_10802bf8[index].position - DAT_10db6ee8[index].matrix.GetTranslation());
-    if (AbsFloat(Atan2(home.x, home.y) - Atan2(dirX, dirY)) < 2.61799f)
+    if (AbsFloat(Atan2(home.x, home.y) - Atan2(step.x, step.y)) < 2.61799f)
         return 1;
     return 0;
 }

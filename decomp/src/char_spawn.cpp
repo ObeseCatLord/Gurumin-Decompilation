@@ -31,8 +31,9 @@
 #define BASE_KIND_CLEAR_FLAGS 0x10
 #define NODE_FLAGS_HIDE 0x20
 
-extern "C" int FUN_10011d40(float a, float b, float c);
 #include "char_equip_models.h"
+#include "app_calls_1001.h"
+#include "char_spawn.h"
 
 // 0x10050510 (Char_SpawnEnemy). Starts an enemy at (a, b, c). Without `kind` and `route` it takes the first free
 // enemy slot (FUN_10011d40). Otherwise it searches the enemy slots for a live enemy that is out of the world or

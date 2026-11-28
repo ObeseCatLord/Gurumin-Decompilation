@@ -50,7 +50,7 @@ extern "C" void *DAT_10f1fd18;
 extern "C" void *DAT_10f1fd1c;
 extern "C" void *DAT_10f1fd20;
 
-extern "C" void FUN_1013ef30(int state, int value);   // 0x1013ef30 Render_SetRenderState (cached)
+extern "C" int FUN_1013ef30(unsigned long state, unsigned long value);
 extern "C" int FUN_1013ed20(void);                    // 0x1013ed20 Render_BeginScene
 extern "C" int FUN_1013ed60(void);                    // 0x1013ed60 Render_EndScene
 extern "C" void FUN_101439e0(void);                   // 0x101439e0 Render_ResetTarget

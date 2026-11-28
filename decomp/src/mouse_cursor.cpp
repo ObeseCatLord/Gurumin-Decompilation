@@ -17,6 +17,8 @@
 #include "ui_vars.h"
 #include "win_vars.h"
 #include "field_item_menu.h"
+#include "app_calls_1002.h"
+#include "script_system.h"
 
 // Game mode (DAT_104bf8c0) in which the script scenes (FUN_1000fd50) may show the turning arrow.
 #define MODE_SCRIPT_SCENE 1

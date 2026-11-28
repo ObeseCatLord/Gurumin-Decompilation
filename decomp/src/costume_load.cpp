@@ -8,13 +8,13 @@
 #include "node.h"
 #include "render_vars.h"
 #include "ui_vars.h"
+#include "app_calls_1001.h"
+#include "dodge_game.h"
+#include "game_load_data.h"
+#include "name_entry.h"
+#include "texture_load.h"
 
 int SeasonalEvent();                                                      // 0x1001d850
-extern "C" int FUN_1000e750(void);                                        // anti-tamper guard refresh
-extern "C" int FUN_1013e6f0(int id, const char *text, const char *name);  // sets the word that replaces "text" in messages
-extern "C" const char *FUN_1013f8a0(const char *format, ...);             // path of a game file
-extern "C" int FUN_10012220(int index, int value);                        // Model_ApplyCommands
-extern "C" int FUN_100154c0(int value);                                   // Char_WearHelmet
 
 // Costume numbers (DAT_10c655f0). The others (1-5, 9, 10) are plain numbers in the file names.
 #define COSTUME_DEFAULT 0

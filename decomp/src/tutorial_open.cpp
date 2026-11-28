@@ -12,10 +12,10 @@
 #include "ui_vars.h"
 #include "tutorial_book.h"
 #include "game_script_flag.h"
+#include "app_calls_1002.h"
+#include "mole_game.h"
+extern "C" int FUN_1003ad20(int id, const float *position, float volume);
 
-extern "C" int FUN_100235e0(int mode);
-extern "C" int FUN_1001e1a0(const char *name, const char *alphaName);  // Texture_Load
-extern "C" int FUN_1003ad20(int id, const float *position, float volume);  // Sound_PlayEffect
 
 #define BOOK_PAGE_COUNT 0x22
 #define LOCKED_PAGE_SLOT 0x16

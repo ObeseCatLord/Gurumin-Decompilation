@@ -21,6 +21,7 @@
 #define BLOCK_TRIGGER_SLOT 59
 
 #include "char_vars.h"
+#include "app_calls_1002.h"
 
 
 // 0x1002a490 (Block_Update). One frame of block `index`. On the first call it is listed with the moved characters,

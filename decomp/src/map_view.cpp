@@ -61,9 +61,9 @@ Node *FUN_1000f5a0(Matrix4 *out, const Matrix4 &matrix)
     return map;
 }
 
-extern "C" void FUN_1013f070(int mode, int a, int b);              // sets a 2D/3D render state
 #include "game_load_data.h"
 #include "scene_draw_vars.h"
+#include "render_state.h"
 // 0x101999a0 (draw_list.cpp DrawList_DrawPass): draws the queued nodes of pass `pass` (the first argument is unused).
 
 // 0x1000f7f0 (Map_DrawTopView). Builds the overhead view of the map; when the overhead pass is on (and render

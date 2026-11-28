@@ -15,8 +15,9 @@
 #include "camera_vars.h"
 #include "char_tables.h"
 #include "char_vars.h"
+#include "camera_modes.h"
+#include "scene_command_ids.h"
 
-extern "C" void FUN_1016a8d0(void);
 
 
 // 0x100184e0 (Camera_ItemStand). The shot of the item stand ("kagudai") rising: on the first call it finds the

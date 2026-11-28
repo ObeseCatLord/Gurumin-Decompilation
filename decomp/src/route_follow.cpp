@@ -6,6 +6,9 @@
 #include "route_point.h"
 
 #include "map_records.h"
+#include "char_script.h"
+#include "npc_route_walk.h"
+#include "route_gates.h"
 
 // 0x1002f320 (Route_Follow). Reads point `point` of route `route` for walker `walker`: stores its action (low two
 // bits), value and group in *outAction, *outValue and *outGroup. When `position` lies within `radius` of the point
@@ -72,7 +75,6 @@ extern "C" int FUN_1002f320(int walker, int route, int point, int *outPoint, flo
 #include "game.h"
 #include "game_script_flag.h"
 
-extern "C" int FUN_100286b0(int value);          // Angle_Wrap: -4999..5000
 
 // 0x1002f050 (Route_FollowGates). Like Route_Follow for routes whose points pack x * 10000 + y and z * 10000 + value
 // (each part wrapped to -4999..5000) and carry a gate type and a parameter: stores the value, type and parameter in

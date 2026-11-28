@@ -61,8 +61,7 @@
 #include "npc_route_walk.h"
 #include "enemy_chase_hop.h"
 #include "char_hikari.h"
-extern "C" int FUN_10024750(int index, Vec4 *ground, float depth, int fromHead, const Vec4 *offset, int testOnly,
-                            int smallObjects);              // Char_ProbeGround
+#include "app_calls_1004.h"
 
 // 0x10048050 (Npc_HoverCarrier). One frame of the carrier `index`; its rider is slot `rider` (set in state 0 from the
 // talk id: rider = index + talk / 100, limits = talk % 100). A carrier that was woken puts its rider 45 units above

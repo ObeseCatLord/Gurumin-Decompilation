@@ -10,6 +10,8 @@
 #include "matrix4.h"
 
 #include "anim_model.h"
+#include "app_calls_1004.h"
+#include "hop_spit_enemy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -21,7 +23,6 @@ struct VisData;
 
 #include "char_hikari.h"
 #include "npc_route_walk.h"
-extern "C" int FUN_10015860(Vec4 pos);        // Vis_IsVisible
 
 // 0x10046f10 (Enemy_AppearNearby). Remembers where it was placed (its home) and hides at x = -200000. Once the
 // player is within the talk id's units of the home it tries up to ten random directions from the home (1000 units

@@ -11,6 +11,8 @@
 
 
 #include "char_state.h"
+#include "app_calls_1004.h"
+#include "npc_route_walk.h"
 
 // atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
 inline float Atan2(float y, float x)
@@ -18,7 +20,6 @@ inline float Atan2(float y, float x)
     return (float)atan2(y, x);
 }
 
-extern "C" void FUN_10043cc0(int slot);         // Char_ResetState
 
 // 0x10045ed0 (Npc_ApproachPlayer). Runs one frame of the approach of character `slot`: the first frame unlocks it,
 // sets the stop distance to 10 * (code % 100) and starts the walk motion. Later frames keep walking, turn it

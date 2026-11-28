@@ -11,6 +11,7 @@
 
 #include "node.h"
 #include "map_vars.h"
+#include "app_calls_1001.h"
 
 
 // 0x10018100 (Map_FindRegionAt). Returns the first "@CDL" region whose rectangle contains `point` (x and y) with a

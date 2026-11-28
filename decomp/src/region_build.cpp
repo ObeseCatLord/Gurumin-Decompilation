@@ -12,8 +12,8 @@
 
 #include "region_view.h"
 #include "map_vars.h"
+#include "app_calls_1002.h"
 
-extern "C" int FUN_10020090(Node *root, const char *tag, unsigned int mask, Vec4 *position, Vec4 *velocity, Vec4 *hit);  // Collide_RayThroughRegions
 
 // The game's atan2 wrapper (float arguments).
 inline float Atan2(float y, float x)

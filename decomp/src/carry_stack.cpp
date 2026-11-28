@@ -12,6 +12,7 @@
 
 #include "char_tables.h"
 #include "char_vars.h"
+#include "app_calls_1001.h"
 
 // 0x1001d920 (Carry_StackOnObject). Finds the object of kind 5 or 0x5f (slots 0x5c..0x7f) whose top lies 135..165
 // units above the carried object (285..315 for a tall one, which has the node "@O_019b") within 25 units in x and

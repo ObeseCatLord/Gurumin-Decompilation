@@ -2,6 +2,7 @@
 // tools/de2_header.py, which builds the same key).
 
 #include <string.h>
+#include "app_calls_misc.h"
 
 // 0x10001cb0 (Bgm_CheckHeader). Upper-cases `name` (in place), builds the key from its first eight characters (in the
 // original's order; byte 26 stays 0) and

@@ -23,10 +23,9 @@
 #include "char_spirit.h"
 
 #include "char_script.h"
+#include "char_hikari.h"
+#include "hop_spit_enemy.h"
 
-extern "C" int FUN_1013f880(void);   // the game's random number
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const EffectOptions *options);
 Matrix4 RotationZ(float angle);   // 0x101b1b40
 
 // 0x1002a740 (Char_SpiritUpdate). One frame of spirit `index`. Sets it up on the first call, runs its motion table

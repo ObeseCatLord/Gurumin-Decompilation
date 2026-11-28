@@ -8,10 +8,9 @@
 #include "mesh.h"
 #include "engine_memory.h"
 #include "render_vars.h"
+#include "app_calls_1014.h"
+#include "minigame_hud.h"
 
-extern "C" void FUN_101477c0(int slot);          // Texture_ReleaseSlot
-extern "C" int FUN_10161920(const char *name);   // Texture_FindByName: slot holding `name`, or -1
-extern "C" int FUN_10147880(IUnknownLike **vertexBuffer, int vertexBytes, IUnknownLike **indexBuffer, int indexBytes);
 
 // Size of one Direct3D vertex (the Vertex of a pack, copied as it is) and of an index.
 #define VERTEX_BYTES 0x70

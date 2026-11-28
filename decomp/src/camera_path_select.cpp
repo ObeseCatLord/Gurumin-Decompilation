@@ -8,6 +8,7 @@
 #include "vec4.h"
 
 #include "matrix4.h"
+#include "anim_model.h"
 
 #include "key_track.h"
 
@@ -16,6 +17,8 @@
 #include "camera_vars.h"
 
 #include "football_state.h"
+#include "app_calls_1016.h"
+#include "scene_command_ids.h"
 
 // 0x1016b050 (Camera_SelectPath). Id -1 stops the path camera. Otherwise the path with that id becomes current (if
 // the camera already runs on it nothing changes; switching paths starts transition 0xf), and the camera starts at
@@ -45,8 +48,8 @@ extern "C" int FUN_1016b050(int id)
         float nearest = 0.0f;
         Vec4 point;
         Vec4 target;
-        CameraTarget *camera = DAT_1101d884;
-        target.Copy(camera->world.GetTranslation());
+        AnimModel *camera = DAT_1101d884;
+        target.Copy(camera->matrix.GetTranslation());
         float length = (float)DAT_118e69f8[path].frames[DAT_118e69f8[path].count - 1];
         float bestFrame;
         int bestPath;

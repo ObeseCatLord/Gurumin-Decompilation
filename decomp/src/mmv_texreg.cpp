@@ -112,6 +112,11 @@ void MmvPlayer::ReadFrame()
 #include "texture_object.h"
 
 #include "debug_shape.h"
+#include "game_load_data.h"
+#include "game_main.h"
+#include "mesh_draw_vars.h"
+#include "mesh_lit_vars.h"
+#include "minigame_hud.h"
 
 // Constructor: nothing open yet.
 MmvPlayer::MmvPlayer()

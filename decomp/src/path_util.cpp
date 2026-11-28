@@ -6,6 +6,9 @@
 
 #include "map_vars.h"
 #include "render_vars.h"
+#include "app_calls_1016.h"
+#include "game_file.h"
+#include "game_main.h"
 
 // Creates every directory along `path` (like mkdir -p): cuts the path at each backslash in turn and calls
 // CreateDirectoryA on the prefix, then on the whole path. Returns 0.

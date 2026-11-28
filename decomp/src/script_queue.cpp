@@ -8,6 +8,7 @@
 #include "char_vars.h"
 #include "game_vars.h"
 #include "script_vars.h"
+#include "game_main.h"
 
 
 // Runs every queued script in order and empties the queue. Returns 0.

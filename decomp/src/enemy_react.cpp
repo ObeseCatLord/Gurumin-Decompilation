@@ -6,6 +6,8 @@
 #include "matrix4.h"
 
 #include "anim_model.h"
+#include "app_calls_1002.h"
+#include "neo_galaxy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -14,9 +16,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "char_vars.h"
 
 #include "enemy_queue.h"
-extern "C" int FUN_10028360(int index, int a);         // Enemy_TurnToPlayer
-extern "C" int FUN_10027560(int index);                // Enemy_IdleMotion
-extern "C" int FUN_10026bf0(int index);                // Enemy_PickAction_65_35
 
 // 0x100e21a0 (Enemy_DefaultStep). Character 14 clears its m_0d2c on maps below 20; character 20 being talked to
 // (0xdc) slides 2 units a frame ahead of its resting place during frames 0x82..0x8c, else follows its motion back

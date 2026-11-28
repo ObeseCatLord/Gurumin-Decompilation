@@ -21,8 +21,8 @@
 Matrix4 Multiply(const Matrix4 &left, const Matrix4 &right);                 // 0x101b10f0
 
 #include "camera_update.h"
-extern "C" int FUN_100017c0(float volume, float x, float y, float z, float dx, float dy, float dz, float ux, float uy,
-                            float uz);
+#include "app_calls_1000.h"
+extern "C" int FUN_100017c0(float volume, float x, float y, float z, float dx, float dy, float dz, float ux, float uy, float uz);
 
 #define UI_ANIM_STEP 8                    // frames the UI animation camera looks ahead or back
 #define CAMERA_ROLL_PI 3.1415f

@@ -16,6 +16,7 @@
 #include "effect_manager.h"
 
 #include "anim_model.h"
+#include "hop_spit_enemy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -33,8 +34,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
 #include "char_hikari.h"
 #include "hikari_button.h"
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 #define SKILL_PI 3.1415f
 #define SKILL_FULL_TURN 6.283f

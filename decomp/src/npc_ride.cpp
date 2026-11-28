@@ -8,6 +8,7 @@
 #include "matrix4.h"
 
 #include "anim_model.h"
+#include "app_calls_1004.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 

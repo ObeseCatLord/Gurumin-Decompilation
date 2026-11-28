@@ -15,6 +15,8 @@
 #include "render_vars.h"
 #include "render_state.h"
 #include "map_vars.h"
+#include "app_calls_1016.h"
+#include "hop_spit_enemy.h"
 
 // Starts effect `effect` at `position` for character slot `index` and records its handle in that slot.
 extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner, int value, int frame, const Matrix4 *matrix, const EffectOptions *options)
@@ -220,7 +222,6 @@ int EffectManager::ClearTables()
     return 0;
 }
 
-extern "C" int FUN_1016f900(void);        // adds the default effect definition (effect_defs.cpp)
 
 // 0x101842a0. Full initialisation at load time: Reset plus the effect definitions. The colour becomes white, every
 // table is cleared and marked free, the lists emptied, the six group offsets set and the default definition added.

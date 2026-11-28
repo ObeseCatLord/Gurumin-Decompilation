@@ -4,12 +4,16 @@
 
 #include "vec4.h"
 
-extern "C" void FUN_1000f360(int, int);
-extern "C" void FUN_10001c50(int);
 #include "char_tables.h"
 #include "game_vars.h"
 #include "map_vars.h"
 #include "sound_vars.h"
+#include "app_calls_1000.h"
+#include "app_calls_1001.h"
+#include "field_item_menu.h"
+#include "game_frame.h"
+#include "partner_follow.h"
+#include "title_screen.h"
 
 // Screen colour fade: the colour moves from DAT_10da90d0 towards DAT_10c67f60 by DAT_10daa800 per frame.
 

@@ -15,6 +15,9 @@
 #include "effect_manager.h"
 
 #include "anim_model.h"
+#include "char_hikari.h"
+#include "enemy_chase_hop.h"
+#include "hop_spit_enemy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -27,12 +30,8 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "last_position.h"
 
 #include "perch_swooper.h"
+#include "doppler_loops.h"
 
-extern "C" int FUN_1013f880(void);                                            // the game's random number
-extern "C" int FUN_100241e0(int index, float x, float y, float z);            // Character_SetMove
-extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume);   // Sound_PlayEffect
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 #define PERCH_PI 3.1415f
 #define PERCH_TWO_PI 6.283f

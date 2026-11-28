@@ -6,6 +6,7 @@
 #include "game_vars.h"
 #include "script_vars.h"
 #include "ui_vars.h"
+#include "item_dictionary.h"
 
 // 0x1000cdf0 (Messages_Update). Advances every message box by one frame (see above). A pending DAT_104c0339
 // request with bit 0 or 1 of DAT_104c0230 set is answered (DAT_104c0338 = 1) on a key or button press. Returns 0.

@@ -23,8 +23,9 @@
 
 #include "hikari_button.h"
 #include "game_script_flag.h"
+#include "app_calls_1007.h"
+#include "texture_load.h"
 
-extern "C" const char *FUN_1013f8a0(const char *name, int folder);   // builds the data path of `name`
 
 // Puts the light `slot` (route record `record`) on its start point: the first route point of kind HIKARI_START_KIND
 // when its record's script flag is set, else point 0; the position is unpacked from the point (kinds 6, 7, 9 and 10 are

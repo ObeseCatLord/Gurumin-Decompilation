@@ -57,6 +57,10 @@ const int ENC_BLOCKS_START = 0x2c;
 // Bytes of the base name buffer OpenEncoded hands to GetBaseFileName.
 const int BASE_NAME_BYTES = 32;
 
+// Progress report of the file converters: the file name, the bytes of the block just handled and the progress in
+// per cent (blocks done * 100 / blocks in the file). The converters are not called by anything in the game.
+typedef void (*ProgressCallback)(const char *name, int blockBytes, int percent);
+
 class WaveStream {
 public:
     int prepared;                       // +0x000 1 once PrepareBuffers has run (FreeBuffers does nothing before)
@@ -73,7 +77,7 @@ public:
     ACMSTREAMHEADER encodeHeader;       // +0x0f4
     BYTE *decodedBuffer;                // +0x148 CONVERT_BUFFER_BYTES, decoded blocks
     BYTE *compressedBuffer;             // +0x14c CONVERT_BUFFER_BYTES, compressed blocks
-    int m_0150;                         // +0x150
+    ProgressCallback progressCallback;  // +0x150 progress report of DecodeFile / EncodeFile (0 = none)
     int filePosition;                   // +0x154 current read position in the file
     int kind;                           // +0x158 WaveStreamKind
     MmioFile file;                      // +0x15c the file being read
@@ -101,6 +105,8 @@ public:
     bool AtEnd();                               // 0x10002d30
     int CheckKey(unsigned char *name, int expectedSum, unsigned int expectedXor);   // 0x10002e70
     int Close();                                // 0x100030a0
+    int DecodeFile(const char *blockPath, const char *wavPath, ProgressCallback onProgress);    // 0x10003180
+    int EncodeFile(const char *wavPath, const char *blockPath, ProgressCallback onProgress);    // 0x10003320
     int PrepareBuffers(int keepEmpty);          // 0x10004140
     int OpenWav(const char *path);              // 0x10004390
     int OpenEncoded(const char *path);          // 0x10004590

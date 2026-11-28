@@ -8,6 +8,7 @@
 
 #include "node.h"
 #include "char_tables.h"
+#include "app_calls_1001.h"
 
 
 extern "C" Matrix4 FUN_101b13c0(float x, float y, float z);

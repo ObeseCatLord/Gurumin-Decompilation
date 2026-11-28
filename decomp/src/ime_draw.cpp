@@ -2,6 +2,7 @@
 
 #include "font_renderer.h"
 #include "ui_vars.h"
+#include "hud_frame.h"
 
 #define IME_TEXT_DEPTH 0.0f   // z value of the composition text
 #define IME_TEXT_ALPHA 1.0f

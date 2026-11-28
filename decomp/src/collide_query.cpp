@@ -8,6 +8,11 @@
 #include "matrix4.h"
 #include "anim_model.h"
 #include "char_state.h"
+#include "app_calls_1001.h"
+#include "app_calls_1002.h"
+#include "enemy_chase_hop.h"
+#include "hop_spit_enemy.h"
+#include "neo_galaxy.h"
 
 
 // 0x1000ff80: 1 when a sphere of `radius` at the point (x, y, z) touches the world collision.

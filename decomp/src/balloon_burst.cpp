@@ -12,6 +12,7 @@ Matrix4 TranslationMatrix(float x, float y, float z);   // 0x101b1360
 #include "node.h"
 
 #include "anim_model.h"
+#include "bs002.h"
 
 // The game's atan2 wrapper (float arguments, so each difference is rounded to a float first).
 inline float Atan2(float y, float x)

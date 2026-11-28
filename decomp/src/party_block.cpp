@@ -8,6 +8,7 @@
 #include "matrix4.h"
 
 #include "anim_model.h"
+#include "app_calls_1003.h"
 
 // Absolute value of a float (an inline helper: its argument is rounded to float first).
 inline float AbsFloat(float value)

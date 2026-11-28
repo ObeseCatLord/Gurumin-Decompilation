@@ -4,6 +4,7 @@
 
 #include "render_vars.h"
 #include "ui_vars.h"
+#include "app_calls_1013.h"
 
 // 0x1013e9d0 (Screenshot_ReadBackBuffer). Copies the back buffer into a new 24-bit BGR picture (width * height * 3
 // bytes, allocated with new) and stores its size in *width and *height. The back buffer goes through a system-memory

@@ -4,6 +4,10 @@
 #include <string.h>
 
 #include "world_renderer.h"
+#include "app_calls_1001.h"
+#include "app_calls_1003.h"
+#include "app_calls_1013.h"
+#include "game_main.h"
 
 // 0x101672c0. Copies field number `field` (0-based, separated by commas or line ends) of line `line` into `out`.
 // Returns 1, or -1 when the line has fewer fields.
@@ -36,7 +40,6 @@ int WorldRenderer::GetMessageField(int line, int field, char *out)
     return -1;
 }
 
-extern "C" unsigned int FUN_100144c0(unsigned int flags, char *text);
 
 // Builds the list of ability names for the ability bits in `flags` (Ability_GetDescription 0x100144c0 returns
 // one name and its bit at a time), separated by the Shift-JIS middle dot. Used for the costume description.
@@ -59,12 +62,10 @@ extern "C" int FUN_1003bba0(unsigned int flags, char *out)
     return 0;
 }
 
-extern "C" int FUN_1013e260(char *path, int a, int b);
-extern "C" int FUN_1013e170(char *path, int a, int b);
 
 // Builds a per-user data path into `path` with the NT (version 4+) or Windows 9x variant of the folder lookup,
 // then appends `suffix`. Returns -1 when the lookup fails.
-extern "C" int FUN_1013dfc0(char *path, int a, const char *suffix, int b)
+extern "C" int FUN_1013dfc0(char *path, const char *userName, const char *suffix, const char *appDllPath)
 {
     int result;
     OSVERSIONINFOA info;
@@ -73,10 +74,10 @@ extern "C" int FUN_1013dfc0(char *path, int a, const char *suffix, int b)
     if (info.dwPlatformId == VER_PLATFORM_WIN32_NT)
     {
         if (info.dwMajorVersion >= 4)
-            result = FUN_1013e260(path, a, b);
+            result = FUN_1013e260(path, userName, appDllPath);
     }
     else if (info.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS)
-        result = FUN_1013e170(path, a, b);
+        result = FUN_1013e170(path, userName, appDllPath);
     if (result < 0)
         return -1;
     strcat(path, suffix);

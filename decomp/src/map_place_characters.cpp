@@ -33,13 +33,10 @@
 #include "script_flag.h"
 #include "texture_load.h"
 #include "map_placement.h"
+#include "app_calls_1001.h"
+#include "game_load_data.h"
+#include "minigame_hud.h"
 
-extern "C" void FUN_1003b6e0(int index, int variant);      // Costume_LoadPlayerModel
-extern "C" int FUN_100154c0(int item);                     // Char_WearHelmet
-extern "C" int FUN_10012510(int mode, int index);          // attach/remove the drill tool
-extern "C" int FUN_10012220(int index, int value);         // Model_ApplyCommands
-extern "C" int FUN_100143f0(int index, const char *name);  // swaps the item model of a character
-extern "C" int FUN_10161920(const char *name);             // texture slot holding `name`
 
 #define MODEL_TABLE_COUNT 0x100
 #define MODEL_TABLE_UNROLL 8

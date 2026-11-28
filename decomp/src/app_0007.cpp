@@ -10,6 +10,8 @@
 #include "game_vars.h"
 #include "ui_vars.h"
 #include "message_window.h"
+#include "item_dictionary.h"
+#include "scene_draw_vars.h"
 
 // Draws the full-screen overlay quad (texture slot DAT_104c0140) with additive blending.
 extern "C" int FUN_1000c340(void)

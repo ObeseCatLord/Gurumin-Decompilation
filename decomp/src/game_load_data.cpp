@@ -41,7 +41,10 @@
 #include "win_vars.h"
 
 #include "menu_save_load.h"
-extern "C" int FUN_101439e0(void);       // Render_ResetTarget
+#include "render_overlay.h"
+
+// 0x100016c0 (soundarc.cpp): plays a sound file once; the volume goes over as the bits of a float here.
+extern "C" int FUN_100016c0(const char *file, const float *x, const float *y, const float *z, int pan, int channel, float volume);
 
 // The original copies its strings with an open-coded loop (the intrinsic strcpy compares the character differently).
 #define CopyText(destination, source)     {         int index = 0;         char character;         do         {             character = (source)[index];             (destination)[index] = character;             index++;         } while (character != 0);     }

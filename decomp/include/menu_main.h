@@ -48,7 +48,7 @@ extern "C" int DAT_1030c814;      // set when the volume was raised one step
 extern "C" int DAT_1030c818;      // set when the sound configuration was confirmed
 extern "C" int DAT_104c02d0;      // the helmet picked to be upgraded
 
-extern "C" long FUN_10001b70(long volume);          // 0x10001b70 (SoundArc_Message227, app_0002.cpp): the music attenuation
+extern "C" long FUN_10001b70(long param);
 extern "C" int FUN_1000ed70(const char *text, const char *subtext, int frames);   // 0x1000ed70: opens the message window
 extern "C" int FUN_10012130(int *item, int *count);  // 0x10012130 (Inventory_Add)
 #include "value_command.h"

@@ -12,6 +12,7 @@
 #include "char_state.h"
 
 #include "char_vars.h"
+#include "app_calls_1001.h"
 
 // atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
 inline float Atan2(float y, float x)

@@ -15,6 +15,7 @@
 #include "ui_vars.h"
 #include "game_vars.h"
 #include "map_vars.h"
+#include "app_calls_1000.h"
 
 #define FIRST_AREA_COLOUR_SLOT 0x3a   // slots from here on are drawn with their own value of DAT_10f655c4
 #define FIRST_UNLIT_SLOT 0x5c         // slots from here on are lit by the caller's light set

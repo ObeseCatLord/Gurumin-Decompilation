@@ -4,7 +4,7 @@
 
 #include "model_misc.h"
 #include "world_renderer.h"
-#include "mesh_ref.h"
+#include "mesh.h"
 
 
 
@@ -14,6 +14,8 @@
 
 
 #include "render_vars.h"
+#include "app_calls_1016.h"
+#include "depth_sort.h"
 
 // Sets the model's blend value; any non-zero value selects blend mode 0x17, zero turns blending off.
 int ModelObject::M_10162f20(int value)
@@ -104,9 +106,9 @@ extern "C" int FUN_10169760(void)
 }
 
 // Adds a reference to a shared model file and returns the new count (see FUN_10169990).
-extern "C" int FUN_10169970(const MeshRef *mesh)
+extern "C" int FUN_10169970(const MeshData *mesh)
 {
-    int index = mesh->index;
+    int index = mesh->bufferSlot;
     return ++DAT_10feb3e0[index];
 }
 

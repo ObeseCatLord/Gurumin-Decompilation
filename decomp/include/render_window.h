@@ -26,7 +26,7 @@ struct RenderWindow
     int middleCapture;                   // 0x124: the middle button holds the mouse capture
     HICON icon;                          // 0x128
     RenderWindow();
-    ~RenderWindow() { window = 0; }  // inline: the window handle is forgotten (the window dies with the process)
+    ~RenderWindow();  // 0x1013e4e0: out of line, the window handle is forgotten (the window dies with the process)
     void RegisterWindowClass(HINSTANCE instance);
     void Create(HINSTANCE instance);
 };
@@ -36,7 +36,7 @@ struct GameWindow : RenderWindow
 {
     LRESULT __stdcall WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
     GameWindow();
-    ~GameWindow();  // 0x1013e4e0 (with the RenderWindow destructor expanded inline)
+    // The destructor is implicit (0x1013e6c0: a tail jump into ~RenderWindow); the exit-time stub of DAT_10f65698 calls it.
 };
 
 extern "C" GameWindow DAT_10f65698;       // the game window

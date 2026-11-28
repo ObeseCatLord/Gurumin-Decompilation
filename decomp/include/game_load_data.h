@@ -2,6 +2,7 @@
 // it uses. This is the one declaration of these types and globals: include this header, never redeclare them.
 #ifndef GURUMIN_GAME_LOAD_DATA_H
 #define GURUMIN_GAME_LOAD_DATA_H
+#include "app_calls_1000.h"
 
 #include <windows.h>
 
@@ -98,28 +99,25 @@ extern "C" int FUN_10010040(float x, float y, float z, float variant, EffectOpti
 extern "C" int FUN_1000ff80();
 
 // Loading_Tick (loading_tick.cpp): shows the progress in DAT_104c0320; also the host's load notification.
-extern "C" void FUN_1000fb80(const char *path, int a);
 extern "C" int FUN_10012510(int mode, int index);   // attach/remove the drill tool
 extern "C" int FUN_10017d30(void);                  // RenderTarget_Probe
 extern "C" int FUN_10016580(const char *name);      // Movie_PlayToTexture
 extern "C" char *FUN_1013f910(const char *name);    // MakeDataPath
 extern "C" int FUN_10001ee0(int enable, const char *dir);   // SoundArc_Init
-extern "C" LRESULT FUN_10001660(int first, int second);     // SoundArc_Command230
-extern "C" int FUN_100016c0(const char *file, const float *x, const float *y, const float *z, int mode, int loop,
-                            float volume);   // SoundArc_PlayFile
+extern "C" long FUN_10001660(int first, int second);
 extern "C" void FUN_1003e710(void);                 // Game_Reset
 extern "C" int FUN_10050460(void);                  // map unload
 extern "C" void FUN_1003a9d0(void);                 // Fade_Step
-extern "C" int FUN_1000e750(void);                  // AntiTamper_Store
-extern "C" void FUN_1000e810(void);
+extern "C" int FUN_1000e810(void);
 extern "C" void FUN_10199860(void);                 // RenderQueue_Clear
 extern "C" void FUN_1003b6e0(int index, int variant);   // Costume_LoadPlayerModel
-extern "C" int FUN_10175c90(const char *name, int width, int height, const unsigned char *pixels, int alpha, int a);
-extern "C" void FUN_10194360(const Vec4 *eye, const Vec4 *target, Matrix4 *view, Matrix4 *projection, int a);  // Camera_SetMatrices
-extern "C" int FUN_100154c0(int value);             // Char_WearHelmet
-extern "C" int FUN_10001b40(void);                  // SoundArc_Message221
+extern "C" int FUN_10175c90(const char *name, int width, int height, const unsigned char *pixels, int alpha, int flags);
+extern "C" void FUN_10194360(const Vec4 *, const Vec4 *, Matrix4 *, Matrix4 *, int);
+extern "C" int FUN_100154c0(int item);
+extern "C" long FUN_10001b40(void);
 extern "C" int FUN_1013faf0(void);                  // FrameTimer_ResetNext2
 extern "C" void FUN_1000dba0(void);                 // Fade_Draw
 extern "C" int FUN_101618f0(void);                  // TextureSlots_MarkKept
 
+extern "C" void FUN_1000fb80(const char *path, int a);
 #endif

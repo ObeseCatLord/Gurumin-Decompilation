@@ -21,10 +21,9 @@
 #include "map_setup.h"
 #include "map_vars.h"
 #include "render_vars.h"
+#include "app_calls_1016.h"
+#include "football_state.h"
 
-extern "C" float FUN_1016b6c0(void);                       // Camera_TrackPathFrame
-extern "C" int FUN_1016be80(Vec4 *target, Vec4 *point);    // Camera_LiftOverGround
-extern "C" int FUN_1015c9e0(int mode);                     // Screen_StartTransition
 float SnapAngle(float radians, int step);                  // 0x1016c340
 
 #define FRAME_COUNT_LIMIT 100
@@ -262,7 +261,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
     Vec4 previousEye = DAT_11af3e28;
     int cutFlagged = DAT_11018734;
     Vec4 previousTarget = DAT_118e6c78;
-    CameraTarget *camera = DAT_1101d884;
+    AnimModel *camera = DAT_1101d884;
     DAT_10203440 = 1;
     Vec4 toEye;
     toEye.Copy(DAT_11af3e28 - DAT_118e6c78);
@@ -328,7 +327,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
             Vec4 pathEye;
             Vec4 pathEyeBack;
             Vec4 playerTop;
-            playerTop.Copy(camera->world.GetTranslation());
+            playerTop.Copy(camera->matrix.GetTranslation());
             playerTop.z += PATH_TARGET_HEIGHT;
             if (DAT_1101d890 != 0)
             {
@@ -406,14 +405,14 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                 float peek = (DAT_10203448 > 1.0f ? 1.0f : DAT_10203448);
                 candidate.RotateZ(peek * 3.1415f / FOLLOW_PEEK_STEP);
                 candidate.Copy(candidate + DAT_118e6c78);
-                if (camera->collision->CastSegment("CA", FOLLOW_RAY_MASK, &candidate, &DAT_118e6c78, &hit, 0) != 0 &&
+                if (camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &candidate, &DAT_118e6c78, &hit, 0) != 0 &&
                     hit.Distance(DAT_118e6c78) < FOLLOW_NEAR_WALL)
                 {
                     candidate.Copy(DAT_11af3e28 - DAT_118e6c78);
                     peek = (DAT_10203448 > 1.0f ? 1.0f : DAT_10203448);
                     candidate.RotateZ(peek * -3.1415f / FOLLOW_PEEK_STEP);
                     candidate.Copy(candidate + DAT_118e6c78);
-                    if (camera->collision->CastSegment("CA", FOLLOW_RAY_MASK, &candidate, &DAT_118e6c78, &hit, 0) == 0 ||
+                    if (camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &candidate, &DAT_118e6c78, &hit, 0) == 0 ||
                         hit.Distance(DAT_118e6c78) >= FOLLOW_NEAR_WALL)
                     {
                         DAT_1101de38 = 1;
@@ -427,7 +426,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                     peek = (DAT_10203448 > 1.0f ? 1.0f : DAT_10203448);
                     candidate.RotateZ(peek * -3.1415f / FOLLOW_PEEK_STEP);
                     candidate.Copy(candidate + DAT_118e6c78);
-                    if (camera->collision->CastSegment("CA", FOLLOW_RAY_MASK, &candidate, &DAT_118e6c78, &hit, 0) != 0 &&
+                    if (camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &candidate, &DAT_118e6c78, &hit, 0) != 0 &&
                         hit.Distance(DAT_118e6c78) < FOLLOW_NEAR_WALL)
                     {
                         DAT_1101de38 = 1;
@@ -524,7 +523,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                     Vec4 eyeLifted = playerTop - offset * DAT_1020344c;
                     FUN_1016be80(&eyeLifted, &playerTop);
                     Vec4 hitLift;
-                    if (camera->collision->CastSegment("CA", FOLLOW_RAY_MASK, &eyeLifted, &playerTop, &hitLift, 0) == 0 ||
+                    if (camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &eyeLifted, &playerTop, &hitLift, 0) == 0 ||
                         hitLift.Distance(playerTop) > FOLLOW_CLEAR_RADIUS)
                     {
                         DAT_1101de18 = lift;
@@ -540,7 +539,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                 }
                 else
                     DAT_10203448 = 0;
-                Node *collision = camera->collision;
+                Node *collision = camera->dropCollider;
                 if (collision == 0)
                     break;
 
@@ -621,7 +620,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                         trial.RotateZ(stepAngle);
                         Vec4 trialEye = playerTop - trial * DAT_1020344c;
                         FUN_1016be80(&trialEye, &playerTop);
-                        if (camera->collision->CastSegment("CA", FOLLOW_RAY_MASK, &trialEye, &playerTop, &trialHit, 0) == 0)
+                        if (camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &trialEye, &playerTop, &trialHit, 0) == 0)
                         {
                             DAT_1101de2c = 1;
                             DAT_11af3e28.Copy(trialEye);
@@ -659,7 +658,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                 if (!retry)
                 {
                     if (found != 0)
-                        camera->collision->CastSegment("CA", FOLLOW_RAY_MASK, &DAT_11af3e28, &DAT_118e6c78, &hit, 0);
+                        camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &DAT_11af3e28, &DAT_118e6c78, &hit, 0);
                     hit.Distance(DAT_118e6c78);
                     if (DAT_1101de28 != 0 &&
                         (DAT_118e6c78.InRect(&DAT_10f668a8) != 0 || DAT_11af3e28.InRect(&DAT_10f668a8) != 0))
@@ -683,7 +682,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
             Vec4 sampleBack;
             Vec4 playerTop;
             FUN_1016b6c0();
-            playerTop.Copy(camera->world.GetTranslation());
+            playerTop.Copy(camera->matrix.GetTranslation());
             playerTop.z += PATH_SECOND_TARGET_HEIGHT;
             if (DAT_11018628[DAT_1101d8a4] == 0)
             {

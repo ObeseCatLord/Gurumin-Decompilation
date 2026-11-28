@@ -36,9 +36,9 @@
 
 #include "value_command.h"
 #include "char_equip_models.h"
-extern "C" int FUN_1001b5b0(int index);
-extern "C" int FUN_1016b230(const char *text);
 #include "char_update.h"
+#include "app_calls_1001.h"
+#include "target_race.h"
 
 #define PI_APPROX 3.1415f                // pi as the game writes it
 

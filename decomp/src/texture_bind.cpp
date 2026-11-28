@@ -10,10 +10,9 @@
 
 #include "render_vars.h"
 
-extern "C" void *FUN_10148590(int poolIndex, IUnknownLike *texture, int width, int height, int slot);
-extern "C" int FUN_10148520(int poolIndex, int width, int height);
-extern "C" int FUN_101484b0(int poolIndex, int width, int height);  // drops the pooled copy (buffer_pool.cpp)
 #include "engine_memory.h"
+#include "app_calls_1014.h"
+#include "scene_draw_vars.h"
 
 // Binds this texture to stage 0 unless it is bound there already. Returns 1.
 int TextureObject::BindStage0()
@@ -335,7 +334,6 @@ int TextureObject::CaptureRgbFirst(unsigned char *out)
     return 1;
 }
 
-extern "C" int FUN_10148410(void);   // BufferPool_Alloc
 
 // 0x1014f1f0 (TextureObject::Upload). (Re)creates this texture at width x height and forgets it as a bound texture.
 // `alpha` chooses the kind: 0 = a system-memory R5G6B5 texture filled from the 24-bit B, G, R `pixels`; 1 or 2 = an

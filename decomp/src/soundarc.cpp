@@ -6,8 +6,9 @@
 #include <stdio.h>
 
 #include "sound_vars.h"
+#include "app_calls_1000.h"
+#include "game_main.h"
 
-extern "C" HWND FUN_10001570(void);
 
 // Command 0x230 with two arguments.
 extern "C" LRESULT FUN_10001660(int first, int second)

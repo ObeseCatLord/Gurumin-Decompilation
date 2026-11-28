@@ -22,9 +22,10 @@ Matrix4 Scaling(float x, float y, float z);      // 0x101b13c0
 #include "char_vars.h"
 #include "map_vars.h"
 
-extern "C" void FUN_1000e750(void);           // AntiTamper_Store
 #include "texture_load.h"
 #include "char_hikari.h"
+#include "dodge_game.h"
+#include "effect_hit_hook.h"
 extern "C" int FUN_1001af10(int index);       // Shaga_PushOut
 
 // 0x10042140 (Shaga_BreakOff). Like Shaga_Create for a piece breaking off character `index` (with `tired`, the

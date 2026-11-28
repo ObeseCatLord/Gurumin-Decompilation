@@ -7,6 +7,7 @@
 #include "anim_model.h"
 #include "matrix4.h"
 #include "vec4.h"
+#include "game_frame.h"
 
 #define STATE_FINISHER 10          // state of the finishing action
 #define STATE_FINISHER_VARIANT 11  // its variant

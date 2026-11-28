@@ -16,6 +16,7 @@
 #include "char_vars.h"
 
 #include "char_ground.h"
+#include "app_calls_1002.h"
 
 #define WATCHER_BUSY 1000              // DAT_10210d30 value of a watcher in a scripted sequence: it only aims
 #define WATCHER_CALLED_STATE 60        // state given to a watcher that was called (DAT_10210b30)

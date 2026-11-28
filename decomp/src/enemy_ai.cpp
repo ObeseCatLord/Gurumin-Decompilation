@@ -10,15 +10,8 @@
 
 #include "enemy_queue.h"
 #include "enemy_flee.h"
-extern "C" int FUN_10026af0(int index);
-extern "C" int FUN_10026b70(int index);
-extern "C" int FUN_10026c50(int index);
-extern "C" int FUN_10026c80(int index);
-extern "C" int FUN_10026d80(int index, float range);
-extern "C" int FUN_10027400(int index);
-extern "C" int FUN_10027560(int index);
-extern "C" int FUN_10027630(int index, int flag);
-extern "C" int FUN_10028360(int index, int a);
+#include "app_calls_1002.h"
+#include "app_calls_100e.h"
 
 // Kind A: 0 = approach within 300 units (FUN_10026d80), 1 = FUN_10027560, 2 = FUN_10028360(2); picker A.
 extern "C" int FUN_100e2080(int index)
@@ -180,7 +173,6 @@ extern "C" int FUN_100e24d0(int index)
     return 0;
 }
 
-extern "C" int FUN_10026d00(int index);
 
 // Kind E: 0 = FUN_10027630(0), 1 = FUN_10028360(2), 2 = FUN_100279b0(0, 1); picker E.
 extern "C" int FUN_100e2560(int index)

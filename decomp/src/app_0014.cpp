@@ -5,9 +5,11 @@
 
 #include "texture_object.h"
 
-extern "C" const char *FUN_1013f8a0(const char *format, ...);
 #include "game_vars.h"
 #include "ui_vars.h"
+#include "effect_hit_hook.h"
+#include "game_load_data.h"
+#include "texture_load.h"
 
 // Movie_PlayToTexture: opens movie `name` (folder 0) in the movie player DAT_10f08ab0, decodes the first frame
 // into the texture slot DAT_10202478 and records the movie's frame count. Returns 1.

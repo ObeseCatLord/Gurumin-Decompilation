@@ -6,6 +6,7 @@
 
 #include "camera_vars.h"
 #include "char_vars.h"
+#include "app_calls_1016.h"
 
 // 0x1016a980 (Camera_Reset). Clears the camera globals: the camera position and target vectors and their goals,
 // the blend and cut counters (DAT_10203444 = -100, DAT_10203440 = 1), and sets the scale factors to 1 and

@@ -12,8 +12,8 @@ Vec4 Project(const Vec4 &point, const Matrix4 &matrix);   // 0x101ae060: to -1..
 #include "tri_batch.h"
 
 #include "effect_manager.h"
+#include "render_state.h"
 
-extern "C" void FUN_1013f070(int mode, int a, int b);   // sets a 2D/3D render state
 
 // 0x101890f0 (EffectManager::DrawSpriteA). Queues sprite `index` of table A: its world position is projected with
 // `view` to the 640x480 screen and the square drawn around it with the sprite's blend mode, its alpha fading with

@@ -17,6 +17,7 @@
 #include "map_records.h"
 
 #include "char_script.h"
+#include "app_calls_1002.h"
 
 // The larger of a script step's length and SCRIPT_MIN_STEP_FRAMES (written out twice in the original, like a macro).
 #define STEP_FRAMES(length) ((length) > SCRIPT_MIN_STEP_FRAMES ? (length) : SCRIPT_MIN_STEP_FRAMES)

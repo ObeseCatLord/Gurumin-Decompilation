@@ -9,6 +9,10 @@
 #include "matrix4.h"
 
 #include "anim_model.h"
+#include "app_calls_1004.h"
+#include "enemy_chase_hop.h"
+#include "field_item_menu.h"
+#include "npc_route_walk.h"
 
 typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -33,14 +37,6 @@ typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #define PATROL_ALERT_SPEED 15.0f
 #define PATROL_BLOCKED_SPEED 32.0f
 
-extern "C" int FUN_10043cc0(int index);                                     // Char_ResetState
-extern "C" int FUN_1000d620(int index, int key, int frames);                // KeyPrompt_Show
-extern "C" int FUN_1001b670(int index, float range, int count, ...);       // Enemies_WakeNearby
-extern "C" int FUN_100241e0(int index, float x, float y, float z);          // Character_SetMove
-extern "C" int FUN_10043e20(const Vec4 *target, const Vec4 *eye, float heading, float range, float angleRange,
-                            float nearRange, int checkWalls);               // Char_CanSee
-extern "C" int FUN_1002f320(int walker, int route, int point, int *outPoint, float *position, int *outAction,
-                            int *outValue, int *outGroup, int radius);      // Route_Follow
 
 // atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
 inline float Atan2(float y, float x)

@@ -5,8 +5,8 @@
 #include "camera_vars.h"
 #include "char_vars.h"
 #include "camera_modes.h"
+#include "scene_command_ids.h"
 
-extern "C" void FUN_1016a8d0(void);
 
 #define SHIFT_FADE 0.7f
 #define SHIFT_KEEP 0.85f

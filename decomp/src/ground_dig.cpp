@@ -18,11 +18,11 @@
 #include "game_vars.h"
 #include "ground_height.h"
 #include "map_vars.h"
+#include "char_hikari.h"
+#include "dodge_game.h"
+#include "minigame_hud.h"
+#include "doppler_loops.h"
 
-extern "C" int FUN_1013f880(void);                                    // the game's random number
-extern "C" int FUN_1000e750(void);                                    // anti-tamper guard refresh
-extern "C" int FUN_10161920(const char *name);                        // Texture_FindByName
-extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume);  // Sound_PlayEffect
 
 #define HEIGHT_GRID 14                  // samples per side of a ground object's height map
 #define HEIGHT_STEP 25                  // distance between samples

@@ -6,6 +6,9 @@
 #include "engine_10143.h"
 
 #include "render_vars.h"
+#include "app_calls_1014.h"
+#include "debug_shape.h"
+#include "scene_draw_vars.h"
 
 
 // Unbinds texture stage 0 (only when something is bound).

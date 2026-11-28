@@ -23,6 +23,6 @@ struct GameFile
 };
 
 // 0x10161120: copies the base name of `path` (the part after the last separator) to `name`.
-extern "C" int FUN_10161120(char *name, const char *path);
+extern "C" int FUN_10161120(char *out, const char *path);
 
 #endif

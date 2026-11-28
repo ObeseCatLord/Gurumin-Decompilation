@@ -27,9 +27,8 @@
 #include "world.h"
 
 #include "map_cursor.h"
+#include "hop_spit_enemy.h"
 
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const EffectOptions *options);
 
 // Behaviour states (CharState::state).
 #define CURSOR_STATE_WALK 0

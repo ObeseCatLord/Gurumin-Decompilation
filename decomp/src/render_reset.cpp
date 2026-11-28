@@ -6,6 +6,9 @@
 #include "render_vars.h"
 
 #include "debug_shape.h"
+#include "app_calls_1014.h"
+#include "menu_save_load.h"
+#include "render_overlay.h"
 
 // Render_ResetState: unbinds the textures of stages 0..3, resets the cached stage states, and when an off-screen
 // target was active (DAT_10f654cc) restores the back buffer, depth buffer and full-screen viewport.
@@ -33,8 +36,6 @@ extern "C" void FUN_1014b390(void)
 }
 
 // Default-pool Direct3D resources that do not survive a device reset (Render_OnResetDevice recreates them).
-extern "C" void FUN_10147760(void);  // BufferPool_ReleaseDynamic
-extern "C" int FUN_10148350(void);   // TexCache_ReleaseAll
 
 // Render_OnLostDevice (0x1014b2a0). Releases every default-pool resource before IDirect3DDevice9::Reset: the draw
 // list buffers, the render targets, the 2D vertex buffer, the dynamic buffer pool, the texture cache and the

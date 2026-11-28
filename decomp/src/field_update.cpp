@@ -130,25 +130,16 @@
 
 #include "hud_frame.h"
 
-extern "C" int FUN_1013fa10(int index, int enable, float a, float b, float c, float d);   // sets light `index`
-extern "C" int FUN_10021380(int map);                       // Map_SetEntryFlags
-extern "C" int FUN_1000f360(int index);                              // 0x1000f360 (face_anim.cpp): face change of a character
-extern "C" int FUN_1001e240(void);                          // 0x1001e240 (Map_IconTexture)
-extern "C" int FUN_10015710(int index);                     // 0x10015710 (visibility.cpp): 0 = the character is out of view
-extern "C" int FUN_101148b0(int index);                     // 0x101148b0 (char_dispatch.cpp): per-kind update of kinds from 100
-extern "C" int FUN_1016ac50(const Vec4 *eye, const Vec4 *target, Matrix4 *view, Matrix4 *projection);   // Camera_LookAt
 #include "status_panel.h"
-extern "C" int FUN_10199dc0(float red, float green, float blue, float density, float nearZ, float farZ);   // projection.cpp: the fog of the map root
 #include "field_hud.h"
-extern "C" void FUN_100225b0(void);                         // the tracker's window callback of the field
-extern "C" int FUN_10017fc0(void);                          // 0x10017fc0 (node_fade.cpp)
-extern "C" int FUN_1004d4b0(void);                          // 0x1004d4b0 (region_view.cpp): per-frame region update
-extern "C" int FUN_10021c80(void);                          // 0x10021c80 (Sound listener update)
-extern "C" int FUN_10058500(void);                          // 0x10058500 (switch_effects.cpp)
+#include "app_calls_1001.h"
+#include "app_calls_1002.h"
+#include "app_calls_1004.h"
+#include "app_calls_1016.h"
+#include "app_calls_1019.h"
+#include "game_frame.h"
+#include "item_dictionary.h"
 extern "C" int FUN_1008fea0(void);                          // 0x1008fea0 (drill_claws.cpp)
-extern "C" int FUN_1000cdf0(void);                          // 0x1000cdf0 (Messages_Update)
-extern "C" int FUN_1003a940(void);                          // 0x1003a940
-extern "C" int FUN_1015f4e0(void);                          // 0x1015f4e0 (TextInput_Update)
 #include "field_item_menu.h"
 
 // Game mode of this update.
@@ -783,7 +774,7 @@ int Field_Update()
         FUN_1013fa10(1, 0, 0.0f, 0.0f, 0.0f, 1.0f);
         DAT_1101ddf4 = 0;
         DAT_104c0138 = GetTickCount();
-        FUN_1000f360(0);
+        FUN_1000f360(0, 0);
         FUN_1013fa10(0, 0, 1.0f, 1.0f, 1.0f, 1.0f);
         FUN_1013fa10(1, 0, 0.0f, 0.0f, 0.0f, 1.0f);
         if (DAT_10c6337c == 0)
@@ -1202,14 +1193,14 @@ int Field_Update()
         }
         FUN_1015f4e0();
         if (FUN_1013f880() % 200 < 2)
-            FUN_1000f360(0);
+            FUN_1000f360(0, 2);
         for (i = 0; i < CHAR_SLOT_COUNT; i++)
         {
             if (DAT_1030c278[i] != 0)
             {
                 DAT_1030c278[i] = DAT_1030c278[i] - 1;
                 if (DAT_1030c278[i] == 0)
-                    FUN_1000f360(i);
+                    FUN_1000f360(i, DAT_10447dd8[i]);
             }
         }
         if (DAT_104bf8e4 != 0)

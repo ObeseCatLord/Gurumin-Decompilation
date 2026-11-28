@@ -25,6 +25,8 @@
 
 #include "route_gates.h"
 #include "char_spawn.h"
+#include "app_calls_1007.h"
+#include "hikari_button.h"
 
 #define CARRIER_PICKUP_KIND 0x21
 #define CARRIER_GATE_DROP 2
@@ -52,7 +54,6 @@ inline float Atan2(float y, float x)
     return (float)atan2(y, x);
 }
 
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
 
 // 0x1007b870 (Npc_GatedRouteCarrier). One frame of carrier `index`. When it is defeated its passenger loses its
 // health. On the first frame it picks its first route point (point 0 when the record's first code is set, else 1),

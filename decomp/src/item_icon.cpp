@@ -8,6 +8,9 @@
 #include "item_info.h"
 
 #include "ui_vars.h"
+#include "app_calls_1016.h"
+#include "game_frame.h"
+#include "item_dictionary.h"
 
 // Draws the icon of the item in inventory slot `slot` as a 16x16 sprite at (x, y), insetting the UVs by 0.002
 // to avoid bleeding from the neighbouring icons.

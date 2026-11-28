@@ -9,9 +9,10 @@
 #include "render_vars.h"
 #include "sound_vars.h"
 #include "game_vars.h"
+#include "game_load_data.h"
+#include "render_state.h"
+#include "scene_draw_vars.h"
 
-extern "C" void FUN_10143e00(int left, int top, int right, int bottom, int colour, int mode, float alpha);  // fills a rectangle
-extern "C" void FUN_1013f070(int mode, int a, int b);   // sets a 2D/3D render state
 
 // 0x1000dba0 (Fade_Draw). Draws the screen fade: a full-screen rectangle in the kind's colour with opacity
 // amount / 100, or for an iris wipe (and amounts up to 95) the iris texture, which wobbles around the centre on a

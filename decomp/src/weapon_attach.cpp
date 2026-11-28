@@ -15,6 +15,7 @@
 #include "game_vars.h"
 
 #include "texture_load.h"
+#include "app_calls_1001.h"
 
 // 0x1001a990 (Char_AttachWeapon). Gives character `index` weapon `weapon` (0x32..0x3d; 0 keeps the current ones):
 // removes the old right and/or left hand models (as asked by `right` and `left`), then loads the weapon's model

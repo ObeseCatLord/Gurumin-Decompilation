@@ -25,12 +25,11 @@
 #include "render_vars.h"
 #include "script_vars.h"
 #include "title_screen.h"
+#include "app_calls_1001.h"
+#include "app_calls_1005.h"
+#include "football_state.h"
+#include "scene_command_ids.h"
 
-extern "C" int FUN_10017ad0(int id);         // Enemy_FindById: character slot of the lift with that id (0 = none)
-extern "C" int FUN_10017aa0(int id);         // Enemy_FindByKind: character slot of the door with that id (0 = none)
-extern "C" int FUN_1005f530(int index);      // Switch_TurnOn
-extern "C" int FUN_1005f640(int index);      // Switch_TurnOff
-extern "C" int FUN_1015c9e0(int mode);       // Screen_StartTransition
 
 // The player's motion while a jump or script takes over: idle, blended over a few frames, at normal speed.
 #define TRIGGER_PLAYER_MOTION_IDLE 2

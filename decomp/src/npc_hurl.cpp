@@ -12,6 +12,7 @@
 #include "effect_manager.h"
 
 #include "anim_model.h"
+#include "hop_spit_enemy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -85,8 +86,6 @@ inline float WeightedLength(Vec4 offset)
 #include "hikari_button.h"
 #include "npc_route_walk.h"
 #include "char_equipment.h"
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 // 0x100b6740 (Npc_HurlAtPlayer). talk holds three digits: reaction (talk % 10), retry ((talk / 10) % 10) and reach
 // ((talk / 100) % 10). State 0 reads them and finds the "Bip01 R Finger0" and "Dummy01" nodes. State 1 turns to the

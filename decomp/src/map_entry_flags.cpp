@@ -2,6 +2,7 @@
 // them for each map number.
 
 #include "game_vars.h"
+#include "app_calls_1002.h"
 
 // 0x10021380 (Map_SetEntryFlags). Sets script flags 0x400, 0x418, 0x43c, 0x453 and 0x454 for map `map`.
 // Returns 1, or 0 for a map without entry flags (only flag 0x454 is cleared then).

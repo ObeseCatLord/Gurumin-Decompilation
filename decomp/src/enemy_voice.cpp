@@ -10,8 +10,9 @@
 // or of the slot before or after it (char_state.h).
 
 #include "char_vars.h"
+#include "enemy_voice.h"
+#include "hikari_button.h"
 
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
 
 // 0x100b9bb0 (Enemy_PlayVoice). Plays voice `sound` of enemy `index` unless its cooldown is running (`limited`
 // voices are skipped entirely unless DAT_10c66cc0 is set). The kinds 100, 0x46, 0x69, 0x2d, 0x3f and 0x43 keep their

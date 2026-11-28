@@ -18,8 +18,8 @@
 #include "frame_vars.h"
 
 #include "mesh_draw_vars.h"
+#include "mesh_lit_vars.h"
 
-extern "C" int FUN_10147a20(int slot, IUnknownLike **vertexBuffer, IUnknownLike **indexBuffer);   // GetMeshBuffers (mesh_buffers.cpp)
 
 #define D3DPT_TRIANGLELIST_ 4
 #define ALPHA_TEST_REFERENCE 15

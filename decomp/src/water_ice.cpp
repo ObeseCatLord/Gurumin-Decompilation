@@ -4,6 +4,7 @@
 #include "node.h"
 
 #include "map_vars.h"
+#include "game_frame.h"
 
 
 // 0x10011fb0 (Water_SetFrozen). Freezes (`frozen` != 0) or thaws the water of the current map, when the map has

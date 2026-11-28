@@ -9,6 +9,12 @@
 
 #include "char_tables.h"
 #include "char_vars.h"
+#include "actor_scan.h"
+#include "app_calls_1001.h"
+#include "app_calls_1003.h"
+#include "map_cursor.h"
+#include "scene_command_ids.h"
+#include "wisp_caster_enemy.h"
 
 // Clears the `m_0000` counter of every live, active enemy that is still in the world and has no pending
 // action (m_009c == 0). Returns 1.

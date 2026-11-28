@@ -12,6 +12,7 @@
 #include "depth_sort.h"
 #include "effect_manager.h"
 #include "render_vars.h"
+#include "game_load_data.h"
 
 #define FIRST_ENEMY_SLOT 0x3a            // enemies occupy the character slots 0x3a..0x7b
 #define END_ENEMY_SLOT 0x7c

@@ -8,8 +8,8 @@
 #include "effect_manager.h"
 
 #include "render_vars.h"
+#include "minigame_hud.h"
 
-extern "C" int FUN_10161920(const char *name);       // Texture_FindByName
 
 // 0x10172350 (EffectManager::Start). Starts the effect with script id `effect` at `position`: finds its definition
 // (through a 32-entry cache), takes the first free record after the last one of the definition's list (wrapping

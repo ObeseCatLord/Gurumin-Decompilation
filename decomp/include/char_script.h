@@ -2,6 +2,7 @@
 // x * 10000 + y, z * 10000 + extra, the step kind and the step's length (frames) or parameter.
 #ifndef GURUMIN_CHAR_SCRIPT_H
 #define GURUMIN_CHAR_SCRIPT_H
+#include "char_hikari.h"
 
 #define SCRIPT_STEP_FADE_IN_OUT 0     // fades in and back out over the step
 #define SCRIPT_STEP_HIDDEN 1          // invisible for the step's length
@@ -19,8 +20,6 @@ extern "C" int FUN_10028fa0(int index, int *lastPoint, int point, int *nextPoint
                             int *extra);
 // 0x100286d0 (Char_StepRouteTarget, route_target.cpp): the route target of character `slot` heading for `point`; writes the next
 // point, the target position, the point's kind, code and extra. Returns 1 at a hold, turn or wait point.
-extern "C" int FUN_100286d0(int slot, int *lastPoint, int point, int *nextPoint, Vec4 *target, int *kind, int *value,
-                            int *extra);
 // 0x100286b0 (app_0012.cpp): wraps a packed route part into -4999..5000.
 extern "C" int FUN_100286b0(int angle);
 // 0x1001dbd0 (app_0012.cpp): sets parameter 5 of every NPC with `id` to `value` and restarts its behaviour.

@@ -4,6 +4,7 @@
 
 #include "camera_vars.h"
 #include "char_vars.h"
+#include "app_calls_1016.h"
 
 // Zeroes the player position and velocity, the camera position and target, and the related per-frame state.
 // Returns 0.

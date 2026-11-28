@@ -37,11 +37,11 @@
 
 #include "ui_vars.h"
 #include "game_script_flag.h"
+#include "app_calls_1001.h"
+#include "app_calls_1003.h"
 
 
-extern "C" int FUN_10014d30(int item);           // Helmet_FaceSettings: the item's ability bits
 
-extern "C" int FUN_1003bba0(unsigned int flags, char *out);   // the names of the abilities in `flags`
 
 
 

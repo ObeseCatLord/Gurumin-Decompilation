@@ -6,10 +6,9 @@
 
 #include "render_vars.h"
 #include "win_vars.h"
+#include "app_calls_1013.h"
+#include "app_calls_1014.h"
 // Frame blend (after-image) strength (engine_1013e.cpp).
-extern "C" void FUN_1013f9a0(void);   // ColourFades_Step
-extern "C" void FUN_10147a00(void);   // TextureSlots_Age
-extern "C" void FUN_101483f0(void);   // TexCache_Age
 
 // One engine tick: steps the colour fades, counts the tick, counts down DAT_10f654c0 and moves the frame blend
 // strength by its step, capped at the limit; at 0 or below the blend ends.

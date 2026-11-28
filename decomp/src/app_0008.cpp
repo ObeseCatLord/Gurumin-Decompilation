@@ -9,6 +9,11 @@
 #include "script_vars.h"
 
 #include "char_tables.h"
+#include "app_calls_1000.h"
+#include "field_item_menu.h"
+#include "game_frame.h"
+#include "game_main.h"
+#include "name_entry.h"
 
 
 // Animates the message window: opening (state 1) counts 0 -> 15, closing (state 2) counts back to 0, after

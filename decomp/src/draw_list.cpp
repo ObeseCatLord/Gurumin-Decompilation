@@ -12,14 +12,15 @@
 #include "node.h"
 
 #include "render_vars.h"
+#include "render_state.h"
+#include "scene_draw_vars.h"
 
-extern "C" void FUN_1013f070(int mode, int a, int b);   // sets a 2D/3D render state
 
 // 0x101999a0 (DrawList_DrawPass). Draws every queued node of pass `pass` with the view `view`: uploads its bones when
 // it is skinned, limits the mesh to the frame shown, sets its colour and parameters and draws it (drawing mode 2
 // with its own light set and DAT_10f65520 changed for the call). The draw colour and DAT_10f655c4 are restored
 // afterwards. Returns 0.
-extern "C" int FUN_101999a0(int unused, const Matrix4 *view, int lights, unsigned int pass)
+extern "C" int FUN_101999a0(const Matrix4 *world, const Matrix4 *view, Vec4 *lights, unsigned int pass)
 {
     Vec4 savedColour = DAT_10f66948;
     int saved = DAT_10f655c4;
@@ -57,7 +58,7 @@ extern "C" int FUN_101999a0(int unused, const Matrix4 *view, int lights, unsigne
             FUN_1013f070(10, 0, 0);
         }
         else
-            DAT_11b00070[i]->mesh->DrawLit(&DAT_11b00070[i]->worldMatrix, view, mode, (const void *)lights,
+            DAT_11b00070[i]->mesh->DrawLit(&DAT_11b00070[i]->worldMatrix, view, mode, lights,
                                            &DAT_11b04518[i], &DAT_11b04918[i]);
         if (DAT_11b00070[i]->flags & 0x800000)
             FUN_1013f070(9, 1, 0);

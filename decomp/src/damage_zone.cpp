@@ -19,7 +19,8 @@
 #include "char_tables.h"
 #include "world.h"
 #include "game_script_flag.h"
-extern "C" int FUN_100119d0(int index, int damage, int a);   // shows the damage on character `index`
+#include "app_calls_1002.h"
+#include "dodge_game.h"
 
 // 0x1002ebf0 (DamageZone_Update). One frame of zone character `index`: unless its zone's on flag is clear or its
 // off flag set, the turn counter advances (wrapping after `step`) and the enemies from slot 0x3a + turn on, every

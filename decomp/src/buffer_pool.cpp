@@ -8,6 +8,8 @@
 
 #include "render_vars.h"
 #include "render_state.h"
+#include "app_calls_1014.h"
+#include "mesh_lit_vars.h"
 
 // Resets four bounding boxes to the 'empty' value (-30000 in each axis, w = 1) and their counts to 0.
 extern "C" int FUN_10147620(void *, Bounds *bounds, int *counts)
@@ -98,8 +100,9 @@ extern "C" int FUN_10148410(void)
     return i;
 }
 
-// Releases the surface of pool entry `index` but keeps the entry reserved.
-extern "C" int FUN_101484b0(int index)
+// Releases the surface of pool entry `index` but keeps the entry reserved. (`width` and `height` are passed by every caller
+// and ignored.)
+extern "C" int FUN_101484b0(int index, int width, int height)
 {
     if (index >= 0 && index < 0x200 && DAT_10f1fd90[index] != 0)
     {
@@ -115,8 +118,8 @@ extern "C" int FUN_101484b0(int index)
     return 0;
 }
 
-// Releases the surface of pool entry `index` and frees the entry.
-extern "C" int FUN_10148520(int index)
+// Releases the surface of pool entry `index` and frees the entry. (`width` and `height` are ignored, as above.)
+extern "C" int FUN_10148520(int index, int width, int height)
 {
     if (index >= 0 && index < 0x200 && DAT_10f1fd90[index] != 0)
     {

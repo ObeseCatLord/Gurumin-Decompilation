@@ -21,7 +21,7 @@ extern "C" int FUN_1000edf0(const char *text, const char *subtext, int frames);
 // 0x1000d620 (KeyPrompt_Show, app_0008.cpp): shows the key prompt over a character.
 extern "C" int FUN_1000d620(int index, int key, int frames);
 // 0x1000da20 (History_Push, app_0008.cpp): puts a script text on the message history.
-extern "C" int FUN_1000da20(int text);
+extern "C" int FUN_1000da20(int value);
 // 0x100120a0 (Inventory_Remove, app_0013.cpp): takes *amount of item *index from the stock.
 extern "C" int FUN_100120a0(const int *index, int *amount);
 // 0x1001f270 (Map_SelectMovie, map_movie_select.cpp): picks the background movie of the map.

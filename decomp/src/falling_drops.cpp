@@ -13,6 +13,7 @@ Vec4 Project(const Vec4 &point, const Matrix4 &matrix);   // 0x101ae060 (vec4.cp
 #define DROP_COUNT 0x400   // entries of DAT_10254c40
 
 #include "char_vars.h"
+#include "game_frame.h"
 
 // 0x1000c390 (Drops_Update). Moves every drop (x and y by 0.02, down by 3.5), draws it when its depth is between 0.9
 // and 1.0 (larger when nearer, fading with its state) and advances its state: a falling drop starts fading once it is

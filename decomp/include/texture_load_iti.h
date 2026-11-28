@@ -9,4 +9,4 @@ extern "C" int DAT_1101d844;
 // 0x10161770: halves a `width` x `height` RGB image in place; returns 0 for a null image, else 1.
 extern "C" int FUN_10161770(void *rgb, int width, int height);
 // 0x1013edb0: error report (empty in the release build).
-extern "C" int FUN_1013edb0(const char *format, ...);
+extern "C" int FUN_1013edb0(const char *format, ...);   // 0x1013edb0 debug log stub (returns 0)

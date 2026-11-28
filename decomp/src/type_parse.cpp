@@ -28,8 +28,9 @@ char ListBank::ReadType(char **text)
 }
 
 #include "game_file.h"
+#include "char_hikari.h"
+#include "texture_load.h"
 
-extern "C" const char *FUN_1013f8a0(const char *format, ...);
 
 // Loads the 256 KB table fontr.dat into DAT_10f20590, or fills it with rand() when the file is missing.
 // Also stores `value` in DAT_10f65558. C++ linkage: the GameFile local needs an exception frame.

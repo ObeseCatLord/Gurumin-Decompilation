@@ -36,10 +36,9 @@
 
 #include "char_hikari.h"
 #include "hikari_button.h"
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
-extern "C" int FUN_1003a7d0(const char *path, float x, float y, float z, int start, float ox, float oy,
-                            float oz);  // EffectModel_Place (effect_model.cpp)
+#include "app_calls_1009.h"
+#include "hop_spit_enemy.h"
+#include "wisp_caster_enemy.h"
 
 // 0x1009a690 (Enemy_StrafeAndShoot, kind 0x4c). One frame of enemy `index`. Chasing, it runs at the player (motion 1,
 // 10 units a frame) when farther than 300 units, walks (motion 0, 4 units) when farther than 120, else idles; with a

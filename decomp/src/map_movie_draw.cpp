@@ -8,8 +8,8 @@
 #include "game_vars.h"
 #include "map_vars.h"
 #include "ui_vars.h"
+#include "render_state.h"
 
-extern "C" void FUN_1013f070(int mode, int a, int b);  // sets the 2D blend mode
 
 #define MOVIE_FADE_IN_FRAMES 15
 #define MOVIE_FADE_OUT_START 0x50

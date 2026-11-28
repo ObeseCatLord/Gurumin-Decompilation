@@ -11,6 +11,8 @@
 #include "char_tables.h"
 #include "char_vars.h"
 #include "map_records.h"
+#include "char_script.h"
+#include "map_cursor.h"
 
 // Node kinds (RoutePoint::z of the cursor's route).
 #define NODE_JUMP 1           // code = the node to jump to
@@ -36,8 +38,6 @@
 // Factor that stopping at a rider node applies to the cursor's speed scale.
 #define RIDER_SPEED_FACTOR 2.5f
 
-extern "C" int FUN_100249c0(int lower, int upper, int maxHeight, int maxDistanceSquared);
-extern "C" int FUN_100286b0(int angle);
 
 // 0x10051190 (MapCursor_Step). Moves cursor `index` (standing on node `step` of its route record) one step: it
 // notes whether a rider landed on it (the hold counts the frames since), doubles its speed scale while the hold

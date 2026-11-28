@@ -5,6 +5,9 @@
 
 #include "game_vars.h"
 #include "sound_vars.h"
+#include "bs003.h"
+#include "game_frame.h"
+#include "volume_fade.h"
 
 
 // Starts a fade of track `id` to `value` over `frames` frames (0 = jump there at once).

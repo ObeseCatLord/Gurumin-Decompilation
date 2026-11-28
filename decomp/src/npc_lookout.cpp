@@ -9,6 +9,9 @@
 #include "matrix4.h"
 
 #include "anim_model.h"
+#include "app_calls_100b.h"
+#include "field_item_menu.h"
+#include "hikari_button.h"
 
 typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -48,8 +51,6 @@ typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #define LOOKOUT_ITEM_TENS 0x1e
 #define LOOKOUT_ITEM_HUNDREDS 0x1f
 
-extern "C" int FUN_1000d620(int index, int key, int frames);                  // KeyPrompt_Show
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
 
 // 0x100b7b10 (Npc_Lookout). Finds the "eye" of the nearest "@O_068" lamp node within 75 units, then keeps the eye
 // lit while the player talks to it (state 2, lit after 10 frames) and gives it back to the lamp otherwise (state 3).

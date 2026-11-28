@@ -100,8 +100,8 @@ extern "C" char DAT_10db86d0;
 extern "C" int DAT_10db9380;
 extern "C" Vec4 DAT_10edbce8[SCRIPT_LIGHT_POINT_MAX + 1];   // the light points started by the lights commands
 
-extern "C" void FUN_1000fd50(void);         // the tracker's window callback
-extern "C" void FUN_1013e6e0(void);         // the tracker's user value
+extern "C" int FUN_1000fd50(int x, int y);
+extern "C" int FUN_1013e6e0(void);
 
 // 0x100fedd0 (script_system_command.cpp; C++ linkage). Runs system command `command` with `argument`. Returns 0.
 int Script_SystemCommand(int command, int argument);

@@ -1,6 +1,7 @@
 // Projection parameters.
 
 #include "camera_vars.h"
+#include "app_calls_1019.h"
 
 // Sets the fog: colour (red, green, blue), density and the distances it starts and is full at, keeping
 // 1 / (far - near) for the depth scaling. The "fogset" node of a map does the same in Node::QueueDraw.

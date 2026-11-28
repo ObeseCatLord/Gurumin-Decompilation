@@ -12,8 +12,9 @@
 #include "texture_object.h"
 #include "text_window.h"
 #include "ui_vars.h"
+#include "hud_frame.h"
+#include "scene_draw_vars.h"
 
-extern "C" int FUN_10143e00(int left, int top, int right, int bottom, unsigned int colour, float z, float alpha);
 
 #define TITLE_SCALE 1.15f           // the title line of window 2 (DAT_1020da50 line 0)
 #define CARD_TITLE_SCALE 1.3f

@@ -49,15 +49,12 @@ Matrix4 IdentityMatrix();                        // 0x101b0ba0
 #include "minigame_hud.h"
 #include "game_main.h"
 #include "name_entry.h"
-extern "C" void FUN_10188fb0(void);              // Texture_ReloadMissing
-extern "C" int TestDat_Load(void);               // 0x1000beb0
+#include "app_calls_1000.h"
+#include "app_calls_1016.h"
+#include "app_calls_1018.h"
+#include "app_calls_1019.h"
+#include "app_calls_misc.h"
 int FUN_1014b1c0(short value);                   // type_parse.cpp
-extern "C" int FUN_10001bf0(int stream, int fadeTime);
-extern "C" int FUN_1016b010(int value);
-extern "C" int FUN_1013fb10(int a, int b, int c);
-extern "C" void FUN_101997f0(void);
-extern "C" int FUN_1016a980(void);               // Camera_Reset
-extern "C" void FUN_10161980(void);
 
 // 0x1003e710 (Game_Reset). Clears the game globals and resets the subsystems for a new game (see above).
 extern "C" void FUN_1003e710(void)

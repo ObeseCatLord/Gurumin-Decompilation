@@ -18,6 +18,13 @@ RenderWindow::RenderWindow()
     window = 0;
 }
 
+// 0x1013e4e0. Destructor: the window handle is forgotten (the window dies with the process) and the vtable goes
+// back to RenderWindow's.
+RenderWindow::~RenderWindow()
+{
+    window = 0;
+}
+
 // Registers the window class and creates the window at the configured size (DAT_10202b24 x DAT_10202b28):
 // a borderless popup in full screen (DAT_10f65514), a normal overlapped window otherwise. A windowed or
 // borderless mode for modern displays would change this.
@@ -68,15 +75,12 @@ LRESULT __stdcall RenderWindow::WindowProc(HWND window, UINT message, WPARAM wPa
     return DefWindowProcA(window, message, wParam, lParam);
 }
 
+// The game window. Defining it here makes the compiler emit its exit-time destructor stub and the implicit
+// GameWindow destructor (0x1013e6c0), which only jumps into the RenderWindow destructor.
+GameWindow DAT_10f65698;
+
 // 0x1013e6a0. Constructor: only the RenderWindow part and the vtable.
 GameWindow::GameWindow()
-{
-}
-
-// 0x1013e4e0. Destructor: puts the RenderWindow vtable back and clears the window handle (RenderWindow's inline
-// destructor expanded here). Nothing in the game destroys the GameWindow instance by a call. The linker also kept a
-// second copy at 0x1013e6c0 that only jumps here (see open.tsv).
-GameWindow::~GameWindow()
 {
 }
 

@@ -3,7 +3,6 @@
 
 #include "world_renderer.h"
 
-extern "C" void FUN_10143e00(int left, int top, int right, int bottom, int colour, int mode, float alpha);  // fills a rectangle
 
 #include "camera_vars.h"
 
@@ -26,6 +25,7 @@ int WorldRenderer::AdvanceFrame()
 }
 
 #include "field_item_menu.h"
+#include "scene_draw_vars.h"
 
 // Unloads the current map: sends the pending 0x5e0 notification, releases the map's texture slots and the 32
 // model nodes, and marks the world as not loaded. Returns 0.

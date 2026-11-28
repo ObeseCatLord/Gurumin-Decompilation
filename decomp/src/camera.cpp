@@ -9,9 +9,14 @@
 
 #include "camera_vars.h"
 #include "render_vars.h"
+#include "app_calls_1016.h"
+#include "game_frame.h"
+#include "game_load_data.h"
+#include "scene_command_ids.h"
+#include "target_race.h"
+#include "touch_event.h"
+#include "world_script.h"
 
-extern "C" void FUN_10194360(const Vec4 *, const Vec4 *, int, int, int);
-extern "C" void FUN_1016ac90(int, int, int *);
 
 // Sets the camera control mode DAT_1101de1c to 1.
 extern "C" int FUN_1016a8c0(void)
@@ -35,7 +40,7 @@ extern "C" int FUN_1016a8e0(void)
 }
 
 // Places the camera at `eye` looking at `target` (FUN_10194360) and remembers both positions.
-extern "C" int FUN_1016ac50(const Vec4 *eye, const Vec4 *target, int a, int b)
+extern "C" int FUN_1016ac50(const Vec4 *eye, const Vec4 *target, Matrix4 *a, Matrix4 *b)
 {
     FUN_10194360(eye, target, a, b, 0);
     DAT_10f65688.Copy(*eye);
@@ -44,7 +49,7 @@ extern "C" int FUN_1016ac50(const Vec4 *eye, const Vec4 *target, int a, int b)
 }
 
 // Starts camera move `value`: resets the move state, looks the move up (FUN_1016ac90) and runs it for 10 frames.
-extern "C" int FUN_1016af50(int value)
+extern "C" int FUN_1016af50(Node *value)
 {
     int result;
     DAT_10fabe88 = 0;

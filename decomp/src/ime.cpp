@@ -8,6 +8,10 @@
 
 #include "ime.h"
 #include "render_window.h"
+#include "game_main.h"
+#include "hud_frame.h"
+#include "menu_main.h"
+#include "name_entry.h"
 
 // Stores `value` in slot `index` of the first state array.
 int StateArrays::M_1015caa0(int value, int index)

@@ -13,8 +13,8 @@
 #include "game_vars.h"
 #include "render_vars.h"
 #include "win_vars.h"
-extern "C" int FUN_101439e0(void);    // Render_ResetTarget
-extern "C" void FUN_1014b390(void);   // render_reset.cpp
+#include "app_calls_1014.h"
+#include "render_overlay.h"
 
 // 0x1000fb80 (Loading_Tick). At most every 34 ms: turns the spinner a little, draws it, the progress bar (44 pixels
 // at 100 %) and the percentage, presents the corner and handles the window messages. Returns 1, or 0 once the game is

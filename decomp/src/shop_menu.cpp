@@ -19,8 +19,8 @@
 #include "script_flag.h"
 #include "shop_menu.h"
 #include "ui_vars.h"
+#include "app_calls_1003.h"
 
-extern "C" int FUN_1003c370(int item, float alpha, int x);   // Item_DrawCaption (item_caption.cpp)
 
 // DAT_104bfd20: what the window shows.
 #define SHOP_MODE_LIST 0           // plain list of the texts in DAT_10450808

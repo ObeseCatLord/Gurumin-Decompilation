@@ -9,6 +9,8 @@
 
 #include "listbank.h"
 #include "script_statements.h"
+#include "app_calls_1001.h"
+#include "game_main.h"
 // Clears group `group`: entries that are not in use lose their values. Returns 1.
 int ListBank::M_10004680(int group)
 {
@@ -990,7 +992,7 @@ int ListBank::Evaluate(const char *expression, char type)
     return 1;
 }
 
-extern "C" void FUN_10005a70(int id, ScriptArgument *args, ListBank *bank);   // Script_LibraryBuiltin: runs the library built-ins
+#include "script_library_builtin.h"   // Script_LibraryBuiltin (0x10005a70): runs the library built-ins
 
 // 0x10037850 (Script_InitLibrary). Resets the parser (no text, no blocks, no names, no keywords, empty groups;
 // results go to the scratch value at 0x2240c) and registers the library built-ins sin ... strcmp (ids 0x2774 to
@@ -1015,31 +1017,31 @@ int ListBank::InitLibrary()
         for (int k = 0; k < 0x80; k++)
             values[group][k].storage = 0;
     }
-    RegisterBuiltin("float sin(float)", 0x2774, FUN_10005a70);
-    RegisterBuiltin("float cos(float)", 0x2775, FUN_10005a70);
-    RegisterBuiltin("float tan(float)", 0x2776, FUN_10005a70);
-    RegisterBuiltin("float atan(float)", 0x2777, FUN_10005a70);
-    RegisterBuiltin("float atan2(float,float)", 0x2778, FUN_10005a70);
-    RegisterBuiltin("float sqrt(float)", 0x2779, FUN_10005a70);
-    RegisterBuiltin("int rand()", 0x277a, FUN_10005a70);
-    RegisterBuiltin("int abs(int)", 0x277b, FUN_10005a70);
-    RegisterBuiltin("float fabs(float)", 0x277c, FUN_10005a70);
-    RegisterBuiltin("float itof(int)", 0x277d, FUN_10005a70);
-    RegisterBuiltin("int ftoi(float)", 0x277e, FUN_10005a70);
-    RegisterBuiltin("float asin(float)", 0x277f, FUN_10005a70);
-    RegisterBuiltin("float acos(float)", 0x2780, FUN_10005a70);
-    RegisterBuiltin("float sinh(float)", 0x2781, FUN_10005a70);
-    RegisterBuiltin("float cosh(float)", 0x2782, FUN_10005a70);
-    RegisterBuiltin("float tanh(float)", 0x2783, FUN_10005a70);
-    RegisterBuiltin("float pow(float,float)", 0x2784, FUN_10005a70);
-    RegisterBuiltin("float ceil(float)", 0x2785, FUN_10005a70);
-    RegisterBuiltin("float floor(float)", 0x2786, FUN_10005a70);
-    RegisterBuiltin("float exp(float)", 0x2787, FUN_10005a70);
-    RegisterBuiltin("float log(float)", 0x2788, FUN_10005a70);
-    RegisterBuiltin("float log10(float)", 0x2789, FUN_10005a70);
-    RegisterBuiltin("float _max(float,float)", 0x278a, FUN_10005a70);
-    RegisterBuiltin("float _min(float,float)", 0x278b, FUN_10005a70);
-    RegisterBuiltin("int strcmp(string,string)", 0x278c, FUN_10005a70);
+    RegisterBuiltin("float sin(float)", LIBRARY_BUILTIN_SIN, Script_LibraryBuiltin);
+    RegisterBuiltin("float cos(float)", LIBRARY_BUILTIN_COS, Script_LibraryBuiltin);
+    RegisterBuiltin("float tan(float)", LIBRARY_BUILTIN_TAN, Script_LibraryBuiltin);
+    RegisterBuiltin("float atan(float)", LIBRARY_BUILTIN_ATAN, Script_LibraryBuiltin);
+    RegisterBuiltin("float atan2(float,float)", LIBRARY_BUILTIN_ATAN2, Script_LibraryBuiltin);
+    RegisterBuiltin("float sqrt(float)", LIBRARY_BUILTIN_SQRT, Script_LibraryBuiltin);
+    RegisterBuiltin("int rand()", LIBRARY_BUILTIN_RAND, Script_LibraryBuiltin);
+    RegisterBuiltin("int abs(int)", LIBRARY_BUILTIN_ABS, Script_LibraryBuiltin);
+    RegisterBuiltin("float fabs(float)", LIBRARY_BUILTIN_FABS, Script_LibraryBuiltin);
+    RegisterBuiltin("float itof(int)", LIBRARY_BUILTIN_ITOF, Script_LibraryBuiltin);
+    RegisterBuiltin("int ftoi(float)", LIBRARY_BUILTIN_FTOI, Script_LibraryBuiltin);
+    RegisterBuiltin("float asin(float)", LIBRARY_BUILTIN_ASIN, Script_LibraryBuiltin);
+    RegisterBuiltin("float acos(float)", LIBRARY_BUILTIN_ACOS, Script_LibraryBuiltin);
+    RegisterBuiltin("float sinh(float)", LIBRARY_BUILTIN_SINH, Script_LibraryBuiltin);
+    RegisterBuiltin("float cosh(float)", LIBRARY_BUILTIN_COSH, Script_LibraryBuiltin);
+    RegisterBuiltin("float tanh(float)", LIBRARY_BUILTIN_TANH, Script_LibraryBuiltin);
+    RegisterBuiltin("float pow(float,float)", LIBRARY_BUILTIN_POW, Script_LibraryBuiltin);
+    RegisterBuiltin("float ceil(float)", LIBRARY_BUILTIN_CEIL, Script_LibraryBuiltin);
+    RegisterBuiltin("float floor(float)", LIBRARY_BUILTIN_FLOOR, Script_LibraryBuiltin);
+    RegisterBuiltin("float exp(float)", LIBRARY_BUILTIN_EXP, Script_LibraryBuiltin);
+    RegisterBuiltin("float log(float)", LIBRARY_BUILTIN_LOG, Script_LibraryBuiltin);
+    RegisterBuiltin("float log10(float)", LIBRARY_BUILTIN_LOG10, Script_LibraryBuiltin);
+    RegisterBuiltin("float _max(float,float)", LIBRARY_BUILTIN_MAX, Script_LibraryBuiltin);
+    RegisterBuiltin("float _min(float,float)", LIBRARY_BUILTIN_MIN, Script_LibraryBuiltin);
+    RegisterBuiltin("int strcmp(string,string)", LIBRARY_BUILTIN_STRCMP, Script_LibraryBuiltin);
     globalBuiltinCount = builtinCount;
     return 0;
 }
@@ -1049,7 +1051,6 @@ int ListBank::InitLibrary()
 #include "script_vars.h"
 #include "script_game_builtin.h"
 
-extern "C" int FUN_10017f20(int code, int value);       // the game's parser message callback (parser_callback.cpp)
 // Script_GameBuiltin: script_game_builtin.h (0x10138280)
 
 // 0x1013ad90 (Script_RegisterGameBuiltins). Sets up the game's script parser: the library built-ins, the keyword

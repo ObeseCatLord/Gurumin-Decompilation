@@ -2,6 +2,9 @@
 // This is the one declaration of each of them: include this header, never redeclare one.
 #ifndef GURUMIN_MENU_SAVE_LOAD_H
 #define GURUMIN_MENU_SAVE_LOAD_H
+#include "field_item_menu.h"
+#include "game_load_data.h"
+#include "game_main.h"
 
 #include "scene_draw.h"
 
@@ -66,12 +69,9 @@ int FUN_10010d10(const char *name, int *map, int *playTime, char *playerName, in
 int FUN_1005cdc0(const char *name, int mode);                 // 0x1005cdc0 (Save_LoadSlot, C++ linkage)
 extern "C" int FUN_1003b260(const char *name);                // 0x1003b260
 extern "C" int FUN_1015fe20(const char *file, const char *section, const char *key, int value);   // Config_SetInt
-extern "C" int FUN_1015fea0(const char *path, int index, unsigned int value);                       // SystemSav_WriteRecord
 
 extern "C" int FUN_10064630(void);   // 0x10064630 (Menu_SaveLoad)
 
 int FUN_10011240(const char *name, void *thumbnail);          // 0x10011240 (Save_ReadThumbnail, save_slot.cpp, C++ linkage)
-extern "C" int FUN_10174c70(int slot, int force);             // 0x10174c70 (Texture_Release)
-extern "C" int FUN_10175c90(const char *name, int width, int height, const unsigned char *pixels, int alpha, int a);   // 0x10175c90 (Texture_CreateFromPixels)
 
 #endif

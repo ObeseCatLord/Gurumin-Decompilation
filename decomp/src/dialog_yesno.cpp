@@ -4,6 +4,7 @@
 #include "game.h"
 
 #include "item_dictionary.h"
+#include "menu_save_load.h"
 
 #define TEXT_YES "\x82\xcd\x82\xa2"
 #define TEXT_NO "\x82\xa2\x82\xa2\x82\xa6"

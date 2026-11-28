@@ -13,6 +13,12 @@
 #include "effect_manager.h"
 
 #include "anim_model.h"
+#include "char_hikari.h"
+#include "enemy_chase_hop.h"
+#include "hikari_button.h"
+#include "hop_spit_enemy.h"
+#include "route_flier.h"
+#include "target_race.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -26,13 +32,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
 #include "shy_ghost.h"
 
-extern "C" int FUN_1013f880(void);                                            // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
-extern "C" int FUN_100241e0(int index, float x, float y, float z);            // Character_SetMove
-extern "C" int FUN_1016b230(const char *text);                                // sets the title caption
-extern "C" int FUN_10055ee0(void);                                            // Player_KnockBack
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 // The bearing in whole float steps (the arguments are rounded to float before the call).
 inline float Atan2(float y, float x)

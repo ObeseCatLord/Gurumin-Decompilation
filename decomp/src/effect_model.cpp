@@ -12,7 +12,9 @@
 
 #include "anim_model.h"
 #include "engine_memory.h"
-extern "C" const char *FUN_1013f8a0(const char *format, ...);
+#include "game_frame.h"
+#include "texture_load.h"
+#include "wisp_caster_enemy.h"
 
 // Constructor: only the members with constructors do anything (Vec4/Matrix4/KeyBank); the rest is set by Setup.
 EffectModel::EffectModel()

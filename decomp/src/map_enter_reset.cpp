@@ -17,9 +17,10 @@
 #include "map_vars.h"
 #include "engine_memory.h"
 
-extern "C" int FUN_1013fb10(int active, int target, int frames);
-extern "C" int FUN_1000e810(void);
 #include "value_command.h"
+#include "app_calls_1002.h"
+#include "game_load_data.h"
+#include "game_main.h"
 
 // 0x10023900 (Map_ResetOnEnter). Moves the map timer (flag 0x44c) on by the time since flag 0x44a, counts a new map
 // in flag 0x448 (0-11), clears the state of character slots 58-123 (and their slot field 0xbc to -1), the held

@@ -28,12 +28,11 @@
 
 #include "zone_roamer.h"
 #include "game_script_flag.h"
+#include "app_calls_1003.h"
+#include "char_hikari.h"
+#include "hop_spit_enemy.h"
+#include "math_float.h"
 
-extern "C" int FUN_1013f880(void);                                   // the game's random number
-extern "C" float FUN_10001f80(float y, float x);                      // atan2f
-extern "C" int FUN_10034cc0(int self, const Vec4 &step, int range);  // Party_BlocksMove
-extern "C" int FUN_10034e80(int index, const Vec4 *offset, int range);  // 1 when a party character is obstructed
-extern "C" int FUN_100242c0(int index, Vec4 *ground, float depth, int fromHead, int testOnly, const Vec4 *offset);  // Char_ProbeAhead
 
 #define ROAM_STATE_WALK 0            // heads for the next zone (walk mode 0: to the zone it is in, 1: to the next one)
 #define ROAM_STATE_REST 1            // stands in a resting zone and looks around

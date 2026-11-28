@@ -74,7 +74,7 @@ extern "C" HICON DAT_10f657c0;  // the window icon
 
 // Engine calls that have no header yet.
 #include "engine_library.h"
-extern "C" int FUN_1013dfc0(char *path, const char *user, const char *suffix, const char *base);   // Path_UserData
+extern "C" int FUN_1013dfc0(char *path, const char *userName, const char *suffix, const char *appDllPath);
 extern "C" int FUN_1013e0c0(const char *path);                  // Path_CreateDirectories
 extern "C" void FUN_1013f8f0(const char *text, int index);      // SetStringSlot
 extern "C" void FUN_1013f950(const char *dir);                  // SetDataDir
@@ -84,12 +84,12 @@ extern "C" int FUN_1013eed0(void);                              // TextureManage
 extern "C" int FUN_10161970(void);                              // TextureManager: Render_InitDevice (`this` unused)
 extern "C" int FUN_101649c0(void);                              // ModelBank: Init (`this` unused)
 extern "C" int FUN_1015fda0(char *buffer);                      // TextInput_Begin
-extern "C" int FUN_1016a8a0(AnimModel *target);                 // Scene_SetParameter: the model the camera follows
+extern "C" int FUN_1016a8a0(AnimModel *target);
 extern "C" void FUN_1019bdb0(void);                             // NodePool_Clear
 extern "C" int FUN_101a5860(void);                              // NodePool_ReleaseAll
 extern "C" int FUN_10001f30(void);                              // SoundArc_Shutdown
 extern "C" int FUN_1000d9d0(void);                              // MeshSlots_ReleaseAll
-extern "C" int FUN_10023d30(void);                              // Map_Unload
+extern "C" void FUN_10023d30(void);
 extern "C" int FUN_100fc3e0(void);                              // Script_RunQueued
 extern "C" int FUN_10137b10(void);                              // Game_FrameStep (frame_step.cpp)
 extern "C" int FUN_1013fb10(int active, int target, int frames);   // FrameBlend_Start
@@ -100,7 +100,7 @@ extern "C" int FUN_10160360(const char *path, int base, int index, void *first, 
 
 extern "C" int FUN_1015fe70(const char *file, const char *section, const char *key, int *value);   // Config_GetInt
 extern "C" void FUN_1013ad90(void);   // ListBank_Reset
-extern "C" int FUN_1015fea0(const char *path, int record, unsigned int value);   // SystemSav_WriteRecord
+extern "C" int FUN_1015fea0(const char *path, int index, unsigned int value);
 int FUN_100fc4a0(int map, const char *startMarker, int heightOffset);   // Map_SetupByNumber
 int FUN_100fda40(int map);
 int FUN_1003b2c0(const char *path, int mode);   // Save_Load (a demo's .sav)   // Map_SetupEntry

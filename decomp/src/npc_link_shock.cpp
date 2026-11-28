@@ -22,6 +22,9 @@
 #include "char_vars.h"
 
 #include "char_links.h"
+#include "char_hikari.h"
+#include "hop_spit_enemy.h"
+#include "npc_route_walk.h"
 
 #define SHOCK_LINK_RANGE_SQUARED 10000.0f   // the character must be within 100 units of the link's line
 #define SHOCK_FRAMES 60                     // frames of shaking before the character is reset
@@ -36,10 +39,6 @@
 #define SHOCK_UNSET_LEVEL 100               // shake level when no link was found
 #define SHOCK_UNSET_BEHAVIOUR 0x12          // behaviour the character falls back to when no link was found
 
-extern "C" int FUN_10043cc0(int index);                    // Char_ResetState
-extern "C" int FUN_1013f880(void);                         // the game's random number
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const EffectOptions *options);
 
 // Moves one shake counter a step: a level below 3 swings it up to a limit, a higher level swings it down. When it
 // leaves its range or reaches 0 it restarts at a random value.

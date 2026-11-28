@@ -28,16 +28,14 @@
 #include "world.h"
 
 #include "enemy_chase_lunge.h"
+#include "app_calls_1002.h"
+#include "char_hikari.h"
+#include "enemy_chase_hop.h"
+#include "hikari_button.h"
+#include "hop_spit_enemy.h"
+#include "math_float.h"
+extern "C" int FUN_10024c40(const Vec4 &position, Vec4 *direction, float depth, int distance);
 
-extern "C" int FUN_1013f880(void);                                            // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
-extern "C" int FUN_100241e0(int index, float x, float y, float z);            // Character_SetMove
-extern "C" float FUN_10001f80(float y, float x);                              // atan2f
-extern "C" int FUN_100244b0(int index, float angle, Vec4 *ground, float depth, int fromHead, int testOnly,
-                            const Vec4 *offset, const char *name);            // Char_ProbeDirection
-extern "C" int FUN_10024c40(const Vec4 &position, Vec4 *direction, float depth, int distance);  // ledge test
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 // 1 when the model of `index` is more than `margin` below the pit floor and inside the pit rectangle (a pit on the map).
 static __forceinline int IsInPitArea(int index, float margin)

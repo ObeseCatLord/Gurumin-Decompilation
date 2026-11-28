@@ -17,6 +17,7 @@
 // Message window state (see Message_Show, app_0013.cpp).
 
 #include "object_view.h"
+#include "app_calls_1001.h"
 
 // Loads model file `name` into the next free object slot and places it at (x, y, z). The model's colour values
 // are set to (slot, 0xff, 0x4f) on every node and its colour to opaque white. Returns the slot, or 0 after

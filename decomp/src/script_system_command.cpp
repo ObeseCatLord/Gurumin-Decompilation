@@ -46,21 +46,18 @@
 #include "ui_vars.h"
 #include "script_system.h"
 
-extern "C" int FUN_10021380(int map);                  // Map_SetEntryFlags
-extern "C" int FUN_10034920(int index, int variant);   // Bs003_SetVariant
-extern "C" int FUN_1000da40(int id, int value, int frames);
-extern "C" int FUN_1000db30(int id, int value, int frames);
-extern "C" int FUN_10020f60(void);                     // collide_regions
-extern "C" int FUN_10020560();                         // Regions_Build
-extern "C" int FUN_100114a0(void);
-extern "C" int FUN_10137b10(void);                     // Screenshot_Capture
 #include "value_command.h"
 #include "game_script_flag.h"
-extern "C" int FUN_10188fb0(void);                     // Texture_ReloadMissing
+#include "app_calls_1002.h"
+#include "app_calls_1018.h"
+#include "bs003.h"
+#include "char_hikari.h"
+#include "game_frame.h"
+#include "game_main.h"
+#include "volume_fade.h"
 int FUN_100425f0(const Vec4 *position, const char *model, int radius, float heading, float force);   // Shaga_Create
 int FUN_100fc4a0(int map, const char *startMarker, int heightOffset);             // Map_SetupByNumber
 int ClearMarkers_Create();
-extern "C" int FUN_1013f880(void);                     // Random
 
 // Stores `value` in script flag `index` (as Game::SetScriptFlag does it inline: flag 0 and indexes past 3999 stay).
 #define STORE_FLAG(index, value) \

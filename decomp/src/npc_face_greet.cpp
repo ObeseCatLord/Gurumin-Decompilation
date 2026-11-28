@@ -15,6 +15,9 @@ Matrix4 RotationZ(float angle);                  // 0x101b1b40
 #include "effect_manager.h"
 
 #include "anim_model.h"
+#include "char_hikari.h"
+#include "hikari_button.h"
+#include "npc_route_walk.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -55,9 +58,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #define GREET_WAVE_SOUND 0x337
 #define GREET_FINISHED_KIND 0x16
 
-extern "C" int FUN_1013f880(void);                                            // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
-extern "C" int FUN_10043cc0(int index);                                       // Char_ResetState
 
 // atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
 inline float Atan2(float y, float x)

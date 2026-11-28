@@ -39,29 +39,21 @@
 #include "script_vars.h"
 #include "map_setup.h"
 
-extern "C" int FUN_1000eb90(void);                // AntiDebug_Check
-extern "C" int FUN_1000d9d0(void);
-extern "C" int FUN_100114a0(void);
-extern "C" int FUN_10011fb0(int frozen);          // Water_SetFrozen
-extern "C" int FUN_100135b0(void);
-extern "C" int FUN_10023900(void);                // Map_ResetOnEnter
-extern "C" int FUN_100fb7b0(void);                // Scene_Reset
 #include "map_trigger_setup.h"
-extern "C" int FUN_101619a0(void);
-extern "C" int FUN_1016a8e0(void);
-extern "C" int FUN_1016a8f0(void);
-extern "C" int FUN_1016af50(Node *mapRoot);       // starts a camera move (camera.cpp declares the argument as an int)
-extern "C" int FUN_1016b010(int mode);
-extern "C" int FUN_10161920(const char *name);    // Texture_FindByName
-extern "C" void FUN_10147760(void);               // BufferPool_ReleaseDynamic
-extern "C" int FUN_10148350(void);                // TexCache_ReleaseAll
+#include "app_calls_1000.h"
+#include "app_calls_1001.h"
+#include "app_calls_1002.h"
+#include "app_calls_1014.h"
+#include "app_calls_1016.h"
+#include "char_links.h"
+#include "game_frame.h"
+#include "game_main.h"
+#include "minigame_hud.h"
+#include "scene_command_ids.h"
 int Camera_Refresh(void);                         // camera_refresh.cpp
 int FUN_1014b1c0(short value);                    // type_parse.cpp
 int FUN_100106e0(const char *path);               // Save_Write (C++ linkage)
 int FUN_1000c720(Matrix4 *view, const Matrix4 &projection, Vec4 *defaultLight);   // Characters_Draw (character_draw.cpp)
-extern "C" int FUN_1000c620(Matrix4 *world, const Matrix4 *view, int a3, const Matrix4 *shadowMatrix, float shadowX,
-                             float shadowY, float shadowZ, int shadowTexture, float shadowScale, int shadowSize,
-                             const Vec4 *lightDirection, float modelSize, AnimModel *model, float alpha);
 
 #define MAP_MODEL_COUNT 2                  // the entry's name model and file model
 #define MAP_MODEL_NAME_SIZE 0x80
@@ -127,8 +119,6 @@ static __forceinline Node *FindStripped(Node *root, const char *name, int index)
     return (Node *)root->M_1019ed10(name, index);
 }
 
-extern "C" void FUN_1013fa10(int index, int frames, float z, float y, float x, float w);   // colour_fades.cpp
-extern "C" int FUN_101a5860(void);                // node_pool.cpp
 
 #define MAP_NUMBER_SPECIAL 1000            // the map whose copies of the "fannel" nodes keep their hidden position
 #define EASTER_EGG_MAP 3

@@ -6,6 +6,7 @@
 #include <math.h>
 
 #include "vec4.h"
+#include "npc_route_walk.h"
 
 
 // 0x10043e20 (Char_CanSee). Returns 1 when `eye` (looking along `heading`) sees `target`: their distance, with the

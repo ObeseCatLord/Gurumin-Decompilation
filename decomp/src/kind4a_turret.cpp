@@ -17,7 +17,8 @@
 
 #include "char_hikari.h"
 #include "hikari_button.h"
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int a, int b, int c, int d, int e, int f, int g);
+#include "app_calls_1009.h"
+#include "hop_spit_enemy.h"
 
 // 0x1009ddd0 (Kind4a_Update). One frame of character `slot`: when hit it attacks at once; otherwise it idles in
 // motion 2, counting the cooldown down, and with a 4 % chance per frame attacks once the cooldown is over. During an
@@ -53,7 +54,7 @@ extern "C" int FUN_1009ddd0(int slot)
             shot.owner = slot;
             shot.m_000e = 6;
             FUN_10065b10(slot, 0x154, 0, 0);
-            FUN_1001d8b0(slot, 0x352, position, -1, -1, 0, 0, 0, (int)&DAT_10db6ee8[slot].matrix, (int)&shot);
+            FUN_1001d8b0(slot, 0x352, position, -1, -1, 0, 0, 0, &DAT_10db6ee8[slot].matrix, &shot);
         }
     }
     else

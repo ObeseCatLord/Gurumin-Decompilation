@@ -7,14 +7,14 @@
 #include "anim_model.h"
 #include "char_vars.h"
 #include "game_vars.h"
+#include "char_hikari.h"
+#include "debris.h"
+#include "dodge_game.h"
+#include "game_load_data.h"
+#include "doppler_loops.h"
 
 Matrix4 TranslationMatrix(float x, float y, float z);   // 0x101b1360
 
-extern "C" int FUN_1013f880(void);                                                     // the game's random number
-extern "C" int FUN_1000e130(float x, float y, float z, const Vec4 *direction, int type, int colour);  // Debris_SpawnFrom
-extern "C" int FUN_1000e750(void);                                                     // anti-tamper guard refresh
-extern "C" int FUN_10012510(int mode, int index);                                      // attach/remove the drill tool
-extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume);            // Sound_PlayEffect
 
 #define GAUGE_PER_LEVEL 100
 #define GAUGE_MAX_BASE 300

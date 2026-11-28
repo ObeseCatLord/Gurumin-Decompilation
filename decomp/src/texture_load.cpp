@@ -5,8 +5,10 @@
 
 #include "map_vars.h"
 #include "render_vars.h"
+#include "game_load_data.h"
+#include "game_main.h"
+#include "mole_game.h"
 
-extern "C" void FUN_10023d30(void);
 
 // Out-of-line copy of LoadTexture for callers that pass a variable name (same body; a plain forwarder would not
 // get the inline expanded here).

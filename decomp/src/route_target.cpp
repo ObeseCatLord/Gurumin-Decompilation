@@ -20,6 +20,7 @@
 
 #include "char_script.h"
 #include "game_script_flag.h"
+#include "char_hikari.h"
 
 // Point kinds (RoutePoint::z).
 #define POINT_WALK 0               // goes on in the walking direction

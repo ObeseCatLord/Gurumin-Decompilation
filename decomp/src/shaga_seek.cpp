@@ -14,8 +14,9 @@
 #include "map_vars.h"
 #include "shaga.h"
 #include "claw_enemy.h"
+#include "app_calls_100d.h"
+#include "char_hikari.h"
 
-extern "C" int FUN_1013f880(void);                     // the game's random number
 
 // Kind given to an enemy that found a shaga to go to.
 #define CHAR_KIND_SHAGA_SEEKER 0x55

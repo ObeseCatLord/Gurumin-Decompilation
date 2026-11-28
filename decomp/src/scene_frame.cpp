@@ -99,26 +99,17 @@
 #define FRAMES_WAKE_RESET 300
 #define PARTNER_CODE_MAX 0x1f4
 
-extern "C" int FUN_10017aa0(int id);                          // Enemy_FindByKind
-extern "C" int FUN_1001d7d0(int index);                       // Char_TickKindCooldown
-extern "C" int FUN_1001d920(void);                            // Carry_StackOnObject
-extern "C" int FUN_100182a0(void);                            // Map_UpdateWalls
-extern "C" void FUN_10034fe0(void);                           // Groups_Clear
-extern "C" int FUN_100ba040(void);                            // Npc_PlayGreeting
-extern "C" int FUN_10034e80(int index, const Vec4 *offset, int range);
-extern "C" int FUN_1005f640(int slot);                        // Switch_TurnOff
-extern "C" int FUN_100627d0(int index);                       // Enemy_Defeat
 #include "bs003.h"
 #include "neo_galaxy.h"
-extern "C" int FUN_100165e0(int mode);                        // Player_SetHeadTracking
-extern "C" int FUN_1016a8d0(void);                            // Camera_SetMode2
-extern "C" int FUN_1016a8e0(void);                            // Camera_SetModeFollow
-extern "C" int FUN_1007ad20(int index);                       // AreaZone_Update
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);
-extern "C" int FUN_10174c70(int slot, int force);             // Texture_Release
-extern "C" void FUN_10001c50(int);                            // SoundArc_Command224
-extern "C" const char *FUN_1013f8a0(const char *name, int folder);
+#include "app_calls_1000.h"
+#include "app_calls_1001.h"
+#include "app_calls_1003.h"
+#include "app_calls_1005.h"
+#include "app_calls_100b.h"
+#include "area_zone.h"
+#include "field_item_menu.h"
+#include "scene_command_ids.h"
+#include "texture_load.h"
 extern "C" double FUN_101b2b50(double y, double x);            // atan2
 int Map_UpdateSpecial();
 int FUN_10049650(void);                                       // Wave_Update

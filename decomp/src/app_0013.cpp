@@ -7,12 +7,16 @@
 
 #include "char_vars.h"
 #include "game_vars.h"
+#include "app_calls_1000.h"
+#include "app_calls_1001.h"
+#include "field_item_menu.h"
+#include "game_frame.h"
+#include "menu_main.h"
+#include "partner_follow.h"
+#include "scene_command_ids.h"
+extern "C" int FUN_10001980(const char *, int, int, int, int, int, float);
+extern "C" int FUN_100016c0(const char *, int, int, int, int, int, float);
 
-extern "C" char *FUN_1013f910(const char *name);
-extern "C" void FUN_10001980(const char *, int, int, int, int, int, int);
-extern "C" void FUN_100016c0(const char *, int, int, int, int, int, int);
-extern "C" void FUN_1000ec70(int, float, float, float, float);
-extern "C" void FUN_1000e810(void);
 
 // Opens the message window with `text` (and an optional second line) for `frames` frames.
 extern "C" int FUN_1000ed70(const char *text, const char *subtext, int frames)
@@ -30,12 +34,11 @@ extern "C" int FUN_1000ed70(const char *text, const char *subtext, int frames)
 }
 
 // Plays sound file `name` from the music folder: looping (FUN_10001980) or once (FUN_100016c0), at `volume`.
-extern "C" void FUN_10010420(const char *name, int, int, int loop, int volume)
+extern "C" int FUN_10010420(const char *name, int, int, int loop, float volume)
 {
     if (loop != 0)
-        FUN_10001980(FUN_1013f910(name), 0, 0, 0, 0, loop, volume);
-    else
-        FUN_100016c0(FUN_1013f910(name), 0, 0, 0, 0, 0, volume);
+        return FUN_10001980(FUN_1013f910(name), 0, 0, 0, 0, loop, volume);
+    return FUN_100016c0(FUN_1013f910(name), 0, 0, 0, 0, 0, volume);
 }
 
 // Resets the battle/HUD state for a new scene and, when the combo counter reached 0x45 or more, triggers the

@@ -9,12 +9,14 @@
 #include "texture_load.h"
 #include "game_load_data.h"
 #include "name_entry.h"
-extern "C" int FUN_10014d30(int item);   // the face settings of a helmet item
 
 // Item table entry (inventory.cpp ItemInfo).
 #include "item_info.h"
 
 #include "char_vars.h"
+#include "app_calls_1001.h"
+#include "char_attach.h"
+#include "enemy_fighter.h"
 
 
 // With `attach` = 1: loads model `name` as a child "scop" of the right hand of character `index` (once).

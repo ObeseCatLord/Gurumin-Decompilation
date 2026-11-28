@@ -17,14 +17,9 @@
 #include "game_load_data.h"
 #include "model_load_vars.h"
 #include "game_vars.h"
+#include "app_calls_1016.h"
+#include "texture_load.h"
 
-extern "C" int FUN_10169ab0(const char *folder, const char *name, int *freeSlot);  // motion name slot, -1 = none
-extern "C" int FUN_101699d0(void);                   // a free motion name slot
-extern "C" int FUN_101699f0(int slot, const char *folder, const char *name);       // names a motion slot
-extern "C" int FUN_10169be0(TextureRef *texture);    // adds a reference
-extern "C" int FUN_10169840(const char *folder, const char *name, int *freeSlot);  // ModelNames_Find
-extern "C" int FUN_10169970(MeshData *mesh);         // MeshCache_AddRef
-extern "C" int FUN_10174ce0(const char *path, int a, int b);                       // Texture_LoadIti
 
 // Chunk tags of a model file.
 #define TAG_INFO "INFO"   // a node: name, matrix, flags

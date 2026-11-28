@@ -4,6 +4,7 @@
 #include "vec4.h"
 
 #include "node.h"
+#include "app_calls_1002.h"
 
 // Moves `position` by `velocity` against the visible nodes of `root` whose x/y bounds contain the position
 // (strictly inside). Stops at the first node that reports a collision (Node::Collide) and returns 1; 0 if none.

@@ -3,6 +3,8 @@
 // leaves the arena scores a point.
 #ifndef GURUMIN_DODGE_GAME_H
 #define GURUMIN_DODGE_GAME_H
+#include "app_calls_1000.h"
+#include "app_calls_1001.h"
 
 #include "matrix4.h"
 #include "minigame_area.h"
@@ -48,8 +50,6 @@ extern "C" int DAT_1020c2b8;                        // frames since the last obs
 extern "C" int DAT_1020c6b0;                        // 2 once the player was hit
 extern "C" DodgeArena DAT_10803a78;
 
-extern "C" int FUN_100119d0(int index, int damage, int a);   // EventSlots_Add: shows the damage on character `index`
-extern "C" int FUN_1000e750(void);                           // AntiTamper_StoreValues
 
 int Map16_UpdateDodgeGame();    // 0x10053020
 

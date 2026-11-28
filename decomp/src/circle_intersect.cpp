@@ -2,6 +2,7 @@
 // triples of doubles.
 
 #include <math.h>
+#include "circle_intersect.h"
 
 // 0x10194a10 (Circle_Intersect). Intersects circle `a` with circle `b`: returns 2 with both points in out[0..3]
 // (x1, y1, x2, y2), 1 with the single touching point in out[0..1], or -1 when the circles do not meet (or have the

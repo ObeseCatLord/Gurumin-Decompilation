@@ -9,8 +9,8 @@
 #include "render_vars.h"
 #include "texture_load_iti.h"
 #include "texture_object.h"
+#include "minigame_hud.h"
 
-extern "C" int FUN_10161920(const char *name);              // Texture_FindByName
 
 #define ITP_MAGIC_RGB555 999        // .itp: 16-bit pixels, the top bit is the alpha flag
 #define ITP_MAGIC_PALETTE 1000      // .itp: 256-entry BGRA palette, then one index per pixel

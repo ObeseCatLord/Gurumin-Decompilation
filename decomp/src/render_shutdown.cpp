@@ -11,13 +11,12 @@
 #define D3DERR_DEVICENOTRESET ((long)0x88760869)
 
 #include "render_vars.h"
+#include "app_calls_1014.h"
 
 extern "C" int FUN_101734d0(void);            // Texture_OnLostDevice: releases every registered texture
 extern "C" int FUN_10173510(void);            // Texture_OnResetDevice: recreates them
 #include "render_overlay.h"
 #include "win_vars.h"
-extern "C" int FUN_101483a0(void);            // BufferPool_ReleaseAll (texcache.cpp)
-extern "C" int FUN_10148280(void);            // releases the four buffer pools
 #include "engine_library.h"
 
 // 0x1015c730. Destroys the game window, releases every Direct3D resource, the device and the Direct3D object, and

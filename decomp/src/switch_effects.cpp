@@ -8,13 +8,14 @@
 
 #include "matrix4.h"
 
-#include "switch_object.h"
+#include "node.h"
 
 #include "switch_slots.h"
 #include "char_vars.h"
 
 #include "hop_spit_enemy.h"
 #include "effect_hit_hook.h"
+#include "game_frame.h"
 
 // 0x10058500 (Switch_UpdateEffects). For each hold slot in use whose object is near (under 3000 units from the
 // camera target) and visible: the first time and then every 12 frames, objects with flag 0x20 release their
@@ -26,7 +27,7 @@ extern "C" int FUN_10058500(void)
     {
         if (DAT_1030bbf8[slot] != 0)
         {
-            Vec4 at = DAT_1030bbf8[slot]->matrix.GetTranslation();
+            Vec4 at = DAT_1030bbf8[slot]->worldMatrix.GetTranslation();
             if (at.Distance(DAT_118e6cb8) < 3000.0f && FUN_10015860(at))
             {
                 Vec4 position;
@@ -42,21 +43,21 @@ extern "C" int FUN_10058500(void)
                             position.Fill(0.0f);
                             EffectOptions state;
                             state.flags = 1;
-                            DAT_10daaa80.Start(0x65, position, -1, -1, &DAT_1030bbf8[slot]->matrix, 0, 0,
+                            DAT_10daaa80.Start(0x65, position, -1, -1, &DAT_1030bbf8[slot]->worldMatrix, 0, 0,
                                                     0, &state, 0);
                         }
                         if (DAT_10219fc0[slot] == 1)
                         {
                             EffectOptions state;
                             state.flags = 1;
-                            position.Copy(DAT_1030bbf8[slot]->matrix.GetTranslation());
+                            position.Copy(DAT_1030bbf8[slot]->worldMatrix.GetTranslation());
                             DAT_10daaa80.Start(0x6a, position, -1, -1, 0, 0, 0, 0, &state, 0);
                         }
                         if (DAT_10219fc0[slot] == 2)
                         {
                             EffectOptions state;
                             state.flags = 1;
-                            position.Copy(DAT_1030bbf8[slot]->matrix.GetTranslation());
+                            position.Copy(DAT_1030bbf8[slot]->worldMatrix.GetTranslation());
                             DAT_10daaa80.Start(0x86b, position, -1, -1, 0, 0, 0, 0, &state, 0);
                         }
                     }

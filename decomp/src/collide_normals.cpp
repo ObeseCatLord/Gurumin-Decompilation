@@ -6,6 +6,7 @@
 
 #include "node.h"
 #include "map_vars.h"
+#include "app_calls_1002.h"
 
 
 // 0x10024ac0 (Collision_AverageNormals). Tests every collision probe node (flag 0x400) of the tree below `node`, at

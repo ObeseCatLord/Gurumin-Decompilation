@@ -6,6 +6,7 @@
 
 #include "game_vars.h"
 #include "ui_vars.h"
+#include "hud_frame.h"
 
 // 0x1000cc30 (Hud_DrawNameBanners). With a first text, it is drawn at the upper left (panel at (32, 10)) and a second
 // text next to it (panel at (310, 10)); with only the second text, that one is centred at the top (panel centred on

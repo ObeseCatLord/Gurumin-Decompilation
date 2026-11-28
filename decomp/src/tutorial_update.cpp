@@ -14,9 +14,9 @@
 #include "ui_vars.h"
 #include "tutorial_book.h"
 
-extern "C" int FUN_1000ed70(const char *text, int style, int frames);  // shows a message
 #include "field_item_menu.h"
 #include "game_load_data.h"
+#include "menu_main.h"
 Matrix4 RotationY(float angle);                                        // 0x101b1bb0
 Matrix4 Scaling(float x, float y, float z);                            // 0x101b13c0
 

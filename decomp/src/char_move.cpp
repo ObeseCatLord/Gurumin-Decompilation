@@ -12,6 +12,12 @@
 
 #include "node.h"
 #include "map_vars.h"
+#include "app_calls_1004.h"
+#include "app_calls_1009.h"
+#include "app_calls_100b.h"
+#include "enemy_chase_hop.h"
+#include "hop_spit_enemy.h"
+#include "neo_galaxy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -49,6 +55,7 @@ extern "C" int FUN_100241e0(int index, float x, float y, float z)
 #include "field_item_menu.h"
 #include "npc_route_walk.h"
 #include "partner_follow.h"
+#include "doppler_loops.h"
 
 // atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
 inline float Atan2(float y, float x)
@@ -198,8 +205,6 @@ extern "C" int FUN_10045c30(int index)
     return 0;
 }
 
-extern "C" int FUN_10043e20(const Vec4 *target, const Vec4 *eye, float heading, float range, float angleRange,
-                            float nearRange, int checkWalls);           // Char_CanSee
 
 // 0x100b1520 (Npc_WatchForPlayer). A guard-like NPC that idles (motion 2) until it sees the player: from its head
 // (75 above its origin) towards the player's head (50 above), within its talk id's line * 10 units, 63 degrees either
@@ -372,7 +377,6 @@ int FUN_100b5f80(int index)
     return 0;
 }
 
-extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume);  // Sound_PlayEffect
 
 // 0x100b5550 (Npc_GreetWhenNear). An idling NPC that greets: it plays voice 0x2a3 (speeding up its motion) now and
 // then while m_238c is set, and voice 0x209..0x20b with its talk prompt (line - 1, or line + 1979 past 20) every
@@ -815,9 +819,6 @@ extern "C" int FUN_100b23b0(int index)
 #define min(a, b) ((a) < (b) ? (a) : (b))
 #define max(a, b) ((a) > (b) ? (a) : (b))
 
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
-extern "C" int FUN_100246b0(const Vec4 *from, const Vec4 *to, Vec4 *hit, int testOnly, const char *name);  // Collision_RayCast
 
 // 0x100b4f00 (Npc_PopUp). A character that bobs up and down where it was placed (motion = the talk id's tens,
 // 4 units over a 25-frame cycle) and pops up out of reach: once it has risen above its start height plus the talk

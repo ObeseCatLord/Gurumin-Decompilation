@@ -2,6 +2,8 @@
 
 #include <windows.h>
 #include <stdlib.h>
+#include "game_main.h"
+#include "menu_save_load.h"
 
 // Writes integer `value` as `key` in `section` of `file`.
 extern "C" BOOL FUN_1015fe20(const char *file, const char *section, const char *key, int value)

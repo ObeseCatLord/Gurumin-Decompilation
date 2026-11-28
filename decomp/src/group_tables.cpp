@@ -8,6 +8,10 @@
 #include "char_tables.h"
 
 #include "matrix4.h"
+#include "app_calls_1003.h"
+#include "bs002.h"
+#include "bs003.h"
+#include "companion_update.h"
 
 
 // Stores a copy of `matrix` moved by (x, y, z) in the first free attachment slot and records `owner` for it.

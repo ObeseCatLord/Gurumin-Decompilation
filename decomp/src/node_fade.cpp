@@ -15,6 +15,7 @@
 
 #include "render_vars.h"
 #include "ui_vars.h"
+#include "app_calls_1001.h"
 
 
 // For each fading node: the alpha (tint.w) follows the owner's brightness (Node::m_1899; brightness 5 or less = 1, 20 or more = 0; no

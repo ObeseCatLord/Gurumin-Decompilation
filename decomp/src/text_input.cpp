@@ -12,6 +12,7 @@
 #include "render_vars.h"
 #include "ui_vars.h"
 #include "win_vars.h"
+#include "item_dictionary.h"
 
 // Direct-input label shown while the IME is off (Shift-JIS).
 #define LABEL_DIRECT_INPUT "\x92\xbc\x90\xda\x93\xfc\x97\xcd"

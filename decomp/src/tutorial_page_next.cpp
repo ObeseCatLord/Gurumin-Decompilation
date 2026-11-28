@@ -22,6 +22,7 @@
 #include "ui_vars.h"
 #include "tutorial_book.h"
 #include "game_script_flag.h"
+#include "menu_main.h"
 
 // Copies the zero-terminated `source` to `dest` one byte at a time, the way the game does it (the compiler does not
 // turn it into a block copy).
@@ -39,8 +40,7 @@ static __forceinline void CopyString(char *dest, const char *source)
 
 
 #include "mole_game.h"
-extern "C" int FUN_1000ed70(const char *text, int style, int frames);  // shows a message
-extern "C" int FUN_1003ad20(int id, const float *position, float volume);  // Sound_PlayEffect
+extern "C" int FUN_1003ad20(int id, const float *position, float volume);
 
 // 0x1004f4f0 (TutorialBook_NextPage). On the last page (0x0e, or 0x1c in the second book) shows LAST_PAGE_TEXT
 // (at most every 60 frames). Otherwise loads the cover and the shown pages again, then looks for the next two

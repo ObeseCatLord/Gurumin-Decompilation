@@ -5,6 +5,7 @@
 
 #include "effect_manager.h"
 #include "render_vars.h"
+#include "app_calls_1016.h"
 
 
 // Takes the first free effect definition, names it "未設定" ("not set"), gives it its defaults and clears the

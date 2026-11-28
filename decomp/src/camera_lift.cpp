@@ -2,7 +2,9 @@
 
 #include "vec4.h"
 #include "node.h"
+#include "anim_model.h"
 #include "camera_vars.h"
+#include "app_calls_1016.h"
 
 #define LIFT_PROBE_COUNT 5
 #define LIFT_PROBE_SPREAD 280.0f   // distance of the four outer probes from the point
@@ -18,8 +20,8 @@
 // of `target`. Returns 1 at once when the camera has no collision, else 0.
 extern "C" int FUN_1016be80(Vec4 *target, Vec4 *point)
 {
-    CameraTarget *camera = DAT_1101d884;
-    if (camera->collision == 0)
+    AnimModel *camera = DAT_1101d884;
+    if (camera->dropCollider == 0)
         return 1;
     Vec4 probe[LIFT_PROBE_COUNT];
     probe[0].Copy(*point);
@@ -42,7 +44,7 @@ extern "C" int FUN_1016be80(Vec4 *target, Vec4 *point)
         probe[i].z += LIFT_RAY_HALF_LENGTH;
         below.Copy(probe[i]);
         below.z -= 2 * LIFT_RAY_HALF_LENGTH;
-        if (camera->collision->RayCast(DAT_101e8d50, 0, 0, &below, &probe[i], &hit, 0) != 0)
+        if (camera->dropCollider->RayCast(DAT_101e8d50, 0, 0, &below, &probe[i], &hit, 0) != 0)
             lift[i] = LIFT_ON_HIT;
         else
             lift[i] = 0;

@@ -14,10 +14,10 @@
 
 #include "char_vars.h"
 #include "game_vars.h"
+#include "app_calls_1016.h"
+#include "game_main.h"
+#include "item_dictionary.h"
 
-extern "C" int FUN_101603c0(const char *name, int record, unsigned int *value);   // SystemSav_ReadRecord
-extern "C" int FUN_1015fea0(const char *name, int record, unsigned int value);    // SystemSav_WriteRecord
-extern "C" int FUN_101614c0(unsigned char *data, int size, char *name, int *sum, unsigned int *check);   // ItmScramble
 
 // 0x100106e0 (Save_Write). Adds the items obtained so far to the bit sets in system.sav records 0x81-0x83, then
 // writes save file `path`: header 9999 and a random key, followed by the body scrambled with the file's base name
@@ -27,7 +27,7 @@ extern "C" int FUN_101614c0(unsigned char *data, int size, char *name, int *sum,
 // Returns 1, or 0 when the file cannot be created.
 int FUN_100106e0(const char *path)
 {
-    unsigned int obtained[4];
+    int obtained[4];
     FUN_101603c0(DAT_10256110, 0x81, &obtained[0]);
     FUN_101603c0(DAT_10256110, 0x82, &obtained[1]);
     FUN_101603c0(DAT_10256110, 0x83, &obtained[2]);

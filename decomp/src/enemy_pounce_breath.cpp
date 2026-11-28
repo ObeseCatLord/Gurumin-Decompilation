@@ -23,18 +23,16 @@
 #include "world.h"
 
 #include "pounce_enemy.h"
+#include "app_calls_1005.h"
+#include "char_ground.h"
+#include "char_hikari.h"
+#include "enemy_chase_hop.h"
+#include "field_item_menu.h"
+#include "hikari_button.h"
+#include "hop_spit_enemy.h"
 
 Matrix4 RotationZ(float angle);   // 0x101b1b40
 
-extern "C" int FUN_1013f880(void);                                            // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
-extern "C" int FUN_100241e0(int index, float x, float y, float z);            // Character_SetMove
-extern "C" int FUN_1000d620(int index, int key, int frames);                  // KeyPrompt_Show
-extern "C" int FUN_1001c090(int index, int force);                            // Char_PlaceOnGround
-extern "C" int FUN_100509e0(int index, Vec4 *wall, Vec4 *ground, float *wallDistance, float *height, float *drop,
-                            float reach);                                     // Char_ProbeSideStep
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 #define POUNCE_SPINE_NODE "Bip01 Spine"
 #define POUNCE_MOUTH_NODE "@Dummy05"

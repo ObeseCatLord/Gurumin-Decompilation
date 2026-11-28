@@ -5,6 +5,7 @@
 #include "effect_manager.h"
 #include "char_vars.h"
 #include "game_vars.h"
+#include "game_frame.h"
 
 
 // Takes the next free entry of the 0x400-entry position ring (DAT_10254c40 = in use) after the last one used,

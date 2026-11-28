@@ -4,6 +4,7 @@
 #include "menu_text.h"
 
 #include "ui_vars.h"
+#include "hud_frame.h"
 
 // Number of candidates shown on the current page (at most 9).
 inline int VisibleLines()

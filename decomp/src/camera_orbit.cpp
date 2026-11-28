@@ -6,6 +6,7 @@
 #include "vec4.h"
 
 #include "camera_vars.h"
+#include "game_frame.h"
 
 // Places the camera at heading `angle` around the target, keeping its ground distance and its height above the
 // target. Returns 0.

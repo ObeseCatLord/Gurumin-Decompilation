@@ -13,10 +13,10 @@
 #include "region_view.h"
 #include "game_vars.h"
 #include "map_vars.h"
+#include "app_calls_1002.h"
+#include "char_hikari.h"
+extern "C" int FUN_10054550(int sound, int delay, const Vec4 *position);
 
-extern "C" int FUN_10020090(Node *root, const char *tag, unsigned int mask, Vec4 *position, Vec4 *velocity, Vec4 *hit);  // Collide_RayThroughRegions
-extern "C" int FUN_1013f880(void);                                              // the game's random number
-extern "C" int FUN_10054550(int sound, int delay, const Vec4 *position);        // queued sound
 
 // The game's atan2 wrapper (float arguments).
 inline float Atan2(float y, float x)

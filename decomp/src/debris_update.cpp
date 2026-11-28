@@ -9,10 +9,10 @@
 #include "char_slot.h"
 #include "char_vars.h"
 #include "game_vars.h"
+#include "dodge_game.h"
+#include "menu_main.h"
+#include "doppler_loops.h"
 
-extern "C" int FUN_1000e750(void);                                                     // anti-tamper guard refresh
-extern "C" int FUN_10012130(int *item, int *count);                                    // Inventory_Add
-extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume);            // Sound_PlayEffect
 
 #define DEBRIS_COUNT 0x100
 #define DEBRIS_SIMPLE_COUNT 0x80

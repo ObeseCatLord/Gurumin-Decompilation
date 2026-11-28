@@ -156,3 +156,5 @@ _SetParam	100090f0
 ??1SoundChannel@@QAE@XZ	1000a390
 ?InterlockedExchangePointer@@YGPAXPAPAXPAX@Z	10001270
 ?_AtlGetConversionACP@ATL@@YGIXZ	10001380
+?DecodeFile@WaveStream@@QAEHPBD0P6AX0HH@Z@Z	10003180
+?EncodeFile@WaveStream@@QAEHPBD0P6AX0HH@Z@Z	10003320

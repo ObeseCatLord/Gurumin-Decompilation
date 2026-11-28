@@ -44,28 +44,21 @@
 #include "camera_point.h"
 #include "value_command.h"
 
-extern "C" int FUN_10016580(const char *name);                             // Movie_PlayToTexture
-extern "C" int FUN_100120a0(const int *index, int *amount);                // Inventory_Remove
-extern "C" int FUN_10012130(int *item, int *count);                        // Inventory_Add
-extern "C" int FUN_10056260(int slot, const char *line1, const char *line2, const char *line3, const char *line4);   // Message_Open
-extern "C" int FUN_1000ed70(const char *text, const char *subtext, int frames);   // Message_Show
-extern "C" int FUN_100f9670(int index);                                    // Char_UpdateByKind
-extern "C" int FUN_1003b670(int reason);                                   // GameOver_Start
-extern "C" int FUN_10055ee0(void);                                         // Player_KnockBack
-extern "C" int FUN_10057b90(int object);                                   // Switch_Release
-extern "C" int FUN_10057c40(int holder, Node *node, int value);            // Switch_Hold
-extern "C" int FUN_10011b70(int kind, int power, int unused, Vec4 *from);  // Char_PushAwayFrom
-extern "C" int FUN_10011fb0(int frozen);                                   // Water_SetFrozen
-extern "C" int FUN_1000dab0(int id, int value, int frames, int mode);      // Bgm_FadeGroup300
-extern "C" int FUN_1000db30(int id, int value, int frames);                // Bgm_FadeGroup100
-extern "C" int FUN_1000e750(void);                                         // AntiTamper_Store
-extern "C" int FUN_1000e810(void);                                         // AntiTamper_StoreArrays
-extern "C" long FUN_10001b70(long volume);                                 // SoundArc_Message227
-extern "C" int FUN_1013f880(void);                                         // Random
 #include "scene_command_ids.h"
 #include "game_script_flag.h"
-extern "C" const char *FUN_1013f8a0(const char *name, int folder);         // Path_Data
-extern "C" float FUN_10001f80(float y, float x);                           // atan2f
+#include "app_calls_1003.h"
+#include "char_hikari.h"
+#include "dodge_game.h"
+#include "effect_hit_hook.h"
+#include "field_item_menu.h"
+#include "game_frame.h"
+#include "game_load_data.h"
+#include "math_float.h"
+#include "menu_main.h"
+#include "partner_follow.h"
+#include "route_flier.h"
+#include "texture_load.h"
+#include "volume_fade.h"
 
 #define WINDOW_PICTURE_NONE (-1)
 #define KAGU_NODE_NAME "kagunode"

@@ -3,6 +3,8 @@
 // into the table at offset 8). A byte sum and an xor (seeded 0xde2f) over the plain bytes check the result.
 
 #include <string.h>
+#include "app_calls_1016.h"
+#include "texture_load_bmp.h"
 
 // ItmScramble: scrambles `size` bytes in place and returns their sum and xor (taken before scrambling).
 extern "C" int FUN_101614c0(unsigned char *data, int size, char *name, int *sum, unsigned int *check)

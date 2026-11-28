@@ -4,8 +4,8 @@
 #include "anim_model.h"
 #include "char_vars.h"
 #include "game_vars.h"
+#include "char_hikari.h"
 
-extern "C" int FUN_1013f880(void);
 
 #define PLAYBACK_SLOT_COUNT 16
 #define PLAYBACK_CHANCE_RANGE 1000

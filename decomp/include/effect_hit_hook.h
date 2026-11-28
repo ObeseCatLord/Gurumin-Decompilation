@@ -20,10 +20,10 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options);
 // Helpers of other files that have no shared declaration yet.
 extern "C" int FUN_10011b70(int strength, char flag, int index, const Vec4 *point);   // char_turn.cpp: pushes character `index` (0 = the player) away from `point`
 extern "C" void FUN_1003ab40(int id, int quiet);                                     // pickups.cpp: collects pickup `id`
-extern "C" int FUN_10057c40(int holder, Node *light, int kind);                      // switches: a strike holds the switch of `light`
+extern "C" int FUN_10057c40(int holder, Node *object, int kind);
 extern "C" int FUN_10057b90(int holder);                                             // switches: releases the switch of `holder`
 extern "C" int FUN_10017b10(int index, int *high, int *low);                         // splits script variable `index` into item and count
-extern "C" int FUN_10062750(const Vec4 *position, const char *model, int variant, float heading, float force);   // shaga_spawn.cpp: heading below -100 = random
+extern "C" int FUN_10062750(const Vec4 *a, const char *b, int c, float d, float e);
 
 // Character slots the hook walks (the enemies, then the first props).
 #define HIT_FIRST_ENEMY_SLOT 0x3a

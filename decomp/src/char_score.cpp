@@ -5,6 +5,7 @@
 #include "char_slot.h"
 
 #include "char_tables.h"
+#include "app_calls_1001.h"
 
 // Splits the packed value: digits from 100000 up go to the formation number (CharState m_0004[1]), the
 // middle four digits (value / 10 % 10000) to CharState m_003c. When those middle digits are not zero the

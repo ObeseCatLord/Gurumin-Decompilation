@@ -14,6 +14,11 @@
 #include "effect_manager.h"
 
 #include "anim_model.h"
+#include "app_calls_1001.h"
+#include "char_hikari.h"
+#include "enemy_chase_hop.h"
+#include "hikari_button.h"
+#include "hop_spit_enemy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -31,13 +36,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
 Matrix4 RotationZ(float angle);   // 0x101b1b40
 
-extern "C" int FUN_1013f880(void);                                            // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
-extern "C" int FUN_100241e0(int index, float x, float y, float z);            // Character_SetMove
-extern "C" int FUN_1001a450(int slot, const Vec4 *point);                     // Slot_HasNoGround
-extern "C" int FUN_1001a590(int slot, const Vec4 *unused, float distance);    // ground probe along the slot's angle
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            const Matrix4 *target, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 #define DASH_NULL_NODE "@efc_Null"
 #define DASH_HAND_NODE_START "@Bip01 R Finger0"   // looked up when the behaviour starts
@@ -330,7 +328,7 @@ int Enemy_StalkAndDashSlash(int index)
                     swing = RotationZ(DAT_10db6ee8[index].heading);
                     options.owner = index + EFFECT_OWNER_BASE;
                     FUN_1001d8b0(index, DASH_SWING_EFFECT, offset, -1, -1, &DAT_1021bdf8[index][0]->worldMatrix,
-                                 &DAT_10db6ee8[index].root->Find(DASH_HAND_NODE, 0)->worldMatrix, 0, &swing, &options);
+                                 (int)&DAT_10db6ee8[index].root->Find(DASH_HAND_NODE, 0)->worldMatrix, 0, &swing, &options);
                 }
             }
         }
@@ -414,7 +412,7 @@ int Enemy_StalkAndDashSlash(int index)
                     swing = RotationZ(DAT_10db6ee8[index].heading);
                     options.owner = index + EFFECT_OWNER_BASE;
                     FUN_1001d8b0(index, DASH_SWING_EFFECT, offset, -1, -1, &DAT_1021bdf8[index][0]->worldMatrix,
-                                 &DAT_10db6ee8[index].root->Find(DASH_HAND_NODE, 0)->worldMatrix, 0, &swing, &options);
+                                 (int)&DAT_10db6ee8[index].root->Find(DASH_HAND_NODE, 0)->worldMatrix, 0, &swing, &options);
                 }
             }
         }

@@ -4,6 +4,8 @@
 
 #include "script_vars.h"
 #include "game_vars.h"
+#include "dodge_game.h"
+#include "game_frame.h"
 
 
 // Adds an event `id` lasting |value| frames with `flag` to the first free slot (nothing happens when all

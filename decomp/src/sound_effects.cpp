@@ -2,29 +2,28 @@
 
 #include <stdio.h>
 
-#include "vec3.h"
+#include "vec4.h"
 
 #include "char_vars.h"
 #include "game_vars.h"
 #include "sound_vars.h"
 #include "menu_sound.h"
 
-extern "C" char *FUN_1013f910(const char *name);  // full path of a data file
 // 0x10010310: plays `path` at (x, y, z) through the 3D sound code (`loop` = 0 plays once); returns its handle.
-extern "C" int FUN_10010310(const char *path, float x, float y, float z, int loop, float volume);
 // 0x10010420 (app_0013.cpp): plays `path` without position, looping when `loop` is set; returns its handle.
-extern "C" int FUN_10010420(const char *path, int unused1, int unused2, int loop, float volume);
 // 0x100016c0 (soundarc.cpp): plays a sound file once; the volume goes over as the bits of a float here.
-extern "C" int FUN_100016c0(const char *file, const int *x, const int *y, const int *z, int pan, int channel,
-                            float volume);
 
 #include "sound_def.h"
+#include "app_calls_1001.h"
+#include "game_load_data.h"
+#include "app_calls_1003.h"
+extern "C" int FUN_100016c0(const char *file, const int *x, const int *y, const int *z, int pan, int channel, float volume);
 
 
 // 0x1003ac20 (Sound_PlayWav). Plays "wav\<name>.<extension>" at `position` (0 = not positional) unless sound
 // effects are off. The volume is scaled first: by 0.8 for positional sounds when DAT_104bfe6c is set, otherwise by
 // 0.95 (positional) or 0.65 (not positional). Returns -1.
-extern "C" int FUN_1003ac20(const char *name, const Vec3 *position, float volume)
+extern "C" int FUN_1003ac20(const char *name, const Vec4 *position, float volume)
 {
     char path[256];
     if (DAT_104bfe6c != 0)
@@ -55,7 +54,7 @@ extern "C" int FUN_1003ac20(const char *name, const Vec3 *position, float volume
 // mode, else 0.65 when not positional) and, for positional sounds, multiplied by the effect's own volume percent.
 // A looping effect is only started when it is not already playing; its handle is kept in DAT_10447338 and
 // returned. Returns -1 otherwise.
-extern "C" int FUN_1003ad20(int sound, const Vec3 *position, float volume)
+extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume)
 {
     char path[256];
     if (DAT_108dc158[sound].notPositional != 0)

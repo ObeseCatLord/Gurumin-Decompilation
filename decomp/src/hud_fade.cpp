@@ -6,8 +6,9 @@
 
 #include "game_vars.h"
 #include "ui_vars.h"
+#include "hud_frame.h"
+#include "render_state.h"
 
-extern "C" void FUN_1013f070(int, int, int);
 
 // Draws the dark panel (and the texture DAT_102024a0 when one is set) with an alpha of DAT_104bff0c / 15
 // while the HUD is visible (DAT_104bfd78) or the game is in state 0 (DAT_104bf8c0).

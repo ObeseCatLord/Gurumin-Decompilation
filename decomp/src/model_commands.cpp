@@ -10,6 +10,7 @@
 #include "char_slot.h"
 
 #include "render_vars.h"
+#include "app_calls_1001.h"
 
 // 0x10012220 (Model_ApplyCommands). Applies the commands of a model definition to a character's scene owner: with
 // `b` negative, character `a` with its own model definition; otherwise model definition `a` to character `b` (`a` is then reused as the

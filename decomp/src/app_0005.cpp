@@ -5,6 +5,7 @@
 #include "game_vars.h"
 
 #include "tracker.h"
+#include "item_dictionary.h"
 
 // Moves the Windows cursor to game position (x, y) in 640x480 coordinates, scaled to the client area.
 int Tracker::M_10001090(int x, int y)

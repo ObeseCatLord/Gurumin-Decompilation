@@ -11,6 +11,12 @@
 #include "map_vars.h"
 
 #include "char_hikari.h"
+#include "app_calls_1001.h"
+#include "app_calls_1002.h"
+#include "app_calls_1003.h"
+#include "char_script.h"
+#include "companion_update.h"
+#include "text_window.h"
 
 // Clears the timers of every kind-0x58 object whose timer value lies in [low, high].
 extern "C" int FUN_1001c4c0(int low, int high)

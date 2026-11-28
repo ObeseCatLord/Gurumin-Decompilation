@@ -13,12 +13,12 @@
 #include "char_tables.h"
 #include "char_vars.h"
 #include "game_vars.h"
+#include "dodge_game.h"
+#include "game_frame.h"
+#include "target_race.h"
+extern "C" int FUN_1003ad20(int sound, const Vec4 &position, float volume);
 
-extern "C" int FUN_1003ad20(int sound, const Vec4 &position, float volume);   // Sound_PlayEffect
-extern "C" int FUN_100119d0(int id, int value, char flag);                    // EventSlots_Add
 // EffectModel_PlaceColoured (effect_model.cpp): places the model `path` at (x, y, z) turned by (ox, oy, oz) degrees.
-extern "C" int FUN_1003a880(const char *path, float x, float y, float z, int start, float ox, float oy, float oz,
-                            const Vec4 &colour);
 
 // 0x100541f0 (Enemy_Destroy). Destroys character `index`: plays sound 0x336 and starts effect 0x28a 50 units above
 // it, and on maps below 100 adds event slot (index, 10). Then, unless m_028c was set again meanwhile, its slot kind

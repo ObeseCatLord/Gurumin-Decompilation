@@ -13,6 +13,8 @@
 #include "effect_manager.h"
 
 #include "anim_model.h"
+#include "app_calls_1001.h"
+#include "hop_spit_enemy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -33,10 +35,6 @@ Matrix4 RotationZ(float angle);   // 0x101b1b40
 #include "char_hikari.h"
 #include "hikari_button.h"
 #include "enemy_chase_hop.h"
-extern "C" int FUN_1001a450(int slot, const Vec4 *point);                     // Slot_HasNoGround
-extern "C" int FUN_1001a590(int slot, const Vec4 *unused, float distance);    // ground probe along the slot's angle
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            const Matrix4 *target, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 #define LUNGE_NULL_NODE "@efc_Null"
 #define LUNGE_HAND_NODE "Bip01 R Finger0"
@@ -309,7 +307,7 @@ int Enemy_StalkAndLunge(int index)
                 swing = RotationZ(DAT_10db6ee8[index].heading);
                 options.owner = index + EFFECT_OWNER_BASE;
                 FUN_1001d8b0(index, LUNGE_A_SWING_EFFECT, offset, -1, -1, &DAT_1021bdf8[index][0]->worldMatrix,
-                             &DAT_10db6ee8[index].root->Find(LUNGE_HAND_NODE, 0)->worldMatrix, 0, &swing, &options);
+                             (int)&DAT_10db6ee8[index].root->Find(LUNGE_HAND_NODE, 0)->worldMatrix, 0, &swing, &options);
             }
         }
         else if (DAT_1020b430[index].state == LUNGE_STEP_ATTACK_B)
@@ -379,7 +377,7 @@ int Enemy_StalkAndLunge(int index)
                 swing = RotationZ(DAT_10db6ee8[index].heading);
                 options.owner = index + EFFECT_OWNER_BASE;
                 FUN_1001d8b0(index, LUNGE_B_SWING_EFFECT, offset, -1, -1, &DAT_1021bdf8[index][0]->worldMatrix,
-                             &DAT_10db6ee8[index].root->Find(LUNGE_HAND_NODE, 0)->worldMatrix, 0, &swing, &options);
+                             (int)&DAT_10db6ee8[index].root->Find(LUNGE_HAND_NODE, 0)->worldMatrix, 0, &swing, &options);
             }
         }
         else if (DAT_1020b430[index].state == LUNGE_STEP_RETREAT)

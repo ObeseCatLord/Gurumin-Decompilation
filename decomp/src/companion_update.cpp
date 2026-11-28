@@ -20,8 +20,7 @@ Matrix4 RotationZ(float angle);                      // 0x101b1b40
 
 #include "hikari_button.h"
 #include "dodge_game.h"
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);
+#include "hop_spit_enemy.h"
 
 // 0x100b0250 (Companion0_Update, a C++ function: it has an EH frame for its matrices). Keeps companion 0 of character `index` (slot index + 2) in range and runs its
 // down/revive cycle (state slot 4): 0 = active (checks health, waits outside the areas 0x13 and 0x30, goes down

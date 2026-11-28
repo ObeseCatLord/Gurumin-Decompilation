@@ -13,7 +13,7 @@ extern "C" MeshShaderSlot DAT_10f0ee1c[];   // vertex shader table
 extern "C" int DAT_10f65544;                // vertex stream / shader slot the next mesh draw uses (0 only)
 extern "C" int DAT_10f655b8;                // first pack added to a mesh's pack range when it is drawn
 
-extern "C" void FUN_1013ef90(int stage, int type, int value);   // 0x1013ef90 Render_SetTextureStageState (cached)
+extern "C" int FUN_1013ef90(unsigned long stage, unsigned long type, unsigned long value);
 extern "C" int FUN_10161070(int index);                          // 0x10161070 binds texture slot `index` to stage 0
 
 #endif

@@ -3,6 +3,7 @@
 // (low nibble, then the next byte) less 17 or 33.
 
 #include <string.h>
+#include "texture_load_bmp.h"
 
 // The 12-bit length of a long run: the low nibble of the code byte, then the byte after it.
 inline unsigned int LongRunLength(const unsigned char *code)

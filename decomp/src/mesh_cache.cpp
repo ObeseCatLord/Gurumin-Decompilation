@@ -3,7 +3,7 @@
 
 #include "texture_object.h"
 
-#include "mesh_ref.h"
+#include "mesh.h"
 
 #include "texture_ref.h"
 
@@ -12,14 +12,16 @@
 #include "camera_vars.h"
 #include "map_vars.h"
 #include "render_vars.h"
+#include "app_calls_1016.h"
+#include "game_main.h"
 
 extern "C" int __stdcall FUN_10143870(int, int, int);
 
 // Releases one reference to a shared model file; the name entry is freed when the count reaches 0.
 // Returns the remaining count.
-extern "C" int FUN_10169990(const MeshRef *mesh)
+extern "C" int FUN_10169990(const MeshData *mesh)
 {
-    int index = mesh->index;
+    int index = mesh->bufferSlot;
     if (index < 0)
         return 0;
     if (--DAT_10feb3e0[index] <= 0)
@@ -224,7 +226,7 @@ int Playback::SetLayerParam(int layer, int slot, int value)
 }
 
 // Sets the model the camera follows (DAT_1101d884) and cancels any camera cut blend still running. Returns 0.
-extern "C" int FUN_1016a8a0(CameraTarget *target)
+extern "C" int FUN_1016a8a0(AnimModel *target)
 {
     DAT_1101d884 = target;
     DAT_1101d88c = 0;

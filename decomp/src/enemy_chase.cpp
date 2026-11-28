@@ -9,16 +9,17 @@
 #include "matrix4.h"
 
 #include "anim_model.h"
+#include "app_calls_1002.h"
+#include "char_hikari.h"
+#include "enemy_chase_hop.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
 #include "char_state.h"
 
 #include "char_vars.h"
+#include "enemy_flee.h"
 
-extern "C" int FUN_1013f880(void);            // the game's random number
-extern "C" int FUN_10024e80(int index, Vec4 move);           // Char_OutsideLimit
-extern "C" int FUN_100241e0(int index, float x, float y, float z);   // Character_SetMove
 
 // 0x10027630 (Enemy_ChasePlayer). Runs towards the player at a speed easing by 0.1 a frame towards 2 (8 once the
 // player was more than 300 units away, back to 2 within 200), facing the player (motion 1, or 0 when barely

@@ -8,6 +8,7 @@
 
 #include "char_vars.h"
 #include "map_vars.h"
+#include "app_calls_1001.h"
 
 // Makes `wallName` solid while the player (position DAT_118e69e8, velocity DAT_118e6cb8) touches the probe
 // node `probeName`, and passable otherwise.

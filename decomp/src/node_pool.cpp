@@ -4,6 +4,7 @@
 
 #include "char_tables.h"
 #include "engine_memory.h"
+#include "game_main.h"
 
 // Releases and frees every node in the 0x80-entry node pool DAT_11b002d0.
 extern "C" int FUN_101a5860(void)

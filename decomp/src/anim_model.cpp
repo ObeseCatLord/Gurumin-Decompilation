@@ -10,6 +10,7 @@
 #include "anim_model.h"
 
 #include "node.h"
+#include "app_calls_1016.h"
 
 
 // Clears the model table DAT_10faaa88 (all 0x100 entries unused).

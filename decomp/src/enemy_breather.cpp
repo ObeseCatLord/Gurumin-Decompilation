@@ -14,6 +14,8 @@
 #include "effect_manager.h"
 
 #include "anim_model.h"
+#include "app_calls_1001.h"
+#include "hop_spit_enemy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -36,10 +38,6 @@ Matrix4 RotationX(float angle);   // 0x101b1ad0
 #include "hikari_button.h"
 #include "enemy_chase_hop.h"
 #include "partner_follow.h"
-extern "C" int FUN_1001a450(int slot, const Vec4 *point);                     // Slot_HasNoGround
-extern "C" int FUN_1001a590(int slot, const Vec4 *unused, float distance);    // ground probe along the slot's angle
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 #define BREATH_NULL_NODE "@efc_Null"
 #define BREATH_STEP_START 0

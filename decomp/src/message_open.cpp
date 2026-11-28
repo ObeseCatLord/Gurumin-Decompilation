@@ -10,9 +10,10 @@
 
 #include "char_vars.h"
 #include "name_paths.h"
+#include "app_calls_1000.h"
+#include "partner_follow.h"
+#include "doppler_loops.h"
 
-extern "C" int FUN_1003ad20(int sound, const void *position, float volume);
-extern "C" int FUN_1000c020(char *out, const char *text);     // Text_Substitute
 
 // 0x10056260 (Message_Open). Opens message box `slot` with the lines `line1` to `line4` (0 = empty) spoken by
 // character `slot`, playing sound 0x38e when the first line has text. Returns 1.

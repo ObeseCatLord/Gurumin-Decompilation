@@ -10,8 +10,8 @@
 #include "game_vars.h"
 #include "win_vars.h"
 #include "char_vars.h"
+#include "app_calls_1000.h"
 
-extern "C" LRESULT FUN_10001c80(LPARAM param);              // soundarc command 0x225 (playback position)
 
 #define SAMPLES_PER_MILLISECOND 44.1f
 #define SOUNDARC_POSITION_OFFSET 0x9c4                      // soundarc's position lags the audible music by this much

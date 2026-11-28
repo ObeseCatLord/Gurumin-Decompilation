@@ -692,7 +692,8 @@ _Enemy_IsBusy	100e1c40
 ??1EffectModel@@QAE@XZ	1000bea0
 ??1Transform@@QAE@XZ	10172a30
 ??1ModelBank@@QAE@XZ	10037b20
-??1GameWindow@@QAE@XZ	1013e4e0
+??1RenderWindow@@QAE@XZ	1013e4e0
+??1GameWindow@@QAE@XZ	1013e6c0
 ??0UnusedEngineObject@@QAE@XZ	10007df0
 ??1UnusedEngineObject@@QAE@XZ	10007e00
 ?Footstep_Play@@YAXHHPAUVec4@@@Z	1005c2e0
@@ -730,3 +731,4 @@ _GuruMain	1013dfb0
 ??0UnusedSlot@@QAE@XZ	101b2850
 ??1UnusedSlot@@QAE@XZ	101b28b0
 ?RotationMatrix@@YA?AUMatrix4@@ABUVec4@@@Z	101b08c0
+?Script_LibraryBuiltin@@YAXHPATScriptArgument@@PAUListBank@@@Z	10005a70

@@ -8,6 +8,7 @@
 #include "char_vars.h"
 
 #include "doppler_loops.h"
+#include "hikari_button.h"
 
 // 0x10065b10 (Character_PlaySound). Plays `sound` at character `index`'s position at full volume. Characters 0x3a
 // and up (the enemies and props) are only heard within 2500 units of the player unless `always` is set. With

@@ -28,8 +28,8 @@
 #include "ui_vars.h"
 #include "field_item_menu.h"
 #include "field_item_menu_draw.h"
+#include "app_calls_1003.h"
 
-extern "C" int FUN_1003c370(int item, float alpha, int x);   // Item_DrawCaption (item_caption.cpp)
 
 #define MAP_END_MENU_PAGE 1        // DAT_104c02bc: the system menu
 #define MAP_ITEM_MENU_PAGE 0       // DAT_104c02bc: the list of items

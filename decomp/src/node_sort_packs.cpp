@@ -5,10 +5,10 @@
 
 #include "mesh.h"
 
-extern "C" int FUN_10169990(MeshData *mesh);     // MeshCache_Release: drops one reference, returns those left
 
 #include "node.h"
 #include "engine_memory.h"
+#include "app_calls_1016.h"
 
 // 0x1019c690 (Node::SortPacks). Drops this node's mesh when it was its last user, copies the packs and their index
 // lists into new arrays (first those whose material has m_0178 == 1, then the others), frees the old ones and gives

@@ -12,8 +12,9 @@
 #include "char_tables.h"
 #include "char_vars.h"
 #include "map_vars.h"
-extern "C" int FUN_100241e0(int index, float x, float y, float z);   // Character_SetMove
 #include <math.h>
+#include "app_calls_100b.h"
+#include "enemy_chase_hop.h"
 
 // The game's atan2 wrapper (balloon_burst.cpp); the result is rounded to a float in a local.
 inline float Atan2(float y, float x)

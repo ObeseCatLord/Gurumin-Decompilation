@@ -11,6 +11,9 @@
 
 #include "char_vars.h"
 #include "game_vars.h"
+#include "dodge_game.h"
+#include "game_frame.h"
+#include "game_load_data.h"
 
 // Disguised copy of `value` stored in guard slot `index`.
 #define GUARD_VALUE(index, value) (~(value) + (index) * 0x41)

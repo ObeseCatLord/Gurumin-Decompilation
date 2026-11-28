@@ -30,16 +30,14 @@
 #include "world.h"
 #include "map_trigger_setup.h"
 #include "game_script_flag.h"
+#include "app_calls_1001.h"
+#include "app_calls_1003.h"
+#include "char_hikari.h"
+#include "menu_main.h"
+#include "scene_command_ids.h"
+#include "texture_load.h"
+#include "doppler_loops.h"
 
-extern "C" int FUN_1000ed70(const char *text, const char *subtext, int frames);   // opens the message window
-extern "C" const char *FUN_1013f8a0(const char *name, int folder);                // builds the data path of `name`
-extern "C" int FUN_1013f880(void);                                                // the game's random number
-extern "C" int FUN_10017b80(void);                                                // first free effect slot
-extern "C" int FUN_10017c00(const char *name, int x, int y, int z);               // loads a model into an object slot
-extern "C" int FUN_1003e650(int value, int x, int y, int z, const char *name, int id);   // starts a type-14 effect
-extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume);       // plays a sound effect
-extern "C" int FUN_100143c0(int index);
-extern "C" void FUN_100169c0(int slot, int style);
 
 Matrix4 TranslationMatrix(float x, float y, float z);   // 0x101b1360
 Matrix4 RotationZ(float angle);                         // 0x101b1b40

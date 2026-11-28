@@ -18,9 +18,10 @@
 
 #include "enemy_flee.h"
 #include "enemy_home.h"
+#include "app_calls_1002.h"
+#include "char_hikari.h"
+#include "enemy_chase_hop.h"
 
-extern "C" int FUN_1013f880(void);                                   // the game's random number
-extern "C" int FUN_100241e0(int index, float x, float y, float z);   // Character_SetMove
 
 #define WANDER_PROBE_HEIGHT 10.0f      // the collision probe is lifted by this much
 #define WANDER_FIRST_STEP 2.0f         // length of the step tried while the enemy walks on (backwards)

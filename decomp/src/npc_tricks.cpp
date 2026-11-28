@@ -10,6 +10,11 @@
 #include "matrix4.h"
 
 #include "anim_model.h"
+#include "char_hikari.h"
+#include "field_item_menu.h"
+#include "hikari_button.h"
+#include "hop_spit_enemy.h"
+#include "npc_route_walk.h"
 
 typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -91,13 +96,6 @@ typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #define TRICKS_SPARK_SPREAD 50.0f
 #define TRICKS_WAKE_RANGE 1500.0f
 
-extern "C" int FUN_1013f880(void);                                            // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
-extern "C" int FUN_1001b670(int index, float range, int count);               // Enemies_WakeNearby
-extern "C" int FUN_10043cc0(int index);                                       // Char_ResetState
-extern "C" int FUN_1000d620(int index, int key, int frames);                  // KeyPrompt_Show
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 // atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
 inline float Atan2(float y, float x)

@@ -13,6 +13,7 @@
 #include "map_vars.h"
 
 #include "anim_step_vars.h"
+#include "app_calls_1004.h"
 
 // 0x10021070 (Region_IsVisible). 1 when one of the four corners of region `index` (at half its height) lies in the
 // view volume widened by 50, else 0 (also for hidden regions).

@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "map_vars.h"
+#include "texture_load.h"
 
 // Returns "<folder>\\<name>" for data folder number `folder` (folder names in DAT_10202b40). The result is one
 // of 16 rotating 256-byte buffers, so it stays valid for the next 15 calls. Used for nearly every file load.

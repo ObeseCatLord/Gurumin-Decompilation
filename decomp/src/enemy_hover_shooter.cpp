@@ -15,6 +15,9 @@
 #include "effect_manager.h"
 
 #include "anim_model.h"
+#include "char_hikari.h"
+#include "hikari_button.h"
+#include "hop_spit_enemy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -30,12 +33,8 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
 #include "barrage_enemy.h"
 #include "hover_shooter.h"
+extern "C" int FUN_10054550(int sound, int delay, const Vec4 &position);
 
-extern "C" int FUN_1013f880(void);                                            // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
-extern "C" int FUN_10054550(int sound, int delay, const Vec4 &position);       // queued sound
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 #define HOVER_PI 3.1415f
 #define HOVER_FULL_TURN 6.283f

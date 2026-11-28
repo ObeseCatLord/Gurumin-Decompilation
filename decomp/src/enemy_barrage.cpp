@@ -30,8 +30,7 @@
 #include "char_hikari.h"
 #include "hikari_button.h"
 #include "companion_update.h"
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
+#include "hop_spit_enemy.h"
 Matrix4 RotationZ(float angle);                                             // 0x101b1b40
 Matrix4 RotationX(float angle);                                             // 0x101b1ad0
 

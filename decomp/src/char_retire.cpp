@@ -8,6 +8,7 @@
 
 #include "char_tables.h"
 #include "char_vars.h"
+#include "app_calls_1001.h"
 
 // Retires character `index` once: moves it out of the world (matrix._41 = -100000 - matrix._41), records its two-digit
 // formation number (m_0004[1]: tens = row, ones = column) in the 10x10 grid DAT_1049efb0, marks the state as

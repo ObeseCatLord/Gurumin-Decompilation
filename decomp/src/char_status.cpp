@@ -13,6 +13,7 @@
 #include "char_vars.h"
 
 #include "anim_model.h"
+#include "companion_update.h"
 
 // 0x1001a840 (Char_ClampStatus). Clamps the counter (15) and level (5), clears the flag and keeps the larger value. A character whose
 // life has run out is marked down. Otherwise, in mode 7 the state becomes 6 when the count is above 4 and 4 when

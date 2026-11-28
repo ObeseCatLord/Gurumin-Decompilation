@@ -3,7 +3,12 @@
 // Constructor, release of the ACM streams, seek, tell, end test and close. The openers and Read live in
 // wave_stream.cpp (0x10004140 and up).
 #include <stdlib.h>
+#include <string.h>
 #include "wave_stream.h"
+
+// Progress counter step per block: the converters report the counter divided by the number of blocks, so a
+// completed file reads 100.
+const int PROGRESS_STEP = 100;
 
 // Constructor: the file starts closed (the member constructor), then the handles and buffer pointers are cleared.
 // Run by the SoundChannel constructor 0x100058a0 and for the local stream of 0x10006250.
@@ -173,5 +178,120 @@ int WaveStream::Close()
     fileCopy = 0;
     file.Close();
     ready = 0;
+    return 1;
+}
+
+// Converts a file of compressed ADPCM blocks into a WAV file. The first 0x2c bytes (the WAV header) are copied; then
+// every block (4 bytes compressed length, 4 bytes decoded length, the compressed bytes) goes through the decode ACM
+// stream and the decoded bytes are written. onProgress, when given, is called with the file name, the block's
+// compressed size and the per cent done. Returns 0 when a file cannot be opened, 1 otherwise. Nothing in the game
+// calls it (a tool left in the engine).
+int WaveStream::DecodeFile(const char *blockPath, const char *wavPath, ProgressCallback onProgress)
+{
+    FILE *input;
+    FILE *output;
+    long inputBytes;
+    int blockCount;
+    int compressedBytes;
+    int decodedBytes;
+    int progress;
+    WavHeader header;
+
+    progressCallback = onProgress;
+    input = fopen(blockPath, "rb");
+    if (input == 0) {
+        return 0;
+    }
+    output = fopen(wavPath, "wb");
+    if (output == 0) {
+        return 0;
+    }
+    fseek(input, 0, SEEK_END);
+    inputBytes = ftell(input);
+    blockCount = (unsigned long)(inputBytes - WAV_HEADER_BYTES) / ENC_MAX_BLOCK_BYTES;
+    fseek(input, 0, SEEK_SET);
+    if (progressCallback != 0) {
+        progressCallback(blockPath, WAV_HEADER_BYTES, 0);
+    }
+    fread(&header, 1, WAV_HEADER_BYTES, input);
+    fwrite(&header, 1, WAV_HEADER_BYTES, output);
+    if (fread(&compressedBytes, 1, 4, input) != 0) {
+        progress = 0;
+        do {
+            if (fread(&decodedBytes, 1, 4, input) == 0 || fread(compressedBuffer, 1, compressedBytes, input) == 0) {
+                break;
+            }
+            acmStreamConvert(decodeStream, &decodeHeader, 0);
+            fwrite(decodedBuffer, 1, decodedBytes, output);
+            if (progressCallback != 0) {
+                progressCallback(blockPath, compressedBytes, progress / blockCount);
+            }
+            progress += PROGRESS_STEP;
+        } while (fread(&compressedBytes, 1, 4, input) != 0);
+    }
+    fclose(input);
+    fclose(output);
+    return 1;
+}
+
+// The reverse of DecodeFile: reads a WAV file in blocks of ADPCM_DECODED_BLOCK_BYTES, converts each through the
+// third ACM stream (spareStream) and writes it as compressed length, decoded length and the compressed bytes. A WAV
+// file whose "fmt " chunk is 18 bytes long has its 'data' tag and size taken from their later place so the copied
+// header is the plain 44 byte one. Returns 0 when a file cannot be opened, 1 otherwise. Nothing in the game calls it.
+int WaveStream::EncodeFile(const char *wavPath, const char *blockPath, ProgressCallback onProgress)
+{
+    FILE *input;
+    FILE *output;
+    long inputBytes;
+    int blockCount;
+    int readBytes;
+    int compressedBytes;
+    int progress;
+    WavHeader header;
+    WavHeaderExtendedFormat extendedHeader;
+
+    progressCallback = onProgress;
+    input = fopen(wavPath, "rb");
+    if (input == 0) {
+        return 0;
+    }
+    output = fopen(blockPath, "wb");
+    if (output == 0) {
+        return 0;
+    }
+    fseek(input, 0, SEEK_END);
+    inputBytes = ftell(input);
+    blockCount = (unsigned long)(inputBytes - WAV_HEADER_BYTES) / ADPCM_DECODED_BLOCK_BYTES;
+    fseek(input, 0, SEEK_SET);
+    fread(&header, 1, WAV_HEADER_BYTES, input);
+    if (header.fmtSize != WAV_FORMAT_CHUNK_SIZE) {
+        fseek(input, 0, SEEK_SET);
+        fread(&extendedHeader, 1, sizeof(extendedHeader), input);
+        memcpy(&header, &extendedHeader, sizeof(header));
+        memcpy(header.dataTag, extendedHeader.dataTag, sizeof(header.dataTag));
+        header.dataSize = extendedHeader.dataSize;
+    }
+    fwrite(&header, 1, WAV_HEADER_BYTES, output);
+    if (progressCallback != 0) {
+        progressCallback(wavPath, WAV_HEADER_BYTES, 0);
+    }
+    readBytes = fread(compressedBuffer, 1, ADPCM_DECODED_BLOCK_BYTES, input);
+    if (readBytes != 0) {
+        progress = 0;
+        do {
+            acmStreamSize(spareStream, readBytes, (DWORD *)&compressedBytes, 0);
+            if (progressCallback != 0) {
+                progressCallback(wavPath, compressedBytes, progress / blockCount);
+            }
+            progress += PROGRESS_STEP;
+            acmStreamConvert(spareStream, &spareHeader, 0);
+            fwrite(&compressedBytes, 1, 4, output);
+            fwrite(&readBytes, 1, 4, output);
+            fwrite(decodedBuffer, 1, compressedBytes, output);
+            readBytes = fread(compressedBuffer, 1, ADPCM_DECODED_BLOCK_BYTES, input);
+        } while (readBytes != 0);
+    }
+    fclose(input);
+    fclose(output);
     return 1;
 }

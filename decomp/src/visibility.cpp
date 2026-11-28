@@ -17,6 +17,8 @@
 #include "camera_vars.h"
 #include "char_tables.h"
 #include "render_vars.h"
+#include "game_frame.h"
+#include "hop_spit_enemy.h"
 
 
 // Finds the cell boxes that contain the eye position and marks them and all cells listed as visible from them.

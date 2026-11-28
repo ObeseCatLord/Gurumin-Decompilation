@@ -15,13 +15,15 @@
 #include "texture_load.h"
 #include "football_state.h"
 #include "game_load_data.h"
-extern "C" int FUN_10092af0(int code, int value);     // scene callback
 #include "anim_model.h"
 #include "camera_vars.h"
 #include "char_vars.h"
 #include "game_vars.h"
 #include "render_vars.h"
 #include "sound_vars.h"
+#include "app_calls_1001.h"
+#include "app_calls_1009.h"
+#include "bs003.h"
 
 
 // Starts the scene with player character file `characterFile`; `value` is kept in DAT_104bfeb4.
@@ -46,7 +48,6 @@ extern "C" void FUN_100cc1d0(const char *characterFile, int value)
     DAT_10db6ee8[PLAYER_SLOT].mode = 1;
 }
 
-extern "C" void FUN_100123d0(void);              // Chars_ReloadModels
 
 // Finishes a pending scene start (DAT_104bfeb0) unless a cut-scene runs: reloads the character models, ends the
 // screen transition, clears the effects, resets the per-object sound table (when DAT_104c01b0 is clear), fills the

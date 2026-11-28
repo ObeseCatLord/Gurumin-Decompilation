@@ -3,6 +3,7 @@
 #include "d3d9_min.h"
 
 #include "render_vars.h"
+#include "app_calls_1014.h"
 
 // Releases every Direct3D surface held by texture slot `slot` and subtracts the slot's two sizes from the
 // VRAM total DAT_10f1a86c. Returns 0 for an invalid slot, 1 otherwise.

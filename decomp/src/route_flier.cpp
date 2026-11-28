@@ -34,8 +34,8 @@
 #include "mole_game.h"
 #include "route_gates.h"
 #include "route_flier.h"
+#include "char_hikari.h"
 
-extern "C" int FUN_1013f880(void);   // the game's random number
 
 Matrix4 TranslationMatrix(float x, float y, float z);   // 0x101b1360
 

@@ -24,15 +24,15 @@
 #include "last_position.h"
 
 #include "slash_enemy.h"
+#include "app_calls_1009.h"
+#include "char_hikari.h"
+#include "hikari_button.h"
+#include "hop_spit_enemy.h"
 
 #define PI_APPROX 3.1415f              // pi as the game writes it
 #define QUARTER_TURN (PI_APPROX / 2)   // a quarter turn (1.57075)
 
-extern "C" int FUN_1013f880(void);                                          // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
 // Char_StartEffect: this caller passes a second matrix (the trail's other end) where most pass 0.
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            const Matrix4 *target, int frame, const Matrix4 *matrix, const void *options);
 
 // 0x1009d490 (Enemy_ChaseAndSlash, kind 0x4f). One frame of enemy `index`.
 // - Chase: runs at the player (motion 2, 22 units a frame) while farther than 90 units; gets ready when closer than
@@ -92,8 +92,8 @@ extern "C" int FUN_1009d490(int index)
         if (bone != 0)
             forearm = &bone->worldMatrix;
         FUN_10065b10(index, SLASH_SOUND, 0, 0);
-        FUN_1001d8b0(index, SLASH_EFFECT, offset, -1, -1, hand, forearm, 0, &model->matrix, &options);
-        FUN_1001d8b0(index, SLASH_EFFECT, offset, -1, -1, forearm, hand, 0, &model->matrix, &options);
+        FUN_1001d8b0(index, SLASH_EFFECT, offset, -1, -1, hand, (int)forearm, 0, &model->matrix, &options);
+        FUN_1001d8b0(index, SLASH_EFFECT, offset, -1, -1, forearm, (int)hand, 0, &model->matrix, &options);
         return 0;
     }
     else if (DAT_1020b430[index].state == SLASH_GUARD)

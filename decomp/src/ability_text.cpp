@@ -3,6 +3,7 @@
 // the text of the first one that is set is copied to `text` (Shift-JIS; the decoded text is in each comment).
 
 #include <string.h>
+#include "app_calls_1001.h"
 
 // 0x100144c0 (Ability_GetDescription). Copies the text of the highest-priority ability set in `flags` to `text`
 // and returns that ability's bits, or returns 0 (leaving `text` alone) when none is set.

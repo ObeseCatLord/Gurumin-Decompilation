@@ -12,8 +12,8 @@
 #include "texture_load.h"
 #include "texture_load_iti.h"
 #include "texture_object.h"
+#include "minigame_hud.h"
 
-extern "C" int FUN_10161920(const char *name);              // Texture_FindByName
 
 #define SEARCH_FOLDER_COUNT 4       // the extra folders in DAT_10202b40
 #define BMP_DATA_OFFSET 0x0a        // BMP header: offset of the pixels

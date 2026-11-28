@@ -5,9 +5,10 @@
 
 #include "char_vars.h"
 #include "game_vars.h"
+#include "dodge_game.h"
+#include "effect_hit_hook.h"
+#include "game_frame.h"
 
-extern "C" int FUN_10011aa0(int id, int value);   // EventSlots_AddWaiting
-extern "C" void FUN_1000e750(void);               // AntiTamper_Store
 
 // 0x1003ab40 (Pickup_Collect). Collects a pickup: unless `quiet`, event `id` waits with value 2. The counter goes up
 // by 1, by 2 with costume 11 or helmet bit 0x400000, by 3 with helmet bit 0x800000. Past 99 a hundred is banked and

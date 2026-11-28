@@ -12,6 +12,10 @@
 #include "effect_manager.h"
 
 #include "anim_model.h"
+#include "char_hikari.h"
+#include "enemy_chase_hop.h"
+#include "hikari_button.h"
+#include "hop_spit_enemy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -31,11 +35,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 Matrix4 RotationZ(float angle);   // 0x101b1b40
 Matrix4 RotationX(float angle);   // 0x101b1ad0
 
-extern "C" int FUN_1013f880(void);                                            // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
-extern "C" int FUN_100241e0(int index, float x, float y, float z);            // Character_SetMove
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 #define SPITCHARGE_SPINE_NODE "Bip01 Spine"
 #define SPITCHARGE_STAT_RETALIATES 6        // CharSlot::stats[6]: non-zero = its kind spits back when hit

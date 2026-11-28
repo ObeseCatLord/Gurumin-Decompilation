@@ -3,6 +3,7 @@
 #include <shlobj.h>
 #include <stdio.h>
 #include <string.h>
+#include "app_calls_1013.h"
 
 // 0x1013e170. Builds the user folder in `path`: starting from `base` (or the program's own file name when `base`
 // is 0) it strips one path element after the other until the path ends in "\falcom" (any case), then appends

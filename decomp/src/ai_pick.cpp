@@ -13,6 +13,7 @@
 #include "char_state.h"
 
 #include "effect_model.h"
+#include "app_calls_1002.h"
 
 
 // Picker A: behaviour 0 40 %, behaviour 1 25 %, behaviour 2 35 %.

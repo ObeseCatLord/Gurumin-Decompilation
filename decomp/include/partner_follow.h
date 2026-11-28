@@ -30,6 +30,6 @@ extern "C" Matrix4 DAT_1086adb8;       // the matrix the show partner's effects 
 extern "C" int FUN_10056260(int slot, const char *line1, const char *line2, const char *line3,
                             const char *line4);                                              // Message_Open
 extern "C" void FUN_1000ec70(int frames, float r, float g, float b, float a);                // ColourFade_Start
-extern "C" int FUN_10054550(int sound, int delay, const Vec4 *position);                     // Sound_PlayDelayed
 
+extern "C" int FUN_10054550(int sound, int delay, const Vec4 *position);
 #endif

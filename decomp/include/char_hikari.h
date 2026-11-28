@@ -49,8 +49,7 @@ extern "C" int DAT_10c65600;          // set to reset the light on map HIKARI_MA
 extern "C" int DAT_10c635bc;          // 1 once the reset on map HIKARI_MAP_B was done
 
 // 0x100286d0 and 0x10029730: the route targets (route_walk.cpp, route_step.cpp).
-extern "C" int FUN_100286d0(int slot, int *state, int point, int *nextPoint, Vec4 *target, int *group, int *value,
-                            int *action);
+extern "C" int FUN_100286d0(int slot, int *lastPoint, int point, int *nextPoint, Vec4 *target, int *kind, int *value, int *extra);
 extern "C" int FUN_10029730(int slot, int *lastPoint, int point, int *nextPoint, Vec4 *position, int *kind,
                             int *value, int *extra);
 extern "C" int FUN_1013f880(void);     // the game's random number

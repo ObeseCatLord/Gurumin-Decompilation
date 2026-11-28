@@ -59,9 +59,8 @@
 #define ZONE_NODE_LIFT 10.0f
 #define ZONE_FRACTION_MIN 0.001f
 
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);   // Char_StartEffect
 #include "partner_follow.h"
+#include "hop_spit_enemy.h"
 
 // 0x1007ad20 (Char_AreaZone). One frame of the area zone character `index`; its map record (the model's zone number)
 // holds the box (rows 0 and 1), the force (row 2), the push growth (row 3) and the effect and sound (rows 4 to 6).

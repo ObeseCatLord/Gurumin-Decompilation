@@ -11,9 +11,9 @@
 
 #include "font_renderer.h"
 #include "texture_object.h"
+#include "app_calls_1016.h"
+#include "game_load_data.h"
 
-extern "C" int FUN_101616e0(int slot, int left, int top, int right, int bottom, float u0, float v0, float u1, float v1,
-                            float z, float alpha, float angle);   // draws a texture slot as a rectangle (item_icon.cpp)
 
 // Returns the advance width in pixels of one Shift-JIS character (width bits + 1).
 // The arguments mirror the character-draw function so callers can pass the same list; only `code` is used.
@@ -568,8 +568,6 @@ int FontRenderer::TextWidth(const char *text, float scale)
 #include "render_vars.h"
 #include "ui_vars.h"
 
-extern "C" int FUN_10175c90(const char *name, int width, int height, const unsigned char *pixels, int alpha,
-                            int flags);              // Texture_CreateFromPixels
 
 // "ＭＳ Ｐゴシック" (MS P Gothic), Shift-JIS.
 #define FONT_FACE "\x82\x6c\x82\x72\x20\x82\x6f\x83\x53\x83\x56\x83\x62\x83\x4e"

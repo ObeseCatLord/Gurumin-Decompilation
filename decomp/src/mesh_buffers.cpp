@@ -7,6 +7,7 @@
 
 #include "render_vars.h"
 #include "render_state.h"
+#include "mesh_lit_vars.h"
 
 #define MESH_SLOT_COUNT 0x5a0
 #define MESH_SCAN_STEP 10

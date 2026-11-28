@@ -19,10 +19,10 @@
 #include "game_vars.h"
 #include "ui_vars.h"
 #include "game_script_flag.h"
+#include "app_calls_1001.h"
+#include "app_calls_1002.h"
+#include "texture_load.h"
 
-extern "C" const char *FUN_1013f8a0(const char *name, int folder);
-extern "C" int FUN_10021380(int map);            // Map_SetEntryFlags
-extern "C" Node *FUN_10018100(const Vec4 *point);  // Map_FindRegionAt
 
 Matrix4 TranslationMatrix(float x, float y, float z);   // 0x101b1360
 

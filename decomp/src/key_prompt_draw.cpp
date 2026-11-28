@@ -17,6 +17,7 @@ Vec4 Project(const Vec4 &point, const Matrix4 &matrix);   // 0x101ae060: to -1..
 
 #include "char_tables.h"
 #include "ui_vars.h"
+#include "scene_draw_vars.h"
 
 // 0x1000d6b0 (KeyPrompt_DrawAll). For every character with a prompt (and in use, not removed below x -100000) the
 // point 40 units above its head bone (or its origin without one, 20 units) is projected with `view` and the prompt

@@ -17,20 +17,12 @@
 #include "claw_enemy.h"
 
 #include "bs001.h"
-extern "C" int FUN_10011f80(int index);
 #include "bs002.h"
 #include "bs006.h"
-extern "C" int FUN_1009d100(int index);
-extern "C" int FUN_10011dd0(int index);
-extern "C" int FUN_1009dfd0(int index);
-extern "C" int FUN_1009ddd0(int index);
-extern "C" int FUN_10098be0(int index);
-extern "C" int FUN_1009a690(int index);
-extern "C" int FUN_10099b30(int index);
-extern "C" int FUN_10099040(int index);
-extern "C" int FUN_1009d490(int index);
-extern "C" int FUN_1009b120(int index);
-extern "C" int FUN_1009c070(int index);
+#include "app_calls_1001.h"
+#include "app_calls_1009.h"
+#include "app_calls_100b.h"
+#include "game_frame.h"
 
 // Runs the kind-specific update of character `index` (kinds 100, 101, 105 and 107) while it is in the world and
 // updates are not suspended. Always returns 0.
@@ -88,7 +80,6 @@ extern "C" int FUN_1009e2d0(int index)
 }
 
 // Enemy behaviour updaters selected by DAT_1020b230 (one value per character slot).
-extern "C" int FUN_1001d2d0(int index);
 
 // 0x100bcb30. Runs the behaviour updater of character `index` chosen by its behaviour number in DAT_1020b230
 // (1..17 and 99; any other number uses Enemy_ChaseLungeAndSpit variant 0). Returns 0.

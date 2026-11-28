@@ -3,6 +3,7 @@
 #include "vec4.h"
 
 #include "route_point.h"
+#include "npc_route_walk.h"
 
 
 // A signed four-digit field: values above 5000 count down from 10000.

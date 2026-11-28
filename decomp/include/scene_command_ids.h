@@ -2,6 +2,7 @@
 // globals and functions only it uses. Script_ValueCommand (value_command.cpp) hands every id from 30000 on to it.
 #ifndef GURUMIN_SCENE_COMMAND_IDS_H
 #define GURUMIN_SCENE_COMMAND_IDS_H
+#include "npc_route_walk.h"
 
 #include "vec4.h"
 #include "matrix4.h"
@@ -150,12 +151,10 @@ extern "C" Vec4 DAT_108025f8[0x80][4];   // per character: vectors the reset com
 extern "C" int FUN_10017b80(void);                          // number of gimmick records in use (app_0011.cpp)
 extern "C" int FUN_100143c0(int index);                     // Camera_AddTrackedPosition
 extern "C" int FUN_100158b0(Node *node, int reverse);       // UiAnim_Play
-extern "C" int FUN_100165e0(int on);                        // Player_SetHeadTracking
-extern "C" int FUN_1001b670(int index, float range, int count);   // Enemies_WakeNearby
+extern "C" int FUN_100165e0(int mode);
 extern "C" int FUN_1001ba40(int unused, const Vec4 *point); // Char_NearKind5c
-extern "C" int FUN_10043cc0(int index);                     // Char_ResetState
 extern "C" int FUN_1005dbf0(int damage);                    // Player_TakeDamage
-extern "C" int FUN_1005f530(int index);                     // Switch_TurnOn
+extern "C" int FUN_1005f530(int slot);
 extern "C" int FUN_100627d0(int index);                     // Enemy_Defeat
 extern "C" int FUN_1016a8d0(void);                          // Camera_SetMode2
 extern "C" int FUN_1016a8e0(void);                          // Camera_SetModeFollow

@@ -5,6 +5,9 @@
 #include "d3d9_min.h"
 
 #include "render_vars.h"
+#include "mesh_draw_vars.h"
+#include "render_overlay.h"
+#include "render_reset_vars.h"
 
 // Render_SetRenderState: returns 1 when the cached value changed.
 extern "C" int FUN_1013ef30(unsigned long state, unsigned long value)

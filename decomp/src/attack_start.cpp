@@ -13,9 +13,9 @@
 #include "game_vars.h"
 #include "action_select_vars.h"
 #include "attack_start.h"
+#include "char_hikari.h"
+extern "C" int FUN_1003ad20(int sound, const Vec4 &position, float volume);
 
-extern "C" int FUN_1003ad20(int sound, const Vec4 &position, float volume);  // Sound_PlayEffect
-extern "C" int FUN_1013f880(void);                                          // the game's random number
 
 #define ATTACK_EVENT_LEAD 0x1e0            // the queue is searched for this many frames ahead of the current frame
 #define ATTACK_BEAT_FRAMES 15              // frames per beat of the queued event

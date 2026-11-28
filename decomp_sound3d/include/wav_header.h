@@ -23,6 +23,28 @@ struct WavHeader {
     DWORD dataSize;             // +0x28
 };
 
+// The first 0x30 bytes of a WAV file whose "fmt " chunk is 18 bytes long (a WAVEFORMATEX with its cbSize field):
+// the 'data' tag and size lie two bytes later than in WavHeader, so they are not aligned.
+#pragma pack(push, 1)
+struct WavHeaderExtendedFormat {
+    char riffTag[4];            // +0x00 "RIFF"
+    DWORD riffSize;             // +0x04
+    char waveTag[4];            // +0x08 "WAVE"
+    char fmtTag[4];             // +0x0c "fmt "
+    DWORD fmtSize;              // +0x10 chunk size, 18
+    WORD formatTag;             // +0x14
+    WORD channels;              // +0x16
+    DWORD samplesPerSecond;     // +0x18
+    DWORD bytesPerSecond;       // +0x1c
+    WORD blockAlign;            // +0x20
+    WORD bitsPerSample;         // +0x22
+    WORD extraBytes;            // +0x24 cbSize
+    char dataTag[4];            // +0x26 "data"
+    DWORD dataSize;             // +0x2a
+    WORD tail;                  // +0x2e
+};
+#pragma pack(pop)
+
 // Size of the header, the offset of the first sample byte of every stream.
 const int WAV_HEADER_BYTES = 0x2c;
 // Size of the "fmt " chunk of the synthesised headers.

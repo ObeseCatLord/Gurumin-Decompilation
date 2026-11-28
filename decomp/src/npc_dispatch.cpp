@@ -8,6 +8,11 @@
 #include "matrix4.h"
 
 #include "anim_model.h"
+#include "app_calls_1001.h"
+#include "app_calls_1004.h"
+#include "app_calls_1007.h"
+#include "app_calls_100b.h"
+#include "app_calls_100d.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -18,52 +23,20 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "char_vars.h"
 
 
-extern "C" int FUN_1001b5b0(int index);                    // Char_UnpackParameter
 #include "npc_route_walk.h"
-extern "C" int FUN_100b1520(int index);                    // Npc_WatchForPlayer
-extern "C" int FUN_100b2900(int index, int mode);
-extern "C" int FUN_100b1800(int index);
-extern "C" int FUN_10044560(int index);                    // Enemy_Pendulum
-extern "C" int FUN_100b3430(int index);                    // Npc_RiseWhenSeen
-extern "C" int FUN_10044b10(int index);
-extern "C" int FUN_100451c0(int index);
 #include "npc_perch.h"                                      // Npc_PerchOnNeighbour
-extern "C" int FUN_100b4300(int index);                    // Npc_RaiseAlarm
-extern "C" int FUN_100b4930(int index);                    // Npc_RideAlarm
-extern "C" int FUN_1007b870(int index);
-extern "C" int FUN_100b1ff0(int index);                    // Npc_FaceAndTalk
-extern "C" int FUN_100b23b0(int index);                    // Npc_ChildFollow
 int FUN_10043fc0(int index);                               // Npc_RideMarker
-extern "C" int FUN_10045830(int index);                    // Npc_SleepUntilWoken
-extern "C" int FUN_10045b80(int index);                    // Char_IdleWatchPlayer
 int FUN_100b4f00(int index);                               // Npc_PopUp
-extern "C" int FUN_100b5550(int index);                    // Npc_GreetWhenNear
-extern "C" int FUN_10045c30(int index);                    // Npc_WaitFacingAway
 int FUN_100460d0(int index);                               // Npc_ShockByLink
 extern "C" int FUN_100469d0(int index);
-extern "C" int FUN_100b58a0(int index, int wakeEnemies);   // Npc_TalkWhenNear
-extern "C" int FUN_1001b7b0(int index);
-extern "C" int FUN_10046f10(int index);                    // Enemy_AppearNearby
-extern "C" int FUN_10047400(int index);                    // Char_UpdateGroup
-extern "C" int FUN_1001b840(int index);                    // Char_RandomIdle
 extern "C" int FUN_10047440(int index);
-extern "C" int FUN_10047a10(int index);
-extern "C" int FUN_100b5ae0(int index);                    // Npc_Idle
-extern "C" int FUN_10048050(int index);
 int FUN_10048b70(int index);                               // Char_SwingDoor
 int FUN_100b5c30(int index);                               // Npc_TurnWhenSeen
-extern "C" int FUN_10048e90(int index);                    // Enemy_DropIn
-extern "C" int FUN_100b6290(int index);                    // Npc_RunToMarker
 #include "npc_hurl.h"                                       // Npc_HurlAtPlayer
-extern "C" int FUN_10049240(int index);                    // Enemy_DropInWhenNear
-extern "C" int FUN_1001b880(int index);                    // Npc_TalkFacingSimple
 int FUN_100b7360(int index);                               // Npc_GreetWhenFaced
-extern "C" int FUN_100b7b10(int index);
-extern "C" int FUN_10045ed0(int index);                    // Npc_ApproachPlayer
 int FUN_100b5f80(int index);                               // Npc_AlertWhenSeen
 #include "npc_tricks.h"                                      // Npc_PerformTricks
 int FUN_100b9150(int index);   // C++ linkage: the original has an EH frame
-extern "C" int FUN_100b9930(int index);                    // Enemy_DragToPit
 
 // 0x100dfcf0 (Char_RunBehaviour). Every 30 frames (staggered by index), for characters that are not active
 // (m_2498 0) or idle, it marks m_0012 and with DAT_102022b8 set moves the shadow matrix to the ground below them

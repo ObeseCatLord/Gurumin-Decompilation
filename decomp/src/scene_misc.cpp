@@ -16,8 +16,8 @@
 #include "engine_memory.h"
 #include "camera_vars.h"
 #include "render_vars.h"
+#include "texture_load.h"
 
-extern "C" const char *FUN_1013f8a0(const char *format, ...);
 
 // 0x10166810. Empties a node's skin data: no bone, no bone name, not a link, no links or bones, all names cleared.
 void NodeSkin::Clear()

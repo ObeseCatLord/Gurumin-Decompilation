@@ -18,6 +18,7 @@
 #include "render_vars.h"
 #include "engine_memory.h"
 #include "field_item_menu.h"
+#include "app_calls_1018.h"
 
 // Constructor: the member constructors do the work.
 Transform::Transform()

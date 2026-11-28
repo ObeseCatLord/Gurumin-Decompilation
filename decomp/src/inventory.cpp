@@ -1,8 +1,9 @@
 // Item table at 0x1088e6b0 (0xc0 bytes per item). type 4 = stackable consumable.
 #include "item_info.h"
 #include "game_vars.h"
+#include "game_load_data.h"
+#include "menu_main.h"
 
-extern "C" int FUN_1000e810(void);
 
 // Inventory_Add: adds *count of item *item. Most items stack to 3; item 0x10 and type-4 items stack to 99.
 // When the stack is full the excess stays in *count and 0 is returned; otherwise *count and *item are cleared

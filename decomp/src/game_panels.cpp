@@ -6,8 +6,8 @@
 #include <string.h>
 #include "game.h"
 #include "texture_object.h"
+#include "render_state.h"
 
-extern "C" void FUN_1013f070(int, int, int);
 
 // Draws a framed panel at (x, y, w, h): the frame from texMenu14 and the half-transparent fill from texMenu15.
 int Game::DrawPanel(int x, int y, int w, int h, float z, float alpha)

@@ -53,40 +53,25 @@
 // Behaviours without a header yet.
 #include "leap_climb_enemy.h"
 #include "wisp_caster_enemy.h"
-extern "C" int FUN_100e2080(int index);   // Enemy_UpdateAI_A
-extern "C" int FUN_100e2110(int index);   // Enemy_UpdateAI_B
-extern "C" int FUN_100e2440(int index);   // Enemy_UpdateAI_C
-extern "C" int FUN_100e24d0(int index);   // Enemy_UpdateAI_D
-extern "C" int FUN_100e2560(int index);
-extern "C" int FUN_1002a110(int index, int run);   // Char_WalkRoute
+#include "app_calls_1001.h"
+#include "app_calls_1002.h"
+#include "app_calls_1003.h"
+#include "app_calls_1007.h"
+#include "app_calls_1009.h"
+#include "app_calls_100b.h"
+#include "app_calls_100d.h"
+#include "app_calls_100e.h"
+#include "scene_command_ids.h"
 extern "C" int FUN_1002a740(int index);   // Char_SpiritUpdate
-extern "C" int FUN_1002a490(int index);   // Block_Update
-extern "C" int FUN_1002ebf0(int index);   // DamageZone_Update
-extern "C" int FUN_100347d0(int index);   // Char_FollowLeader
-extern "C" int FUN_10034c80(int index);   // Char_StartDefeat
-extern "C" int FUN_10079470(int index, int halfSpeed);
-extern "C" int FUN_1007b870(int index);   // Npc_GatedRouteCarrier
-extern "C" int FUN_10026730(int index);   // Watcher_Update
 #include "flock_diver.h"
 #include "zone_roamer.h"
 extern "C" int FUN_10051e20(int index);
-extern "C" int FUN_1001c210(int index);   // Npc_TalkFacing
-extern "C" int FUN_1002ee70(int index);   // Char_UpdateShoves
-extern "C" int FUN_1002a340(int index);   // Char_RunScript
-extern "C" int FUN_100d2110(int index);
 extern "C" int FUN_100d24a0(int index);
 #include "enemy_fighter.h"
 #include "bs004.h"
 #include "bs005.h"
 #include "prince.h"
 #include "neo_galaxy.h"
-extern "C" int FUN_100dfcf0(int index);   // Char_RunBehaviour
-extern "C" int FUN_100bcb30(int index);   // Enemy_UpdateBehaviour
-extern "C" int FUN_1009e2d0(int index);
-extern "C" int FUN_100b8220(int index);   // Npc_Greet
-extern "C" int FUN_100627d0(int index);   // Enemy_Defeat
-extern "C" int FUN_10024ac0(Node *node, const Vec4 *offset, Matrix4 *matrix, Vec4 *normal, Vec4 *average, int *count,
-                            float *depth);
 
 // Enemy slots (parked far away until they are seen).
 #define ENEMY_SLOT_FIRST 0x3a

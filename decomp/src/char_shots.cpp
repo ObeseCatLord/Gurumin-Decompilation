@@ -13,6 +13,8 @@
 
 #include "char_hikari.h"
 #include "char_vars.h"
+#include "app_calls_1001.h"
+#include "char_attach.h"
 
 // The shot's values in DAT_10255160 (char_tables.h).
 enum ShotMotionValue
@@ -51,7 +53,7 @@ extern "C" int FUN_1001a680(int owner, const Vec4 *position, int spread)
 // units along the slot's angle, from 50 units above that point to 300 units below it, against the world collision (mask
 // 0x4000000), filtered by the slot's nearCells. The ray is not offset by the slot's position. Returns 1 on a hit,
 // 0 when there is none or the slot's m_0028 is set.
-extern "C" int FUN_1001a590(int slot, int unused, float distance)
+extern "C" int FUN_1001a590(int slot, const Vec4 *unused, float distance)
 {
     if (DAT_1020b430[slot].skipGroundProbe == 0)
     {

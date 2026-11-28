@@ -13,6 +13,8 @@
 // Word tables, per group and word.
 #include "char_hikari.h"
 #include "texture_load.h"
+#include "app_calls_1000.h"
+#include "app_calls_misc.h"
 
 // 0x1000beb0 (TestDat_Load). Reads test.dat from the data folder into the word groups (more than 256 words in a group
 // or 128 groups crash on purpose through fread(0, 1, 1, 0)). Returns 1, or 0 when the file is missing.

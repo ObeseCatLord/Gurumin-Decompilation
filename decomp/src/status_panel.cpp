@@ -4,8 +4,9 @@
 #include "game.h"
 
 #include "ui_vars.h"
+#include "render_state.h"
+#include "status_panel.h"
 
-extern "C" void FUN_1013f070(int mode, int a, int b);  // sets the 2D blend mode
 
 // 0x1001e340. Draws the panel at (460, 295), 184x140, at 85 % of `alpha`, and in states 8..22 (once `alpha` is at
 // least 0.1) its five lines of white text, the last one yellow when DAT_1020dc80 is 4 or more. Returns 0.

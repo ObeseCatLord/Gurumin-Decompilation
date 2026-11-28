@@ -34,22 +34,18 @@
 #include "bgm_track.h"
 #include "scene_callback.h"
 
-extern "C" int FUN_1000c020(char *out, const char *text);                   // Text_Substitute
-extern "C" const char *FUN_1013f8a0(const char *name, int folder);          // Path_Data
-extern "C" int FUN_1013faf0(void);                                          // FrameTimer_ResetNext2
-extern "C" void FUN_1003b6e0(int index, int variant);                       // Costume_LoadPlayerModel
-extern "C" int FUN_100143f0(int index, const char *name);                   // swaps the item model of a character
-extern "C" int FUN_10012510(int mode, int index);                           // Char_SetHandTool
-extern "C" int FUN_10012780(int mode, int index);                           // Char_SetHandToolPlain
-extern "C" int FUN_10017aa0(int id);                                        // Enemy_FindByKind
-extern "C" int FUN_1005f530(int slot);                                      // Switch_TurnOn
-extern "C" int FUN_1005f640(int slot);                                      // Switch_TurnOff
 #include "value_command.h"
-extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume);   // Sound_PlayEffect
-extern "C" int FUN_1003ac20(const char *name, const Vec4 *position, float volume);   // Sound_PlayWav
-extern "C" int FUN_1003a7d0(const char *path, float x, float y, float z, int start, float ox, float oy, float oz);  // EffectModel_Place
 int FUN_100fc4a0(int map, const char *startMarker, int heightOffset);       // Map_SetupByNumber
 #include "engine_library.h"
+#include "app_calls_1000.h"
+#include "app_calls_1001.h"
+#include "app_calls_1003.h"
+#include "app_calls_1005.h"
+#include "game_load_data.h"
+#include "scene_command_ids.h"
+#include "texture_load.h"
+#include "wisp_caster_enemy.h"
+#include "doppler_loops.h"
 
 // Character slots that codes 1..99 can select: all before the enemy slots; the enemy slot range.
 #define CALLBACK_PLAYER_SLOT 0

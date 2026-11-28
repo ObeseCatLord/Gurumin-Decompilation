@@ -10,6 +10,7 @@
 #include "char_slot.h"
 
 #include "char_tables.h"
+#include "char_equip_models.h"
 
 
 // 0x1001b0a0 (Char_SelectKind). Sets the kind of character `index` from its script code: the millions pair picks a

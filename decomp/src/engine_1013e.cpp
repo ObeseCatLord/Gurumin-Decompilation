@@ -10,6 +10,9 @@
 #include "render_vars.h"
 #include "sound_vars.h"
 #include "win_vars.h"
+#include "game_load_data.h"
+#include "game_main.h"
+#include "render_overlay.h"
 // Frame blend (after-image) strength: rises by the step every other frame up to the limit (see FUN_1013fb10).
 
 // Starts a new Direct3D scene (ending the open one first).

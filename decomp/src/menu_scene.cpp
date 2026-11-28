@@ -34,15 +34,13 @@
 
 #include "mesh_shader.h"
 #include "render_state.h"
+#include "app_calls_1016.h"
+#include "game_load_data.h"
+#include "menu_save_load.h"
+#include "render_overlay.h"
+#include "scene_draw_vars.h"
 
-extern "C" int FUN_1016ac50(const Vec4 *eye, const Vec4 *target, Matrix4 *view, Matrix4 *projection);   // Camera_LookAt
-extern "C" void FUN_1014b480(void);                    // Render_ResetSwapTarget
-extern "C" int FUN_101439e0(void);                     // Render_ResetTarget
 void FUN_1000f7f0(int *slots, int count);              // Map_DrawTopView (map_view.cpp): the arguments are unused
-extern "C" void FUN_10199860(void);                    // RenderQueue_Clear
-extern "C" int FUN_101999a0(const Matrix4 *unused, const Matrix4 *view, Vec4 *lights, unsigned int pass);   // DrawList_DrawPass
-extern "C" void FUN_10149100(void);                    // SwapTarget_DrawPreview
-extern "C" void FUN_10166520(void);                    // ModelBank::DrawLensFlares
 
 // Fog colour components are floats from 0 to 1.
 #define FOG_COLOUR_SCALE 255.0f

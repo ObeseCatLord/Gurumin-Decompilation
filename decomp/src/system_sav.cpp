@@ -6,6 +6,8 @@
 #include <windows.h>
 #include <stdlib.h>
 #include <string.h>
+#include "game_main.h"
+#include "item_dictionary.h"
 
 // 0x1015fea0 (SystemSav_WriteRecord). Writes `value` as record `index` (dword index) of `path`: the file is
 // descrambled with its last-write time, the record stored, the check values at 0xff8 recomputed and the file
@@ -111,7 +113,7 @@ extern "C" int FUN_1015fea0(const char *path, int index, unsigned int value)
 // without a name gets this machine's name and its records cleared), the record is read, the check values at 0xff8
 // are verified, and the file is scrambled again and its times restored. Returns 1 when the record passes the
 // check, -1 for a file from another machine and 0 otherwise (value is 0 then).
-extern "C" int FUN_101603c0(const char *path, int index, unsigned int *value)
+extern "C" int FUN_101603c0(const char *path, int index, int *value)
 {
     DWORD done;
     int fromOtherMachine = 0;

@@ -11,6 +11,7 @@
 #include "npc_route_walk.h"
 #include "char_tables.h"
 #include "char_vars.h"
+#include "app_calls_1004.h"
 
 // For an idle character (state 0): plays its motion 2 and, when the player is within 10 * m_0004[1] units,
 // triggers FUN_10043cc0 (the character notices the player). Returns 0.

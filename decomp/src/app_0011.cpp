@@ -8,7 +8,11 @@
 #include "char_slot.h"
 #include "char_tables.h"
 #include "char_hikari.h"
-extern "C" void FUN_10043cc0(int);
+#include "app_calls_1001.h"
+#include "app_calls_1003.h"
+#include "app_calls_1004.h"
+#include "npc_route_walk.h"
+#include "scene_command_ids.h"
 
 // Returns the first free effect slot (of 0x40), or -1.
 inline int FindFreeEffectSlot()

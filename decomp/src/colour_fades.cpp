@@ -4,6 +4,9 @@
 
 #include "camera_vars.h"
 #include "render_vars.h"
+#include "app_calls_1013.h"
+#include "football_state.h"
+#include "game_frame.h"
 
 // Advances the two colour blends (light/ambient colours) by one frame each.
 extern "C" void FUN_1013f9a0(void)

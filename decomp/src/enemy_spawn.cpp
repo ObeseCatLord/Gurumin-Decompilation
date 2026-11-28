@@ -10,6 +10,7 @@
 #include "effect_manager.h"
 
 #include "anim_model.h"
+#include "npc_route_walk.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -18,7 +19,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "char_tables.h"
 #include "char_vars.h"
 #include "world.h"
-extern "C" int FUN_10043cc0(int index);       // Char_ResetState
 
 // atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
 inline float Atan2(float y, float x)

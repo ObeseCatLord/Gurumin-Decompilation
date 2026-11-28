@@ -5,8 +5,10 @@
 #include "char_state.h"
 #include "char_slot.h"
 #include "char_vars.h"
+#include "app_calls_1001.h"
+#include "game_frame.h"
+#include "texture_load.h"
 
-extern "C" const char *FUN_1013f8a0(const char *format, ...);
 
 // Loads motion file `path` (folder 0) on character `index` and plays frames start..end; `once` = 0 loops.
 extern "C" int FUN_10016500(int index, const char *path, int start, int end, int once)
@@ -21,7 +23,6 @@ extern "C" int FUN_10016500(int index, const char *path, int start, int end, int
 
 #include "model_path.h"
 
-extern "C" int FUN_10012220(int index, int value);
 
 // Reloads the model of every character slot 0..0x5b that is still in the world (slot 0, the player, always)
 // and whose slot is not waiting on the previous slot, then resets its motion with FUN_10012220(i, -1).

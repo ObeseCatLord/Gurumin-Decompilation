@@ -7,10 +7,12 @@
 #include "matrix4.h"
 
 #include "key_track.h"
+#include "anim_model.h"
 
 #include "camera_path_select.h"
 
 #include "camera_vars.h"
+#include "app_calls_1016.h"
 
 #define PATH_FAR_DISTANCE 99999.0f
 #define PATH_REFINE_STEP 0.05f
@@ -32,7 +34,7 @@ extern "C" float FUN_1016b6c0(void)
         return 0.0f;
     Vec4 point;
     Vec4 target;
-    target.Copy(DAT_1101d884->world.GetTranslation());
+    target.Copy(DAT_1101d884->matrix.GetTranslation());
     float distance;
     float nearest = 0.0f;
     int startPath = DAT_1101d8a4;

@@ -13,6 +13,10 @@
 #include "effect_manager.h"
 
 #include "anim_model.h"
+#include "char_hikari.h"
+#include "enemy_chase_hop.h"
+#include "hikari_button.h"
+#include "hop_spit_enemy.h"
 
 typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
@@ -27,6 +31,7 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
 #include "char_ground.h"
 #include "enemy_roam_spit.h"
+#include "doppler_loops.h"
 
 #define ROAM_STEP_FOLLOW 0
 #define ROAM_STEP_AVOID 1
@@ -83,12 +88,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #define ROAM_BLEND_FRAMES 5
 #define ROAM_UNSET (-1)
 
-extern "C" int FUN_1013f880(void);                                            // the game's random number
-extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
-extern "C" int FUN_100241e0(int index, float x, float y, float z);            // Character_SetMove
-extern "C" int FUN_1003ad20(int sound, const Vec4 *position, float volume);   // Sound_PlayEffect
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner,
-                            int value, int frame, const Matrix4 *matrix, const void *options);  // Char_StartEffect
 
 // 0x10084e80 (Enemy_RoamAndSpit). `index` is the character slot. A living roamer (while DAT_10db03bc is above 0 and
 // DAT_10210e18 is clear) is unlocked and put on the ground every 30 frames. Step 0 follows the recorded path: when

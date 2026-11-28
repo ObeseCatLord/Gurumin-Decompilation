@@ -6,6 +6,7 @@
 #include "listbank.h"
 #include "menu_main.h"
 #include "script_vars.h"
+#include "app_calls_1001.h"
 
 // "Script error occurred (UPIPE)" in Shift-JIS, the title of the message window that shows a script error.
 #define SCRIPT_ERROR_TITLE "\x83X\x83N\x83\x8a\x83v\x83g\x83G\x83\x89\x81[\x94\xad\x90\xb6\x81i\x82t\x82o\x82h\x82o\x82" "d\x81j"

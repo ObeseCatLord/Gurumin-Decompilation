@@ -5,11 +5,9 @@
 
 #include "render_state.h"
 #include "render_vars.h"
+#include "render_overlay.h"
+#include "render_reset_vars.h"
 
-extern "C" int FUN_1013ef30(unsigned long state, unsigned long value);                       // Render_SetRenderState
-extern "C" int FUN_1013f000(unsigned long sampler, unsigned long type, unsigned long value);  // Render_SetSamplerState
-extern "C" int FUN_1013ed20(void);                                                            // Render_BeginScene
-extern "C" int FUN_1013ed60(void);                                                            // Render_EndScene
 
 // Direct3D render states and sampler states as numbered by the cached setters.
 #define RS_ZENABLE 7

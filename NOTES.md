@@ -890,3 +890,7 @@ Operand order of `fmul` between two plain locals is not under source control: cl
 Game::TestScriptFlag (0x100022b0) is expanded inline by about 30 units but called out of line at every site by Bs004, Bs005 and Enemy_UpdateFighter: their original units never saw the body. With the body visible, cl 13.00 expands constant-argument sites and calls only non-constant ones. The body now lives in `game_script_flag.h` (out-of-class `inline`), included only by the units that expand it; `game.h` keeps the plain declaration. Check per-unit call counts of small accessors before assuming an inline set.
 
 Vec4 passed by value from a returned temporary (`GetTranslation()`): where the original's argument copy reads a temp slot, a named block-local Vec4 reproduces it (Bs005 ending burst, fighter defeat block).
+
+## Engine math library counted (round 23)
+
+triage.py still stopped at 0x101b0000 while gimg.py's inventory (and build_all, gen_queue, todo) run to 0x101b2000, so the engine's own matrix/vector library at 0x101b0240-0x101b1fxx (IdentityMatrix, Perspective, Rotation X/Y/Z, DecomposeMatrix, DirectionMatrix, Matrix4::operator*, ...) was never in the report. triage.py now takes GAME_START/GAME_END from gimg; the report grows from 1462 to 1487 functions. 17 of them match (decomp/src/matrix_build.cpp, vec_math.cpp). Open there: Vec3 Normalized (frame 4 bytes larger), RotationMatrix, InverseMatrix, LookAt, KeyTrack::Sample, heading methods.

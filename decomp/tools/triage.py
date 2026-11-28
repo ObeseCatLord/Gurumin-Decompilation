@@ -1,13 +1,13 @@
 """triage.py : write triage.tsv (address, size, instructions, x87/SSE ops, calls, loops) for the game-code range."""
 import os
 import capstone
-from gimg import Image, inventory
+from gimg import Image, inventory, GAME_START, GAME_END
 img, inv = Image(), inventory()
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 out = os.path.join(os.path.dirname(__file__), "..", "triage.tsv")
 rows = []
 for a, (name, size) in sorted(inv.items()):
-    if not 0x10001000 <= a < 0x101b0000:
+    if not GAME_START <= a < GAME_END:
         continue
     n = fp = calls = back = 0
     for i in md.disasm(img.read(a, size), a):

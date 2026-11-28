@@ -1,4 +1,5 @@
-// Vector and matrix math library (APP.dll 0x101ac000-0x101ae000).
+// Vector and matrix math library (APP.dll 0x101ac000-0x101ae000, plus the matrix product at 0x101b0670, which sees
+// the Matrix4 constructor defined here).
 //
 // All math is single-precision float on the x87 FPU. The game was compiled with /Op (float consistency), so every
 // intermediate result is rounded through memory, sqrt/sin/cos/atan2 are real CRT calls (no inline fsqrt), and float
@@ -12,6 +13,10 @@
 #include "plane.h"
 
 #include "matrix4.h"
+
+#include "matrix4_empty_dtor.h"
+
+#include "frame_vars.h"
 
 // x*x + y*y + z*z. An inline helper in the original source: its three float arguments are evaluated right to left
 // and spilled to the stack, which is what gives callers their z, y, x copy order.
@@ -337,3 +342,29 @@ Vec4 QuatMultiply(const Vec4 &a, const Vec4 &b)
     return result;
 }
 
+
+// 0x101b0670: the matrix product this * other: result[row][column] = sum over k of this[row][k] * other[k][column],
+// written out element by element as in the original (elements 9 and 14 have their products the other way round).
+// Counts the product in DAT_11b07528, a per-frame counter that the frame step clears.
+Matrix4 Matrix4::operator*(const Matrix4 &other)
+{
+    Matrix4 result;
+    result.m[0] = m[0] * other.m[0] + m[1] * other.m[4] + m[2] * other.m[8] + m[3] * other.m[12];
+    result.m[1] = m[0] * other.m[1] + m[1] * other.m[5] + m[2] * other.m[9] + m[3] * other.m[13];
+    result.m[2] = m[0] * other.m[2] + m[1] * other.m[6] + m[2] * other.m[10] + m[3] * other.m[14];
+    result.m[3] = m[0] * other.m[3] + m[1] * other.m[7] + m[2] * other.m[11] + m[3] * other.m[15];
+    result.m[4] = m[4] * other.m[0] + m[5] * other.m[4] + m[6] * other.m[8] + m[7] * other.m[12];
+    result.m[5] = m[4] * other.m[1] + m[5] * other.m[5] + m[6] * other.m[9] + m[7] * other.m[13];
+    result.m[6] = m[4] * other.m[2] + m[5] * other.m[6] + m[6] * other.m[10] + m[7] * other.m[14];
+    result.m[7] = m[4] * other.m[3] + m[5] * other.m[7] + m[6] * other.m[11] + m[7] * other.m[15];
+    result.m[8] = m[8] * other.m[0] + m[9] * other.m[4] + m[10] * other.m[8] + m[11] * other.m[12];
+    result.m[9] = other.m[1] * m[8] + other.m[5] * m[9] + other.m[9] * m[10] + other.m[13] * m[11];
+    result.m[10] = m[8] * other.m[2] + m[9] * other.m[6] + m[10] * other.m[10] + m[11] * other.m[14];
+    result.m[11] = m[8] * other.m[3] + m[9] * other.m[7] + m[10] * other.m[11] + m[11] * other.m[15];
+    result.m[12] = m[12] * other.m[0] + m[13] * other.m[4] + m[14] * other.m[8] + m[15] * other.m[12];
+    result.m[13] = m[12] * other.m[1] + m[13] * other.m[5] + m[14] * other.m[9] + m[15] * other.m[13];
+    result.m[14] = other.m[2] * m[12] + other.m[6] * m[13] + other.m[10] * m[14] + other.m[14] * m[15];
+    result.m[15] = m[12] * other.m[3] + m[13] * other.m[7] + m[14] * other.m[11] + m[15] * other.m[15];
+    DAT_11b07528++;
+    return result;
+}

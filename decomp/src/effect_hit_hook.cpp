@@ -35,6 +35,7 @@
 #include "char_hikari.h"
 #include "volume_fade.h"
 #include "wisp_caster_enemy.h"
+#include "npc_lookout.h"
 
 
 // Matrix4 member 0x101b0b10: the heading of the matrix's transformed y axis (the sibling of Matrix4::M_101b0a80, which uses
@@ -59,6 +60,19 @@ float __fastcall HeadingOfYAxis(Matrix4 *matrix);
 #define TREASURE_PIECE_HEADING_RANDOM -101.0f   // any heading below -100 means "turn at random"
 #define TREASURE_PIECE_FORCE 0.3f         // throw strength
 #define TWO_PI_APPROX 6.283f
+#define HIT_SOUND_BASE 0x343             // sound of a strike on an enemy, plus the strength step 0..11 (DAT_102024c8 - 1, clamped)
+#define HIT_SOUND_STEP_MAX 0xb
+#define HIT_SOUND_NEGATIVE 0x352         // played with it when the strike has a negative damage
+#define HIT_SOUND_POSITIVE 0x353         // ... and when it has a positive one
+#define COIN_SHOWER_EFFECT 0x2cee        // effect started where a fading enemy is hit once more and its coins fly out
+#define COIN_SHOWER_DIVISOR 10           // the fading enemy drops one coin per ten of its coins (at least one)
+#define FADE_STEP_LIMIT 6                // hits a fading enemy takes before it vanishes
+#define FADE_MOTION_SPEED 40.0f          // AnimModel::AddMotionSpeed while it fades
+#define FADE_SPINE_HOLD 0.4f             // AnimModel::HoldAtSpine amount of a fading enemy
+#define PUFF_ABOVE 50.0f                 // dust of a hit starts this high above the character
+#define PUFF_FIRST_LIFT 50.0f
+#define PUFF_SECOND_LIFT 60.0f
+#define PUFF_SIDE_SHIFT 5.0f
 
 // Throws the coins of `amount` (500, 100, 50, 10, 5, 1 by denomination) from 50 units above `origin`.
 static __forceinline void ThrowCoins(const Vec4 &origin, int amount)
@@ -98,11 +112,45 @@ static __forceinline void ThrowCoins(const Vec4 &origin, int amount)
     }
 }
 
+// The damage the player takes is never below one point.
+static __forceinline float AtLeastOneDamage(float scaled)
+{
+    return 1.0f < scaled ? scaled : 1.0f;
+}
+
+// Applies `damage` to the player and, unless the player is shielded, knocked down or held, pushes the player away from
+// `from` (`strength` and `kind` are the arguments of the push, FUN_10011b70) and ends a hold.
+static __forceinline void HurtPlayer(int damage, int strength, int kind, const Vec4 &from)
+{
+    FUN_1005dbf0(damage);
+    if (DAT_104bfe4c != 0)
+        return;
+    if (DAT_104bfe30 != 0)
+        return;
+    if (DAT_104bfdc8 != 0)
+        return;
+    FUN_10011b70(strength, kind, 0, &from);
+    if (DAT_104c00e0 != 0)
+    {
+        DAT_104c00e0 = 0;
+        DAT_10db6ee8[0].mode = 1;
+    }
+}
+
+// Throws `count` copies of the pickup `item` from `height` units above `origin`.
+static __forceinline void ThrowItems(const Vec4 &origin, int item, int count, float height)
+{
+    do
+    {
+        FUN_1000dd90(origin.x, origin.y, origin.z + height, item);
+        count--;
+    } while (count != 0);
+}
+
 // The flash of a parried strike: effect 0x8f0c is started on the player's "scop-pt" node (turned to face the hit) and
 // the sound `soundId` plays at `object`.
-static __forceinline void StartParryFlash(const Vec4 &center, Matrix4 &object, int soundId)
+static __forceinline void StartParryFlash(const Vec4 &center, Matrix4 &object, int soundId, Matrix4 &flashMatrix)
 {
-    Matrix4 flashMatrix;
     Vec4 playerPosition;
     Vec4 position = object.GetTranslation();
     playerPosition.Copy(DAT_10db9210.GetTranslation());
@@ -266,7 +314,8 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                     {
                         if ((strike & STRIKE_SWORD) != 0 && DAT_104c01a0 == 0)
                         {
-                            StartParryFlash(center, DAT_10db6ee8[slot].matrix, PARRY_SOUND);
+                            Matrix4 flashMatrix;
+                            StartParryFlash(center, DAT_10db6ee8[slot].matrix, PARRY_SOUND, flashMatrix);
                             ParryRecoil(center, slot);
                         }
                     }
@@ -338,7 +387,8 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                     {
                         if ((strike & STRIKE_SWORD) != 0 && DAT_104c01a0 == 0)
                         {
-                            StartParryFlash(center, DAT_10db6ee8[slot].matrix, PARRY_SOUND);
+                            Matrix4 flashMatrix;
+                            StartParryFlash(center, DAT_10db6ee8[slot].matrix, PARRY_SOUND, flashMatrix);
                             ParryRecoil(center, slot);
                         }
                     }
@@ -397,7 +447,8 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                     {
                         if ((strike & STRIKE_SWORD) != 0 && DAT_104c01a0 == 0)
                         {
-                            StartParryFlash(center, DAT_10db6ee8[slot].matrix, PARRY_SOUND);
+                            Matrix4 flashMatrix;
+                            StartParryFlash(center, DAT_10db6ee8[slot].matrix, PARRY_SOUND, flashMatrix);
                             FUN_10011b70(0xc, 4, 0, &center);
                             DAT_104c01a0 = 10;
                             // The crate reads both positions like the armoured kinds do but never turns away.
@@ -487,13 +538,7 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                         {
                             FUN_10017b10(DAT_10db6ee8[slot].scriptFlag, &item, &count);
                             if (item > 0 && count > 0)
-                            {
-                                do
-                                {
-                                    FUN_1000dd90(position.x, position.y, position.z + 130.0f, item);
-                                    count--;
-                                } while (count != 0);
-                            }
+                                ThrowItems(position, item, count, 130.0f);
                             int coins = FUN_1013f880() % 3 + 2;
                             while (coins > 0)
                             {
@@ -543,7 +588,7 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                 {
                     char element = options->m_000e;
                     int reacted = 0;
-                    if (element == ELEMENT_THUNDER && (hitNodes[hit]->element & 3) != 0)
+                    if (element == ELEMENT_THUNDER && ((hitNodes[hit]->element & 1) != 0 || (hitNodes[hit]->element & options->m_000e) != 0))
                     {
                         FUN_10057b90(slot);
                         return 1;
@@ -553,7 +598,7 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                         FUN_10057c40(slot, hitNodes[hit], 2);
                         return 1;
                     }
-                    if (element == ELEMENT_FIRE && (hitNodes[hit]->element & 1) != 0)
+                    if (element == ELEMENT_FIRE && (hitNodes[hit]->element & options->m_000e) != 0)
                     {
                         FUN_10057c40(slot, hitNodes[hit], 0);
                         return 1;
@@ -575,7 +620,8 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                             }
                             if (DAT_10315350[slot] < 3)
                             {
-                                Vec4 position = DAT_10db6ee8[slot].matrix.GetTranslation();
+                                Vec4 position;
+                                position.Copy(DAT_10db6ee8[slot].matrix.GetTranslation());
                                 position.z += 50.0f;
                                 DAT_10daaa80.Start(0x2265, position, -1, 0, &DAT_10db6ee8[slot].matrix, 0, 0, 0, 0, 0);
                             }
@@ -598,7 +644,8 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                 }
                                 if (DAT_10315350[slot] < 0xc)
                                 {
-                                    Vec4 position = DAT_10db6ee8[slot].matrix.GetTranslation();
+                                    Vec4 position;
+                                    position.Copy(DAT_10db6ee8[slot].matrix.GetTranslation());
                                     position.z += 50.0f;
                                     DAT_10daaa80.Start(0x834, position, -1, 0, &DAT_10db6ee8[slot].matrix, 0, 0, 0, 0, 0);
                                 }
@@ -614,7 +661,8 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                 {
                                     if (DAT_10315350[slot] < 0x32)
                                     {
-                                        Vec4 position = DAT_10db6ee8[slot].matrix.GetTranslation();
+                                        Vec4 position;
+                                        position.Copy(DAT_10db6ee8[slot].matrix.GetTranslation());
                                         position.z += 50.0f;
                                         DAT_10daaa80.Start(0x13ed, position, -1, 0, &DAT_10db6ee8[slot].matrix, 0, 0, 0, 0, 0);
                                     }
@@ -738,7 +786,8 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                         if ((options->settings[4] & STRIKE_SWORD) != 0 && options->settings[5] == 1 &&
                                             DAT_104c01a0 == 0)
                                         {
-                                            StartParryFlash(center, DAT_10db6ee8[slot].matrix, 0x33c);
+                                            Matrix4 flashMatrix;
+                                            StartParryFlash(center, DAT_10db6ee8[slot].matrix, 0x33c, flashMatrix);
                                             if (DAT_1042d9e8[slot] != 0 || DAT_10c66cc0 != 2 || DAT_10c635f8 != 2)
                                                 FUN_10011b70(0xc, 4, 0, &center);
                                             DAT_104c01a0 = 10;
@@ -754,7 +803,8 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                         if ((options->settings[4] & STRIKE_SWORD) != 0 && options->settings[5] == 1 &&
                                             DAT_104c01a0 == 0)
                                         {
-                                            StartParryFlash(center, DAT_10db6ee8[slot].matrix, 0x33d);
+                                            Matrix4 flashMatrix;
+                                            StartParryFlash(center, DAT_10db6ee8[slot].matrix, 0x33d, flashMatrix);
                                             if (DAT_1042d9e8[slot] != 0 || DAT_10c66cc0 != 2 || DAT_10c635f8 != 2)
                                                 FUN_10011b70(0xc, 4, 0, &center);
                                             DAT_104c01a0 = 10;
@@ -824,7 +874,8 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                         {
                                             if (options->settings[5] == 1 && DAT_104c01a0 == 0)
                                             {
-                                                StartParryFlash(center, DAT_10db6ee8[slot].matrix, 0x33e);
+                                                Matrix4 flashMatrix;
+                                                StartParryFlash(center, DAT_10db6ee8[slot].matrix, 0x33e, flashMatrix);
                                                 if (DAT_1042d9e8[slot] != 0 || DAT_10c66cc0 != 2 || DAT_10c635f8 != 2)
                                                     FUN_10011b70(0xc, 4, 0, &center);
                                                 DAT_104c01a0 = 10;
@@ -904,30 +955,10 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                                     hitPosition.Fill(0.0f);
                                                     DAT_10daaa80.Start(0x665, hitPosition, -1, 0, 0, 0, 0, &hitMatrix, 0, 0);
                                                 }
-                                                if (options->settings[5] == 0)
+                                                if (options->settings[5] != 0)
                                                 {
-                                                    if (immune == 0 || DAT_1042d9e8[slot] != 0 || DAT_10c66cc0 != 2 ||
-                                                        DAT_10c635f8 != 2)
-                                                    {
-                                                        if (slot != 0)
-                                                        {
-                                                            Vec4 away = DAT_10db6ee8[slot].matrix.GetTranslation() -
-                                                                        DAT_10db6ee8[0].matrix.GetTranslation();
-                                                            if (away.x != 0.0f || away.y != 0.0f || away.z != 0.0f)
-                                                            {
-                                                                away.Copy(away.Normalized3() * 15.0f);
-                                                                DAT_10db6ee8[slot].SetPendingPush(away.x, away.y, 0, 4);
-                                                            }
-                                                        }
-                                                        DAT_102550e0[slot] = 0x1e;
-                                                        if (DAT_10c635f8 == 2 && DAT_10c66cc0 == 2)
-                                                            DAT_102550e0[slot] = 4;
-                                                    }
-                                                    if (DAT_10255a88[slot] != 0)
-                                                        DAT_10db6ee8[slot].mode = 1;
-                                                }
-                                                else
-                                                {
+                                                    // The player's strike: which side the enemy was hit from decides how it
+                                                    // reacts, and a fading enemy that is hit again drops coins.
                                                     Vec4 playerPosition;
                                                     playerPosition.Copy(DAT_10db9210.GetTranslation());
                                                     float facing = (float)atan2((double)(playerPosition.x - center.x),
@@ -942,43 +973,86 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                                         DAT_104c0155 = 1;
                                                     if ((options->settings[4] & STRIKE_SLASH) != 0 && DAT_10db6ee8[0].m_238c == 0)
                                                         DAT_104c0155 = 1;
-                                                    if (DAT_102239d0[slot] == 0 &&
+                                                    if ((options->settings[4] & STRIKE_SLASH) == 0 && DAT_102239d0[slot] == 0 &&
                                                         (immune == 0 || DAT_1042d9e8[slot] != 0 || DAT_10c66cc0 != 2 ||
                                                          DAT_10c635f8 != 2))
                                                     {
-                                                        FUN_10011b70(options->settings[0], options->settings[1], slot, &center);
+                                                        FUN_10011b70(options->settings[0], options->settings[1], slot,
+                                                                     &playerPosition);
                                                         DAT_102550e0[slot] = 0x1e;
                                                         if (DAT_10c635f8 == 2 && DAT_10c66cc0 == 2)
                                                             DAT_102550e0[slot] = 4;
                                                         if (DAT_10255a88[slot] != 0)
                                                             DAT_10db6ee8[slot].mode = 1;
                                                     }
-                                                    else if (DAT_102239d0[slot] != 0)
+                                                    else if (DAT_10255a88[slot] != 0 && immune == 0)
                                                     {
-                                                        // A fading enemy keeps its resting place and spins out.
-                                                        if (DAT_10255a88[slot] == 0)
+                                                        DAT_102550e0[slot] = 0x1e;
+                                                        if (DAT_10c635f8 == 2 && DAT_10c66cc0 == 2)
+                                                            DAT_102550e0[slot] = 4;
+                                                        if (DAT_102239d0[slot] == 0)
                                                         {
-                                                            FUN_10011b70(options->settings[0], options->settings[1], slot,
-                                                                         &center);
-                                                            DAT_102550e0[slot] = 0x1e;
-                                                            if (DAT_10c635f8 == 2 && DAT_10c66cc0 == 2)
-                                                                DAT_102550e0[slot] = 4;
-                                                        }
-                                                        else if (immune == 0)
-                                                        {
-                                                            DAT_102550e0[slot] = 0x1e;
-                                                            if (DAT_10c635f8 == 2 && DAT_10c66cc0 == 2)
-                                                                DAT_102550e0[slot] = 4;
+                                                            // The enemy starts to fade out where it stands.
                                                             DAT_108377c8[slot].x = DAT_10db6ee8[slot].matrix._41;
                                                             DAT_108377c8[slot].y = DAT_10db6ee8[slot].matrix._42;
                                                             DAT_108377c8[slot].z = DAT_10db6ee8[slot].matrix._43;
                                                             DAT_10467f28[slot] = 0;
                                                             DAT_10467ba0[slot] = (char)0x9b;
                                                         }
+                                                        else
+                                                        {
+                                                            Vec4 coinOrigin;
+                                                            coinOrigin.Copy(DAT_10db6ee8[slot].matrix.GetTranslation());
+                                                            if (DAT_10daaae8[slot].stats[STAT_HEALTH] < 1 &&
+                                                                options->settings[5] == 1)
+                                                            {
+                                                                Vec4 coinSpot;
+                                                                coinSpot.Copy(coinOrigin);
+                                                                int coinAmount = DAT_10daaae8[slot].coins / COIN_SHOWER_DIVISOR;
+                                                                if (coinAmount < 1)
+                                                                    coinAmount = 1;
+                                                                ThrowCoins(coinSpot, coinAmount);
+                                                                DAT_10daaa80.Start(COIN_SHOWER_EFFECT, coinOrigin, -1, 0, 0, 0, 0, 0, 0, 0);
+                                                                DAT_10467f28[slot]++;
+                                                                DAT_1021a368 = 0x1e;
+                                                                if (DAT_10467798 < DAT_10467f28[slot])
+                                                                {
+                                                                    DAT_10467798 = DAT_10467f28[slot];
+                                                                    DAT_10864ce8.Copy(coinOrigin);
+                                                                }
+                                                            }
+                                                        }
+                                                        DAT_102239d0[slot] = 0x1e;
+                                                        if (DAT_10467f28[slot] >= FADE_STEP_LIMIT)
+                                                        {
+                                                            DAT_10467ba0[slot] = (char)0x9c;
+                                                            DAT_102239d0[slot] = 0;
+                                                        }
+                                                        else
+                                                            DAT_10db6ee8[slot].AddMotionSpeed(FADE_MOTION_SPEED);
+                                                        DAT_10db6ee8[slot].mode = 1;
+                                                        DAT_10db6ee8[slot].m_0267 = 0;
+                                                        DAT_1021f6c0[slot] = 0;
+                                                        DAT_10db6ee8[slot].HoldAtSpine(1, FADE_SPINE_HOLD);
                                                     }
-                                                    FUN_1003ad20(0x33a, &DAT_10db6ee8[slot].matrix.GetTranslation(), 1.0f);
-                                                    FUN_1003ad20(negativeHit == 0 ? 0x33c : 0x33d,
-                                                                 &DAT_10db6ee8[slot].matrix.GetTranslation(), 1.0f);
+                                                    else if (immune == 0 || DAT_1042d9e8[slot] != 0 || DAT_10c66cc0 != 2 ||
+                                                             DAT_10c635f8 != 2)
+                                                    {
+                                                        FUN_10011b70(options->settings[0], options->settings[1], slot,
+                                                                     &playerPosition);
+                                                        DAT_102550e0[slot] = 0x1e;
+                                                        if (DAT_10c635f8 == 2 && DAT_10c66cc0 == 2)
+                                                            DAT_102550e0[slot] = 4;
+                                                    }
+                                                    int hitSoundStep = DAT_102024c8 - 1;
+                                                    if (hitSoundStep < 1 || hitSoundStep >= HIT_SOUND_STEP_MAX)
+                                                        hitSoundStep = hitSoundStep > 0 ? HIT_SOUND_STEP_MAX : 0;
+                                                    FUN_1003ad20(HIT_SOUND_BASE + hitSoundStep, &DAT_10db6ee8[slot].matrix.GetTranslation(),
+                                                                 1.0f);
+                                                    if (negativeHit != 0)
+                                                        FUN_1003ad20(HIT_SOUND_NEGATIVE, &DAT_10db6ee8[slot].matrix.GetTranslation(), 1.0f);
+                                                    else
+                                                        FUN_1003ad20(HIT_SOUND_POSITIVE, &DAT_10db6ee8[slot].matrix.GetTranslation(), 1.0f);
                                                     if (diff >= 2.3561249f || diff < -2.3561249f)
                                                         DAT_10db6ee8[slot].PlayMotion(0x5c, 2, 1, 1.0f);
                                                     else if (diff < 2.3561249f && diff >= 0.785375f)
@@ -987,17 +1061,43 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                                         DAT_10db6ee8[slot].PlayMotion(0x5d, 2, 1, 1.0f);
                                                     else if (diff < -0.785375f && diff >= -2.3561249f)
                                                         DAT_10db6ee8[slot].PlayMotion(0x5b, 2, 1, 1.0f);
+                                                    DAT_10836fc8[slot].Copy(center);
                                                     if (DAT_10255a88[slot] != 0)
                                                     {
+                                                        // Dust rises from where the enemy stood.
                                                         Vec4 puff;
-                                                        puff.Copy(DAT_10db6ee8[slot].matrix.GetTranslation());
-                                                        puff.z += 50.0f;
-                                                        Vec4 puffDirection = puff - DAT_10836fc8[slot];
-                                                        FUN_1000df10(puffDirection.x + 5.0f, puffDirection.y,
-                                                                     puffDirection.z + 50.0f, &puff, 100, slot);
-                                                        FUN_1000df10(puffDirection.x + 5.0f, puffDirection.y, 0.0f, &puff, 100,
-                                                                     slot);
+                                                        puff.Copy(raw);
+                                                        puff.z += PUFF_ABOVE;
+                                                        puff.Copy(puff - DAT_10836fc8[slot]);
+                                                        FUN_1000df10(raw.x + PUFF_SIDE_SHIFT, raw.y, raw.z + PUFF_FIRST_LIFT, &puff, 100, slot);
+                                                        FUN_1000df10(raw.x + PUFF_SIDE_SHIFT, raw.y, raw.z + PUFF_SECOND_LIFT, &puff, 100, slot);
                                                     }
+                                                }
+                                                else
+                                                {
+                                                    if (immune == 0 || DAT_1042d9e8[slot] != 0 || DAT_10c66cc0 != 2 ||
+                                                        DAT_10c635f8 != 2)
+                                                    {
+                                                        if (slot != 0)
+                                                        {
+                                                            // Pushed away from where the effect hit (the strike's origin is not the player).
+                                                            Vec4 away = DAT_10db6ee8[slot].matrix.GetTranslation();
+                                                            Vec4 strikeOrigin = DAT_10db6ee8[0].matrix.GetTranslation();
+                                                            strikeOrigin.Copy(center);
+                                                            away.Copy(away - strikeOrigin);
+                                                            if (away.x != 0.0f || away.y != 0.0f || away.z != 0.0f)
+                                                            {
+                                                                away.Copy(away.Normalized3() * 15.0f);
+                                                                DAT_10db6ee8[slot].SetPendingPush(away.x, away.y, 0, 4);
+                                                            }
+                                                        }
+                                                        DAT_102550e0[slot] = 0x1e;
+                                                        if (DAT_10c635f8 == 2 && DAT_10c66cc0 == 2)
+                                                            DAT_102550e0[slot] = 4;
+                                                    }
+                                                    if (DAT_10255a88[slot] != 0)
+                                                        DAT_10db6ee8[slot].mode = 1;
+                                                    DAT_10836fc8[slot].Copy(center);
                                                 }
                                                 if ((negativeHit == 0 && damage != 0 && (DAT_104c02c8 & 0x800) != 0) ||
                                                     (negativeHit != 0 && damage != 0 && (char)DAT_104c02c8 < 0))
@@ -1045,11 +1145,9 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                             {
                                 position.Copy(DAT_10db6ee8[i].matrix.GetTranslation());
                                 if (position.z < DAT_104bfe24 &&
-                                    DAT_104b7200.PointInRect((int)center.x, (int)center.y,
-                                                             (int)((float)(int)DAT_104d29e8.x - size),
-                                                             (int)((float)(int)DAT_104d29e8.y - size),
-                                                             (int)((float)(int)DAT_104d29f8.x + size),
-                                                             (int)((float)(int)DAT_104d29f8.y + size)))
+                                    DAT_104b7200.PointInRect((int)position.x, (int)position.y, (int)DAT_104d29e8.x,
+                                                             (int)DAT_104d29e8.y, (int)DAT_104d29f8.x,
+                                                             (int)DAT_104d29f8.y))
                                 {
                                     int hurt;
                                     if ((DAT_10daaae8[i].m_0144 & 4) == 0)
@@ -1078,7 +1176,8 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                         DAT_10daaae8[i].stats[STAT_COIN_BONUS] = (unsigned)(health * 2 <= hurt);
                                         if (DAT_10315350[i] < 0xc)
                                         {
-                                            Vec4 startPosition = DAT_10db6ee8[i].matrix.GetTranslation();
+                                            Vec4 startPosition;
+                                            startPosition.Copy(DAT_10db6ee8[i].matrix.GetTranslation());
                                             startPosition.z += 50.0f;
                                             DAT_10daaa80.Start(0x834, startPosition, -1, 0, &DAT_10db6ee8[i].matrix, 0, 0, 0,
                                                                0, 0);
@@ -1179,7 +1278,8 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                     {
                         if (DAT_104c01a0 == 0)
                         {
-                            StartParryFlash(center, DAT_1020af20[prop]->matrix, PARRY_SOUND);
+                            Matrix4 flashMatrix;
+                            StartParryFlash(center, DAT_1020af20[prop]->matrix, PARRY_SOUND, flashMatrix);
                             FUN_10011b70(0xc, 4, 0, &center);
                             DAT_104c01a0 = 10;
                             DAT_10f08008.Rumble(1.0f, 100);
@@ -1230,28 +1330,20 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                             char name[0x100];
                             sprintf(name, "ksk%02d.it3", DAT_1021d0b8[prop]);
                             Vec4 tint;
-                            tint.w = 1.0f;
-                            // The map's lighting tints the broken model.
-                            if (DAT_10c655e0 == 0)
-                            {
-                                if (DAT_10c62ed0 == 0x66 || DAT_10c62ed0 == 0x67 || DAT_10c62ed0 == 0x68)
-                                    tint.Set(0.9914519786834717f, 1.0f, 0.8376070261001587f, 1.0f);
-                            }
-                            else if (DAT_10c62ed0 == 0x6f || DAT_10c62ed0 == 0x70 || DAT_10c62ed0 == 0x71)
+                            tint.Fill(1.0f);
+                            // The map's lighting tints the broken model (one tint for the day and one for the night of
+                            // each group of rooms).
+                            if (DAT_10c655e0 == 0 && (DAT_10c62ed0 == 0x66 || DAT_10c62ed0 == 0x67 || DAT_10c62ed0 == 0x68))
+                                tint.Set(0.9914519786834717f, 1.0f, 0.8376070261001587f, 1.0f);
+                            if (DAT_10c655e0 != 0 && (DAT_10c62ed0 == 0x6f || DAT_10c62ed0 == 0x70 || DAT_10c62ed0 == 0x71))
                                 tint.Set(0.8062679767608643f, 1.0f, 1.0f, 1.0f);
-                            if (DAT_10c655e0 == 0)
-                            {
-                                if (DAT_10c62ed0 == 0xcb || DAT_10c62ed0 == 0xcc || DAT_10c62ed0 == 0xcd)
-                                    tint.Set(0.8005689978599548f, 1.0f, 0.9629619717597961f, 1.0f);
-                            }
-                            else if (DAT_10c62ed0 == 0xc9 || DAT_10c62ed0 == 0xca)
+                            if (DAT_10c655e0 == 0 && (DAT_10c62ed0 == 0xcb || DAT_10c62ed0 == 0xcc || DAT_10c62ed0 == 0xcd))
+                                tint.Set(0.8005689978599548f, 1.0f, 0.9629619717597961f, 1.0f);
+                            if (DAT_10c655e0 != 0 && (DAT_10c62ed0 == 0xc9 || DAT_10c62ed0 == 0xca))
                                 tint.Set(0.5527070164680481f, 1.0f, 1.0f, 1.0f);
-                            if (DAT_10c655e0 == 0)
-                            {
-                                if (DAT_10c62ed0 == 0x1f7 || DAT_10c62ed0 == 0x1f8)
-                                    tint.Set(0.8547009825706482f, 1.0f, 0.8547009825706482f, 1.0f);
-                            }
-                            else if (DAT_10c62ed0 == 0x1f5 || DAT_10c62ed0 == 0x1f6)
+                            if (DAT_10c655e0 == 0 && (DAT_10c62ed0 == 0x1f7 || DAT_10c62ed0 == 0x1f8))
+                                tint.Set(0.8547009825706482f, 1.0f, 0.8547009825706482f, 1.0f);
+                            if (DAT_10c655e0 != 0 && (DAT_10c62ed0 == 0x1f5 || DAT_10c62ed0 == 0x1f6))
                                 tint.Set(1.0f, 0.7521370053291321f, 1.0f, 1.0f);
                             int placed = FUN_1003a880(name, where.x, where.y, where.z, 0, 0, 0,
                                                       ((yaw - 1.57075f) * 180.0f) / PI_APPROX, tint);
@@ -1320,95 +1412,84 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                     return hit;
                 if (DAT_104c01a4 != 0 && DAT_104c00e0 != 0)
                     return hit;
-                float damage;
-                if (options->m_000e == ELEMENT_PLAYER_HIT)
+                char element = options->m_000e;
+                int equipFlags = DAT_104c02c8;
+                if (options->m_000e == ELEMENT_PLAYER_HIT && (equipFlags & 0x3000) == 0x3000)
                 {
-                    if ((DAT_104c02c8 & 0x3000) == 0x3000)
-                    {
-                        if (DAT_10253e98[0] != 0)
-                            return hit;
-                        if (DAT_104bfe1c != 0)
-                            return hit;
-                        DAT_10253e98[0] = 0x3c;
-                        FUN_10011aa0(0, 1);
-                        int life = DAT_10daaaec + 1;
-                        if (DAT_10daaaf0 < life)
-                            life = DAT_10daaaf0;
-                        if (DAT_10daaaec != life)
-                            DAT_104c011d = 8;
-                        DAT_10daaaec = life;
-                        FUN_1000e750();
+                    // Both shield bits: the strike heals one life instead.
+                    if (DAT_10253e98[0] != 0)
                         return hit;
-                    }
-                    if ((DAT_104c02c8 & 0x2000) != 0)
-                    {
-                        if (DAT_10253e98[0] != 0)
-                            return hit;
-                        if (DAT_104bfe1c == 0)
-                        {
-                            DAT_10253e98[0] = 0x3c;
-                            FUN_10011aa0(0, 1);
-                            return hit;
-                        }
+                    if (DAT_104bfe1c != 0)
                         return hit;
-                    }
-                    if ((DAT_104c02c8 & 0x1000) != 0)
-                    {
-                        float scaled = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008;
-                        if (scaled <= 1.0f)
-                            damage = 1.0f;
-                        else
-                            damage = scaled;
-                        FUN_1005dbf0((int)damage);
-                        if (DAT_104bfe4c != 0)
-                            return hit;
-                        if (DAT_104bfe30 != 0)
-                            return hit;
-                        if (DAT_104bfdc8 != 0)
-                            return hit;
-                        FUN_10011b70(0xc, 4, 0, &center);
-                        if (DAT_104c00e0 != 0)
-                        {
-                            DAT_104c00e0 = 0;
-                            DAT_10db6ee8[0].mode = 1;
-                        }
-                        return hit;
-                    }
+                    DAT_10253e98[0] = 0x3c;
+                    FUN_10011aa0(0, 1);
+                    int life = DAT_10daaaec + 1;
+                    if (DAT_10daaaf0 < life)
+                        life = DAT_10daaaf0;
+                    if (DAT_10daaaec != life)
+                        DAT_104c011d = 8;
+                    DAT_10daaaec = life;
+                    FUN_1000e750();
+                    return hit;
                 }
-                float scaledDamage;
-                if (DAT_10c655f0 == 8)
-                    scaledDamage = ((float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008) / 2.0f;
-                else if (DAT_10c655f0 == 0xb)
-                    scaledDamage = ((float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008) / 4.0f;
-                else if ((DAT_104c02c8 & 0x40) == 0)
+                if (options->m_000e == ELEMENT_PLAYER_HIT && (equipFlags & 0x2000) != 0)
                 {
-                    if (((unsigned char)DAT_104c02c8 & 0x30) == 0x30)
-                        scaledDamage = ((float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008) / 3.0f;
-                    else if ((DAT_104c02c8 & 0x20) != 0)
-                        scaledDamage = ((float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008) / 2.0f;
-                    else if ((DAT_104c02c8 & 0x10) != 0)
-                        scaledDamage = (((float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008) * 3.0f) / 4.0f;
-                    else
-                        scaledDamage = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008;
+                    if (DAT_10253e98[0] != 0)
+                        return hit;
+                    if (DAT_104bfe1c != 0)
+                        return hit;
+                    DAT_10253e98[0] = 0x3c;
+                    FUN_10011aa0(0, 1);
+                    return hit;
+                }
+                if (options->m_000e == ELEMENT_PLAYER_HIT && (equipFlags & 0x1000) != 0)
+                {
+                    float scaled = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008;
+                    HurtPlayer((int)AtLeastOneDamage(scaled) * 2 / 4, 0xc, 4, center);
+                    return hit;
+                }
+                if (DAT_10c655f0 == 8)
+                {
+                    float scaled = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008 / 2.0f;
+                    HurtPlayer((int)AtLeastOneDamage(scaled), 0x18, 5, center);
+                    return hit;
+                }
+                else if (DAT_10c655f0 == 0xb)
+                {
+                    float scaled = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008 / 4.0f;
+                    HurtPlayer((int)AtLeastOneDamage(scaled), 0x18, 5, center);
+                    return hit;
+                }
+                else if ((equipFlags & 0x40) != 0)
+                {
+                    float scaled = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008 / 4.0f;
+                    HurtPlayer((int)AtLeastOneDamage(scaled), 0x18, 5, center);
+                    return hit;
+                }
+                else if ((equipFlags & 0x30) == 0x30)
+                {
+                    float damage = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008 / 3.0f;
+                    HurtPlayer((int)AtLeastOneDamage(damage), 0x18, 5, center);
+                    return hit;
+                }
+                else if ((equipFlags & 0x20) != 0)
+                {
+                    float scaled = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008 / 2.0f;
+                    HurtPlayer((int)AtLeastOneDamage(scaled), 0x18, 5, center);
+                    return hit;
+                }
+                else if ((equipFlags & 0x10) != 0)
+                {
+                    float damage = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008 * 3.0f / 4.0f;
+                    HurtPlayer((int)AtLeastOneDamage(damage), 0x18, 5, center);
+                    return hit;
                 }
                 else
-                    scaledDamage = ((float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008) / 4.0f;
-                if (scaledDamage <= 1.0f)
-                    scaledDamage = 1.0f;
-                FUN_1005dbf0((int)scaledDamage);
-                if (DAT_104bfe4c != 0)
-                    return hit;
-                if (DAT_104bfe30 != 0)
-                    return hit;
-                if (DAT_104bfdc8 != 0)
-                    return hit;
-                FUN_10011b70(0x18, 5, 0, &center);
-                if (DAT_104c00e0 != 0)
                 {
-                    DAT_104c00e0 = 0;
-                    DAT_10db6ee8[0].mode = 1;
+                    float scaled = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008;
+                    HurtPlayer((int)AtLeastOneDamage(scaled), 0x18, 5, center);
+                    return hit;
                 }
-                return hit;
             }
         }
     }

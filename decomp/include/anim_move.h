@@ -18,6 +18,6 @@ struct RingProbe
 };
 
 Matrix4 UnscaledMatrix(const Matrix4 *matrix);                         // 0x101b17a0: the matrix with its scale divided out
-Vec4 RotateAboutAxis(const Vec4 *axis, float angle, const Vec4 *point);   // 0x101b16f0: `point` turned by `angle` about `axis`
+Vec4 RotateAboutAxis(Vec4 *axis, float angle, const Vec4 *point);   // 0x101b16f0: `point` turned by `angle` about `axis` (scales `axis` by sin(angle / 2) on the way)
 
 #endif

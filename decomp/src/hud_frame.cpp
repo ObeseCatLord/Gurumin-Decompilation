@@ -133,12 +133,10 @@ int Hud_DrawFrame(void)
                                               0.1875f, 0.7f, 0.7f, 0.0f, 0.0f);
             HUD_TEXTURE(texWaku03).DrawTinted(barX + 0x280, 5, barX + 0x2b2, 0x14, 0.25f, 0.12890625f, 0.37109375f,
                                               0.1875f, 0.7f, 0.7f, 0.0f, 0.0f);
-            bool full;
             if (rows == 2)
             {
                 HUD_TEXTURE(texWaku03).DrawTinted(barX + 0x2b2, 5, barX + 0x2d2, 0x14, 0.375f, 0.12890625f, 0.5f,
                                                   0.1875f, 0.7f, 0.7f, 0.0f, 0.0f);
-                full = stamina >= GAUGE_SMALL_CAPACITY;
             }
             else
             {
@@ -146,9 +144,15 @@ int Hud_DrawFrame(void)
                                                   0.37109375f, 0.1875f, 0.7f, 0.7f, 0.0f, 0.0f);
                 HUD_TEXTURE(texWaku03).DrawTinted(barX + 0x2e4, 5, barX + 0x304, 0x14, 0.375f, 0.12890625f, 0.5f,
                                                   0.1875f, 0.7f, 0.7f, 0.0f, 0.0f);
-                full = rows == 3 && stamina >= GAUGE_LARGE_CAPACITY;
             }
-            if (full)
+            if (rows == 2 && stamina >= GAUGE_SMALL_CAPACITY)
+            {
+                HUD_TEXTURE(texWaku03).DrawTinted(
+                    barLeft, 7, (int)((float)((DAT_10c64ad4 + 1) * 5000) / 100.0f + (float)barLeft), 0xf,
+                    0.00390625f, 0.6328125f, 0.00390625f, 0.63671875f, 0.71f, 0.7f, 0.0f,
+                    (float)DAT_104bf88c * 0.049999997f);
+            }
+            else if (rows == 3 && stamina >= GAUGE_LARGE_CAPACITY)
             {
                 HUD_TEXTURE(texWaku03).DrawTinted(
                     barLeft, 7, (int)((float)((DAT_10c64ad4 + 1) * 5000) / 100.0f + (float)barLeft), 0xf,

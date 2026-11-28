@@ -132,6 +132,7 @@
 
 #include "status_panel.h"
 #include "field_hud.h"
+#include "texture_manager.h"
 #include "app_calls_1001.h"
 #include "app_calls_1002.h"
 #include "app_calls_1004.h"
@@ -396,22 +397,16 @@ static __forceinline void UpdateBanners()
     }
 }
 
-// Starts the scope effect of the drill at the node `tip` (the effects of costume 6 use three nodes and the options).
-static __forceinline void StartScopeEffect(int effect, Node *tip, const Vec4 &position, int withOptions)
+// Starts the scope effect of costume 6 at the node `tip` of the drill, on the placement matrix `attach` (the effect
+// takes the options that mark its owner).
+static __forceinline void StartScopeEffect(int effect, Node *tip, const Vec4 &position, Matrix4 &attach)
 {
-    Matrix4 attach;
-    attach.SetIdentity();
     if (tip != 0)
         attach.SetTranslation(tip->worldMatrix.GetTranslation());
-    if (withOptions != 0)
-    {
-        EffectOptions options;
-        options.flags = 1;
-        options.m_0004 = SCOPE_EFFECT_OWNER;
-        DAT_10daaa80.Start(effect, position, -1, 0, 0, 0, 0, &attach, &options, 0);
-    }
-    else
-        DAT_10daaa80.Start(effect, position, -1, 0, 0, 0, 0, &attach, 0, 0);
+    EffectOptions options;
+    options.flags = 1;
+    options.m_0004 = SCOPE_EFFECT_OWNER;
+    DAT_10daaa80.Start(effect, position, -1, 0, 0, 0, 0, &attach, &options, 0);
 }
 
 // Loads one texture, `.iti` files as iti, the others as bitmaps.
@@ -420,14 +415,12 @@ static __forceinline void StartScopeEffect(int effect, Node *tip, const Vec4 &po
 static __forceinline void PlaceStartCamera(const Vec4 &target, float scale)
 {
     Vec4 offset;
-    Vec4 sum;
     DAT_11af3e28.Set(scale * 0.0f + target.x, target.y - scale * CAMERA_BACK_DISTANCE,
                      target.z + scale * CAMERA_BACK_DISTANCE, 0);
     DAT_118e6c78.Set(target.x, target.y, target.z, 0);
     offset.Copy(DAT_11af3e28 - DAT_118e6c78);
     offset.RotateZ((target.x / CAMERA_SWING_DIVISOR) * CAMERA_SWING_ANGLE);
-    sum.Copy(offset + DAT_118e6c78);
-    DAT_11af3e28.Copy(sum);
+    DAT_11af3e28.Copy(offset + DAT_118e6c78);
     DAT_118e69e8.Copy(DAT_11af3e28);
     DAT_118e6cb8.Copy(DAT_118e6c78);
 }
@@ -443,7 +436,6 @@ static __forceinline void PlaceStartCamera(const Vec4 &target, float scale)
 // draws the menu scene. Returns 0.
 int Field_Update()
 {
-    Vec4 startPosition;
     int i;
     int closeOverlay = 0;
     if (DAT_104bfd84 != 0)
@@ -503,6 +495,7 @@ int Field_Update()
             }
         }
         DAT_104c00c8 = 0;
+        Vec4 startPosition;
         if (DAT_10db6ee8[0].root != 0)
         {
             Node *oldScope = DAT_10db6ee8[0].root->Find("scop", 0);
@@ -568,6 +561,7 @@ int Field_Update()
             DAT_104c03ac = 0;
         }
         {
+            Vec4 origin;
             DAT_104c039c = (Node *)DAT_11b0b938(NODE_ALLOC_SIZE, "tsm_lpminiFChar");
             DAT_104c039c->Init();
             char modelName[0x100];
@@ -623,14 +617,18 @@ int Field_Update()
                 helmetNode->Rebuild();
                 helmetNode->BuildMesh(1, 0);
             }
-            Node *face = DAT_104c039c->Find("face_char02bf.lwo", 0);
             if (helmet == HELMET_HIDES_FACE)
             {
+                Node *face = DAT_104c039c->Find("face_char02bf.lwo", 0);
                 if (face != 0)
                     face->flags |= NODE_FLAG_HIDDEN;
             }
-            else if (face != 0)
-                face->flags &= ~NODE_FLAG_HIDDEN;
+            else
+            {
+                Node *face = DAT_104c039c->Find("face_char02bf.lwo", 0);
+                if (face != 0)
+                    face->flags &= ~NODE_FLAG_HIDDEN;
+            }
             DAT_104c039c->bounds.w = PLAYER_BOUNDS_RADIUS;
             DAT_104c039c->PreScanFile(FUN_1013f8a0("motionzP.it3", 0), 0);
             DAT_104c03a0 = (Playback *)DAT_11b0b938(PLAYBACK_ALLOC_SIZE, "tsm_ani");
@@ -653,7 +651,16 @@ int Field_Update()
                         DAT_104c03a0->SetSlotSource(&DAT_10c652cc, DAT_10b3792c[i][1], DAT_10b3792c[i][0]);
                 }
             }
-            if (DAT_104c00d0 < DEBRIS_SCENE_FIRST)
+            if (DAT_104c00d0 >= DEBRIS_SCENE_FIRST)
+            {
+                if (DAT_104c00d0 > DEBRIS_SCENE_FIRST + 9)
+                {
+                    if (DAT_104c03a0->layer != 0x59 && DAT_104c03a0->nextLayer != 0x59)
+                        DAT_104c03a0->Play(0x59, 1, 5, 1.0f);
+                    DAT_104c03a0->Play(0x59, 0, 5, 1.0f);
+                }
+            }
+            else
             {
                 int motion;
                 if (DAT_1020c304 == 0 || DAT_10c63388 != 0)
@@ -666,19 +673,14 @@ int Field_Update()
                 }
                 DAT_104c03a0->Play(motion, 0, 5, 1.0f);
             }
-            else if (DAT_104c00d0 > DEBRIS_SCENE_FIRST + 9)
-            {
-                if (DAT_104c03a0->layer != 0x59 && DAT_104c03a0->nextLayer != 0x59)
-                    DAT_104c03a0->Play(0x59, 1, 5, 1.0f);
-                DAT_104c03a0->Play(0x59, 0, 5, 1.0f);
-            }
             DAT_104c039c->Rebuild();
             DAT_104c039c->BuildMesh(1, 0);
             DAT_104c039c->M_101944d0();
-            Vec4 origin;
             DAT_1086df38.SetIdentity();
             origin.Fill(0.0f);
             DAT_1086df38.SetTranslation(origin);
+            DAT_10836c70.ResetFrameTimer();
+            DAT_10edbd58[0].Copy(origin);
             DAT_104c03a8 = (Node *)DAT_11b0b938(NODE_ALLOC_SIZE, "tsm_lpminiroot");
             DAT_104c03a8->Init();
             DAT_104c03a8->LoadIt3(FUN_1013f8a0("miniroot.it3", 0), 0, 0);
@@ -691,7 +693,7 @@ int Field_Update()
         }
         DAT_1021c620 = DAT_104c039c->Find("Bip01 Pelvis", 0);
         if (DAT_102028d0 == -1)
-            DAT_102028d0 = LoadTexture("info_04.bmp", 0);
+            DAT_102028d0 = FUN_10173550(FUN_1013f8a0("info_04.bmp", 0), 0, 0);
         DAT_10804bf8.Add(DAT_104c039c, (const Vec4 *)&DAT_1086df38.translation);
         {
             Matrix4 pathMatrix = DAT_104c03ac->extra->AnimatedMatrix(DAT_10c64a58);
@@ -1050,16 +1052,18 @@ int Field_Update()
         {
             int kind = DAT_1088e6b0[DAT_10daaae8[0].costume].helmetKind;
             Vec4 origin;
+            Matrix4 attach;
+            attach.SetIdentity();
             if (DAT_10c655f0 == COSTUME_SCOPE)
             {
-                StartScopeEffect(HelmetEffect(kind, 1), DAT_1021c630, origin, 1);
+                StartScopeEffect(HelmetEffect(kind, 1), DAT_1021c630, origin, attach);
                 if (DAT_1021c638 != 0)
-                    StartScopeEffect(HelmetEffect(kind, 1), DAT_1021c638, origin, 1);
+                    StartScopeEffect(HelmetEffect(kind, 1), DAT_1021c638, origin, attach);
                 if (DAT_1021c63c != 0)
-                    StartScopeEffect(HelmetEffect(kind, 1), DAT_1021c63c, origin, 1);
+                    StartScopeEffect(HelmetEffect(kind, 1), DAT_1021c63c, origin, attach);
             }
             else
-                StartScopeEffect(HelmetEffect(kind, 0), DAT_1021c630, origin, 0);
+                DAT_10daaa80.Start(HelmetEffect(kind, 0), origin, -1, 0, 0, 0, 0, &attach, 0, 0);
         }
         if (DAT_104bfe70 != 0)
         {

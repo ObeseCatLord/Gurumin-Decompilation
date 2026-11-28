@@ -28,6 +28,7 @@
 #include "game_load_data.h"
 #include "doppler_loops.h"
 #include "soccer_ai.h"
+#include "math_float.h"
 #include "hikari_button.h"
 #include "football_state.h"
 #include "football_game.h"
@@ -275,6 +276,14 @@ static __forceinline void FootballPlaceKickoff()
     DAT_10db6ee8[DAT_1020c2b0[7]].SetPosition(300.0f, 750.0f, 0.0f);
 }
 
+// The five CPU roster entries (DAT_1020c2b0[3..7]), written out one by one like the original's first frame.
+#define FOR_EACH_CPU_MEMBER(X) X(3) X(4) X(5) X(6) X(7)
+#define FOOTBALL_RECORD_KICKOFF_POSITION(member)     DAT_10802bf8[DAT_1020c2b0[member]].position.Copy(DAT_10db6ee8[DAT_1020c2b0[member]].matrix.GetTranslation());
+#define FOOTBALL_SET_STATE_KIND(member) DAT_1021f3c0[DAT_1020c2b0[member]] = 3;
+#define FOOTBALL_CLEAR_KIND(member) DAT_10daaae8[DAT_1020c2b0[member]].kind = -1;
+#define FOOTBALL_SET_ACTIVE(member) DAT_10daaae8[DAT_1020c2b0[member]].m_0141 = 1;
+#define FOOTBALL_DIM_MEMBER(member)     DAT_10db6ee8[DAT_1020c2b0[member]].root->M_10194730(0x21, 0x400);     DAT_10db6ee8[DAT_1020c2b0[member]].root->M_10194730(0x21, 0x200);
+
 // Records that `holder` knows the character in the role of `member` (the role tables of soccer_ai.cpp).
 static __forceinline void FootballRecordRole(int holder, int member)
 {
@@ -371,23 +380,12 @@ int Map18_UpdateFootballGame()
         DAT_1020c2b0[6] = FB_SLOT_C;
         DAT_1020c2b0[7] = FB_SLOT_D;
         FootballPlaceKickoff();
-        for (int member = FOOTBALL_ROSTER_HUMAN; member < FB_ROSTER_END; member++)
-        {
-            int slot = member == FOOTBALL_ROSTER_HUMAN ? 0 : DAT_1020c2b0[member];
-            DAT_10802bf8[slot].position.Copy(DAT_10db6ee8[slot].matrix.GetTranslation());
-        }
-        for (int member = FOOTBALL_TEAM0_FIRST; member < FB_ROSTER_END; member++)
-        {
-            int slot = DAT_1020c2b0[member];
-            DAT_1021f3c0[slot] = 3;
-            DAT_10daaae8[slot].kind = -1;
-            DAT_10daaae8[slot].m_0141 = 1;
-        }
-        for (int member = FOOTBALL_TEAM0_FIRST; member < FB_ROSTER_END; member++)
-        {
-            DAT_10db6ee8[DAT_1020c2b0[member]].root->M_10194730(0x21, 0x400);
-            DAT_10db6ee8[DAT_1020c2b0[member]].root->M_10194730(0x21, 0x200);
-        }
+        DAT_10802bf8[0].position.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
+        FOR_EACH_CPU_MEMBER(FOOTBALL_RECORD_KICKOFF_POSITION)
+        FOR_EACH_CPU_MEMBER(FOOTBALL_SET_STATE_KIND)
+        FOR_EACH_CPU_MEMBER(FOOTBALL_CLEAR_KIND)
+        FOR_EACH_CPU_MEMBER(FOOTBALL_SET_ACTIVE)
+        FOR_EACH_CPU_MEMBER(FOOTBALL_DIM_MEMBER)
         DAT_1086e0b8[0].endA.SetIdentity();
         DAT_1021c644[0] = DAT_10db6ee8[FOOTBALL_BALL_SLOT].root->Find("@EN_006", 0);
         for (int member = FOOTBALL_TEAM0_FIRST; member < FB_ROSTER_END; member++)
@@ -419,15 +417,15 @@ int Map18_UpdateFootballGame()
             DAT_1020b430[slot].soccer.roleOwner[2] = 0;
         }
     }
-    if (DAT_1020c270 == 0)
-    {
-        DAT_10db6ee8[DAT_1020c2b0[3]].PlayMotion(SOCCER_MOTION_IDLE, 0, 5, 1.0f);
-        DAT_10db6ee8[DAT_1020c2b0[4]].PlayMotion(SOCCER_MOTION_IDLE, 0, 5, 1.0f);
-    }
-    else
+    if (DAT_1020c270 != 0)
     {
         SoccerGame_UpdateCpuPlayer(DAT_1020c2b0[3], 0, 0, DAT_1020c2b0[4], DAT_10211040[0][1]);
         SoccerGame_UpdateCpuPlayer(DAT_1020c2b0[4], 0, 0, DAT_1020c2b0[3], DAT_10211040[0][2]);
+    }
+    else
+    {
+        DAT_10db6ee8[DAT_1020c2b0[3]].PlayMotion(SOCCER_MOTION_IDLE, 0, 5, 1.0f);
+        DAT_10db6ee8[DAT_1020c2b0[4]].PlayMotion(SOCCER_MOTION_IDLE, 0, 5, 1.0f);
     }
     SoccerGame_UpdateCpuPlayer(DAT_1020c2b0[5], 1, DAT_1020c2b0[6], DAT_1020c2b0[7], DAT_10211040[0][3]);
     SoccerGame_UpdateCpuPlayer(DAT_1020c2b0[6], 1, DAT_1020c2b0[5], DAT_1020c2b0[7], DAT_10211040[1][0]);
@@ -635,7 +633,7 @@ int Map18_UpdateFootballGame()
             }
         }
         probe.Copy(probe + push);
-        sweepDistance = sqrtf(floorf(sweepDistance));
+        sweepDistance = FUN_10002010(FUN_10001fd0(sweepDistance));
         normal.Copy(velocity);
         normal.Normalized3();
         contact.Normalized3();
@@ -660,15 +658,15 @@ int Map18_UpdateFootballGame()
         contact.x = FootballRoundTenths(contact.x);
         contact.y = FootballRoundTenths(contact.y);
         contact.z = FootballRoundTenths(contact.z);
-        float velocityHeading = atan2f(DAT_10803ab8[0].x, DAT_10803ab8[0].y) + FB_PI;
-        float normalHeading = atan2f(contact.x, contact.y) + FB_PI;
-        float velocityPitch = acosf(DAT_10803ab8[0].Length2D() / DAT_10803ab8[0].Length());
+        float velocityHeading = FUN_10001f80(DAT_10803ab8[0].x, DAT_10803ab8[0].y) + FB_PI;
+        float normalHeading = FUN_10001f80(contact.x, contact.y) + FB_PI;
+        float velocityPitch = FUN_10001f60(DAT_10803ab8[0].Length2D() / DAT_10803ab8[0].Length());
         if (0.0f < DAT_10803ab8[0].z)
             velocityPitch *= -1.0f;
         float normalPitch;
         if (0.0001f <= contact.Length())
         {
-            normalPitch = acosf(contact.Length2D() / contact.Length());
+            normalPitch = FUN_10001f60(contact.Length2D() / contact.Length());
             if (0.0f < contact.z)
                 normalPitch *= -1.0f;
         }
@@ -679,8 +677,8 @@ int Map18_UpdateFootballGame()
         float tilt = 1.0f;
         if (normalPitch != 0.0f)
         {
-            tilt = FB_HALF_PI - floorf(normalPitch);
-            tilt = floorf(tilt) / FB_HALF_PI;
+            tilt = FB_HALF_PI - FUN_10001fd0(normalPitch);
+            tilt = FUN_10001fd0(tilt) / FB_HALF_PI;
         }
         normalHeading = velocityHeading - (normalHeading + FB_HALF_PI);
         normalPitch = velocityPitch - (normalPitch + FB_HALF_PI);
@@ -833,7 +831,7 @@ int Map18_UpdateFootballGame()
     }
     DAT_10db6ee8[FOOTBALL_BALL_SLOT].SetPosition(ballPos.x + velocity.x, velocity.y + ballPos.y, ballPos.z + velocity.z);
     ballPos.Copy(DAT_10e40204.GetTranslation());
-    DAT_10db6ee8[FOOTBALL_BALL_SLOT].heading = atan2f(velocity.x, velocity.y);
+    DAT_10db6ee8[FOOTBALL_BALL_SLOT].heading = FUN_10001f80(velocity.x, velocity.y);
     DAT_10db6ee8[FOOTBALL_BALL_SLOT].targetHeading = DAT_10db6ee8[FOOTBALL_BALL_SLOT].heading;
     DAT_10255514 = velocity.Length() / 30.0f + DAT_10255514;
     for (; FB_TWO_PI < DAT_10255514; DAT_10255514 -= FB_TWO_PI)
@@ -857,7 +855,7 @@ int Map18_UpdateFootballGame()
     {
         DAT_1025511b = 0;
         DAT_1020c304 = 0;
-        float aim = atan2f(DAT_10e40204._41 - DAT_10db6ee8[0].matrix._41, DAT_10e40204._42 - DAT_10db6ee8[0].matrix._42);
+        float aim = FUN_10001f80(DAT_10e40204._41 - DAT_10db6ee8[0].matrix._41, DAT_10e40204._42 - DAT_10db6ee8[0].matrix._42);
         velocity.Copy(DAT_10e40204.GetTranslation());
         velocity.z += FB_BALL_RADIUS;
         velocity.Copy(velocity - DAT_10837378);
@@ -979,7 +977,7 @@ int Map18_UpdateFootballGame()
         }
         float strength = power / velocity.Length2D();
         velocity.Copy(velocity * strength);
-        float turn = atan2f(velocity.x, velocity.y) - aim;
+        float turn = FUN_10001f80(velocity.x, velocity.y) - aim;
         FootballWrapAngle(turn);
         float facing = turn * 0.125f + aim;
         velocity.y = velocity.Length2D();
@@ -990,9 +988,9 @@ int Map18_UpdateFootballGame()
         {
             velocity.z *= 1.5f;
             DAT_1020c2f8 += 0x14;
-            float toFirst = atan2f(DAT_10db6ee8[DAT_1020c2b0[3]].matrix._41 - DAT_10db6ee8[0].matrix._41,
+            float toFirst = FUN_10001f80(DAT_10db6ee8[DAT_1020c2b0[3]].matrix._41 - DAT_10db6ee8[0].matrix._41,
                                    DAT_10db6ee8[DAT_1020c2b0[3]].matrix._42 - DAT_10db6ee8[0].matrix._42);
-            float toSecond = atan2f(DAT_10db6ee8[DAT_1020c2b0[4]].matrix._41 - DAT_10db6ee8[0].matrix._41,
+            float toSecond = FUN_10001f80(DAT_10db6ee8[DAT_1020c2b0[4]].matrix._41 - DAT_10db6ee8[0].matrix._41,
                                     DAT_10db6ee8[DAT_1020c2b0[4]].matrix._42 - DAT_10db6ee8[0].matrix._42);
             float firstOff = toFirst - facing;
             float secondOff = toSecond - facing;
@@ -1019,7 +1017,7 @@ int Map18_UpdateFootballGame()
         {
             velocity.z *= 0.95f;
             DAT_1020c2f8 += 0x1e;
-            float toGoal = atan2f(-DAT_10e40204._41, 1375.0f - DAT_10e40204._42) - facing;
+            float toGoal = FUN_10001f80(-DAT_10e40204._41, 1375.0f - DAT_10e40204._42) - facing;
             FootballWrapAngle(toGoal);
             if (1375.0f < DAT_10e40204._42)
                 toGoal = FB_PI;
@@ -1031,7 +1029,7 @@ int Map18_UpdateFootballGame()
             velocity.z *= 0.75f;
             DAT_1020c2f8 += 0x2d;
             DAT_1020c308 += 7;
-            float toGoal = atan2f(-DAT_10e40204._41, 1375.0f - DAT_10e40204._42) - facing;
+            float toGoal = FUN_10001f80(-DAT_10e40204._41, 1375.0f - DAT_10e40204._42) - facing;
             FootballWrapAngle(toGoal);
             if (DAT_10e40204._42 <= 1375.0f)
             {
@@ -1064,7 +1062,7 @@ int Map18_UpdateFootballGame()
         case FB_KICK_CHIP:
         {
             DAT_1020c2f8 += 0x2d;
-            float toGoal = atan2f(-DAT_10e40204._41, 1375.0f - DAT_10e40204._42) - facing;
+            float toGoal = FUN_10001f80(-DAT_10e40204._41, 1375.0f - DAT_10e40204._42) - facing;
             FootballWrapAngle(toGoal);
             if (1375.0f < DAT_10e40204._42)
                 toGoal = FB_PI;
@@ -1084,7 +1082,7 @@ int Map18_UpdateFootballGame()
             DAT_1020c2f8 += 0x1e;
             DAT_1020c308 += 0x78;
             velocity.z = 0.0f;
-            float toGoal = atan2f(-DAT_10e40204._41, 1375.0f - DAT_10e40204._42) - facing;
+            float toGoal = FUN_10001f80(-DAT_10e40204._41, 1375.0f - DAT_10e40204._42) - facing;
             FootballWrapAngle(toGoal);
             if (1375.0f < DAT_10e40204._42)
                 toGoal = FB_PI;
@@ -1101,13 +1099,13 @@ int Map18_UpdateFootballGame()
         velocity.RotateZ(-facing);
         if (1.0f < velocity.Length())
         {
-            float slope = acosf(velocity.Length2D() / velocity.Length());
-            if (0.8f < floorf(slope))
+            float slope = FUN_10001f60(velocity.Length2D() / velocity.Length());
+            if (0.8f < FUN_10001fd0(slope))
             {
                 int lowering = 0;
                 if (velocity.z < 0.0f)
                     lowering = -1;
-                float heading = atan2f(velocity.x, velocity.y) + FB_PI;
+                float heading = FUN_10001f80(velocity.x, velocity.y) + FB_PI;
                 velocity.y = -velocity.Length();
                 velocity.x = 0.0f;
                 velocity.z = 0.0f;
@@ -1118,7 +1116,7 @@ int Map18_UpdateFootballGame()
             }
         }
         float climb = velocity.z;
-        if (floorf(velocity.z) < 7.5f)
+        if (FUN_10001fd0(velocity.z) < 7.5f)
         {
             velocity.z = -7.5f;
             if (0.0f <= climb)
@@ -1128,8 +1126,8 @@ int Map18_UpdateFootballGame()
         float blend = velocity.Length() + carried;
         if (1.0f <= blend)
         {
-            float shotHeading = atan2f(velocity.x, velocity.y);
-            float aimHeading = atan2f(DAT_10803ab8[0].x, DAT_10803ab8[0].y);
+            float shotHeading = FUN_10001f80(velocity.x, velocity.y);
+            float aimHeading = FUN_10001f80(DAT_10803ab8[0].x, DAT_10803ab8[0].y);
             float share;
             if (kick == FB_KICK_HARD_SHOT || kick == FB_KICK_CHIP || kick == FB_KICK_SLIDE)
                 share = DAT_10803ab8[0].Length() * 0.15f;
@@ -1182,7 +1180,7 @@ int Map18_UpdateFootballGame()
         DAT_1020b430[slot].soccer.delayA = 7;
         DAT_1025511b = 0;
         DAT_1020c304 = 0;
-        float aim = atan2f(ballPos.x - target.x, ballPos.y - target.y);
+        float aim = FUN_10001f80(ballPos.x - target.x, ballPos.y - target.y);
         velocity.Copy(ballPos);
         velocity.z += FB_BALL_RADIUS;
         velocity.Copy(velocity - target);
@@ -1229,7 +1227,7 @@ int Map18_UpdateFootballGame()
             power = 7.5f;
         }
         velocity.Copy(velocity * (power / velocity.Length2D()));
-        float turn = atan2f(velocity.x, velocity.y) - aim;
+        float turn = FUN_10001f80(velocity.x, velocity.y) - aim;
         FootballWrapAngle(turn);
         float facing = turn * 0.125f + aim;
         velocity.y = velocity.Length2D();
@@ -1256,7 +1254,7 @@ int Map18_UpdateFootballGame()
                     velocity.y = velocity.y / length * 17.0f;
                 }
                 DAT_1020c2f8 = 0xf;
-                turn = atan2f(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
+                turn = FUN_10001f80(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
                 FootballWrapAngle(turn);
                 DAT_1020c310 = 0x1e;
                 DAT_1020c30c = 1;
@@ -1284,7 +1282,7 @@ int Map18_UpdateFootballGame()
                         velocity.y = velocity.y / length * 17.0f;
                     }
                     DAT_1020c2f8 = 0xf;
-                    turn = atan2f(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
+                    turn = FUN_10001f80(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
                     FootballWrapAngle(turn);
                     DAT_1020c310 = 0x1e;
                     DAT_1020c30c = 1;
@@ -1303,11 +1301,11 @@ int Map18_UpdateFootballGame()
                     if (member < 5 || DAT_10e40204._42 <= (float)DAT_10211000[3].y)
                     {
                         corner = member < 5 && DAT_10e40204._42 < (float)DAT_10211000[0].y &&
-                                 floorf(DAT_10e40204._41) < (float)DAT_10211000[1].x;
+                                 FUN_10001fd0(DAT_10e40204._41) < (float)DAT_10211000[1].x;
                     }
                     else
                     {
-                        corner = floorf(DAT_10e40204._41) < (float)DAT_10211000[1].x;
+                        corner = FUN_10001fd0(DAT_10e40204._41) < (float)DAT_10211000[1].x;
                     }
                     if (corner)
                     {
@@ -1316,7 +1314,7 @@ int Map18_UpdateFootballGame()
                             target.x = (float)DAT_10211000[1].x + 50.0f;
                         else
                             target.x = (float)DAT_10211000[0].x - 50.0f;
-                        turn = atan2f(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
+                        turn = FUN_10001f80(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
                     }
                     else
                     {
@@ -1347,7 +1345,7 @@ int Map18_UpdateFootballGame()
                         velocity.y = velocity.y / length * 17.0f;
                     }
                     DAT_1020c2f8 = 0xf;
-                    turn = atan2f(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
+                    turn = FUN_10001f80(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
                     FootballWrapAngle(turn);
                     DAT_1020c310 = 0x1e;
                     DAT_1020c30c = 1;
@@ -1377,7 +1375,7 @@ int Map18_UpdateFootballGame()
                         velocity.x = velocity.x / length * 45.0f;
                         velocity.y = velocity.y / length * 45.0f;
                         velocity.z *= 0.35f;
-                        turn = atan2f(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
+                        turn = FUN_10001f80(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
                         FootballWrapAngle(turn);
                         facing = turn * 0.95f + facing;
                         if (DAT_1020b430[slot].soccer.delayB == 0)
@@ -1392,11 +1390,11 @@ int Map18_UpdateFootballGame()
                         if (member < 5 || (float)DAT_10211000[0].y <= DAT_10e40204._42)
                         {
                             corner = member < 5 && (float)DAT_10211000[3].y < DAT_10e40204._42 &&
-                                     floorf(DAT_10e40204._41) < (float)DAT_10211000[1].x;
+                                     FUN_10001fd0(DAT_10e40204._41) < (float)DAT_10211000[1].x;
                         }
                         else
                         {
-                            corner = floorf(DAT_10e40204._41) < (float)DAT_10211000[1].x;
+                            corner = FUN_10001fd0(DAT_10e40204._41) < (float)DAT_10211000[1].x;
                         }
                         if (corner)
                         {
@@ -1406,7 +1404,7 @@ int Map18_UpdateFootballGame()
                             else
                                 target.x = (float)DAT_10211000[0].x - 50.0f;
                         }
-                        turn = atan2f(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
+                        turn = FUN_10001f80(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
                         FootballWrapAngle(turn);
                         facing = turn + facing;
                     }
@@ -1417,13 +1415,13 @@ int Map18_UpdateFootballGame()
         velocity.RotateZ(-facing);
         if (1.0f < velocity.Length())
         {
-            float slope = acosf(velocity.Length2D() / velocity.Length());
-            if (1.0472f < floorf(slope))
+            float slope = FUN_10001f60(velocity.Length2D() / velocity.Length());
+            if (1.0472f < FUN_10001fd0(slope))
             {
                 int lowering = 0;
                 if (velocity.z < 0.0f)
                     lowering = -1;
-                float heading = atan2f(velocity.x, velocity.y) + FB_PI;
+                float heading = FUN_10001f80(velocity.x, velocity.y) + FB_PI;
                 velocity.y = -velocity.Length();
                 velocity.x = 0.0f;
                 velocity.z = 0.0f;
@@ -1434,7 +1432,7 @@ int Map18_UpdateFootballGame()
             }
         }
         float climb = velocity.z;
-        if (floorf(velocity.z) < 7.5f)
+        if (FUN_10001fd0(velocity.z) < 7.5f)
         {
             velocity.z = -7.5f;
             if (0.0f <= climb)
@@ -1477,8 +1475,8 @@ int Map18_UpdateFootballGame()
         float blend = velocity.Length() + carried;
         if (1.0f <= blend)
         {
-            float shotHeading = atan2f(velocity.x, velocity.y);
-            float aimHeading = atan2f(DAT_10803ab8[0].x, DAT_10803ab8[0].y);
+            float shotHeading = FUN_10001f80(velocity.x, velocity.y);
+            float aimHeading = FUN_10001f80(DAT_10803ab8[0].x, DAT_10803ab8[0].y);
             float share = DAT_10803ab8[0].Length() * (shot ? 0.25f : 0.5f);
             shotHeading = (aimHeading - shotHeading) * (share / blend) + shotHeading;
             DAT_10803ab8[0].Copy(DAT_10803ab8[0] * 0.15f + velocity * 0.85f);

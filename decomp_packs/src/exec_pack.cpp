@@ -421,9 +421,7 @@ extern "C" int ExecPack(const unsigned char *source, unsigned char *dest, unsign
     stream.head = g_headTable;
     stream.tail = g_tailTable;
     int remaining = size;
-    if (chunksLeft == 0)
-        return packedSize;
-    do {
+    while (chunksLeft != 0) {
         chunksLeft--;
         if (remaining >= EXEC_CHUNK_SIZE) {
             memcpy(g_packChunk, source, EXEC_CHUNK_SIZE);
@@ -462,9 +460,9 @@ extern "C" int ExecPack(const unsigned char *source, unsigned char *dest, unsign
                 ((chunkCount - chunksLeft) * EXEC_PROGRESS_STEP + g_progressStage * EXEC_PROGRESS_STAGE) /
                 (g_progressStageCount * EXEC_PROGRESS_STAGE_WEIGHT + chunkCount * EXEC_PROGRESS_CHUNK_WEIGHT));
         if (g_cancelled != 0)
-            return packedSize;
+            break;
         packedSize++;
-    } while (chunksLeft != 0);
+    }
     return packedSize;
 }
 

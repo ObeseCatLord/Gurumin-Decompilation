@@ -118,15 +118,16 @@
         break;
 
 // The price after the helmet discounts (half, 0.9 or 0.95 of it) of `price`.
-static int DiscountedPrice(int price)
+static __forceinline int DiscountedPrice(int price)
 {
+    int discounted = price;
     if ((DAT_104c02c8 & 0x300000) == 0x300000)
-        return (int)((float)price * 0.5f);
-    if ((DAT_104c02c8 & 0x200000) != 0)
-        return (int)((float)price * 0.9f);
-    if ((DAT_104c02c8 & 0x100000) != 0)
-        return (int)((float)price * 0.95f);
-    return price;
+        discounted = (int)((float)price * 0.5f);
+    else if ((DAT_104c02c8 & 0x200000) != 0)
+        discounted = (int)((float)price * 0.9f);
+    else if ((DAT_104c02c8 & 0x100000) != 0)
+        discounted = (int)((float)price * 0.95f);
+    return discounted;
 }
 
 // Starts effect `effect` at the player's position on a fresh placement matrix (result card fanfares).
@@ -141,7 +142,7 @@ static __forceinline void StartResultEffect(int effect, int frame)
 }
 
 // The angle (radians) of the step from `from` to `to`, turned so that 0 looks along -y.
-static float HeadingBetween(const Vec4 &from, const Vec4 &to)
+static __forceinline float HeadingBetween(const Vec4 &from, const Vec4 &to)
 {
     return FUN_10001f80(to.x - from.x, from.y - to.y);
 }
@@ -597,36 +598,30 @@ int Script_ValueCommand(int id, int value)
             DAT_10874848.SetScriptFlag(nextFlag, timeAndRank);
             if (rewardGiven == 0)
             {
-                if (rank < 4)
-                {
-                    if (rank >= 0)
-                    {
-                        if (rank < 2)
-                        {
-                            DAT_10255960[0].tile = 0x2b;
-                            if (DAT_10c64f8c == 0)
-                            {
-                                int item = 0x4d;
-                                int count = 1;
-                                FUN_10012130(&item, &count);
-                            }
-                            StartResultEffect(0x759, 0x78);
-                        }
-                        else
-                        {
-                            DAT_10255960[0].tile = 0x31;
-                            if (DAT_10c64f8c == 0)
-                            {
-                                int item = 0x4c;
-                                int count = 1;
-                                FUN_10012130(&item, &count);
-                            }
-                            StartResultEffect(0x7c4, 0x5a);
-                        }
-                    }
-                }
-                else
+                if (rank > 3)
                     StartResultEffect(0x7c3, 0x5a);
+                else if (rank > 1)
+                {
+                    DAT_10255960[0].tile = 0x31;
+                    if (DAT_10c64f8c == 0)
+                    {
+                        int item = 0x4c;
+                        int count = 1;
+                        FUN_10012130(&item, &count);
+                    }
+                    StartResultEffect(0x7c4, 0x5a);
+                }
+                else if (rank >= 0)
+                {
+                    DAT_10255960[0].tile = 0x2b;
+                    if (DAT_10c64f8c == 0)
+                    {
+                        int item = 0x4d;
+                        int count = 1;
+                        FUN_10012130(&item, &count);
+                    }
+                    StartResultEffect(0x759, 0x78);
+                }
             }
         }
         if (DAT_10c66d18 != 0)
@@ -810,14 +805,15 @@ int Script_ValueCommand(int id, int value)
             {
                 hit.x = start.x;
                 hit.y = start.y;
+                DAT_10db6ee8[value].shadowMatrix.SetTranslation(hit);
             }
             else
             {
                 hit.x = start.x;
                 hit.y = start.y;
                 hit.z = -3500.0f;
+                DAT_10db6ee8[value].shadowMatrix.SetTranslation(hit);
             }
-            DAT_10db6ee8[value].shadowMatrix.SetTranslation(hit);
         }
     }
     else if (id == VALUE_CHAR_SET_MARK)
@@ -862,13 +858,10 @@ int Script_ValueCommand(int id, int value)
         {
             if (flag != 0x673)
             {
-                if (DAT_103150c0[flag - 0x640] == 0)
-                {
-                    if (DAT_10874848.TestScriptFlag(flag) == 0)
-                        DAT_10c647d8 = 0;
-                }
-                else
+                if (DAT_103150c0[flag - 0x640] != 0)
                     DAT_10874848.SetScriptFlag(flag, 1);
+                else if (DAT_10874848.TestScriptFlag(flag) == 0)
+                    DAT_10c647d8 = 0;
             }
         }
         if (DAT_103150c0[0x27] == 0)
@@ -881,8 +874,8 @@ int Script_ValueCommand(int id, int value)
     }
     else if (id == VALUE_REMOVE_ITEM)
     {
-        int item = value;
         int count = DAT_10c6356c;
+        int item = value;
         FUN_100120a0(&item, &count);
     }
     else if (id == VALUE_GET_HELMET)
@@ -929,7 +922,12 @@ int Script_ValueCommand(int id, int value)
             return 0;
         }
         int zone = DAT_10874848.TestScriptFlag(zoneFlag);
-        if (DAT_10c62ed0 == DAT_101d6330[zone])
+        if (DAT_10c62ed0 != DAT_101d6330[zone])
+        {
+            zoneFlag++;
+            DAT_10c63594 = DAT_10874848.TestScriptFlag(zoneFlag);
+        }
+        else
         {
             int nextFlag = zoneFlag + 1;
             if (DAT_10c62ed0 != DAT_101d6330[DAT_10874848.TestScriptFlag(nextFlag)])
@@ -951,10 +949,9 @@ int Script_ValueCommand(int id, int value)
                 DAT_10c63594 = DAT_10874848.TestScriptFlag(nextFlag);
                 return 0;
             }
-        }
-        else
             zoneFlag++;
-        DAT_10c63594 = DAT_10874848.TestScriptFlag(zoneFlag);
+            DAT_10c63594 = DAT_10874848.TestScriptFlag(zoneFlag);
+        }
     }
     else if (id == VALUE_SET_SPEAKER_NODE_ID)
     {
@@ -975,10 +972,10 @@ int Script_ValueCommand(int id, int value)
     }
     else if (id == VALUE_PLAYER_FACE_POINT)
     {
-        Vec4 pointB;
-        Vec4 pointA;
         DAT_10c63590 = (int)(DAT_10db6ee8[0].heading * 1000.0f);
         DAT_104c00d0 = 0x41f;
+        Vec4 pointB;
+        Vec4 pointA;
         pointB.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
         pointA.Copy(DAT_118e69e8);
         DAT_10db6ee8[0].targetHeading = -HeadingBetween(pointB, pointA);
@@ -1064,10 +1061,10 @@ int Script_ValueCommand(int id, int value)
                 if (value > 0 && origin != 0)
                 {
                     Node *furniture = origin->AddChild(0, 0x40);
-                    if (DAT_10c6356c == 0)
-                        furniture->Clone(&DAT_104d2a08[value], 0, 0);
-                    else
+                    if (DAT_10c6356c != 0)
                         furniture->Load(FUN_1013f8a0(DAT_10894698[value], 0), 0, 0, 0);
+                    else
+                        furniture->Clone(&DAT_104d2a08[value], 0, 0);
                     furniture->BuildMesh(1, 0);
                     strcpy(furniture->name, "itemkagu");
                     furniture->matrix = TranslationMatrix(0.0f, 0.0f, 25.0f);
@@ -1180,20 +1177,20 @@ int Script_ValueCommand(int id, int value)
         DAT_10c6356c = (unsigned char)DAT_104c02dc;
         if (DAT_104c007c != 0 && DAT_104c0080 != 0)
         {
-            if (DAT_104c02dc == 0)
+            if (DAT_104c02dc != 0)
             {
-                if (value == 1)
+                if (value == 0)
                 {
-                    FUN_1000db30(0, 100, 0);
-                    FUN_10011fb0(1);
-                    FUN_1000db30(0, 0, 0xf);
+                    FUN_1000dab0(0, 100, 0, 0xff5050);
+                    FUN_10011fb0(0);
+                    FUN_1000dab0(0, 0, 0xf, 0xff5050);
                 }
             }
-            else if (value == 0)
+            else if (value == 1)
             {
-                FUN_1000dab0(0, 100, 0, 0xff5050);
-                FUN_10011fb0(0);
-                FUN_1000dab0(0, 0, 0xf, 0xff5050);
+                FUN_1000db30(0, 100, 0);
+                FUN_10011fb0(1);
+                FUN_1000db30(0, 0, 0xf);
             }
         }
     }

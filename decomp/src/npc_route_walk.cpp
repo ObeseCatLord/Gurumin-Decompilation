@@ -70,6 +70,8 @@
 #define WALK_TURN_TOLERANCE 0.01745f
 #define WALK_QUARTER_TURN_DEGREES 90
 #define WALK_BLOCKED_SPEED 32.0f
+// The walker's speed as the route cost scale, at least 1 (the original open-codes it at every use).
+#define WALK_ROUTE_SCALE(walker) (DAT_1020b430[walker].speed > 1 ? DAT_1020b430[walker].speed : 1)
 #define WALK_PI 3.1415f
 #define WALK_TWO_PI 6.283f
 
@@ -96,11 +98,6 @@ extern "C" int FUN_100b2900(int index, int watchesPlayer)
     player.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
     self.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
     target.Copy(self);
-    int point;
-    int action;
-    int value;
-    int group;
-    int reached;
     if (watchesPlayer != 0)
     {
         Vec4 head;
@@ -139,25 +136,26 @@ extern "C" int FUN_100b2900(int index, int watchesPlayer)
     if (DAT_1020b430[index].promptTimer != 0 && ++DAT_1020b430[index].promptTimer > WALK_PROMPT_MIN_AGE &&
         FUN_1013f880() % WALK_PROMPT_RANDOM_RANGE < DAT_1020b430[index].promptTimer)
     {
-        if (DAT_1020b430[index].promptKind == WALK_PROMPT_KIND_A)
+        switch (DAT_1020b430[index].promptKind)
         {
+        case WALK_PROMPT_KIND_A:
             FUN_1000d620(index, WALK_PROMPT_KEY_A, WALK_PROMPT_FRAMES);
-            DAT_1020b430[index].promptTimer = 1;
-        }
-        else if (DAT_1020b430[index].promptKind == WALK_PROMPT_KIND_B)
-        {
+            break;
+        case WALK_PROMPT_KIND_B:
             FUN_1000d620(index, WALK_PROMPT_KEY_B, WALK_PROMPT_FRAMES);
-            DAT_1020b430[index].promptTimer = 1;
+            break;
+        case WALK_PROMPT_KIND_C:
+            FUN_1000d620(index, WALK_PROMPT_KEY_C, WALK_PROMPT_FRAMES);
+            break;
         }
-        else
-        {
-            if (DAT_1020b430[index].promptKind == WALK_PROMPT_KIND_C)
-                FUN_1000d620(index, WALK_PROMPT_KEY_C, WALK_PROMPT_FRAMES);
-            DAT_1020b430[index].promptTimer = 1;
-        }
+        DAT_1020b430[index].promptTimer = 1;
     }
     if (DAT_1020b430[index].state == WALK_STATE_START)
     {
+        int action;
+        int value;
+        int group;
+        int point;
         int route = DAT_1020b430[index].talk % 100;
         int start = DAT_1020b430[index].talk / 100;
         DAT_1020b430[index].walkerIdle = 0;
@@ -183,6 +181,10 @@ extern "C" int FUN_100b2900(int index, int watchesPlayer)
     }
     if (DAT_1020b430[index].state == WALK_STATE_STAND)
     {
+        int action;
+        int value;
+        int group;
+        int point;
         FUN_1002f320(index, DAT_1020b430[index].route, DAT_1020b430[index].nextPoint, &point, &target.x, &action,
                      &value, &group, WALK_POINT_RADIUS);
         DAT_1020b430[index].nextPoint = point;
@@ -223,15 +225,36 @@ extern "C" int FUN_100b2900(int index, int watchesPlayer)
         Vec4 step;
         Vec4 ahead;
         DAT_1020b430[index].standing = 0;
-        if (DAT_1020b430[index].walkStyle == WALK_STYLE_FRACTION)
+        if (DAT_1020b430[index].walkStyle != WALK_STYLE_FRACTION)
         {
-            int scale = DAT_1020b430[index].speed < 2 ? 1 : DAT_1020b430[index].speed;
-            float length = FUN_10049990(DAT_1020b430[index].route, scale);
-            float period = length / (float)scale <= 1.0f ? 1.0f : length / (float)scale;
+            int action;
+            int value;
+            int group;
+            int point;
+            int reached = FUN_1002f320(index, DAT_1020b430[index].route, DAT_1020b430[index].nextPoint, &point,
+                                   &target.x, &action, &value, &group, WALK_POINT_RADIUS);
+            DAT_10db6ee8[index].targetHeading = FUN_10001f80(target.x - self.x, target.y - self.y) + WALK_PI;
+            DAT_10db6ee8[index].PlayMotion(group != 0 ? 1 : 0, 0, 5, 1.0f);
+            if (DAT_1020b430[index].nextPoint != point)
+            {
+                DAT_1020b430[index].state = WALK_STATE_STAND;
+                DAT_1020b430[index].wait = 0;
+                if (((1 << reached) & DAT_1020b430[index].fadeActions) != 0)
+                    FUN_10043cc0(index);
+            }
+            step.Copy(target - self);
+            step.z = 0;
+            step.Normalized3();
+            step.Copy(step * (float)DAT_1020b430[index].speed);
+        }
+        else
+        {
+            float length = FUN_10049990(DAT_1020b430[index].route, WALK_ROUTE_SCALE(index));
+            float period = length / (float)WALK_ROUTE_SCALE(index) <= 1.0f ? 1.0f : length / (float)WALK_ROUTE_SCALE(index);
             int arrived = 0;
             int frame = DAT_104c0380 % (int)period;
             FUN_10049b00(DAT_1020b430[index].route, DAT_1020b430[index].firstPoint, (float)frame / period, &target,
-                         scale);
+                         WALK_ROUTE_SCALE(index));
             step.Copy(target - self);
             if ((DAT_10802bf8[index].position - target).LengthSquared3() < WALK_ARRIVED_DISTANCE_SQUARED)
                 arrived = 1;
@@ -256,24 +279,6 @@ extern "C" int FUN_100b2900(int index, int watchesPlayer)
                 DAT_10db6ee8[index].PlayMotion(2, 0, 5, 1.0f);
                 step.Fill(0.0f);
             }
-        }
-        else
-        {
-            reached = FUN_1002f320(index, DAT_1020b430[index].route, DAT_1020b430[index].nextPoint, &point,
-                                   &target.x, &action, &value, &group, WALK_POINT_RADIUS);
-            DAT_10db6ee8[index].targetHeading = FUN_10001f80(target.x - self.x, target.y - self.y) + WALK_PI;
-            DAT_10db6ee8[index].PlayMotion(group != 0 ? 1 : 0, 0, 5, 1.0f);
-            if (DAT_1020b430[index].nextPoint != point)
-            {
-                DAT_1020b430[index].state = WALK_STATE_STAND;
-                DAT_1020b430[index].wait = 0;
-                if (((1 << reached) & DAT_1020b430[index].fadeActions) != 0)
-                    FUN_10043cc0(index);
-            }
-            step.Copy(target - self);
-            step.z = 0;
-            step.Normalized3();
-            step.Copy(step * (float)DAT_1020b430[index].speed);
         }
         FUN_100241e0(index, step.x, step.y, 0);
         ahead.Copy(step);

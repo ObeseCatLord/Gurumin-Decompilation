@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 53.7542,
+  "fuzzy_match_percent": 53.7882,
   "total_code": "1835281",
   "matched_code": "476167",
   "matched_code_percent": 25.9452,
@@ -9105,7 +9105,7 @@
   {
    "name": "app/enemy_roam_spit",
    "measures": {
-    "fuzzy_match_percent": 35.7492,
+    "fuzzy_match_percent": 43.0091,
     "total_code": "5374",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -9130,14 +9130,14 @@
     {
      "name": ".text",
      "size": "5374",
-     "fuzzy_match_percent": 35.7492
+     "fuzzy_match_percent": 43.0091
     }
    ],
    "functions": [
     {
      "name": "?Enemy_RoamAndSpit@@YAHH@Z",
      "size": "5374",
-     "fuzzy_match_percent": 35.7492,
+     "fuzzy_match_percent": 43.0091,
      "metadata": {
       "virtual_address": "268979840"
      }
@@ -11165,7 +11165,7 @@
   {
    "name": "app/game_load_data",
    "measures": {
-    "fuzzy_match_percent": 54.3863,
+    "fuzzy_match_percent": 55.4411,
     "total_code": "4897",
     "matched_code": "537",
     "matched_code_percent": 10.9659,
@@ -11190,7 +11190,7 @@
     {
      "name": ".text",
      "size": "4897",
-     "fuzzy_match_percent": 54.3863
+     "fuzzy_match_percent": 55.4411
     }
    ],
    "functions": [
@@ -11205,7 +11205,7 @@
     {
      "name": "?Game_LoadData@@YAHXZ",
      "size": "4360",
-     "fuzzy_match_percent": 48.7682,
+     "fuzzy_match_percent": 49.953,
      "metadata": {
       "virtual_address": "269267136"
      }
@@ -19477,7 +19477,7 @@
   {
    "name": "app/npc_route_walk",
    "measures": {
-    "fuzzy_match_percent": 33.2143,
+    "fuzzy_match_percent": 34.375,
     "total_code": "2857",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -19502,14 +19502,14 @@
     {
      "name": ".text",
      "size": "2857",
-     "fuzzy_match_percent": 33.2143
+     "fuzzy_match_percent": 34.375
     }
    ],
    "functions": [
     {
      "name": "_FUN_100b2900",
      "size": "2857",
-     "fuzzy_match_percent": 33.2143,
+     "fuzzy_match_percent": 34.375,
      "metadata": {
       "virtual_address": "269166848"
      }
@@ -28425,7 +28425,7 @@
   {
    "name": "app/zone_roamer",
    "measures": {
-    "fuzzy_match_percent": 27.7127,
+    "fuzzy_match_percent": 28.9184,
     "total_code": "12379",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -28450,14 +28450,14 @@
     {
      "name": ".text",
      "size": "12379",
-     "fuzzy_match_percent": 27.7127
+     "fuzzy_match_percent": 28.9184
     }
    ],
    "functions": [
     {
      "name": "?Npc_RoamZones@@YAHH@Z",
      "size": "12379",
-     "fuzzy_match_percent": 27.7127,
+     "fuzzy_match_percent": 28.9184,
      "metadata": {
       "virtual_address": "268738240"
      }

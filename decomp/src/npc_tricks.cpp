@@ -25,6 +25,7 @@ typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "world.h"
 
 #include "enemy_chase_hop.h"
+#include "math_float.h"
 #include "npc_tricks.h"
 
 #define TRICKS_FIRST_NEIGHBOUR 0x3a
@@ -97,12 +98,6 @@ typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #define TRICKS_WAKE_RANGE 1500.0f
 
 
-// atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // Length of an offset with its height counted twice.
 inline float StretchedLength(Vec4 offset)
 {
@@ -156,7 +151,7 @@ int Npc_PerformTricks(int index)
             return 0;
         }
         DAT_10db6ee8[index].targetHeading =
-            Atan2(DAT_10db6ee8[DAT_1020b430[index].neighbour].matrix.translation.x - self.x,
+            FUN_10001f80(DAT_10db6ee8[DAT_1020b430[index].neighbour].matrix.translation.x - self.x,
                   DAT_10db6ee8[DAT_1020b430[index].neighbour].matrix.translation.y - self.y) + TRICKS_HALF_TURN;
     }
     else if (DAT_1020b430[index].state == TRICKS_STATE_FLOURISH)
@@ -278,7 +273,7 @@ int Npc_PerformTricks(int index)
                     step.z = 0.0f;
                     step.Normalized3();
                     step.Copy(step * TRICKS_RETURN_STEP);
-                    DAT_10db6ee8[index].targetHeading = Atan2(step.x, step.y) + TRICKS_HALF_TURN;
+                    DAT_10db6ee8[index].targetHeading = FUN_10001f80(step.x, step.y) + TRICKS_HALF_TURN;
                     if (DAT_10db6ee8[index].IsClearOfMapLimited(&step) == 0)
                         DAT_10db6ee8[index].AddMotionSpeed(TRICKS_RETURN_SPEED);
                 }
@@ -286,7 +281,7 @@ int Npc_PerformTricks(int index)
                 {
                     DAT_1020b430[index].state = TRICKS_STATE_DONE;
                     DAT_10db6ee8[index].targetHeading =
-                        Atan2(neighbour.x - self.x, neighbour.y - self.y) + TRICKS_HALF_TURN;
+                        FUN_10001f80(neighbour.x - self.x, neighbour.y - self.y) + TRICKS_HALF_TURN;
                     DAT_1020b430[index].cheerReady = 0;
                     if (DAT_10db6ee8[index].IsClearOfMapLimited(&step) == 0)
                         DAT_10db6ee8[index].AddMotionSpeed(TRICKS_RETURN_SPEED);
@@ -333,7 +328,7 @@ int Npc_PerformTricks(int index)
             FUN_10065b10(index, TRICKS_SLEEP_SOUND, 0, 0);
             FUN_1000d620(index, TRICKS_SLEEP_PROMPT, TRICKS_SLEEP_PROMPT_FRAMES);
             DAT_10db6ee8[index].targetHeading =
-                Atan2(player.x - self.x, player.y - self.y) + TRICKS_HALF_TURN;
+                FUN_10001f80(player.x - self.x, player.y - self.y) + TRICKS_HALF_TURN;
         }
         else if (DAT_1020b430[index].wait == TRICKS_SLEEP_FRAMES || DAT_10210b30[index] != 0)
             FUN_10043cc0(index);

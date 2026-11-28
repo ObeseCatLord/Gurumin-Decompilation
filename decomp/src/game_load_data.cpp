@@ -251,86 +251,81 @@ loadData:
             model->LoadModel(FUN_1013f8a0("draw.it3", 0));
             FUN_1013faf0();
             DAT_10f65538 = 0;
-            if (DAT_10836c70.PumpAndRecover() != 0)
+            while (DAT_10836c70.PumpAndRecover() != 0)
             {
-                while (true)
+                FUN_1013f070(4, 0, 0);
+                FUN_1013f070(0xc, 1, 0);
+                FUN_1013f070(0x13, 0, 0);
+                FUN_1013f070(9, 1, 0);
+                FUN_1013f070(0, 0, 0);
+                FUN_1013f070(3, 0, 0);
+                FUN_1013f070(10, 0, 0);
+                FUN_1013f070(0, 0, 0);
+                FUN_1013f070(2, 0, 0);
+                FUN_1013f070(7, 1, 0);
+                FUN_1013f070(3, 1, 0xf);
+                FUN_10199860();
+                if (DAT_10f6552c != 0)
+                    break;
+                if (DAT_10f65504 != DAT_104bf8b8)
                 {
-                    FUN_1013f070(4, 0, 0);
-                    FUN_1013f070(0xc, 1, 0);
-                    FUN_1013f070(0x13, 0, 0);
-                    FUN_1013f070(9, 1, 0);
-                    FUN_1013f070(0, 0, 0);
-                    FUN_1013f070(3, 0, 0);
-                    FUN_1013f070(10, 0, 0);
-                    FUN_1013f070(0, 0, 0);
-                    FUN_1013f070(2, 0, 0);
-                    FUN_1013f070(7, 1, 0);
-                    FUN_1013f070(3, 1, 0xf);
-                    FUN_10199860();
-                    if (DAT_10f6552c != 0)
-                        break;
-                    if (DAT_10f65504 != DAT_104bf8b8)
+                    DAT_1020d9e0.M_10001550();
+                    char keyPressed = 0;
+                    DAT_1020d9e0.M_10001110(0, &keyPressed, 0, 0, 0, 0);
+                    FUN_1003a9d0();
+                    DAT_104bf8b8 = DAT_10f65504;
+                    DAT_10f08008.Update();
+                    DAT_10210f30 = DAT_10f08008.ReadControls(0);
+                    if (DAT_10f65484 != 0)
+                        FUN_101439e0();
+                    else
+                        FUN_1014b480();
+                    if (DAT_104bfe70 == MOVIE_SOUND_FRAME)
                     {
-                        DAT_1020d9e0.M_10001550();
-                        char keyPressed = 0;
-                        DAT_1020d9e0.M_10001110(0, &keyPressed, 0, 0, 0, 0);
-                        FUN_1003a9d0();
-                        DAT_104bf8b8 = DAT_10f65504;
-                        DAT_10f08008.Update();
-                        DAT_10210f30 = DAT_10f08008.ReadControls(0);
-                        if (DAT_10f65484 == 0)
-                            FUN_1014b480();
-                        else
-                            FUN_101439e0();
-                        if (DAT_104bfe70 == MOVIE_SOUND_FRAME)
+                        float volume = DAT_104bfe6c != 0 ? MOVIE_SOUND_VOLUME : MOVIE_SOUND_VOLUME_QUIET;
+                        if (DAT_104c01b0 == 0)
                         {
-                            float volume = DAT_104bfe6c != 0 ? MOVIE_SOUND_VOLUME : MOVIE_SOUND_VOLUME_QUIET;
-                            if (DAT_104c01b0 == 0)
-                            {
-                                char file[0x100];
-                                sprintf(file, "wav\\%s.%s", "grogo", &DAT_108db428);
-                                FUN_100016c0(FUN_1013f910(file), 0, 0, 0, 0, 0, volume);
-                            }
+                            char file[0x100];
+                            sprintf(file, "wav\\%s.%s", "grogo", &DAT_108db428);
+                            FUN_100016c0(FUN_1013f910(file), 0, 0, 0, 0, 0, volume);
                         }
-                        if (DAT_104bfe70 == MOVIE_FADE_FRAME)
-                        {
-                            DAT_104bf8e8 = 100.0f;
-                            DAT_104bf8ec = 0;
-                            DAT_104bf8e4 = 0x1e;
-                            DAT_1032d4b0 = (100.0f - DAT_104bf8f0) / 30.0f;
-                        }
-                        else if (DAT_104bfe70 < MOVIE_DECODE_END)
-                        {
-                            DAT_10f08ab0.M_10161050();
-                            DAT_10f08ab0.DrawToTexture(&DAT_118d0ba8[DAT_10202478]);
-                        }
-                        DAT_104bfe70 = DAT_104bfe70 + 1;
-                        if (DAT_10210f30 != 0 || keyPressed != 0 || DAT_104bfe70 > MOVIE_LAST_FRAME)
-                            break;
-                        model->SetPosition(0.0f, 0.0f, (float)modelZ - MOVIE_MODEL_OFFSET_Z);
-                        model->motionFrame = DAT_104bfe70 > 0 ? DAT_104bfe70 : 0;
-                        model->m_0294 = 1;
-                        model->UpdateFrame(&view, 1, 1, 0, 0);
                     }
-                    int width = DAT_10f08af0;
-                    int height = DAT_10f08af2;
-                    int left = SCREEN_CENTRE_X - width / 2;
-                    int top = SCREEN_CENTRE_Y - height / 2;
-                    if (DAT_104bfe70 < MOVIE_FRAME_BOX_END)
-                        DAT_118d0ba8[DAT_10202478].DrawTinted(left, top, left + width, top + height, 0.001953125f, 0.00390625f,
-                                                              (float)(width - 2) / MOVIE_TEXTURE_WIDTH,
-                                                              (float)(height - 2) / MOVIE_TEXTURE_HEIGHT, 0.99f, 1.0f, 0.0f, 0.0f);
-                    if (model->motionFrame > 0)
+                    if (DAT_104bfe70 == MOVIE_FADE_FRAME)
                     {
-                        Vec4 *lights = DAT_10804bf8.LightDirection(0, &eye, &target);
-                        model->Draw(&view, lights, 0);
+                        DAT_104bf8e8 = 100.0f;
+                        DAT_104bf8ec = 0;
+                        DAT_104bf8e4 = 0x1e;
+                        DAT_1032d4b0 = (100.0f - DAT_104bf8f0) / 30.0f;
                     }
-                    FUN_1000dba0();
-                    DAT_10836c70.PaceFrame();
-                    DAT_10836c70.PresentFrame();
-                    if (DAT_10836c70.PumpAndRecover() == 0)
+                    else if (DAT_104bfe70 < MOVIE_DECODE_END)
+                    {
+                        DAT_10f08ab0.M_10161050();
+                        DAT_10f08ab0.DrawToTexture(&DAT_118d0ba8[DAT_10202478]);
+                    }
+                    DAT_104bfe70 = DAT_104bfe70 + 1;
+                    if (DAT_10210f30 != 0 || keyPressed != 0 || DAT_104bfe70 > MOVIE_LAST_FRAME)
                         break;
+                    model->SetPosition(0.0f, 0.0f, (float)modelZ - MOVIE_MODEL_OFFSET_Z);
+                    model->motionFrame = DAT_104bfe70 > 0 ? DAT_104bfe70 : 0;
+                    model->m_0294 = 1;
+                    model->UpdateFrame(&view, 1, 1, 0, 0);
                 }
+                int width = DAT_10f08af0;
+                int height = DAT_10f08af2;
+                int left = SCREEN_CENTRE_X - width / 2;
+                int top = SCREEN_CENTRE_Y - height / 2;
+                if (DAT_104bfe70 < MOVIE_FRAME_BOX_END)
+                    DAT_118d0ba8[DAT_10202478].DrawTinted(left, top, left + width, top + height, 0.001953125f, 0.00390625f,
+                                                          (float)(width - 2) / MOVIE_TEXTURE_WIDTH,
+                                                          (float)(height - 2) / MOVIE_TEXTURE_HEIGHT, 0.99f, 1.0f, 0.0f, 0.0f);
+                if (model->motionFrame > 0)
+                {
+                    Vec4 *lights = DAT_10804bf8.LightDirection(0, &eye, &target);
+                    model->Draw(&view, lights, 0);
+                }
+                FUN_1000dba0();
+                DAT_10836c70.PaceFrame();
+                DAT_10836c70.PresentFrame();
             }
             DAT_10f65538 = FUN_1000fb80;
             FUN_10012510(0, 0);
@@ -349,17 +344,22 @@ loadData:
         }
         if (DAT_10f6552c != 0)
             return 0;
-        for (int pass = 0; pass < 2; pass++)
-        {
-            if (DAT_10f65484 == 0)
-                FUN_1014b480();
-            else
-                FUN_101439e0();
-            FUN_1013f070(4, 0, 0);
-            DAT_10836c70.PaceFrame();
-            DAT_10836c70.PresentFrame();
-            DAT_10836c70.PumpAndRecover();
-        }
+        if (DAT_10f65484 != 0)
+            FUN_101439e0();
+        else
+            FUN_1014b480();
+        FUN_1013f070(4, 0, 0);
+        DAT_10836c70.PaceFrame();
+        DAT_10836c70.PresentFrame();
+        DAT_10836c70.PumpAndRecover();
+        if (DAT_10f65484 != 0)
+            FUN_101439e0();
+        else
+            FUN_1014b480();
+        FUN_1013f070(4, 0, 0);
+        DAT_10836c70.PaceFrame();
+        DAT_10836c70.PresentFrame();
+        DAT_10836c70.PumpAndRecover();
         for (int i = 0; i < CHAR_SLOT_COUNT; i++)
         {
             DAT_10db6ee8[i].Teleport(-200000.0f, 0.0f, 0.0f);
@@ -369,10 +369,10 @@ loadData:
         DAT_118d0ba8[DAT_108360f4].UpdateImage(0);
         FUN_1013f070(6, 0, 0);
         FUN_1013f070(4, 0xc8c8fa, 0);
-        if (DAT_10f65484 == 0)
-            FUN_1014b480();
-        else
+        if (DAT_10f65484 != 0)
             FUN_101439e0();
+        else
+            FUN_1014b480();
         FUN_1013f070(6, 0, 0);
         DAT_104c0320 = PROGRESS_OBJECTS;
         FUN_1000fb80(0, 0);

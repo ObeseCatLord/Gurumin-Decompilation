@@ -51,6 +51,7 @@
 #define ROAM_OBSTACLE_NEAR 75.0f
 #define ROAM_OBSTACLE_PLACE 100.0f
 #define ROAM_OBSTACLE_END_NEAR 0x5b  // slots scanned for obstacles while it is obstructed
+#define ROAM_HIT_PRESET_X (-200000.0f)    // x the placement query's hit vector starts with
 #define ROAM_PLACE_ATTEMPTS 100
 #define ROAM_STEP -5.0f
 #define ROAM_PI 3.1415f
@@ -347,12 +348,15 @@ int Npc_RoamZones(int index)
         return 0;
 
     int blocker = 0;
-    Vec4 position = DAT_10db6ee8[index].matrix.GetTranslation();
+    // The original default-constructs both vectors (two Vec4 constructor calls before the loop) and fills them with Copy.
+    Vec4 other;
+    Vec4 position;
+    position.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
     for (int i = 1; i < 0x5c; i++)
     {
         if (i != index && DAT_10daaae8[i].kind == ROAM_OBSTACLE_KIND)
         {
-            Vec4 other = DAT_10db6ee8[i].matrix.GetTranslation();
+            other.Copy(DAT_10db6ee8[i].matrix.GetTranslation());
             if ((other - position).Length() < ROAM_OBSTACLE_NEAR)
             {
                 if (i < index)
@@ -449,10 +453,19 @@ int Npc_RoamZones(int index)
                     break;
                 if (obstructed == 0 && DAT_10db6ee8[index].IsClearOfMapLimited(0) != 0)
                 {
+                    // The original constructs four vectors here (four Vec4 constructor calls); `scratch` is never read.
+                    // `hit` is cleared and its x preset before the collision query, and `start` is copied field by
+                    // field (the original has no GetTranslation call here).
                     Vec4 start;
                     Vec4 end;
+                    Vec4 scratch;
                     Vec4 hit;
-                    start = DAT_10db6ee8[index].matrix.GetTranslation();
+                    hit.Fill(0.0f);
+                    hit.x = ROAM_HIT_PRESET_X;
+                    start.x = DAT_10db6ee8[index].matrix.translation.x;
+                    start.y = DAT_10db6ee8[index].matrix.translation.y;
+                    start.z = DAT_10db6ee8[index].matrix.translation.z;
+                    start.w = DAT_10db6ee8[index].matrix.translationW;
                     end.Copy(start);
                     end.z -= 10000.0f;
                     if (DAT_10255f08 != 0 && DAT_10255f08->Collide(0, 0x4000000, &end, &start, &hit) != 0 && blocked == 0)
@@ -464,26 +477,30 @@ int Npc_RoamZones(int index)
             }
             DAT_10db6ee8[index].SetPosition((float)DAT_10216dc0[DAT_101d6310[zone]].x,
                                             (float)DAT_10216dc0[DAT_101d6310[zone]].y, raise);
-            spot.x = 0.0f;
-            spot.y = 75.0f;
-            spot.z = raise;
+            // The ring search has its own offset vector: the original calls the Vec4 constructor here once for
+            // `ring` and once more for `ringSpare`, which is never read.
+            Vec4 ring;
+            ring.x = 0.0f;
+            ring.y = 75.0f;
+            ring.z = raise;
+            Vec4 ringSpare;
             attempts = 0;
             for (;;)
             {
                 obstructed = 0;
-                spot.RotateZ(0.52359f);
-                DAT_10db6ee8[index].SetPosition((float)DAT_10216dc0[DAT_101d6310[zone]].x + spot.x,
-                                                (float)DAT_10216dc0[DAT_101d6310[zone]].y + spot.y, spot.z);
-                DAT_10db6ee8[index].targetHeading = (float)atan2(-spot.x, -spot.y) + ROAM_PI;
+                ring.RotateZ(0.52359f);
+                DAT_10db6ee8[index].SetPosition((float)DAT_10216dc0[DAT_101d6310[zone]].x + ring.x,
+                                                (float)DAT_10216dc0[DAT_101d6310[zone]].y + ring.y, ring.z);
+                DAT_10db6ee8[index].targetHeading = (float)atan2(-ring.x, -ring.y) + ROAM_PI;
                 DAT_10db6ee8[index].heading = DAT_10db6ee8[index].targetHeading;
-                blocked = FUN_100242c0(index, 0, spot.Length(), 0, 0, 0);
+                blocked = FUN_100242c0(index, 0, ring.Length(), 0, 0, 0);
                 attempts++;
                 if (attempts % 12 == 0)
                 {
-                    spot.z = 0.0f;
-                    spot.Normalized3();
-                    spot.Copy(spot * 75.0f * (float)(attempts / 12 + 1));
-                    spot.z = raise;
+                    ring.z = 0.0f;
+                    ring.Normalized3();
+                    ring.Copy(ring * 75.0f * (float)(attempts / 12 + 1));
+                    ring.z = raise;
                 }
                 if (attempts == ROAM_PLACE_ATTEMPTS)
                     break;
@@ -496,10 +513,19 @@ int Npc_RoamZones(int index)
                 }
                 if (obstructed == 0 && DAT_10db6ee8[index].IsClearOfMapLimited(0) != 0)
                 {
+                    // The original constructs four vectors here (four Vec4 constructor calls); `scratch` is never read.
+                    // `hit` is cleared and its x preset before the collision query, and `start` is copied field by
+                    // field (the original has no GetTranslation call here).
                     Vec4 start;
                     Vec4 end;
+                    Vec4 scratch;
                     Vec4 hit;
-                    start = DAT_10db6ee8[index].matrix.GetTranslation();
+                    hit.Fill(0.0f);
+                    hit.x = ROAM_HIT_PRESET_X;
+                    start.x = DAT_10db6ee8[index].matrix.translation.x;
+                    start.y = DAT_10db6ee8[index].matrix.translation.y;
+                    start.z = DAT_10db6ee8[index].matrix.translation.z;
+                    start.w = DAT_10db6ee8[index].matrix.translationW;
                     end.Copy(start);
                     end.z -= 10000.0f;
                     if (DAT_10255f08 != 0 && DAT_10255f08->Collide(0, 0x4000000, &end, &start, &hit) != 0 && blocked == 0)

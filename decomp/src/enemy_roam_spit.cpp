@@ -31,6 +31,7 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
 #include "char_ground.h"
 #include "enemy_roam_spit.h"
+#include "math_float.h"
 #include "doppler_loops.h"
 
 #define ROAM_STEP_FOLLOW 0
@@ -268,7 +269,7 @@ int Enemy_RoamAndSpit(int index)
                         ;
                     for (; turn > ROAM_PI; turn -= ROAM_TURN_RANGE)
                         ;
-                    if (floorf(turn) < ROAM_HALF_TURN)
+                    if (FUN_10001fd0(turn) < ROAM_HALF_TURN)
                     {
                         crowd++;
                         if (crowd == 1)
@@ -286,7 +287,7 @@ int Enemy_RoamAndSpit(int index)
                         dir.Normalized3();
                         dir.Copy(dir * ROAM_PATH_SPEED);
                         dir.RotateZ(turn < 0.0f ? -ROAM_QUARTER_TURN : ROAM_QUARTER_TURN);
-                        facing = atan2f(dir.x, dir.y) + ROAM_PI;
+                        facing = FUN_10001f80(dir.x, dir.y) + ROAM_PI;
                         dir.z = pos.z;
                         found = true;
                     }
@@ -343,15 +344,7 @@ int Enemy_RoamAndSpit(int index)
             }
         }
         DAT_1020b430[index].wait++;
-        if (!closeIn)
-        {
-            if (!found)
-            {
-                float angle = (float)atan2((double)dir.x, (double)dir.y);
-                DAT_10db6ee8[index].targetHeading = angle + ROAM_PI;
-            }
-        }
-        else
+        if (closeIn)
         {
             float angle = (float)atan2((double)toPlayer.x, (double)toPlayer.y);
             DAT_10db6ee8[index].targetHeading = angle + ROAM_PI;
@@ -414,6 +407,14 @@ int Enemy_RoamAndSpit(int index)
             {
                 dir.x = 0.0f;
                 dir.y = 0.0f;
+            }
+        }
+        else
+        {
+            if (!found)
+            {
+                float angle = (float)atan2((double)dir.x, (double)dir.y);
+                DAT_10db6ee8[index].targetHeading = angle + ROAM_PI;
             }
         }
         FUN_100241e0(index, dir.x, dir.y, dir.z);

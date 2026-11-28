@@ -133,7 +133,10 @@ extern "C" int FUN_1005def0(void)
         DAT_10db6ee8[0].root->M_10194730(NODE_VALUE_PLAYER, NODE_MASK_ALL);
     }
     DAT_10db6ee8[0].m_0080 = 1;
-    FUN_10012510(DAT_10c652cc != 0 ? 1 : 0, 0);
+    if (DAT_10c652cc != 0)
+        FUN_10012510(1, 0);
+    else
+        FUN_10012510(0, 0);
     for (int i = 0; i < MODEL_TABLE_COUNT; i += MODEL_TABLE_UNROLL)
     {
         if (DAT_10faaa88[i] != 0)
@@ -328,7 +331,29 @@ extern "C" int FUN_1005def0(void)
             continue;
         if (!ConditionsHold(record))
             continue;
-        if (record.slot < FIRST_CHARACTER_SLOT)
+        if (record.slot >= FIRST_CHARACTER_SLOT)
+        {
+            DAT_10db6ee8[record.slot].LoadFile(FUN_1013f8a0(record.modelFile, 0));
+            DAT_10db6ee8[record.slot].root->ReleaseUniqueMeshData();
+            DAT_10db6ee8[record.slot].m_022c.Fill(0);
+            DAT_10db6ee8[record.slot].alpha = MODEL_ALPHA_OPAQUE;
+            DAT_10db6ee8[record.slot].SetDropCollider(DAT_10255f08);
+            DAT_10db6ee8[record.slot].speedScale = MODEL_SPEED_SCALE;
+            DAT_10db6ee8[record.slot].LoadModel(FUN_1013f8a0(DAT_10b314c8[record.modelDefinition].path, 0));
+            FUN_10012220(record.modelDefinition, record.slot);
+            if (record.slot != 0)
+                DAT_10db6ee8[record.slot].PlayMotion(MODEL_MOTION_SPAWN, 0, MODEL_MOTION_BLEND, 1.0f);
+            DAT_1021f3c0[record.slot] = SLOT_STATE_ACTOR;
+            int character = 0;
+            char value;
+            do
+            {
+                value = record.name[character];
+                DAT_10daaae8[record.slot].name[character] = value;
+                character++;
+            } while (value != '\0');
+        }
+        else
         {
             FUN_1003b6e0(record.slot, 0);
             if (record.slot == SLOT_ARMOUR)
@@ -355,28 +380,6 @@ extern "C" int FUN_1005def0(void)
                 if (DAT_10c66cd0 != 0)
                     FUN_100143f0(record.slot, "G_013E.it3");
             }
-        }
-        else
-        {
-            DAT_10db6ee8[record.slot].LoadFile(FUN_1013f8a0(record.modelFile, 0));
-            DAT_10db6ee8[record.slot].root->ReleaseUniqueMeshData();
-            DAT_10db6ee8[record.slot].m_022c.Fill(0);
-            DAT_10db6ee8[record.slot].alpha = MODEL_ALPHA_OPAQUE;
-            DAT_10db6ee8[record.slot].SetDropCollider(DAT_10255f08);
-            DAT_10db6ee8[record.slot].speedScale = MODEL_SPEED_SCALE;
-            DAT_10db6ee8[record.slot].LoadModel(FUN_1013f8a0(DAT_10b314c8[record.modelDefinition].path, 0));
-            FUN_10012220(record.modelDefinition, record.slot);
-            if (record.slot != 0)
-                DAT_10db6ee8[record.slot].PlayMotion(MODEL_MOTION_SPAWN, 0, MODEL_MOTION_BLEND, 1.0f);
-            DAT_1021f3c0[record.slot] = SLOT_STATE_ACTOR;
-            int character = 0;
-            char value;
-            do
-            {
-                value = record.name[character];
-                DAT_10daaae8[record.slot].name[character] = value;
-                character++;
-            } while (value != '\0');
         }
         DAT_10daaae8[record.slot].m_00a8 = 0;
         DAT_10db6ee8[record.slot].Teleport((float)record.x, (float)record.y, (float)(record.z + PLACEMENT_LIFT));

@@ -926,3 +926,69 @@ Source details (P3): InverseMatrix compares the determinant with the double 0.0 
 - In the helper DLLs address order is the linker's reference order, not source order, so the same-unit callee lever does not apply there.
 - Objects the original constructs but never reads: when its bytes show their constructor/destructor calls and EH states, they were in the original source; write them as plain locals with a comment citing the evidence. Never add one the bytes do not show.
 - Large drafts are measured by call-sequence similarity (difflib over the call order, callees resolved by address; tool in lane scratch r1/callseq.py): Script_ValueCommand 0.86 -> 0.99, Map18_UpdateFootballGame 0.85 -> 0.95 (413 calls = original), Field_Update 0.84 -> 0.96. LoadTexture is expanded inline only for first-frame literal names in Field_Update.
+
+## Constants in registers (round 28)
+
+Toys in the scratchpad `s3/t/` (generators `s3/g1.py`..`g11.py`, summariser `s3/tz.py`: per function the callee-saved
+pushes, the registers loaded with a constant, their uses, the immediates left). cl 13.00, the project flags.
+
+- **One web per constant.** Every use of a constant in a function forms one candidate web (0, 1 and 8 behave alike).
+  If the web is not worth a register, every use stays an immediate; cl does not fall back to a scratch register for
+  the uses before the call (2 stores, call, 1 store: all immediates). A web can be split later like any other web: a
+  higher-priority web takes its register in a region and the constant is rematerialised after it (`xor esi,esi` after
+  a loop that used esi as its pointer).
+- **What counts as a use:** an immediate in an instruction that also has a memory displacement: `mov [global],0`,
+  `mov [reg+disp],0`, stack stores `mov [esp+x],0` (struct locals), `cmp [mem],1`; also a variable initialised to the
+  constant that survives as a variable (`int result = 0` returned or changed later, a loop counter `i = 0` or `i = 1`).
+  Not counted: `push 0`/`push 1` (no displacement; ten of them never make a register), a store to `[reg]` with no
+  displacement (`p->first = 0` at offset 0), `return 0`, a variable that stays constant (it is propagated away), a bool
+  flag. **Compares with 0 never count**: without the register cl rewrites `mem == 0` as `mov eax,[mem]; test eax,eax`,
+  with it as `cmp [mem],zreg`. Compares with any other constant do count.
+- **Threshold** (uses, stores of the same kind, g3/g10):
+
+  | uses | no call in the function | uses on both sides of a call |
+  |---|---|---|
+  | 2 | scratch register (`xor eax,eax`) | immediates |
+  | 3 | scratch | immediates; register when a plain `if` lies between uses (see below) |
+  | 4 | scratch | callee-saved register |
+
+  Block weights do not change the count (stores in then/else arms, switch cases and loops count 1 each). Observed but
+  not explained: an `if` whose join is followed by another use lowers the callee-saved threshold to 3 (g9 `plainif`
+  mid); the same `if` after the last use does nothing. A callee-saved register already paid for by another constant
+  web that does not overlap is shared: 3 zero stores followed by two stores of 5 put both constants in esi (g9 `rcmp`).
+- **Priority against variable webs** (g11, g12): a constant web counts about half its uses. A pointer or int variable
+  with r references (its definition included, the incoming parameter load not) keeps the first register until the
+  constant has 2r+1 uses; at 2r the variable wins (ties to the variable). So the zero register usually lands in edi,
+  ebx or ebp after the busy variables, and it moves up only with many zero stores.
+- **Reuse of a register that holds the constant.** A non-zero constant stored next to a variable initialised to the
+  same value reuses the variable's register (`total = 8; s.b = 8` -> `mov esi,8; mov [esp+x],esi`), whatever the
+  types (int/short/char variable, unsigned field, field set in an inline constructor or Init method); two stores of 8
+  with no call share `mov eax,8`. For 0 the same pair stays an immediate store plus `xor esi,esi` (zero is decided only
+  by the threshold rule above).
+- **`cmp reg,zreg` vs `test reg,reg`** is separate from the web decision: with the register present, a call result
+  or remainder compared with 0 is `test` unless the value is used again (22 toys, h1/h4: `!x`, `== 0L`, unsigned,
+  switch, nested ifs, `do/while(0)` with breaks, goto, two copies of the else call, a bool set from the test all give
+  `test`). `cmp` came only from a real later use: a store of the result, the result read in an arm, a second test of
+  it, a variable initialised to 1 and overwritten by the call.
+
+Applied to the walls:
+- Input::Update 10142790 and Char_SpawnEnemy 10050510: both functions already have the zero register in ours; the
+  difference is the liveness of the compared value, so it needs a later use the bytes do not show. Char_SpawnEnemy
+  toys (h3): `packed % 100` in the else arm instead of the reload still gives `test` (no CSE across the paths); the
+  remainder kept in `low` and passed on by the else arm gives `cmp`, but the original's else arm recomputes the
+  remainder from memory, so that use is not in the original. No change.
+- Packs ExecPack: our `reserved = 8` reuses eax because packedSize's 8 is the same constant in the same block (reuse
+  rule above). Tried without effect: packedSize defined first, last or right before reserved, the `size` parameter
+  reused as the running packed size (it does live in size's stack slot in both builds), reserved written last;
+  `dest - header` for packedSize defeats the folding (424 diffs). The original's 8 for packedSize must not be a
+  constant in the optimiser's view at that point; source unknown.
+- sound3d FindOrLoadSound: the original's zero web is not one long web either. ebp is zero for the two search
+  loops and the WaveStream arm, but in the archived arm ebp becomes the MmioFile handle and a second zero piece starts
+  with `xor ebx,ebx`; `slot` lives in esi and in a stack slot. Ours ends the zero web after the loops and gives slot
+  ebp. The difference sits inside the inlined MmioFile members of the archived arm (structural), not in a zero count.
+- Npc_WalkRoute 100b2900: "1 in edi" is several local constant-1 pieces (`mov edi,1` three times, stores of 1 to the
+  same field in different branches and `cmp eax,edi`), not one web; edi also holds node pointers between them. Part of
+  the structural residue.
+- Npc_RoamZones 10049ec0: zero in ebp (fourth priority) in the original, ebx in ours: by the half-weight rule the
+  original's zero web has fewer uses, or one more variable web outranks it; the locals still missing from the draft
+  (open.tsv row) are candidates for that web.

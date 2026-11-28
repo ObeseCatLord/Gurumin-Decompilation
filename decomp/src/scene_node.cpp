@@ -36,6 +36,7 @@ extern "C" int FUN_10169970(MeshData *mesh);     // MeshCache_AddRef
 struct IndexList;
 
 #include "matrix_transform.h"
+#include "matrix_build.h"
 
 #include "node.h"
 
@@ -1643,13 +1644,10 @@ copyMaterials:
     return 1;
 }
 
-// 0x101b1420: `out` = a blended towards b by t (mode 1: rotation interpolated for skeleton roots).
-Matrix4 *MatrixBlend(Matrix4 *out, Matrix4 a, Matrix4 b, float t, int mode);
-
 // 0x1019b630. Sets the current pose of this node and its subtree to frame `from` (a stored pose for -1, -2, ...)
-// blended towards frame `to` by `t`. The skeleton root "Bip01" (when DAT_11b04508 is set) and "charbase..." nodes
-// blend their rotation (mode 1; charbase only with DAT_11b04508 set). Returns 0 for no node, else 1.
-int Node::BlendFrames(int from, int to, float t)
+// blended towards frame `to` over `frameCount` frames (one pose matrix per frame, see MatrixBlend). The skeleton root "Bip01" (when DAT_11b04508 is set) and "charbase..." nodes
+// blend their rotation (translation blended too; charbase only with DAT_11b04508 set). Returns 0 for no node, else 1.
+int Node::BlendFrames(int from, int to, int frameCount)
 {
     if (this == 0)
         return 0;
@@ -1661,35 +1659,35 @@ int Node::BlendFrames(int from, int to, float t)
             {
                 int pose = -1 - from;
                 if (DAT_11b04508 != 0 && _stricmp(name, "Bip01") == 0)
-                    MatrixBlend(&poses[0], poses[pose], frameMatrices[to], t, 1);
+                    MatrixBlend(&poses[0], poses[pose], frameMatrices[to], frameCount, 1);
                 else if (_strnicmp(name, "charbase", 8) == 0)
                 {
                     if (DAT_11b04508 != 0)
-                        MatrixBlend(&poses[0], poses[pose], frameMatrices[to], t, 1);
+                        MatrixBlend(&poses[0], poses[pose], frameMatrices[to], frameCount, 1);
                     else
-                        MatrixBlend(&poses[0], poses[pose], frameMatrices[to], t, 0);
+                        MatrixBlend(&poses[0], poses[pose], frameMatrices[to], frameCount, 0);
                 }
                 else
-                    MatrixBlend(&poses[0], poses[pose], frameMatrices[to], t, 0);
+                    MatrixBlend(&poses[0], poses[pose], frameMatrices[to], frameCount, 0);
             }
         }
         else if (frameMatrixCount > from && frameMatrixCount > to)
         {
             if (DAT_11b04508 != 0 && _stricmp(name, "Bip01") == 0)
-                MatrixBlend(&poses[0], frameMatrices[from], frameMatrices[to], t, 1);
+                MatrixBlend(&poses[0], frameMatrices[from], frameMatrices[to], frameCount, 1);
             else if (_strnicmp(name, "charbase", 8) == 0)
             {
                 if (DAT_11b04508 != 0)
-                    MatrixBlend(&poses[0], frameMatrices[from], frameMatrices[to], t, 1);
+                    MatrixBlend(&poses[0], frameMatrices[from], frameMatrices[to], frameCount, 1);
                 else
-                    MatrixBlend(&poses[0], frameMatrices[from], frameMatrices[to], t, 0);
+                    MatrixBlend(&poses[0], frameMatrices[from], frameMatrices[to], frameCount, 0);
             }
             else
-                MatrixBlend(&poses[0], frameMatrices[from], frameMatrices[to], t, 0);
+                MatrixBlend(&poses[0], frameMatrices[from], frameMatrices[to], frameCount, 0);
         }
     }
     for (int i = 0; i < childCount; i++)
-        children[i]->BlendFrames(from, to, t);
+        children[i]->BlendFrames(from, to, frameCount);
     return 1;
 }
 

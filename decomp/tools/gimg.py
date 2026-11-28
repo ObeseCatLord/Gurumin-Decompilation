@@ -28,7 +28,7 @@ class Image:
 
 TRIAGE = os.path.join(ROOT, "decomp", "triage.tsv")
 FIXES = os.path.join(ROOT, "decomp", "inventory_fixes.tsv")
-GAME_START, GAME_END = 0x10001000, 0x101b2000  # game code of APP.dll; the CRT follows
+GAME_START, GAME_END = 0x10001000, 0x101b28e0  # game code of APP.dll; the CRT starts at 0x101b28e0
 
 def load_fixes():
     """inventory_fixes.tsv rows: (address, kind, note); kind 'add' = function start Ghidra missed,

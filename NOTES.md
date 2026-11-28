@@ -894,3 +894,11 @@ Vec4 passed by value from a returned temporary (`GetTranslation()`): where the o
 ## Engine math library counted (round 23)
 
 triage.py still stopped at 0x101b0000 while gimg.py's inventory (and build_all, gen_queue, todo) run to 0x101b2000, so the engine's own matrix/vector library at 0x101b0240-0x101b1fxx (IdentityMatrix, Perspective, Rotation X/Y/Z, DecomposeMatrix, DirectionMatrix, Matrix4::operator*, ...) was never in the report. triage.py now takes GAME_START/GAME_END from gimg; the report grows from 1462 to 1487 functions. 17 of them match (decomp/src/matrix_build.cpp, vec_math.cpp). Open there: Vec3 Normalized (frame 4 bytes larger), RotationMatrix, InverseMatrix, LookAt, KeyTrack::Sample, heading methods.
+
+## Inventory audit: game code ends at 0x101b28e0 (round 23)
+
+Game code of APP.dll runs to 0x101b28df; the CRT starts at 0x101b28e0 (a sin/cos wrapper Ghidra missed), correcting the older 0x101b0000/0x101b2000 boundary above. gimg.GAME_END is the single source; build_all, gen_queue, todo and triage read it. The audit (inventory vs Ghidra vs call/pointer targets) also found two pointer-only functions hidden inside a neighbour's Ghidra extent: the qsort item comparator 10017a60 and the event hook 10091e10 (DAT_11b044fc), which shrinks DrillClaws_Update 1008fea0 to its real 8040 bytes. sound3d gained three jump thunks (10001270, 10001380, 1000a390). The sound3d block 0x1000a8a0-0x10018fe0 is a statically linked /Od MP3 decoder (third party, not counted); 136 compiler init/exit stubs and 1203 unwind funclets at the end of APP's .text are not counted either. Report 1487 -> 1514 functions.
+
+GameFile::Open returns int (1/0), not FILE*. The engine library 0x101b2000-0x101b28df (allocator, engine init, file buffers, movie wrappers, Packs_Load, GameFile methods, UnusedSlot) is in engine_library.cpp and game_file.cpp.
+
+Vec3_Normalized: an early `return *v` in the zero branch gives the original frame. InverseMatrix/LookAt: the original keeps a pointer in edx across `call IdentityMatrix` (cl knew the callee leaves edx alone); no source lever found yet.

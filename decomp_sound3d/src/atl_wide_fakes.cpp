@@ -6,6 +6,8 @@
 // makes the compiler emit them out of line. Addresses in sound3d.dll:
 //   0x10001280 _AtlGetThreadACPFake    GetLocaleInfo based code page (Windows 9x / NT4)
 //   0x10001300 _AtlGetThreadACPReal    returns CP_THREAD_ACP (Windows 2000 and later)
+//   0x10001270 InterlockedExchangePointer   <atlconv.h>'s own version: a tail jump to kernel32 InterlockedExchange
+//   0x10001380 _AtlGetConversionACP          tail jump through g_pfnGetThreadACP
 //   0x10001310 _AtlGetThreadACPThunk   first call: picks one of the two and installs it in g_pfnGetThreadACP
 //   0x10001610 AtlThrow                MFC form: E_OUTOFMEMORY -> AfxThrowMemoryException, else AfxThrowOleException
 //   0x10002070 _AtlInstallStringThunk  installs the Win9x fake or the NT function (InterlockedExchange)
@@ -19,6 +21,8 @@ extern int (WINAPI *const g_lstrcmpiWFake)(LPCWSTR, LPCWSTR) = lstrcmpiWFake;
 extern LPWSTR (WINAPI *const g_charLowerWFake)(LPWSTR) = CharLowerWFake;
 extern LPWSTR (WINAPI *const g_charUpperWFake)(LPWSTR) = CharUpperWFake;
 extern void (WINAPI *const g_atlThrow)(HRESULT) = AtlThrow;
+extern void *(WINAPI *const g_interlockedExchangePointer)(void **, void *) = InterlockedExchangePointer;
+extern UINT (WINAPI *const g_getConversionACP)() = _AtlGetConversionACP;
 
 // The thunks the string-thunk table of <cstringt.h> points at: each installs the Win9x fake or the NT function on its first call, then jumps through the table entry.
 extern int (WINAPI *const g_compareStringWThunk)(LCID, DWORD, LPCWSTR, int, LPCWSTR, int) = CompareStringWThunk;

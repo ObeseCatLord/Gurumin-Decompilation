@@ -35,7 +35,6 @@
 #include "world.h"
 #include "boss_voice.h"
 #include "last_position.h"
-#include "game_script_flag.h"
 
 #define BS001_PI 3.1415f
 #define BS001_TWO_PI 6.283f
@@ -148,6 +147,8 @@
 // Where the defeat camera sits relative to the boss (before it is turned): to the side and behind.
 #define BS001_CAMERA_SIDE 950.0f
 #define BS001_CAMERA_BACK 200.0f
+// The blast moves the slot named by DAT_10c6356c to the boss's height and depth, at this x minus the boss's x.
+#define BS001_MIRROR_X -100000.0f
 
 static inline float Atan2(float y, float x)
 {
@@ -206,10 +207,13 @@ static __forceinline void PushForwards(AnimModel &model, Vec4 &direction)
 }
 
 // Starts the attach effect (a flash bound to the bone) on `bone`, if the boss has it.
-static __forceinline void AttachEffect(int index, const Vec4 &position, Node *bone)
+static __forceinline void AttachEffect(int index, Node *bone)
 {
     if (bone != 0)
+    {
+        Vec4 position;
         BossEffect(index, BS001_EFFECT_ATTACH, position, &bone->worldMatrix, 0, 0);
+    }
 }
 
 // Starts a weapon trail effect that follows `node`, if the boss has it.
@@ -217,6 +221,24 @@ static __forceinline void TrailEffect(int index, int effect, const Vec4 &positio
 {
     if (node != 0)
         BossEffect(index, effect, position, &node->worldMatrix, 0, options);
+}
+
+// The flash and sound of a claw swipe that lands: the flash is placed at foot bone `bone` and turned like the boss.
+static __forceinline void ClawStrike(int index, AnimModel &model, int bone, const Vec4 &position)
+{
+    Matrix4 clawPose;
+    EffectOptions clawOptions;
+    clawPose = RotationZ(model.heading);
+    Node *foot = Bs001BoneNode(bone);
+    if (foot != 0)
+    {
+        clawPose.SetTranslation(foot->worldMatrix.GetTranslation());
+        clawOptions.m_0004 = DAT_10daaae8[index].stats[3];
+        clawOptions.m_0000 = 0;
+        clawOptions.m_000e = 5;
+        BossEffect(index, BS001_EFFECT_CLAW_FLASH, position, 0, &clawPose, &clawOptions);
+    }
+    FUN_10065b10(index, BS001_SOUND_CLAW, 1, 0);
 }
 
 // A footstep: the dust effect at the foot bone and its sound.
@@ -243,6 +265,64 @@ static __forceinline void StepSound(int index, Node *foot, const Vec4 &effectPos
     }
 }
 
+// One frame of the overhead smash. The fast variant (after a chase) aims at the partner and keeps the glow on throughout.
+static __forceinline void SmashStep(int index, Bs001State &self, AnimModel &model, AnimModel &partnerModel,
+                                    LastPosition &lastMove, Vec4 &moveDir, Vec4 &selfPos, int &restartMotion,
+                                    int &quickBlend, bool fast)
+{
+    if (fast)
+        DAT_10daaae8[index].m_0141 = 1;
+    if (self.frame == 0)
+    {
+        restartMotion = 1;
+        if (fast)
+            quickBlend = 1;
+        FUN_100b9bb0(index, BS001_VOICE_SMASH, 0, 1);
+    }
+    int swing = model.motionFrame;
+    self.motion = BS001_MOTION_SMASH;
+    if (swing > BS001_SMASH_FRAME_FIRST && swing < BS001_SMASH_FRAME_LAST)
+    {
+        Vec4 push;
+        push.Fill(0.0f);
+        if (fast)
+            moveDir.Copy(partnerModel.matrix.GetTranslation());
+        moveDir.Copy(moveDir - selfPos);
+        moveDir.Copy(Vec3_Normalized(&moveDir));
+        FaceDirection(model, moveDir);
+        moveDir.y = -moveDir.Length2D();
+        moveDir.x = 0.0f;
+        moveDir.RotateZ(-model.heading);
+        moveDir.Copy(moveDir * 12.0f);
+        if (model.motionFrame < 0x249)
+            moveDir.Copy(moveDir * 0.8f + lastMove.position * 0.2f);
+        else
+            moveDir.Copy(lastMove.position * 0.8f);
+        lastMove.position.Copy(moveDir);
+        if (DAT_104bfd08 == 0)
+            model.Push(moveDir.x, moveDir.y, 0.0f);
+    }
+    swing = model.motionFrame;
+    if (swing > 0x23a && swing < 0x256)
+        DAT_1021f6c0[index] = 1;
+    if (swing > BS001_SMASH_FRAME_FIRST)
+        DAT_10daaae8[index].m_0141 = 1;
+    if (self.frame == 3)
+        FUN_10065b10(index, BS001_SOUND_SMASH_HIT, 1, 0);
+    swing = model.motionFrame;
+    self.frame++;
+    if (!fast && swing > 0x280)
+        DAT_10daaae8[index].m_0141 = 0;
+    if (swing == BS001_SMASH_END_FRAME)
+    {
+        self.motion = BS001_MOTION_IDLE;
+        self.state = BS001_CHOOSE;
+        self.frame = 0;
+        self.finished = 1;
+        DAT_10daaae8[index].m_0141 = 0;
+    }
+}
+
 // 0x1010c650 (Bs001_Update; C++ linkage). One frame of the BS_001 boss in slot `index`.
 int Bs001_Update(int index)
 {
@@ -253,9 +333,9 @@ int Bs001_Update(int index)
     int quickBlend = 0;
     int syncFlag = 0;
     int hardMode = DAT_10c635f8 == 2;
-    Vec4 moveDir;
-    Vec4 selfPos;
-    Vec4 temp;
+    Vec4 offset;
+    Vec4 anchor;
+    Vec4 shift;
 
     if (model.matrix._43 < BS001_LOST_HEIGHT && model.matrix._41 > BS001_LOST_LIMIT)
         fadeTrigger = 100;
@@ -342,15 +422,14 @@ int Bs001_Update(int index)
     model.uniformScale = 0.15f;
     if (partnerMode != 0)
     {
-        moveDir.Copy(model.matrix.GetTranslation());
-        temp.Copy(moveDir);
-        temp.w = -40.0f;
-        temp.RotateZ(model.heading);
-        moveDir.Copy(temp + moveDir);
-        selfPos.Copy(moveDir);
-        selfPos.z += 30.0f;
-        selfPos.Fill(0.0f);
-        model.matrix.SetTranslation(selfPos);
+        Node *head = Bs001BoneNode(BS001_BONE_HEAD);
+        anchor.Copy((head != 0 ? head->worldMatrix : model.matrix).GetTranslation());
+        shift.y = -40.0f;
+        shift.RotateZ(-model.heading);
+        anchor.Copy(anchor + shift);
+        anchor.z += 30.0f;
+        shift.Fill(0.0f);
+        DAT_10868838[index][0].SetTranslation(anchor);
     }
     if (DAT_104bfdf0 != 0 || DAT_104c0135 != 0 || DAT_104bfe1c != 0)
     {
@@ -412,16 +491,7 @@ int Bs001_Update(int index)
                 unsigned int level = (unsigned char)(DAT_1020b430[index].bs001.hurtLevel * -0x14 + 0x2c);
                 DAT_102550e0[index] = (unsigned char)(level / 10);
             }
-            if (DAT_10daaae8[index].m_00a8 == 0)
-            {
-                if (DAT_10daaae8[index].stats[STAT_HEALTH] > 0)
-                {
-                    int pain = FUN_1013f880();
-                    FUN_100b9bb0(index, pain % BS001_VOICE_PAIN_COUNT + BS001_VOICE_PAIN_FIRST, 0, 0);
-                }
-                DAT_1020b430[index + 1].bs001Aux.lastHitLevel = DAT_102550e0[index];
-            }
-            else
+            if (DAT_10daaae8[index].m_00a8 != 0)
             {
                 Playback *playback = model.motion;
                 if (playback->blending != 0)
@@ -432,9 +502,20 @@ int Bs001_Update(int index)
                 partnerModel.motion->layer = model.motion->layer;
                 DAT_1020b430[index + 1].bs001Aux.lastHitLevel = DAT_102550e0[index];
             }
+            else
+            {
+                if (DAT_10daaae8[index].stats[STAT_HEALTH] > 0)
+                {
+                    int pain = FUN_1013f880();
+                    FUN_100b9bb0(index, pain % BS001_VOICE_PAIN_COUNT + BS001_VOICE_PAIN_FIRST, 0, 0);
+                }
+                DAT_1020b430[index + 1].bs001Aux.lastHitLevel = DAT_102550e0[index];
+            }
         }
     }
 
+    Vec4 moveDir;
+    Vec4 selfPos;
     moveDir.Copy(DAT_10db6ee8[PLAYER_SLOT].matrix.GetTranslation());
     selfPos.Copy(model.matrix.GetTranslation());
     (selfPos - moveDir).Length2D();
@@ -448,7 +529,7 @@ int Bs001_Update(int index)
         if (DAT_1020b430[index + 1].bs001Aux.knockZ < -0xdac)
             DAT_1020b430[index + 1].bs001Aux.knockZ = -0xdac;
         Vec4 knock;
-        temp.Copy(partnerModel.matrix.GetTranslation());
+        Vec4 temp = partnerModel.matrix.GetTranslation();
         knock.x = (float)DAT_1020b430[index + 1].bs001Aux.knockX / 100.0f;
         knock.y = (float)DAT_1020b430[index + 1].bs001Aux.knockY / 100.0f;
         knock.z = (float)DAT_1020b430[index + 1].bs001Aux.knockZ / 100.0f;
@@ -458,10 +539,10 @@ int Bs001_Update(int index)
             bounce.z = knock.z;
             if (partnerModel.IsClearOfMapLimited(&bounce) == 0)
             {
-                DAT_1020b430[index + 1].bs001Aux.knockZ = (int)((float)DAT_1020b430[index + 1].bs001Aux.knockZ);
+                DAT_1020b430[index + 1].bs001Aux.knockZ = (int)((float)DAT_1020b430[index + 1].bs001Aux.knockZ * -0.5f);
                 knock.z = knock.z * -0.5f;
-                DAT_1020b430[index + 1].bs001Aux.knockX = (int)((float)DAT_1020b430[index + 1].bs001Aux.knockX);
-                DAT_1020b430[index + 1].bs001Aux.knockY = (int)((float)DAT_1020b430[index + 1].bs001Aux.knockY);
+                DAT_1020b430[index + 1].bs001Aux.knockX = (int)((float)DAT_1020b430[index + 1].bs001Aux.knockX * 0.75f);
+                DAT_1020b430[index + 1].bs001Aux.knockY = (int)((float)DAT_1020b430[index + 1].bs001Aux.knockY * 0.75f);
                 if (knock.z < 4.0f)
                 {
                     DAT_1020b430[index + 1].bs001Aux.knockActive = 0;
@@ -480,16 +561,16 @@ int Bs001_Update(int index)
             {
                 Vec4 away;
                 away.Copy(partnerModel.matrix.GetTranslation() * -1.0f);
-                away.Copy(away.Normalized3());
+                away.Normalized3();
                 away.Copy(away * 15.0f);
                 knock.x = away.x + knock.x;
                 knock.y = away.y + knock.y;
-                if ((knock + temp).Length2D() < 100.0f)
+                if ((temp + knock).Length2D() < 100.0f)
                     break;
             }
         }
-        temp.Copy(knock + partnerModel.matrix.GetTranslation());
-        partnerModel.SetPosition(temp.x, temp.y, temp.z);
+        knock.Copy(knock + temp);
+        partnerModel.SetPosition(knock.x, knock.y, knock.z);
     }
 
     if (DAT_10210d30[index] != 0)
@@ -507,11 +588,10 @@ int Bs001_Update(int index)
         {
             if (DAT_1020b430[index].bs001.defeatTimer % 10 == 0 || FUN_1013f880() % 100 == 0)
             {
-                Vec4 smokePos = model.matrix.GetTranslation();
-                if ((FUN_1013f880() & 1) == 0)
-                    FUN_1001d8b0(index, BS001_EFFECT_DEFEAT_SMOKE_A, smokePos, -1, -1, 0, 0, 0, 0, 0);
+                if ((FUN_1013f880() & 1) != 0)
+                    FUN_1001d8b0(index, BS001_EFFECT_DEFEAT_SMOKE_B, model.matrix.GetTranslation(), -1, -1, 0, 0, 0, 0, 0);
                 else
-                    FUN_1001d8b0(index, BS001_EFFECT_DEFEAT_SMOKE_B, smokePos, -1, -1, 0, 0, 0, 0, 0);
+                    FUN_1001d8b0(index, BS001_EFFECT_DEFEAT_SMOKE_A, model.matrix.GetTranslation(), -1, -1, 0, 0, 0, 0, 0);
             }
         }
         else if (DAT_1020b430[index].bs001.defeatTimer == BS001_DEFEAT_DUMMY_FRAME)
@@ -624,6 +704,8 @@ int Bs001_Update(int index)
                         Script_ValueCommand(0x7549, 0x4b);
                         if (DAT_10c6356c != 0)
                         {
+                            DAT_10db6ee8[DAT_10c6356c].SetPosition(BS001_MIRROR_X - model.matrix._41, model.matrix._42,
+                                                                   model.matrix._43);
                             DAT_10c6356c = 100000;
                             DAT_10c63588 = 7;
                             Script_ValueCommand(0x753f, 0x4b);
@@ -708,7 +790,6 @@ int Bs001_Update(int index)
         parts[3].scale.Copy(parts[1].scale);
 
         // The camera circles the boss, then eases back out of walls and towards its resting distance.
-        Vec4 offset;
         offset.Fill(0.0f);
         offset.x += BS001_CAMERA_SIDE;
         offset.y -= BS001_CAMERA_BACK;
@@ -736,10 +817,13 @@ int Bs001_Update(int index)
                 gap = gap * 0.75f;
             else
                 gap = gap - 50.0f;
-            DAT_10866d98.Copy(DAT_10edbd48 + (DAT_10866d98 - DAT_10edbd48).Normalized3() * gap);
-            Vec4 playerSide = DAT_10da9150 - DAT_10868818;
-            playerSide.RotateZ(-0.1313f);
-            DAT_10da9150.Copy(DAT_10868818 + playerSide);
+            offset.Copy(DAT_10866d98 - DAT_10edbd48);
+            offset.Normalized3();
+            offset.Copy(offset * gap);
+            DAT_10866d98.Copy(DAT_10edbd48 + offset);
+            offset.Copy(DAT_10da9150 - DAT_10868818);
+            offset.RotateZ(-0.1313f);
+            DAT_10da9150.Copy(DAT_10868818 + offset);
         }
         float distance = (DAT_10edbd48 - DAT_10866d98).Length();
         if (distance <= DAT_10255160[index][0])
@@ -747,7 +831,9 @@ int Bs001_Update(int index)
         else
         {
             DAT_10255160[index][0] = (distance - DAT_10255160[index][0]) * 0.3f + DAT_10255160[index][0];
-            DAT_10866d98.Copy(DAT_10edbd48 + (DAT_10866d98 - DAT_10edbd48).Normalized3() * DAT_10255160[index][0]);
+            offset.Copy(DAT_10866d98 - DAT_10edbd48);
+            offset.Normalized3();
+            DAT_10866d98.Copy(DAT_10edbd48 + offset * DAT_10255160[index][0]);
         }
         DAT_11af3e28.Copy(DAT_10866d98);
         DAT_118e6c78.Copy(DAT_10edbd48);
@@ -836,8 +922,42 @@ int Bs001_Update(int index)
     Bs001State &self = DAT_1020b430[index].bs001;
     Bs001Aux &aux = DAT_1020b430[index + 1].bs001Aux;
     LastPosition &lastMove = DAT_10802bf8[index];
-    Vec4 origin;
-    if (hit == 0)
+    if (hit != 0)
+    {
+        if (DAT_10daaae8[index].m_00a8 != 0 && DAT_1042d9e8[index] != 0)
+        {
+            self.state = BS001_KNOCKED;
+            self.frame = 0;
+            aux.streak = 0;
+            aux.partnerCooldown = 200;
+            DAT_102550e0[index] = 1;
+            DAT_1042d9e8[index] = 0;
+        }
+        else
+        {
+            if (hit == 1)
+            {
+                if (self.state != BS001_STAGGER && self.state != BS001_HURT_STAGGER)
+                    self.state = BS001_CHOOSE;
+                if (DAT_10daaae8[index].m_00a8 == 0 && self.phase == 0 &&
+                    DAT_10daaae8[index].stats[STAT_HEALTH] < DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 2)
+                    self.phase = 1;
+                if (self.state == BS001_CHASE && FUN_1013f880() % 100 < 0x32)
+                {
+                    if (FUN_1013f880() % 100 < 0x3c)
+                        self.state = BS001_SMASH_FAST;
+                    else
+                    {
+                        self.state = BS001_CHOOSE;
+                        aux.waitFrames = FUN_1013f880() % ((self.phase != 0) * 2 + 2) + 1;
+                    }
+                    self.frame = 0;
+                }
+            }
+            DAT_1042d9e8[index] = 0;
+        }
+    }
+    else
     {
         if (self.state == BS001_REST)
         {
@@ -863,8 +983,7 @@ int Bs001_Update(int index)
         }
         else if (self.state == BS001_WALK)
         {
-            temp = moveDir - selfPos;
-            moveDir.Copy(temp);
+            moveDir.Copy(moveDir - selfPos);
             moveDir.Copy(Vec3_Normalized(&moveDir));
             if (DAT_10daaae8[index].held == 0)
             {
@@ -887,8 +1006,7 @@ int Bs001_Update(int index)
         }
         else if (self.state == BS001_RUN)
         {
-            temp = moveDir - selfPos;
-            moveDir.Copy(temp);
+            moveDir.Copy(moveDir - selfPos);
             moveDir.Copy(Vec3_Normalized(&moveDir));
             moveDir.Copy(moveDir * 8.0f);
             FaceDirection(model, moveDir);
@@ -907,23 +1025,23 @@ int Bs001_Update(int index)
             self.state = BS001_CHOOSE;
         else if (self.state == BS001_LUNGE)
         {
-            Vec4 lunge;
-            lunge.Fill(0.0f);
-            temp = moveDir - selfPos;
-            moveDir.Copy(temp);
+            Vec4 unusedLunge; // the original zeroes this vector and never reads it
+            unusedLunge.Fill(0.0f);
+            moveDir.Copy(moveDir - selfPos);
             moveDir.Copy(Vec3_Normalized(&moveDir));
             FaceDirection(model, moveDir);
             moveDir.y = -moveDir.Length2D();
             moveDir.x = 0.0f;
             moveDir.RotateZ(-model.heading);
-            lunge.Copy(lunge + moveDir * 5.0f);
-            lunge.Normalized3();
-            lunge.Copy(lunge * 5.0f * 1.8f);
+            moveDir.Copy(moveDir + lastMove.position * 5.0f);
+            moveDir.Normalized3();
+            lastMove.position.Copy(moveDir);
+            moveDir.Copy(moveDir * 5.0f * 1.8f);
             if (self.frame < 10)
-                lunge.Copy(lunge * 0.05f);
+                moveDir.Copy(moveDir * 0.05f);
             self.motion = BS001_MOTION_STOMP;
             if (DAT_104bfd08 == 0)
-                model.Push(lunge.x, lunge.y, lunge.z);
+                model.Push(moveDir.x, moveDir.y, 0.0f);
             if (self.frame % 0x28 > 3 && self.frame % 0x28 < 0x25)
             {
                 Vec4 stompPos;
@@ -951,10 +1069,10 @@ int Bs001_Update(int index)
                 restartMotion = 1;
                 EffectOptions ringOptions;
                 ringOptions.owner = index;
-                for (int ring = 0; ring < 3; ring++)
-                    FUN_1001d8b0(index, BS001_EFFECT_SHOUT_RING, selfPos, -1, -1, 0, 0, 0, 0, &ringOptions);
-                temp = moveDir - selfPos;
-                moveDir.Copy(temp);
+                FUN_1001d8b0(index, BS001_EFFECT_SHOUT_RING, selfPos, -1, -1, 0, 0, 0, 0, &ringOptions);
+                FUN_1001d8b0(index, BS001_EFFECT_SHOUT_RING, selfPos, -1, -1, 0, 0, 0, 0, &ringOptions);
+                FUN_1001d8b0(index, BS001_EFFECT_SHOUT_RING, selfPos, -1, -1, 0, 0, 0, 0, &ringOptions);
+                moveDir.Copy(moveDir - selfPos);
                 moveDir.Copy(Vec3_Normalized(&moveDir));
                 FaceDirection(model, moveDir);
                 moveDir.y = -moveDir.Length2D();
@@ -968,8 +1086,8 @@ int Bs001_Update(int index)
             self.frame++;
             if (self.frame == 1)
             {
-                AttachEffect(index, origin, DAT_1021bdf8[index][BS001_NODE_RIGHT_HAND]);
-                AttachEffect(index, origin, DAT_1021bdf8[index][BS001_NODE_LEFT_HAND]);
+                AttachEffect(index, DAT_1021bdf8[index][BS001_NODE_RIGHT_HAND]);
+                AttachEffect(index, DAT_1021bdf8[index][BS001_NODE_LEFT_HAND]);
             }
             if (self.frame == 10)
             {
@@ -984,7 +1102,9 @@ int Bs001_Update(int index)
                 for (int ray = 0; ray < rays; ray++)
                 {
                     Vec4 rayPos;
+                    Vec4 unusedAim; // the original zeroes a second vector per ray and never reads it
                     rayPos.Fill(0.0f);
+                    unusedAim.Fill(0.0f);
                     Matrix4 placement;
                     placement = RotationZ((float)ray * (2.0f / ((float)hardMode * 2.0f + 8.0f)) * BS001_PI + model.heading);
                     placement.SetTranslation(spawn);
@@ -1037,7 +1157,7 @@ int Bs001_Update(int index)
             else if (self.frame > 9)
             {
                 if (self.frame < 0x1e)
-                    model.SetPosition(model.matrix._41, model.matrix._42, model.matrix._43 + 50.0f);
+                    model.SetPosition(selfPos.x, selfPos.y, selfPos.z + 50.0f);
                 else
                 {
                     self.state = BS001_RISE;
@@ -1067,12 +1187,17 @@ int Bs001_Update(int index)
                 DAT_10db6ee8[PLAYER_SLOT].shadowHidden = 0;
                 DAT_104c00c8 = 0;
                 restartMotion = 1;
-                AnimModel &home = DAT_10daaae8[index].m_00a8 == 0 ? model : partnerModel;
-                Vec4 homePos;
-                homePos.Copy(home.matrix.GetTranslation());
-                self.homeX = (int)homePos.x;
-                self.homeY = (int)homePos.y;
-                self.homeZ = (int)homePos.z;
+                if (DAT_10daaae8[index].m_00a8 != 0)
+                {
+                    self.homeX = (int)model.matrix.GetTranslation().x;
+                    self.homeY = (int)model.matrix.GetTranslation().y;
+                }
+                else
+                {
+                    self.homeX = (int)partnerModel.matrix.GetTranslation().x;
+                    self.homeY = (int)partnerModel.matrix.GetTranslation().y;
+                }
+                self.homeZ = (int)model.matrix.GetTranslation().z;
                 model.SetPosition(BS001_RISE_PARK_X, 0.0f, 0.0f);
                 self.frame++;
             }
@@ -1082,8 +1207,7 @@ int Bs001_Update(int index)
                 if ((DAT_10874848.TestScriptFlag(BS001_STAGE_FLAG) < 2 && self.frame % 0x2d == 1) ||
                     (DAT_10874848.TestScriptFlag(BS001_STAGE_FLAG) == 2 && self.frame % 0x19 == 1))
                 {
-                    Vec4 dustPos;
-                    dustPos.Copy(DAT_10db6ee8[PLAYER_SLOT].matrix.GetTranslation());
+                    Vec4 dustPos = DAT_10db6ee8[PLAYER_SLOT].matrix.GetTranslation();
                     dustPos.x += (float)(FUN_1013f880() % 300 - 150);
                     dustPos.z = 0.0f;
                     dustPos.y += (float)(FUN_1013f880() % 300 - 150);
@@ -1114,6 +1238,7 @@ int Bs001_Update(int index)
                 self.frame = 0;
                 DAT_10daaae8[index].m_0141 = 0;
                 Matrix4 burst;
+                Vec4 origin;
                 FUN_10065b10(index, BS001_SOUND_SHOUT, 1, 0);
                 burst.SetIdentity();
                 origin.Fill(0.0f);
@@ -1186,8 +1311,7 @@ int Bs001_Update(int index)
             if (self.frame == 0)
             {
                 restartMotion = 1;
-                temp = moveDir - selfPos;
-                lastMove.position.Copy(temp);
+                lastMove.position.Copy(moveDir - selfPos);
                 lastMove.position.Normalized3();
                 lastMove.position.Copy(lastMove.position * 5.0f);
                 FUN_100b9bb0(index, BS001_VOICE_PUNCH, 0, 1);
@@ -1204,7 +1328,7 @@ int Bs001_Update(int index)
                     Vec4 flashPos;
                     Matrix4 flashPose;
                     EffectOptions flashOptions;
-                    AttachEffect(index, flashPos, hand);
+                    BossEffect(index, BS001_EFFECT_ATTACH, flashPos, &hand->worldMatrix, 0, 0);
                     flashPose = RotationZ(model.heading);
                     flashPose.SetTranslation(hand->worldMatrix.GetTranslation());
                     flashOptions.m_0004 = DAT_10daaae8[index].stats[3];
@@ -1248,26 +1372,13 @@ int Bs001_Update(int index)
                 FUN_100b9bb0(index, BS001_VOICE_CLAW, 0, 1);
             }
             self.motion = 0x15;
-            temp = moveDir - selfPos;
-            moveDir.Copy(temp);
+            moveDir.Copy(moveDir - selfPos);
             moveDir.Copy(Vec3_Normalized(&moveDir));
             FaceDirection(model, moveDir);
-            if (model.motionFrame == 0x2b5 || model.motionFrame == 0x2ad)
-            {
-                Matrix4 clawPose;
-                EffectOptions clawOptions;
-                Node *foot = Bs001BoneNode(model.motionFrame == 0x2b5 ? BS001_BONE_LEFT_FOOT : BS001_BONE_RIGHT_FOOT);
-                clawPose = RotationZ(model.heading);
-                if (foot != 0)
-                {
-                    clawPose.SetTranslation(foot->worldMatrix.GetTranslation());
-                    clawOptions.m_0004 = DAT_10daaae8[index].stats[3];
-                    clawOptions.m_0000 = 0;
-                    clawOptions.m_000e = 5;
-                    BossEffect(index, BS001_EFFECT_CLAW_FLASH, clawPos, 0, &clawPose, &clawOptions);
-                }
-                FUN_10065b10(index, BS001_SOUND_CLAW, 1, 0);
-            }
+            if (model.motionFrame == 0x2b5)
+                ClawStrike(index, model, BS001_BONE_LEFT_FOOT, clawPos);
+            else if (model.motionFrame == 0x2ad)
+                ClawStrike(index, model, BS001_BONE_RIGHT_FOOT, clawPos);
             if (self.frame > 10 && self.frame < 0x5dc)
                 DAT_1021f6c0[index] = 1;
             self.frame++;
@@ -1275,23 +1386,23 @@ int Bs001_Update(int index)
                 self.frame = 0x5dc;
             if (self.frame > 0x5db)
             {
-                Vec4 chase;
                 if (self.frame == 0x5dc)
                     restartMotion = 1;
                 self.motion = 0x17;
-                chase.Fill(0.0f);
-                temp = moveDir - selfPos;
-                moveDir.Copy(temp);
+                Vec4 unusedChase; // the original zeroes this vector and never reads it
+                unusedChase.Fill(0.0f);
+                moveDir.Copy(moveDir - selfPos);
                 moveDir.Copy(Vec3_Normalized(&moveDir));
                 FaceDirection(model, moveDir);
                 moveDir.y = -moveDir.Length2D();
                 moveDir.x = 0.0f;
                 moveDir.RotateZ(-model.heading);
-                chase.Copy(chase + moveDir * 5.0f);
-                chase.Normalized3();
-                chase.Copy(chase * 0.2f);
+                moveDir.Copy(moveDir + lastMove.position * 5.0f);
+                moveDir.Normalized3();
+                lastMove.position.Copy(moveDir);
+                moveDir.Copy(moveDir * 0.2f);
                 if (DAT_104bfd08 == 0)
-                    model.Push(chase.x, chase.y, 0.0f);
+                    model.Push(moveDir.x, moveDir.y, 0.0f);
                 if (model.motionFrame == 0x2c1)
                 {
                     self.motion = BS001_MOTION_IDLE;
@@ -1301,69 +1412,25 @@ int Bs001_Update(int index)
                 }
             }
         }
-        else if (self.state == BS001_SMASH || self.state == BS001_SMASH_FAST)
+        else if (self.state == BS001_SMASH)
         {
-            bool fast = self.state == BS001_SMASH_FAST;
-            if (fast)
-                DAT_10daaae8[index].m_0141 = 1;
-            if (self.frame == 0)
-            {
-                restartMotion = 1;
-                if (fast)
-                    quickBlend = 1;
-                FUN_100b9bb0(index, BS001_VOICE_SMASH, 0, 1);
-            }
-            int swing = model.motionFrame;
-            self.motion = BS001_MOTION_SMASH;
-            if (swing > BS001_SMASH_FRAME_FIRST && swing < BS001_SMASH_FRAME_LAST)
-            {
-                Vec4 push;
-                push.Fill(0.0f);
-                if (fast)
-                    moveDir.Copy(partnerModel.matrix.GetTranslation());
-                temp = moveDir - selfPos;
-                moveDir.Copy(temp);
-                moveDir.Copy(Vec3_Normalized(&moveDir));
-                FaceDirection(model, moveDir);
-                moveDir.y = -moveDir.Length2D();
-                moveDir.x = 0.0f;
-                moveDir.RotateZ(-model.heading);
-                moveDir.Copy(moveDir * 12.0f);
-                if (model.motionFrame < 0x249)
-                    moveDir.Copy(moveDir * 0.8f + lastMove.position * 0.2f);
-                else
-                    moveDir.Copy(lastMove.position * 0.8f);
-                lastMove.position.Copy(moveDir);
-                if (DAT_104bfd08 == 0)
-                    model.Push(moveDir.x, moveDir.y, 0.0f);
-            }
-            swing = model.motionFrame;
-            if (swing > 0x23a && swing < 0x256)
-                DAT_1021f6c0[index] = 1;
-            if (swing > BS001_SMASH_FRAME_FIRST)
-                DAT_10daaae8[index].m_0141 = 1;
-            if (self.frame == 3)
-                FUN_10065b10(index, BS001_SOUND_SMASH_HIT, 1, 0);
-            swing = model.motionFrame;
-            self.frame++;
-            if (!fast && swing > 0x280)
-                DAT_10daaae8[index].m_0141 = 0;
-            if (swing == BS001_SMASH_END_FRAME)
-            {
-                self.motion = BS001_MOTION_IDLE;
-                self.state = BS001_CHOOSE;
-                self.frame = 0;
-                self.finished = 1;
-                DAT_10daaae8[index].m_0141 = 0;
-            }
+            SmashStep(index, self, model, partnerModel, lastMove, moveDir, selfPos, restartMotion, quickBlend, false);
         }
         else if (self.state == BS001_CHASE)
         {
             self.motion = BS001_MOTION_RUN;
             moveDir.Copy(DAT_10db6ee8[PLAYER_SLOT].matrix.GetTranslation());
-            temp = moveDir - selfPos;
-            moveDir.Copy(temp);
-            if (moveDir.Length() >= 150.0f)
+            moveDir.Copy(moveDir - selfPos);
+            if (moveDir.Length() < 150.0f)
+            {
+                self.state = BS001_RETREAT;
+                DAT_10daaae8[index].m_0141 = 1;
+                self.frame = 0;
+                restartMotion = 1;
+                self.motion = BS001_MOTION_DOWN;
+                partnerModel.PlayMotion(0x11, 1, 0, 1.0f);
+            }
+            else
             {
                 moveDir.Copy(Vec3_Normalized(&moveDir));
                 moveDir.Copy(moveDir * 10.0f);
@@ -1407,15 +1474,6 @@ int Bs001_Update(int index)
                     }
                 }
             }
-            else
-            {
-                self.state = BS001_RETREAT;
-                DAT_10daaae8[index].m_0141 = 1;
-                self.frame = 0;
-                restartMotion = 1;
-                self.motion = BS001_MOTION_DOWN;
-                partnerModel.PlayMotion(0x11, 1, 0, 1.0f);
-            }
         }
         else if (self.state == BS001_HURT_STAGGER)
         {
@@ -1432,6 +1490,10 @@ int Bs001_Update(int index)
                 self.frame = 0;
             }
             self.frame++;
+        }
+        else if (self.state == BS001_SMASH_FAST)
+        {
+            SmashStep(index, self, model, partnerModel, lastMove, moveDir, selfPos, restartMotion, quickBlend, true);
         }
         else if (self.state == BS001_CHOOSE)
         {
@@ -1498,7 +1560,49 @@ int Bs001_Update(int index)
             }
             else if (phaseNow == 2)
             {
-                if (DAT_10daaae8[index].m_00a8 == 0)
+                if (DAT_10daaae8[index].m_00a8 != 0)
+                {
+                    if (aux.attackCount > 2)
+                    {
+                        self.state = BS001_REST;
+                        aux.attackCount = 0;
+                    }
+                    else
+                    {
+                        int pick = FUN_1013f880() % 7;
+                        if (aux.attackCount != 1 || (moveDir - selfPos).Length2D() <= 650.0f)
+                        {
+                            switch (pick)
+                            {
+                            case 1:
+                                self.state = BS001_LUNGE;
+                                break;
+                            case 2:
+                                self.state = BS001_SHOUT;
+                                break;
+                            case 3:
+                            case 5:
+                                self.state = BS001_PUNCH;
+                                break;
+                            case 4:
+                            case 6:
+                                self.state = BS001_CLAW;
+                                break;
+                            default:
+                                if (aux.lastState == BS001_RUN)
+                                {
+                                    if ((moveDir - selfPos).Length2D() >= 500.0f)
+                                        self.state = BS001_PUNCH;
+                                    else
+                                        self.state = BS001_CLAW;
+                                }
+                                else
+                                    self.state = BS001_RUN;
+                            }
+                        }
+                    }
+                }
+                else
                 {
                     if (aux.attackCount < 7 || FUN_1013f880() % 100 >= (aux.attackCount - 5) * 5)
                     {
@@ -1548,45 +1652,6 @@ int Bs001_Update(int index)
                     if (aux.streak >= 4 && FUN_1013f880() % 0x32 < aux.streak * 4 - 12)
                         self.state = BS001_STAGGER;
                 }
-                else if (aux.attackCount > 2)
-                {
-                    self.state = BS001_REST;
-                    aux.attackCount = 0;
-                }
-                else
-                {
-                    int pick = FUN_1013f880() % 7;
-                    if (aux.attackCount != 1 || (moveDir - selfPos).Length2D() <= 650.0f)
-                    {
-                        switch (pick)
-                        {
-                        case 1:
-                            self.state = BS001_LUNGE;
-                            break;
-                        case 2:
-                            self.state = BS001_SHOUT;
-                            break;
-                        case 3:
-                        case 5:
-                            self.state = BS001_PUNCH;
-                            break;
-                        case 4:
-                        case 6:
-                            self.state = BS001_CLAW;
-                            break;
-                        default:
-                            if (aux.lastState == BS001_RUN)
-                            {
-                                if ((moveDir - selfPos).Length2D() >= 500.0f)
-                                    self.state = BS001_PUNCH;
-                                else
-                                    self.state = BS001_CLAW;
-                            }
-                            else
-                                self.state = BS001_RUN;
-                        }
-                    }
-                }
             }
             if (DAT_10daaae8[index].m_00a8 == 0 && aux.partnerCooldown == 0)
             {
@@ -1599,38 +1664,6 @@ int Bs001_Update(int index)
                     aux.waitFrames--;
             }
         }
-    }
-    else if (DAT_10daaae8[index].m_00a8 == 0 || DAT_1042d9e8[index] == 0)
-    {
-        if (hit == 1)
-        {
-            if (self.state != BS001_STAGGER && self.state != BS001_HURT_STAGGER)
-                self.state = BS001_CHOOSE;
-            if (DAT_10daaae8[index].m_00a8 == 0 && self.phase == 0 &&
-                DAT_10daaae8[index].stats[STAT_HEALTH] < DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 2)
-                self.phase = 1;
-            if (self.state == BS001_CHASE && FUN_1013f880() % 100 < 0x32)
-            {
-                if (FUN_1013f880() % 100 < 0x3c)
-                    self.state = BS001_SMASH_FAST;
-                else
-                {
-                    self.state = BS001_CHOOSE;
-                    aux.waitFrames = FUN_1013f880() % ((self.phase != 0) * 2 + 2) + 1;
-                }
-                self.frame = 0;
-            }
-        }
-        DAT_1042d9e8[index] = 0;
-    }
-    else
-    {
-        self.state = BS001_KNOCKED;
-        self.frame = 0;
-        aux.streak = 0;
-        aux.partnerCooldown = 200;
-        DAT_102550e0[index] = 1;
-        DAT_1042d9e8[index] = 0;
     }
 
     if (self.state != BS001_CHOOSE)
@@ -1651,7 +1684,7 @@ int Bs001_Update(int index)
     }
     self.motionFrames++;
 
-    Vec4 effectPos;
+    Vec4 &effectPos = anchor;
     effectPos.Fill(0.0f);
     Matrix4 boneMatrix;
     boneMatrix.SetIdentity();
@@ -1659,8 +1692,12 @@ int Bs001_Update(int index)
     {
     case 0:
         if (self.motionFrames % 0xf == 0)
+        {
+            boneMatrix.SetIdentity();
+            effectPos.Fill(0.0f);
             Footstep(index, Bs001BoneNode(self.motionFrames % 0x1e != 0 ? BS001_BONE_RIGHT_TOE : BS001_BONE_LEFT_TOE),
                      effectPos, boneMatrix);
+        }
         break;
     case 1:
     {
@@ -1758,6 +1795,7 @@ int Bs001_Update(int index)
         trailOptions.flags |= 2;
         trailOptions.m_0000 = 0;
         trailOptions.m_000e = 5;
+        effectPos.Fill(0.0f);
         if (self.motion == 0x14)
         {
             TrailEffect(index, BS001_EFFECT_TRAIL_SMASH, effectPos, DAT_1021bdf8[index][BS001_NODE_RIGHT_UPPER_ARM], &trailOptions);

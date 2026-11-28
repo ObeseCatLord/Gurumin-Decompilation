@@ -382,6 +382,13 @@ extern "C" int IFadeOutEx(int channel, int durationMs)
     return result;
 }
 
+// The channel objects (declared in sound_engine.h). Defining the arrays here makes the compiler emit the implicit
+// SoundChannel destructor (0x1000a390: it only runs the WaveStream destructor, a tail jump) which the exit-time
+// destructor loops of all three tables call.
+SoundChannel g_master;
+SoundChannel g_bgmChannel[BGM_CHANNEL_COUNT];
+SoundChannel g_seChannel[SE_CHANNEL_COUNT];
+
 // ProcessCommandQueue: runs every queued command between g_commandRead and g_commandWrite, then updates the fades of
 // the music channels. Called by TimerCallback every 10 ms. Commands older than a second are dropped. Queued effect
 // plays of the same file are merged (only the last one of a burst plays). Stops early, acknowledging with

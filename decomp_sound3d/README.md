@@ -9,7 +9,7 @@ probe of `ISetSEVol` and `IReset`).
 | Range | Contents |
 |---|---|
 | 0x10001000–0x1000a800 | game code, 116 functions, 38 KB (`triage.tsv`), the scope of this tree |
-| 0x1000a800–0x10034670 | import thunks, static CRT and MFC (unaligned) |
+| 0x1000a800–0x10034670 | import thunks; a statically linked MP3 decoder (0x1000a8a0–0x10018fe0, 140 functions, /Od, called from game code; third-party, not counted); static CRT and MFC (unaligned) |
 | 0x10034670–0x100482d0 | libVorbis ("Xiphophorus libVorbis I 20011217") and libogg, built with `/Gy` |
 | 0x100482d0–end | more CRT/MFC |
 

@@ -3,6 +3,7 @@
 usage: python tools/todo.py [min_size] [max_size] [--fp] [--limit N]
 """
 import csv, os, re, sys
+from gimg import GAME_END
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -44,7 +45,7 @@ def main():
     rows = []
     with open(os.path.join(ROOT, 'triage.tsv'), encoding='utf-8') as f:
         for r in csv.DictReader(f, delimiter='\t'):
-            if r['address'] in done or r['address'] >= '101b2000':
+            if r['address'] in done or int(r['address'], 16) >= GAME_END:
                 continue
             if not (lo <= int(r['size']) <= hi):
                 continue

@@ -111,7 +111,6 @@ void MmvPlayer::ReadFrame()
 
 #include "texture_object.h"
 
-extern "C" void __stdcall FUN_1014f120(int, int, int width, int height, int pitch, void *pixels, void *palette);
 extern "C" void FUN_10143b50(void);
 extern "C" void FUN_10143b80(void);
 
@@ -158,14 +157,14 @@ void MmvPlayer::Close()
 }
 
 // Copies the current frame (clipped to the size of `target`) into the movie texture using the frame's palette.
-// Not byte-identical yet (see open.tsv).
-int MmvPlayer::DrawToTexture(const TextureObject *target)
+// The texture's own WritePaletted does the copy (target stays in ecx across the clamps). Called by the movie scenes.
+int MmvPlayer::DrawToTexture(TextureObject *target)
 {
     if (frame != 0)
     {
         int h = height > target->height ? target->height : height;
         int w = width > target->width ? target->width : width;
-        FUN_1014f120(0, 0, w, h, width, frame, palette);
+        target->WritePaletted(0, 0, w, h, width, (const unsigned char *)frame, palette);
     }
     return 1;
 }
@@ -317,7 +316,7 @@ void MmvPlayer::Open(const char *path)
     GameFile movie;
     FUN_10161120(base, path);
     sprintf(name, ".\\bin\\%s.MMV", base);
-    void *opened = movie.Open(name, "rb");
+    int opened = movie.Open(name, "rb");
     if (opened == 0)
     {
         opened = movie.Open(path, "rb");

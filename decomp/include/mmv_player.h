@@ -38,7 +38,7 @@ struct MmvPlayer
     MmvPlayer();
     ~MmvPlayer();
     void Close();                                       // 0x101609b0
-    int DrawToTexture(const TextureObject *target);     // 0x10160960: copies the current frame into `target`
+    int DrawToTexture(TextureObject *target);           // 0x10160960: copies the current frame into `target`
     void ReadFrame();
     void ReadFrameOnce();
     void M_10161050();                                  // decodes the next frame

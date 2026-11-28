@@ -886,3 +886,10 @@ int Game_Main(HINSTANCE instance, const char *commandLine, HINSTANCE moduleInsta
     DAT_10f08ab0.Close();
     return DAT_104c033d == 1 ? 0x1f5 : 0;
 }
+
+// 0x1013dfb0: the DLL's export, the one function game.exe calls. It forwards its three arguments to Game_Main; the
+// compiler turns the forwarding call into a plain jump (same arguments, same calling convention).
+extern "C" __declspec(dllexport) int GuruMain(HINSTANCE instance, const char *commandLine, HINSTANCE moduleInstance)
+{
+    return Game_Main(instance, commandLine, moduleInstance);
+}

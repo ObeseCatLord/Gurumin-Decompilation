@@ -239,7 +239,7 @@ int WorldRenderer::LoadCharacter(const char *path)
     char itmPath[0x104];
     strcpy(itmPath, path);
     strcpy(&itmPath[strlen(itmPath) - 3], "itm");
-    FILE *opened = file.Open(itmPath, "rb");
+    int opened = file.Open(itmPath, "rb");
     if (opened != 0)
     {
         char baseName[0x100];

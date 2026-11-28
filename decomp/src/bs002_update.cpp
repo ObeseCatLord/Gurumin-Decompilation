@@ -47,7 +47,6 @@
 #include "render_vars.h"
 #include "script_system.h"
 #include "world.h"
-#include "game_script_flag.h"
 
 #define BS002_PI 3.1415f
 #define BS002_TWO_PI 6.283f
@@ -462,13 +461,7 @@ int Bs002_Update(int index)
     AnimModel &model = DAT_10db6ee8[index];
     int prev = index - 1;
     CharSlot &slot = DAT_10daaae8[index];
-    Vec4 ownPos;
-    Vec4 playerPos;
-    Vec4 goal;
-    Vec4 move;
-    Vec4 where;
-    Vec4 temp;
-    Vec4 delta;
+    Vec4 scratch;
     int motion = -1;
     int restart = 0;
     int blendFrames = 5;
@@ -480,6 +473,7 @@ int Bs002_Update(int index)
     if (DAT_104c0135 != 0 || DAT_104bfe1c != 0 || DAT_104bfdf0 != 0)
         return 0;
 
+    scratch.Fill(0.0f);
     DAT_104c0110 = index;
     model.uniformScale = 0.05f;
     slot.stats[14] = 1;
@@ -520,7 +514,7 @@ int Bs002_Update(int index)
             return 1;
         }
         int roomFlags = DAT_10874848.TestScriptFlag(room * 2 + BS002_ROOM_FLAG_BASE);
-        move.Fill(0.0f);
+        Vec4 move;
         DAT_10daaae8[slot.m_00a4].switchesHeld = 0;
         DAT_104c0354 = 2;
         slot.m_0141 = 1;
@@ -531,8 +525,10 @@ int Bs002_Update(int index)
         {
             if (timer % 10 == 0 || FUN_1013f880() % 100 == 0)
             {
-                Vec4 spot = model.matrix.GetTranslation();
-                FUN_1001d8b0(index, FUN_1013f880() % 2 == 0 ? 0x321 : 0x322, spot, -1, -1, 0, 0, 0, 0, 0);
+                if ((FUN_1013f880() & 1) != 0)
+                    FUN_1001d8b0(index, 0x322, model.matrix.GetTranslation(), -1, -1, 0, 0, 0, 0, 0);
+                else
+                    FUN_1001d8b0(index, 0x321, model.matrix.GetTranslation(), -1, -1, 0, 0, 0, 0, 0);
             }
         }
         else if (timer == 0x1e)
@@ -608,9 +604,19 @@ int Bs002_Update(int index)
                 DAT_10db6ee8[index + 1].alpha = 0.0f;
             }
             if (clock < 0x3c)
-                endingA.scale.Set(1.0f, 0.0f, 0.0f, endingA.scale.w + (float)(0x3c - clock) / 1830.0f);
+            {
+                endingA.scale.x = 1.0f;
+                endingA.scale.y = 0.0f;
+                endingA.scale.z = 0.0f;
+                endingA.scale.w = endingA.scale.w + (float)(0x3c - clock) / 1830.0f;
+            }
             else if (clock < 0x5a)
-                endingA.scale.Set(1.0f, 0.0f, 0.0f, 1.0f);
+            {
+                endingA.scale.x = 1.0f;
+                endingA.scale.y = 0.0f;
+                endingA.scale.z = 0.0f;
+                endingA.scale.w = 1.0f;
+            }
             else if (clock < 0xa8)
             {
                 if (clock == 0x5a)
@@ -630,8 +636,10 @@ int Bs002_Update(int index)
                 }
                 float fade = (float)(0xa8 - clock);
                 float rise = (float)(clock - 0x5a);
-                endingA.scale.Set(1.0f, endingA.scale.y + fade * fade * 0.004213826f,
-                                  endingA.scale.z - rise * rise * 0.009481108f, endingA.scale.w - rise / 3081.0f);
+                endingA.scale.x = 1.0f;
+                endingA.scale.y = endingA.scale.y + fade * fade * 0.004213826f;
+                endingA.scale.z = endingA.scale.z - rise * rise * 0.009481108f;
+                endingA.scale.w = endingA.scale.w - rise / 3081.0f;
                 if (endingA.scale.w < 0.0f)
                     endingA.scale.w = 0.0f;
             }
@@ -695,19 +703,18 @@ int Bs002_Update(int index)
             DAT_10866d98.Copy(DAT_10da9150 + (DAT_10866d98 - DAT_10da9150) * blend);
             DAT_10edbd48.Copy(DAT_10868818 + (DAT_10edbd48 - DAT_10868818) * blend);
         }
-        temp.Fill(0.0f);
+        Vec4 where;
         if (DAT_10866d98.Length2D() > 1550.0f && DAT_10255f08 != 0 &&
             DAT_10255f08->CastSegment("CA", 4, &DAT_10866d98, &DAT_10edbd48, &where, 0) != 0)
         {
             float gap = (where - DAT_10edbd48).Length();
             gap = gap <= 60.0f ? gap * 0.75f : gap - 50.0f;
-            delta.Copy(DAT_10866d98 - DAT_10edbd48);
-            delta.Copy(delta.Normalized3() * gap);
-            delta.Copy(delta + where);
-            DAT_10866d98.Copy(delta);
-            delta.Copy(DAT_10866d98 - DAT_10868818);
-            delta.RotateZ(0.0f);
-            DAT_10da9150.Copy(delta + where);
+            move.Copy(DAT_10866d98 - DAT_10edbd48);
+            move.Copy(move.Normalized3() * gap);
+            DAT_10866d98.Copy(move + where);
+            move.Copy(DAT_10866d98 - DAT_10868818);
+            move.RotateZ(0.0f);
+            DAT_10da9150.Copy(move + where);
         }
         float distance = (DAT_10edbd48 - DAT_10866d98).Length();
         float &closest = DAT_10255160[index][0];
@@ -716,13 +723,15 @@ int Bs002_Update(int index)
         else
         {
             closest = (distance - closest) * 0.3f + closest;
-            delta.Copy(DAT_10edbd48 - DAT_10866d98);
-            DAT_10866d98.Copy(DAT_10edbd48 - delta.Normalized3() * closest);
+            move.Copy(DAT_10edbd48 - DAT_10866d98);
+            DAT_10866d98.Copy(DAT_10edbd48 + move.Normalized3() * -closest);
         }
         if (DAT_10866d98.z < 150.0f)
             DAT_10866d98.z = 150.0f;
         if (DAT_10edbd48.z < 100.0f)
             DAT_10edbd48.z = 100.0f;
+        DAT_11af3e28.Copy(DAT_10866d98);
+        DAT_118e6c78.Copy(DAT_10edbd48);
         return 1;
     }
 
@@ -748,6 +757,9 @@ int Bs002_Update(int index)
     DAT_11b04510 = 1;
     DAT_1021f6c0[index] = 0;
     model.mode = 0;
+    Vec4 ownPos;
+    Vec4 playerPos;
+    Vec4 goal;
     ownPos.Copy(model.matrix.GetTranslation());
     playerPos.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
     model.important = 1;
@@ -806,15 +818,15 @@ int Bs002_Update(int index)
         {
             int savedFrame = DAT_1020b430[index].bs002.motionFrame;
             DAT_102550e0[index] = 0;
-            if (savedFrame < 0)
-                model.PlayMotion(DAT_1020b430[index].bs002.motionLayer, 1, 3, 1.0f);
-            else
+            if (savedFrame >= 0)
             {
                 model.PlayMotion(DAT_1020b430[index].bs002.motionLayer, 1, 0, 1.0f);
                 model.motion->frame = DAT_1020b430[index].bs002.motionFrame;
                 model.motion->m_0004 = (float)DAT_1020b430[index].bs002.motionFrame;
                 model.motion->Advance();
             }
+            else
+                model.PlayMotion(DAT_1020b430[index].bs002.motionLayer, 1, 3, 1.0f);
         }
         if (reaction == 0)
         {
@@ -895,9 +907,9 @@ int Bs002_Update(int index)
                 DAT_1020b430[index].bs002.radiusBoost = 0;
             DAT_1020b430[index].bs002.radiusBoost += ((0x25 - frames) * 8) / 0x25;
             RingGoal(goal, angle, (float)DAT_1020b430[index].bs002.radiusBoost + 1000.0f, DAT_1020b430[index].bs002.height);
-            move.Copy(goal - ownPos);
+            scratch.Copy(goal - ownPos);
             moveMode = BS002_MOVE_TOWARDS;
-            model.targetHeading = Atan2(move.x, move.y) + BS002_PI;
+            model.targetHeading = Atan2(scratch.x, scratch.y) + BS002_PI;
             DAT_1020b430[index].bs002.frames++;
             if (DAT_1020b430[index].bs002.frames > 0x25)
             {
@@ -919,9 +931,9 @@ int Bs002_Update(int index)
                 DAT_1020b430[index].bs002.radiusBoost = 0;
             DAT_1020b430[index].bs002.radiusBoost += ((0x25 - frames) * 8) / 0x25;
             RingGoal(goal, angle, (float)DAT_1020b430[index].bs002.radiusBoost + 1000.0f, DAT_1020b430[index].bs002.height);
-            move.Copy(goal - ownPos);
+            scratch.Copy(goal - ownPos);
             moveMode = BS002_MOVE_TOWARDS;
-            model.targetHeading = Atan2(move.x, move.y) + BS002_PI;
+            model.targetHeading = Atan2(scratch.x, scratch.y) + BS002_PI;
             DAT_1020b430[index].bs002.frames++;
             if (DAT_1020b430[index].bs002.frames > 0x25)
             {
@@ -948,8 +960,8 @@ int Bs002_Update(int index)
             else
             {
                 RingGoal(goal, (float)(DAT_1020b430[index].bs002.angle + DAT_1020b430[index].bs002.direction * 0x14) / 1000.0f, 1000.0f, DAT_1020b430[index].bs002.height);
-                move.Copy(goal - ownPos);
-                model.targetHeading = Atan2(move.x, move.y) + BS002_PI;
+                scratch.Copy(goal - ownPos);
+                model.targetHeading = Atan2(scratch.x, scratch.y) + BS002_PI;
                 if (DAT_1020b430[index].bs002.frames < 0x15)
                     goal.Set(ownPos.x, ownPos.y, (float)DAT_1020b430[index].bs002.height, 0.0f);
                 else
@@ -980,9 +992,9 @@ int Bs002_Update(int index)
             float &radius = DAT_10255160[index][1];
             float ringAngle = (float)DAT_1020b430[index].bs002.angle / 1000.0f;
             RingGoal(goal, ringAngle, radius, DAT_1020b430[index].bs002.height);
-            move.Copy(goal - ownPos);
+            scratch.Copy(goal - ownPos);
             moveMode = BS002_MOVE_BLEND;
-            model.targetHeading = Atan2(move.x, move.y) + BS002_PI;
+            model.targetHeading = Atan2(scratch.x, scratch.y) + BS002_PI;
             DAT_1020b430[index].bs002.frames++;
             bool decided = false;
             if (DAT_1020b430[index].bs002.frames >= 0x3d)
@@ -1114,8 +1126,8 @@ int Bs002_Update(int index)
             DAT_1020b430[index].bs002.targetHeight = 0;
             if (DAT_1020b430[index].bs002.frames < 0x28 && DAT_1020b430[index].bs002.frames % 4 == 0)
             {
-                where.Fill(0.0f);
-                StartEffect(index, 0x703, where, &Bs002Bone(BS002_BONE_SPINE)->worldMatrix, 0, 0, 0, 0);
+                scratch.Fill(0.0f);
+                StartEffect(index, 0x703, scratch, &Bs002Bone(BS002_BONE_SPINE)->worldMatrix, 0, 0, 0, 0);
             }
             if (DAT_1020b430[index].bs002.frames == 0)
             {
@@ -1129,13 +1141,13 @@ int Bs002_Update(int index)
                 {
                     restart = 1;
                     EffectOptions options;
-                    where.Fill(0.0f);
+                    scratch.Fill(0.0f);
                     options.m_0004 = slot.stats[STAT_EFFECT_PARAM];
                     options.flags |= 2;
                     options.m_000e = 5;
                     options.m_0000 = 0;
                     options.owner = index;
-                    FUN_1001d8b0(index, 0x704, where, -1, -1, &DAT_1021bdf8[index][BS002_NODE_HEAD]->worldMatrix,
+                    FUN_1001d8b0(index, 0x704, scratch, -1, -1, &DAT_1021bdf8[index][BS002_NODE_HEAD]->worldMatrix,
                                  (int)&DAT_1021bdd4[index][BS002_NODE_DUMMY]->worldMatrix, 0, 0, &options);
                     Vec4 spot = DAT_1021bdf8[index][BS002_NODE_HEAD]->worldMatrix.GetTranslation();
                     FUN_10054550(0x28d, 0xf, &spot);
@@ -1188,7 +1200,7 @@ int Bs002_Update(int index)
                     options.m_0004 = slot.stats[STAT_EFFECT_PARAM];
                     options.m_0000 = 0;
                     options.m_0008 = 1.25f;
-                    StartEffect(index, 0x69f, where, 0, 0, 0, &pose, &options);
+                    StartEffect(index, 0x69f, scratch, 0, 0, 0, &pose, &options);
                 }
             }
             if (DAT_1020b430[index].bs002.frames == 0xf)
@@ -1199,7 +1211,7 @@ int Bs002_Update(int index)
                 Matrix4 pose;
                 pose.SetIdentity();
                 pose.SetTranslation(model.matrix.GetTranslation());
-                StartEffect(index, 0x138a, where, 0, 0, 0, &pose, 0);
+                StartEffect(index, 0x138a, scratch, 0, 0, 0, &pose, 0);
                 model.targetHeading = Atan2(-ownPos.x, -ownPos.y) + BS002_PI;
             }
             else if (frames < 1000)
@@ -1264,14 +1276,14 @@ int Bs002_Update(int index)
                     pose = RotationZ(model.heading);
                     pose.SetTranslation(model.matrix.GetTranslation());
                     pose._43 -= 200.0f;
-                    StartEffect(index, 0x454, where, 0, 0, 0, &pose, 0);
+                    StartEffect(index, 0x454, scratch, 0, 0, 0, &pose, 0);
                     options.m_0004 = slot.stats[STAT_EFFECT_PARAM];
                     options.flags |= 2;
                     options.m_0008 = 1.1f;
                     options.m_000e = 5;
-                    StartEffect(index, 0x45d, where, &Bs002Bone(BS002_BONE_HEAD)->worldMatrix, 0, 0, 0, &options);
-                    StartEffect(index, 0x45d, where, &Bs002Bone(BS002_BONE_LEFT_ARM)->worldMatrix, 0, 0, 0, &options);
-                    StartEffect(index, 0x45d, where, &Bs002Bone(BS002_BONE_RIGHT_ARM)->worldMatrix, 0, 0, 0, &options);
+                    StartEffect(index, 0x45d, scratch, &Bs002Bone(BS002_BONE_HEAD)->worldMatrix, 0, 0, 0, &options);
+                    StartEffect(index, 0x45d, scratch, &Bs002Bone(BS002_BONE_LEFT_ARM)->worldMatrix, 0, 0, 0, &options);
+                    StartEffect(index, 0x45d, scratch, &Bs002Bone(BS002_BONE_RIGHT_ARM)->worldMatrix, 0, 0, 0, &options);
                     if (DAT_1020b430[index].bs002.frames < 500 && Bs002Bone(BS002_BONE_HEAD)->worldMatrix._43 < DAT_104bfe24 + 100.0f)
                     {
                         DAT_1020b430[index].bs002.frames = 500;
@@ -1282,9 +1294,9 @@ int Bs002_Update(int index)
             DAT_1020b430[index].bs002.angle += DAT_1020b430[index].bs002.direction * (DAT_1020b430[index].bs002.frames / 0xf);
             RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, 1000.0f, DAT_1020b430[index].bs002.height);
             goal.w = 1.0f;
-            move.Copy(goal - ownPos);
+            scratch.Copy(goal - ownPos);
             moveMode = BS002_MOVE_TOWARDS;
-            model.targetHeading = Atan2(move.x, move.y) + BS002_PI;
+            model.targetHeading = Atan2(scratch.x, scratch.y) + BS002_PI;
             int frame = model.motionFrame;
             DAT_1020b430[index].bs002.frames++;
             if (frame == 499)
@@ -1337,6 +1349,7 @@ int Bs002_Update(int index)
                 {
                     Matrix4 pose;
                     EffectOptions options;
+                    Vec4 where;
                     where.Copy(model.matrix.GetTranslation());
                     where.z += 300.0f;
                     pose.SetIdentity();
@@ -1370,14 +1383,16 @@ int Bs002_Update(int index)
                     options.flags |= 2;
                     options.m_0008 = 1.1f;
                     options.m_000e = 5;
+                    Vec4 temp;
                     temp.Copy(playerPos);
                     temp.z = -35.0f;
+                    Vec4 where;
                     where.Copy(model.matrix.GetTranslation());
                     where.z += 300.0f;
                     pose.SetIdentity();
                     pose = RotationZ(Atan2(temp.x - where.x, temp.y - where.y) + BS002_PI);
                     pose.SetTranslation(where);
-                    StartEffect(index, 0x451, where, 0, 0, 0, &pose, &options);
+                    StartEffect(index, 0x451, scratch, 0, 0, 0, &pose, &options);
                     FUN_10065b10(index, 0x28c, 1, 0);
                 }
             }
@@ -1403,10 +1418,10 @@ int Bs002_Update(int index)
                     DAT_1020b430[index].bs002.angle += ((0x1e - frames) * direction) / 2;
                 RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, 900.0f, DAT_1020b430[index].bs002.height);
                 goal.w = 1.0f;
-                move.Copy(goal - ownPos);
+                scratch.Copy(goal - ownPos);
                 moveMode = BS002_MOVE_TOWARDS;
                 if (DAT_1020b430[index].bs002.frames < 0x19)
-                    model.targetHeading = Atan2(move.x, move.y) + BS002_PI;
+                    model.targetHeading = Atan2(scratch.x, scratch.y) + BS002_PI;
                 if (DAT_104bfe24 < goal.z)
                 {
                     DAT_1020b430[index].bs002.frames = BS002_FRAMES_PART_TWO;
@@ -1433,7 +1448,7 @@ int Bs002_Update(int index)
                 ringRadius -= (float)(frames - BS002_FRAMES_PART_TWO) * 1.5f;
                 RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, ringRadius, DAT_1020b430[index].bs002.height);
                 goal.w = 1.0f;
-                move.Copy(goal - ownPos);
+                scratch.Copy(goal - ownPos);
                 moveMode = BS002_MOVE_TOWARDS;
                 FUN_100543a0(goal);
                 if (ringRadius >= 550.0f)
@@ -1450,7 +1465,7 @@ int Bs002_Update(int index)
                 ringRadius -= 20.0f;
                 RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, ringRadius, DAT_1020b430[index].bs002.height);
                 goal.w = 1.0f;
-                move.Copy(goal - ownPos);
+                scratch.Copy(goal - ownPos);
                 moveMode = BS002_MOVE_TOWARDS;
                 if (ringRadius < -500.0f)
                     DAT_1020b430[index].bs002.frames = BS002_FRAMES_PART_FOUR;
@@ -1463,16 +1478,16 @@ int Bs002_Update(int index)
                 options.flags |= 2;
                 options.m_000e = 5;
                 options.m_0000 = 0;
-                where.Fill(0.0f);
-                StartEffect(index, 0x456, where, &DAT_1021bdd4[index][BS002_NODE_SPHERE_2]->worldMatrix, 0, 0, 0,
+                scratch.Fill(0.0f);
+                StartEffect(index, 0x456, scratch, &DAT_1021bdd4[index][BS002_NODE_SPHERE_2]->worldMatrix, 0, 0, 0,
                             &options);
-                StartEffect(index, 0x455, where, &DAT_1021bdd4[index][BS002_NODE_SPHERE_3]->worldMatrix, 0, 0, 0,
+                StartEffect(index, 0x455, scratch, &DAT_1021bdd4[index][BS002_NODE_SPHERE_3]->worldMatrix, 0, 0, 0,
                             &options);
-                StartEffect(index, 0x456, where, &DAT_1021bdf8[index][BS002_NODE_SPHERE_4]->worldMatrix, 0, 0, 0,
+                StartEffect(index, 0x456, scratch, &DAT_1021bdf8[index][BS002_NODE_SPHERE_4]->worldMatrix, 0, 0, 0,
                             &options);
-                StartEffect(index, 0x456, where, &DAT_1021bdd4[index][BS002_NODE_PELVIS]->worldMatrix, 0, 0, 0,
+                StartEffect(index, 0x456, scratch, &DAT_1021bdd4[index][BS002_NODE_PELVIS]->worldMatrix, 0, 0, 0,
                             &options);
-                StartEffect(index, 0x456, where, &DAT_1021bdd4[index][BS002_NODE_TAIL_B]->worldMatrix, 0, 0, 0,
+                StartEffect(index, 0x456, scratch, &DAT_1021bdd4[index][BS002_NODE_TAIL_B]->worldMatrix, 0, 0, 0,
                             &options);
                 DAT_1020b430[index].bs002.frames++;
             }
@@ -1489,7 +1504,7 @@ int Bs002_Update(int index)
                     ringRadius -= fall;
                     RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, ringRadius, DAT_1020b430[index].bs002.height);
                     goal.w = 1.0f;
-                    move.Copy(goal - ownPos);
+                    scratch.Copy(goal - ownPos);
                     moveMode = BS002_MOVE_TOWARDS;
                     if ((float)DAT_1020b430[index].bs002.height < DAT_104bfe24)
                         FUN_100543a0(goal);
@@ -1621,6 +1636,7 @@ int Bs002_Update(int index)
                                         marker->RestartColourPlugs("sink0", 0);
                                 }
                                 motion = 0;
+                                Vec4 temp;
                                 temp.Fill(0.0f);
                                 temp.y = -1.0f;
                                 temp.RotateZ(model.heading);
@@ -1675,9 +1691,9 @@ int Bs002_Update(int index)
             DAT_1020b430[index].bs002.angle += DAT_1020b430[index].bs002.direction * 0xf;
             DAT_1020b430[index].bs002.targetHeight = (int)(DAT_104bfe24 * 0.0f);
             RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, DAT_10255160[index][1], DAT_1020b430[index].bs002.height);
-            move.Copy(goal - ownPos);
+            scratch.Copy(goal - ownPos);
             moveMode = BS002_MOVE_TOWARDS;
-            model.targetHeading = Atan2(move.x, move.y) + BS002_PI - (float)DAT_1020b430[index].bs002.direction * 0.6f;
+            model.targetHeading = Atan2(scratch.x, scratch.y) + BS002_PI - (float)DAT_1020b430[index].bs002.direction * 0.6f;
             DAT_1020b430[index].bs002.frames++;
             DAT_1020b430[index].bs002.angle = WrapRingAngle(DAT_1020b430[index].bs002.angle);
             bool atStop = false;
@@ -1741,8 +1757,8 @@ int Bs002_Update(int index)
                 StartPillar(index, model);
             if (frames > 0x3c && frames < 0x5a && frames % 4 == 0)
             {
-                where.Fill(0.0f);
-                StartEffect(index, 0x703, where, &Bs002Bone(BS002_BONE_SPINE)->worldMatrix, 0, 0, 0, 0);
+                scratch.Fill(0.0f);
+                StartEffect(index, 0x703, scratch, &Bs002Bone(BS002_BONE_SPINE)->worldMatrix, 0, 0, 0, 0);
             }
             frames = DAT_1020b430[index].bs002.frames;
             if (frames >= 0x3d && frames <= 0x149)
@@ -1770,7 +1786,7 @@ int Bs002_Update(int index)
                     DAT_1020b430[index].bs002.motion = 0xb;
                     restart = 1;
                     options.m_0004 = slot.stats[STAT_EFFECT_PARAM];
-                    StartEffect(index, 0x70c, where, 0, 0, 5, &pose, &options);
+                    StartEffect(index, 0x70c, scratch, 0, 0, 5, &pose, &options);
                     FUN_10065b10(index, 0x290, 1, 0);
                 }
             }
@@ -1807,6 +1823,7 @@ int Bs002_Update(int index)
             {
                 DAT_1020b3f0[index].tinted = 1;
                 FUN_1000ec70(0xf, 0.5f, 0.5f, 0.8f, 1.0f);
+                Vec4 where;
                 where.Copy(model.matrix.GetTranslation());
                 where.x += (float)(FUN_1013f880() % 200 - 100);
                 where.y += (float)(FUN_1013f880() % 200 - 100);
@@ -2023,7 +2040,7 @@ int Bs002_Update(int index)
     }
     DAT_1020b430[index].bs002.mode = 0;
 
-    // Dust where its bones brush the floor: up to four puffs a frame, going through the eight bones in turn.
+    // Dust scratch its bones brush the floor: up to four puffs a frame, going through the eight bones in turn.
     if ((DAT_104bf890 & 1) == 0)
     {
         Matrix4 pose;

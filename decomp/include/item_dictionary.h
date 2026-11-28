@@ -3,6 +3,7 @@
 #ifndef GURUMIN_ITEM_DICTIONARY_H
 #define GURUMIN_ITEM_DICTIONARY_H
 
+#include "item_info.h"
 #include "menu_main.h"
 
 // One 0xc0-byte record of the item table at DAT_1088e650 (the same table as DAT_1088e6b0 and DAT_1088e670, seen
@@ -33,8 +34,6 @@ int DrawItemPreview(void);
 extern "C" int FUN_1000c200(int x, int y, int slot, float alpha);
 // 0x10038010: draws the menu windows and the fades (the scene routine while the menus run without a preview).
 extern "C" int FUN_10038010(void);
-// 0x10017a60: qsort comparison of two item numbers by their DAT_1088e6b0 levelFlag.
-extern "C" int __cdecl FUN_10017a60(const void *first, const void *second);
 // 0x1000cb30 (Message_SetTitle, app_0007.cpp): sets the title of the message box.
 extern "C" int FUN_1000cb30(const char *text);
 // 0x1000cb90 (Caption_Set): copies the text to the caption and starts its fade.

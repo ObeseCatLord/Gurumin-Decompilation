@@ -36,12 +36,9 @@
 #include "volume_fade.h"
 #include "wisp_caster_enemy.h"
 #include "npc_lookout.h"
+#include "matrix_build.h"
 
 
-// Matrix4 member 0x101b0b10: the heading of the matrix's transformed y axis (the sibling of Matrix4::M_101b0a80, which uses
-// the x axis). It is declared here as a one-argument __fastcall function, which compiles to the same call (matrix in ecx):
-// one more declaration in matrix4.h shifts the stack slots of char_equip_models.cpp (FUN_100404e0) and loses its match.
-float __fastcall HeadingOfYAxis(Matrix4 *matrix);
 
 #define PROP_REACH_SQUARED 1000000.0f
 #define PROP_FLAG_LIMIT 0xf9f   // script flags below 4000 can be set

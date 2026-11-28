@@ -12,6 +12,8 @@
 #define KEY_FLAG_MOTION 4
 // Per-key flag of a KeyBank: hold the previous key's value up to this key (KeyBank::Sample).
 #define KEY_FLAG_HOLD 0x10
+// Last argument of KeyBank::Sample: 1 = the values are rotation quaternions, interpolated spherically (Slerp).
+#define KEY_SAMPLE_ROTATION 1
 
 // Base of KeyTrack and KeyBank: holds no data, only the cubic interpolation both Sample functions call.
 struct KeyInterpolator

@@ -174,7 +174,7 @@ struct Node
     int CopyMesh(Node *source, int slot);                 // 0x1019b350
     int CopyAnimation(Node *source, int slot);            // 0x1019b890
     int CopyPlugData();                                   // 0x1019bd10
-    int BlendFrames(int from, int to, float t);           // 0x1019b630
+    int BlendFrames(int from, int to, int frameCount);   // 0x1019b630
     int CreateChildCopies();                              // 0x101abb70
     int BuildMesh(int recurse, int flags);                // 0x1019afa0: creates the mesh buffers
     int Rebuild();                                        // 0x101ac1a0

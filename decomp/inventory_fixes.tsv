@@ -37,3 +37,9 @@ address	kind	note
 10161781	merge	jump target inside the previous function (open.tsv fragment): Image_HalveRgb 0x10161770: jne target
 10165210	add	function start after alignment padding inside the Ghidra extent of 10165140 (reachable code, 44 bytes before the next start)
 10172a30	add	function start after alignment padding inside the Ghidra extent of 10172a00 (reachable code, 8 bytes before the next start)
+10017a60	add	function start directly after the ret of 10016ec0 (no padding), used only as a qsort callback (push offset at 0x1003d8d8, 0x10139cfd, 0x10115ea6); 50 bytes
+10091e10	add	function start after alignment padding inside the Ghidra extent of 1008fea0 (8 nops before it); reachable only through the pointer at 0x1013d319 (DAT_11b044fc); 3283 bytes
+101b2040	add	function start after 9 nops inside the Ghidra extent of 101b1f30; tracked free (pair of Mem_Alloc 101b20e0); 148 bytes
+101b2850	add	constructor of the 0x13d0-byte object array; reachable only through push offset in 101d4f95; 82 bytes
+101b28b0	add	destructor of the same object (frees the pointers at +0x1274); reachable only through push offset in 101d4f90/101d5b01; 46 bytes
+101b28e0	add	first CRT function (sin/cos wrapper), Ghidra missed its start; boundary row so 101b28b0 is trimmed to 46 bytes (outside GAME_END, not counted)

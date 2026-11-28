@@ -29,7 +29,7 @@ int EffectManager::LoadDefinitions(const char *path)
     GameFile file;
     int loaded = 0;
     DAT_1101c804.SetBuffer(DAT_10fc6a90, 0x400);
-    FILE *opened = file.Open(path, "rb");
+    int opened = file.Open(path, "rb");
     if (opened)
     {
         int version;

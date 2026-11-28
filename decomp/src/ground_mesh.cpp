@@ -4,6 +4,7 @@
 #include "vec4.h"
 
 #include "matrix4.h"
+#include "item_info.h"
 #include "mesh.h"
 #include "node.h"
 
@@ -203,4 +204,15 @@ extern "C" void FUN_10016ec0(IntRect *area, int slot, int shadeOnly)
         DAT_10f655c0 = 0;
         ground->flags |= NODE_FLAGS_BUILT;
     }
+}
+
+// 0x10017a60. qsort comparison for lists of item numbers (the item lists of the menus, shop and dictionary): orders
+// them by the item's levelFlag, ascending; equal flags compare as "greater", the sort never sees 0.
+extern "C" int FUN_10017a60(const void *first, const void *second)
+{
+    int firstItem = *(const int *)first;
+    int secondItem = *(const int *)second;
+    if (DAT_1088e6b0[firstItem].levelFlag >= DAT_1088e6b0[secondItem].levelFlag)
+        return 1;
+    return -1;
 }

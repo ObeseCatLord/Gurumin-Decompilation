@@ -107,7 +107,7 @@
 ??0GameWindow@@QAE@XZ	1013e6a0
 _acosf	10001f60
 _atan2f	10001f80
-?Open@GameFile@@QAEPAU_iobuf@@PBD0@Z	101b2310
+?Open@GameFile@@QAEHPBD0@Z	101b2310
 ?Read@GameFile@@QAEHPAXHH@Z	101b23a0
 ?Close@GameFile@@QAEXXZ	101b22f0
 ??1GameFile@@QAE@XZ	101b2570
@@ -370,7 +370,7 @@ _sqrtf	10002010
 ?CreateTextures@ModelBank@@QAEHXZ	1017c160
 ?WeldVertices@Node@@QAEHXZ	1019e610
 ?CopyMesh@Node@@QAEHPAU1@H@Z	1019b350
-?BlendFrames@Node@@QAEHHHM@Z	1019b630
+?BlendFrames@Node@@QAEHHHH@Z	1019b630
 ?CopyAnimation@Node@@QAEHPAU1@H@Z	1019b890
 ?Clone@Node@@QAEHPAU1@HH@Z	101a53b0
 ?ComputeBounds@Node@@QAEHXZ	1019d8e0
@@ -718,3 +718,13 @@ _Enemy_IsBusy	100e1c40
 ??DMatrix4@@QAE?AU0@ABU0@@Z	101b0670
 ?InverseMatrix@@YA?AUMatrix4@@ABU1@@Z	101b0d40
 ?RotateAboutAxis@@YA?AUVec4@@PAU1@MPBU1@@Z	101b16f0
+?Vec3_Normalized@@YA?AUVec4@@PAU1@@Z	101b1180
+?HeadingOfYAxis@@YIMPAUMatrix4@@@Z	101b0b10
+?DrawToTexture@MmvPlayer@@QAEHPAUTextureObject@@@Z	10160960
+_GuruMain	1013dfb0
+?MatrixBlend@@YAHPAUMatrix4@@U1@1HH@Z	101b1420
+?Size@GameFile@@QAEHXZ	101b2370
+?Write@GameFile@@QAEHPBXHH@Z	101b2420
+??0UnusedSlot@@QAE@XZ	101b2850
+??1UnusedSlot@@QAE@XZ	101b28b0
+?RotationMatrix@@YA?AUMatrix4@@ABUVec4@@@Z	101b08c0

@@ -5,6 +5,7 @@ without a readable name in symbols.tsv). Matched state comes from progress/jp/re
 build_all.py --report first. Re-run after each batch; finished items drop out.
 """
 import csv, json, os, re
+from gimg import GAME_END
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(ROOT)
@@ -12,7 +13,7 @@ REPO = os.path.dirname(ROOT)
 
 def load():
     funcs = {r["address"]: r for r in csv.DictReader(open(os.path.join(ROOT, "triage.tsv")), delimiter="\t")
-             if r["address"] < "101b2000"}
+             if int(r["address"], 16) < GAME_END}
     report = json.load(open(os.path.join(REPO, "progress", "jp", "report.json"), encoding="utf-8"))
     percent = {}
     for unit in report["units"]:

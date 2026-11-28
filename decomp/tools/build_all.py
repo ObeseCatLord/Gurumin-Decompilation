@@ -12,6 +12,7 @@ global of its own (AGENTS.md rule 2; tools/rule_check.py decides): printed as RU
 Percentages: MATCH = 100, EQUIV (cl 13.00 encoding quirks only) = 99, DIFF = share of identical bytes, capped at 98.
 """
 import csv, glob, json, os, re, subprocess, sys
+from gimg import GAME_END
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rule_check import file_violations
@@ -22,7 +23,7 @@ MODULES = ["decomp_packs", "decomp_soundarc", "decomp_sound3d"]  # helper-DLL tr
 
 
 def load_game_functions():
-    rows = [r for r in csv.DictReader(open(os.path.join(root, "triage.tsv")), delimiter="\t") if r["address"] < "101b2000"]
+    rows = [r for r in csv.DictReader(open(os.path.join(root, "triage.tsv")), delimiter="\t") if int(r["address"], 16) < GAME_END]
     return {r["address"]: int(r["size"]) for r in rows}
 
 

@@ -8,4 +8,14 @@
 Matrix4 IdentityMatrix();   // 0x101b0ba0: 1 on the diagonal, 0 elsewhere
 Matrix4 ZeroMatrix();       // 0x101b0cd0: every element 0
 
+// 0x101b1420: fills out[0 .. frameCount - 1] with the poses that blend the pose `from` into the pose `to`: the rotation
+// is a spherical interpolation of the two quaternions; the translation is interpolated linearly when blendTranslation
+// is non-zero and is `to`'s translation in every frame otherwise. Always returns 1. Caller: Node::BlendFrames.
+int MatrixBlend(Matrix4 *out, Matrix4 from, Matrix4 to, int frameCount, int blendTranslation);
+
+// 0x101b0b10: heading of the matrix's transformed y axis, atan2(x, y). A Matrix4 member in the original; declared here as
+// a __fastcall function (the matrix in ecx) so that matrix4.h stays as the other units saw it. Sibling of
+// Matrix4::M_101b0a80 (x axis).
+float __fastcall HeadingOfYAxis(Matrix4 *matrix);
+
 #endif

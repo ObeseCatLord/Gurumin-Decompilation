@@ -153,3 +153,6 @@ _SetParam	100090f0
 ?Seek@MmioFile@@QAEHJH@Z	10001210
 ?ClearWindow@WindowHolder@@QAEPAV1@XZ	10009400
 ?Release@WindowHolder@@QAEXXZ	10009410
+??1SoundChannel@@QAE@XZ	1000a390
+?InterlockedExchangePointer@@YGPAXPAPAXPAX@Z	10001270
+?_AtlGetConversionACP@ATL@@YGIXZ	10001380

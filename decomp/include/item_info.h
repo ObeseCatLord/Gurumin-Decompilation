@@ -25,4 +25,8 @@ struct ItemInfo
 
 extern "C" ItemInfo DAT_1088e6b0[];                       // the item table
 
+// 0x10017a60 (ground_mesh.cpp): qsort comparison of two item numbers by their levelFlag. Returns 1 when the first is
+// not lower than the second, else -1 (never 0).
+extern "C" int FUN_10017a60(const void *first, const void *second);
+
 #endif

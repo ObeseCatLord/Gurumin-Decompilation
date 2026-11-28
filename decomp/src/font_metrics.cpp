@@ -581,7 +581,7 @@ int FontRenderer::Init(HWND window, const char *path)
 {
     useAlt = 0;
     GameFile file;
-    FILE *opened;
+    int opened;
     if (path != 0)
     {
         opened = file.Open(path, "rb");

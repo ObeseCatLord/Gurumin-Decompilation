@@ -188,7 +188,7 @@ extern "C" int DAT_1101d874;                              // texture memory in u
 extern "C" int DAT_1101d878;                              // non-zero = images without generated alpha are not kept; set while loading the shared textures; set while creating shared textures
 extern "C" int DAT_1101de34;
 extern "C" int DAT_1101de60;                              // effects started so far
-extern "C" char DAT_1101de64;                             // next entry of that cache
+extern "C" unsigned char DAT_1101de64;                             // next entry of that cache
 extern "C" Matrix4 DAT_118e69a8;
 extern "C" char DAT_11af3f68[0x40];                       // light matrix set of each node (drawing mode 2)
 extern "C" char DAT_11afffa8[0x40];                       // light set of each node (drawing mode 2)

@@ -67,14 +67,22 @@ extern "C" int FUN_1002a490(int index)
             away.Normalized3();
         else
             away.x = 1.0f;
-        if (DAT_10db6ee8[0].mode == 2 &&
-            DAT_10db6ee8[index].IsClearAny(&(DAT_10db6ee8[0].move * -1.0f)) == 0 &&
-            DAT_10db6ee8[0].mode == 2 && DAT_10db6ee8[0].matrix._43 > -140.0f)
+        // the push-away branch is written out in both arms (player not standing / standing test failed)
+        if (DAT_10db6ee8[0].mode == 2)
         {
-            // standing on the block: lifted onto it and moved outwards
-            DAT_10db6ee8[0].matrix._43 = block.z + 12.0f;
-            DAT_10db6ee8[0].matrix._41 = away.x * 3.0f + DAT_10db6ee8[0].matrix._41;
-            DAT_10db6ee8[0].matrix._42 = away.y * 3.0f + DAT_10db6ee8[0].matrix._42;
+            if (DAT_10db6ee8[index].IsClearAny(&(DAT_10db6ee8[0].move * -1.0f)) == 0 &&
+                DAT_10db6ee8[0].mode == 2 && DAT_10db6ee8[0].matrix._43 > -140.0f)
+            {
+                // standing on the block: lifted onto it and moved outwards
+                DAT_10db6ee8[0].matrix._43 = block.z + 12.0f;
+                DAT_10db6ee8[0].matrix._41 = away.x * 3.0f + DAT_10db6ee8[0].matrix._41;
+                DAT_10db6ee8[0].matrix._42 = away.y * 3.0f + DAT_10db6ee8[0].matrix._42;
+            }
+            else if (DAT_10db6ee8[index].IsClearAny(0) == 0)
+            {
+                DAT_10db6ee8[0].matrix._41 = DAT_10db6ee8[0].matrix._41 - away.x * 10.0f;
+                DAT_10db6ee8[0].matrix._42 = DAT_10db6ee8[0].matrix._42 - away.y * 10.0f;
+            }
         }
         else if (DAT_10db6ee8[index].IsClearAny(0) == 0)
         {

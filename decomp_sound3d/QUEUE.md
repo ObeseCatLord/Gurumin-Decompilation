@@ -243,3 +243,4 @@ Round H11 (named locals that were temporaries, function-scope address-taken loca
   72 statement orders of the table clear, names clear, label copy, counters, flag and hook stores (best 25 differing
   lines vs 29), nine loop spellings of the names clear (index, pointer, do/while, reverse, `*g_allocNames[slot]`,
   fused with the table loop): none keeps the zero in eax.
+- PlaySEExtended (2026-11-30): loop index declared before the loop (`int channel;`, as in the matched IPlaySEB) gives the same 9 differing bytes.

@@ -57,7 +57,6 @@ inline float Acos(float x)
 #define SPLASH_HEIGHT 40                 // and in z and in frames
 #define SPLASH_SHARE 20                  // splashes of a region in all, shared between its points
 #define SPLASH_NEIGHBOUR_COUNT 10
-#define FLOAT_ONE_BITS 0x3f800000        // IEEE bits of 1.0f (the lit value is compared as an integer)
 #define SPLASH_LIT_LIMIT 0.9f            // a neighbour only splashes while its lit value is below this
 
 // Random offset in [-range / 2, range / 2) as a float.
@@ -248,7 +247,7 @@ int FUN_10062e70(const Vec4 *lights, int lightCount, int lighting)
         {
             for (int v = 0; v < DAT_104c03c0[region].pointCount; v++)
             {
-                if ((lighting != 0 && *(int *)&POINT(region, v).tintFrom.w == FLOAT_ONE_BITS) || (lighting == 0 && POINT(region, v).tintFrom.w == 0.0f))
+                if ((lighting != 0 && POINT(region, v).tintFrom.w == 1.0f) || (lighting == 0 && POINT(region, v).tintFrom.w == 0.0f))
                 {
                     if (DAT_104c03c0[region].settled != 0)
                     {
@@ -262,7 +261,7 @@ int FUN_10062e70(const Vec4 *lights, int lightCount, int lighting)
                                 {
                                     if (v != w || region != other)
                                     {
-                                        if ((lighting != 0 && *(int *)&VERTEX(other, w).tint.w != FLOAT_ONE_BITS && POINT(other, w).tintFrom.w != 1.0f) ||
+                                        if ((lighting != 0 && VERTEX(other, w).tint.w != 1.0f && POINT(other, w).tintFrom.w != 1.0f) ||
                                             (lighting == 0 && VERTEX(other, w).tint.w != 0.0f && POINT(other, w).tintFrom.w != 0.0f))
                                         {
                                             second.x = VERTEX(other, w).x;

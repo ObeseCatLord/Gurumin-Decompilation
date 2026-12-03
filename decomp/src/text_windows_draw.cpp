@@ -53,6 +53,7 @@
 // Returns 0.
 extern "C" int FUN_1007d0a0(void)
 {
+    float alpha;                // opacity of the window being drawn; for a story card its fade
     if (DAT_10c6505c != 0 && DAT_104c03c8 == 0)
         FUN_10052480();
     if (DAT_104c0350 != 0)
@@ -99,7 +100,7 @@ extern "C" int FUN_1007d0a0(void)
                     frameRight = (DAT_10255960[i].right - left) + 2 * WINDOW_MARGIN;
                     frameBottom = (DAT_10255960[i].bottom - top) + 2 * WINDOW_MARGIN;
                 }
-                float alpha = (float)DAT_10255960[i].progress * PERCENT;
+                alpha = (float)DAT_10255960[i].progress * PERCENT;
                 if (style == TEXT_WINDOW_STYLE_PICTURE_RECT || style == TEXT_WINDOW_STYLE_PICTURE_FULL)
                 {
                     DAT_118d0ba8[DAT_1049efd8[DAT_10255960[i].picture].slot].DrawTinted(
@@ -128,12 +129,11 @@ extern "C" int FUN_1007d0a0(void)
                         if (DAT_10c63570 == 1 || DAT_10c63570 == 3)
                         {
                             int middle;
-                            if (DAT_10255960[i].style == TEXT_WINDOW_STYLE_PLAIN)
-                                middle = frameBottom;
+                            if (DAT_10255960[i].style != TEXT_WINDOW_STYLE_PLAIN)
+                                middle = (((frameBottom - frameTop) + WINDOW_MARGIN) >> 1) - 0x40 + frameTop;
                             else
-                                middle = (frameBottom - frameTop) + WINDOW_MARGIN;
-                            middle = (middle >> 1) - 0x40 + frameTop;
-                            if (DAT_10255960[i].picture >= 0)
+                                middle = (frameBottom >> 1) - 0x40 + frameTop;
+                            if (DAT_10255960[i].picture > -1)
                                 DAT_118d0ba8[DAT_1049efd8[DAT_10255960[i].picture].slot].DrawTinted(
                                     frameLeft + 0x12, middle, frameLeft + 0x92, middle + 0x80, 0, 0, 1.0f, 1.0f, 0, alpha, 0, 0);
                             if (i == 2)
@@ -229,13 +229,12 @@ extern "C" int FUN_1007d0a0(void)
                 Playback *motion = DAT_10db6ee8[0].motion;
                 if (motion->blending == 0 && (motion->layer < LAYER_CARD_FIRST || motion->layer > LAYER_CARD_LAST))
                     DAT_10db6ee8[0].PlayMotion(DAT_10c66c98, CARD_MOTION_LAYER, CARD_MOTION_BLEND, 1.0f);
-                float fade;
-                if (DAT_10255960[i].progress < CARD_FADE_FRAMES)
-                    fade = (float)DAT_10255960[i].progress * CARD_FADE_STEP;
+                if (DAT_10255960[i].progress > CARD_FADE_FRAMES - 1)
+                    alpha = 1.0f;
                 else
-                    fade = 1.0f;
+                    alpha = (float)DAT_10255960[i].progress * CARD_FADE_STEP;
                 float savedFade = DAT_104bf8f0;
-                DAT_104bf8f0 = fade * CARD_FADE_PERCENT;
+                DAT_104bf8f0 = alpha * CARD_FADE_PERCENT;
                 DAT_104bf8ec = 0;
                 FUN_10143e00(0, 0, SCREEN_WIDTH_PX, SCREEN_HEIGHT_PX, 0, 0, DAT_104bf8f0 / 100.0f);
                 DAT_104bf8f0 = savedFade;
@@ -245,28 +244,28 @@ extern "C" int FUN_1007d0a0(void)
                     FUN_1013f070(0, 1, 0);
                     DAT_118d0ba8[DAT_10202478].DrawTinted(CARD_FACE_X, CARD_FACE_Y, CARD_FACE_RIGHT, CARD_FACE_BOTTOM,
                                                           1.0f / 512, 1.0f / 256, (float)(DAT_10f08af0 - 2) / 1024.0f,
-                                                          (float)(DAT_10f08af2 - 2) / 512.0f, 0, fade, 0, 0);
+                                                          (float)(DAT_10f08af2 - 2) / 512.0f, 0, alpha, 0, 0);
                     DAT_118d0ba8[DAT_10202478].DrawTinted(CARD_FACE_X, CARD_FACE_Y, CARD_FACE_RIGHT, CARD_FACE_BOTTOM,
                                                           1.0f / 512, 1.0f / 256, (float)(DAT_10f08af0 - 2) / 1024.0f,
-                                                          (float)(DAT_10f08af2 - 2) / 512.0f, 0, fade, 0, 0);
+                                                          (float)(DAT_10f08af2 - 2) / 512.0f, 0, alpha, 0, 0);
                     FUN_1013f070(0, 0, 0);
                 }
                 if (DAT_10255960[i].progress > 0x19)
-                    DAT_1020e538.DrawOutlined(0xbe, 0x9c, DAT_1020da50[1], TEXT_COLOUR, 0, fade, 1.0f);
+                    DAT_1020e538.DrawOutlined(0xbe, 0x9c, DAT_1020da50[1], TEXT_COLOUR, 0, alpha, 1.0f);
                 if (DAT_10255960[i].progress > 0x23)
-                    DAT_1020e538.DrawOutlined(0xbe, 0xba, DAT_1020da50[2], TEXT_COLOUR, 0, fade, 1.0f);
+                    DAT_1020e538.DrawOutlined(0xbe, 0xba, DAT_1020da50[2], TEXT_COLOUR, 0, alpha, 1.0f);
                 if (DAT_10255960[i].progress > 0x2d)
-                    DAT_1020e538.DrawOutlined(0xbe, 0xd8, DAT_1020da50[4], TEXT_COLOUR, 0, fade, 1.0f);
+                    DAT_1020e538.DrawOutlined(0xbe, 0xd8, DAT_1020da50[4], TEXT_COLOUR, 0, alpha, 1.0f);
                 if (DAT_10255960[i].progress > 0x37)
-                    DAT_1020e538.DrawOutlined(0xbe, 0xf6, DAT_1020da50[5], TEXT_COLOUR, 0, fade, 1.0f);
+                    DAT_1020e538.DrawOutlined(0xbe, 0xf6, DAT_1020da50[5], TEXT_COLOUR, 0, alpha, 1.0f);
                 if (DAT_10255960[i].progress >= 0x50)
                 {
-                    DAT_1020e538.DrawOutlined(0xdc, 0x119, DAT_1020da50[6], 0xffff00, 0, fade, 1.2f);
+                    DAT_1020e538.DrawOutlined(0xdc, 0x119, DAT_1020da50[6], 0xffff00, 0, alpha, 1.2f);
                     int tile = DAT_10255960[i].tile;
                     if (tile != 0 && DAT_10c64f8c == 0)
                     {
-                        float tileX = (float)(tile % BOOK_TILES_PER_ROW * BOOK_TILE_SIZE);
                         float tileY = (float)(tile / BOOK_TILES_PER_ROW * BOOK_TILE_SIZE);
+                        float tileX = (float)(tile % BOOK_TILES_PER_ROW * BOOK_TILE_SIZE);
                         DAT_118d0ba8[DAT_104b7200.texWaku04].DrawTinted(
                             0x130, 0x140, 0x150, 0x160, (tileX + 1.0f) / 512.0f, (tileY + 1.0f) / 512.0f,
                             (tileX + 63.0f) / 512.0f, (tileY + 63.0f) / 512.0f, 0, 1.0f, 0, 0);

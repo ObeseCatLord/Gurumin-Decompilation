@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 55.4269,
+  "fuzzy_match_percent": 55.4877,
   "total_code": "1835281",
-  "matched_code": "506120",
-  "matched_code_percent": 27.5772,
+  "matched_code": "508696",
+  "matched_code_percent": 27.7176,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1514,
-  "matched_functions": 1238,
-  "matched_functions_percent": 81.7701,
+  "matched_functions": 1239,
+  "matched_functions_percent": 81.8362,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 507,
-  "complete_units": 264,
-  "matched_rules_code": "505493",
-  "matched_rules_code_percent": 27.5431,
-  "matched_rules_functions": 1237,
-  "matched_rules_functions_percent": 81.7041
+  "complete_units": 265,
+  "matched_rules_code": "508069",
+  "matched_rules_code_percent": 27.6834,
+  "matched_rules_functions": 1238,
+  "matched_rules_functions_percent": 81.7701
  },
  "units": [
   {
@@ -25335,46 +25335,46 @@
   {
    "name": "app/text_windows_draw",
    "measures": {
-    "fuzzy_match_percent": 56.6797,
+    "fuzzy_match_percent": 100.0,
     "total_code": "2576",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "2576",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "2576",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "complete_units": 1,
+    "matched_rules_code": "2576",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "2576",
-     "fuzzy_match_percent": 56.6797
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_1007d0a0",
      "size": "2576",
-     "fuzzy_match_percent": 56.6797,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268947616"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/text_windows_draw.cpp"
    }
   },

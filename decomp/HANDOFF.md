@@ -17,23 +17,28 @@ reading it, then `AGENTS.md`.
   when a lane reports). 5-hour limit >= 95%: finish running lanes, gate, commit, push, start nothing new, then wait
   (one timer) until its resetsAt. Weekly (all models) >= 98%: finish current tasks, rewrite this file and wait for
   the user.
+- **Nonstop JP (user via orchestrator, 2026-12-03):** focus all tokens on JP, choose the next strategy yourself,
+  report each batch in 1-2 lines.
 - **Order of work (user, 2026-12-02):** smallest unmatched functions first (app, packs, sound3d by code size), cheap
   Sonnet lanes, a few compiles per function, note and move on.
 
-## Full sweep done (2026-12-03, batches 429-440)
-Every unmatched function in app, packs and sound3d has had at least one cheap Sonnet pass, smallest first: the
-small sweep (batches 429-434, 4 matches), a near-miss round on the 43 closest functions (batch 435, none; closest:
-DrawQuad 1 diff, Node::UpdateWorld 1 (EH state 1 vs 5), Npc_PushCart 3 (fsubr)) and all 35 functions of 10 KB and up
-(batches 436-440, none; drafts much closer in size and call sequence, residue in each open.tsv row). Levers that
-worked on large drafts: `__forceinline` for helpers the original expands; write each if/else with the arm the
-original emits first as the if-body; compare call-target sequences (scratchpad tools `cs.py`, `calls.py`).
+## Lever rounds (2026-12-03, batches 441-443, +9)
+- **Standing order (user via orchestrator, 2026-12-03):** "Focus all tokens on JP. Work nonstop." Pick the next
+  strategy yourself, report each batch to the orchestrator in 1-2 lines, keep the usage rule.
+- Compiler question closed (NOTES "Compiler"): all game code is 13.00.9466; no flag change helps any near-miss.
+- New levers (each a NOTES section): missing final return (T3); out-param block scope (U3); float cast blocks the
+  x*-K+y rewrite, and `(float)(-x)` keeps fchs (W4/X1); /Od frame order follows a hash of local names (Y2; /O2 does
+  not, toy-checked); countdown do-while / word loop instead of memset; shared tail for a store every arm ends with.
+- Ruled out: original TU grouping (U1: callees are far away; padding gaps are only alignment); EH "empty states"
+  from deleted code (U4: cl numbers states after optimisation).
+- Done: wall triage of the top 34 near-misses, pass 2 on every function under 5 KB, block-scope sweep (16).
 
-## Progress (batch 440, `progress/jp/report.json`)
+## Progress (batch 443, `progress/jp/report.json`)
 | Measure | Value |
 |---|---|
-| Matched | 26.27% of code, 1221 of 1514 functions (APP + Packs + SoundArc + sound3d) |
-| Matched under the rules | 26.24% of code, 1220 of the 1221 matched functions |
-| Fuzzy match | 54.29% |
+| Matched | 26.96% of code, 1230 of 1514 functions (APP + Packs + SoundArc + sound3d) |
+| Matched under the rules | 26.93% of code, 1229 of the 1230 matched functions |
+| Fuzzy match | 54.92% |
 | Packs / SoundArc / sound3d | 38 of 51 / 11 of 11 / 148 of 159 |
 
 "Matched under the rules": a matched function counts only when its file declares no struct/class/union and no
@@ -65,10 +70,10 @@ still break rule 2.
   pointer kept in edx across a known callee (InverseMatrix, LookAt), stack-slot order near ties.
 
 ## Next steps
-1. Every function has been tried at least once; cheap passes now yield about nothing. Options (the user decides):
-   a second pass on the converging large drafts (game frame 2239/2246 calls, Bs006 1384/1385, Bs005 534/534,
-   MoveWithCollisions 526/529, SceneCommand, fighter), Opus deep-dives on the 1-4 diff near-misses, or pausing JP.
-2. Large drafts: close the residue in each open.tsv row, measured by size and call sequence (fuzzy is positional).
+1. Pass 2 on functions of 5 KB and up with the new levers; /Od name search on names_od FUN_1013e790 (95.5%).
+2. Block scope / slot levers on the offsets-only drafts: AnimModel::LiftProbes (28), Enemy_WanderNearHome (43),
+   Enemy_StalkAndDashSlash (12), AppendQuad (77).
+3. Then cycle: pass 3 smallest-first with whatever the latest round taught.
 
 ## How the merges were run (reuse)
 - Types: `python tools/type_move_driver.py apply <files>` then `python tools/prune_header_includes.py <new headers>`;

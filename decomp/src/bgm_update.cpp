@@ -42,7 +42,7 @@ static inline void EaseBar(float &bar, unsigned char level)
 // DAT_104bff20 towards the spectrum frame at that position. Returns 1.
 extern "C" int FUN_1005c680(void)
 {
-    if (DAT_104c012c > -1 && DAT_10202358 != DAT_104c012c && DAT_104bfe6c == 0)
+    if (DAT_104c012c >= 0 && DAT_10202358 != DAT_104c012c && DAT_104bfe6c == 0)
         Bgm_Play(DAT_104c012c, 0);
     if (DAT_1020aee4 == 0 || DAT_104c014c == 0)
     {

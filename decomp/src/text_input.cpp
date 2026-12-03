@@ -105,8 +105,9 @@ extern "C" int FUN_1015f4e0(void)
         DAT_10f66de8 = 0;
         if (DAT_10f66ab0 != 0 && DAT_10f68114 >= DAT_10f66ab0)
             DAT_10f66de8 = DAT_10f68114 / DAT_10f66ab0;
+        int line = 0;
         MenuText *entry = DAT_10f67008;
-        for (int line = 0; ; line++, entry++)
+        for (; ; line++, entry++)
         {
             int shown = DAT_10f66aac - DAT_10f66de8 * DAT_10f66ab0 - DAT_10f66dd0;
             shown = (shown < MAX_CANDIDATES_SHOWN) ? shown : MAX_CANDIDATES_SHOWN;

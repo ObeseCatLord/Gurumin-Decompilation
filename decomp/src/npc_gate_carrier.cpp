@@ -104,9 +104,9 @@ extern "C" int FUN_1007b870(int index)
         DAT_10db6ee8[index].m_17e8 = 1;
         DAT_1020b430[index].pickupHeight = (int)DAT_10db6ee8[index].matrix.m[13];
         position.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
-        int route = DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[0].y;
         if (DAT_10daaae8[index].stats[STAT_HEALTH] > 0)
             DAT_10db6ee8[index].mode = 0;
+        int route = DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[0].y;
         FUN_1002f050(index, route, DAT_1020b430[index].gatePoint, &nextPoint, &position.x, &type, &param, &value);
         DAT_10db6ee8[index].matrix.m[12] = position.x;
         DAT_10db6ee8[index].matrix.m[13] = position.y;

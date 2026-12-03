@@ -33,7 +33,6 @@
 #define DIG_FLOOR (-1000.0f)            // the lowest a sample is left at
 #define DIG_BASE_DEPTH 20000.0f         // how far a dig lowers a sample
 #define DIG_SLOPE 0.2f                  // plus this fraction of the height above the player
-#define DIG_MAX_CELLS 30                // room for the dug rows
 #define DIG_LIST_SIZE 128               // room for the dug depths and columns
 #define TREASURE_LEVEL_BASE 9000        // treasure markers from here on hold a level
 #define TREASURE_LEVEL_MODULUS 1000
@@ -84,10 +83,11 @@ extern "C" void FUN_1003bc60(int x, int y, int mode, int radius)
 
     x -= (int)DAT_1020d860[DAT_104bfdb4]->x;
     y -= (int)DAT_1020d860[DAT_104bfdb4]->y;
-    float heightCopy[DIG_COPY_ROWS][DIG_COPY_STRIDE];
+    float heightCopy[HEIGHT_GRID][DIG_COPY_STRIDE];
     float dugDepth[DIG_LIST_SIZE];
     int dugColumn[DIG_LIST_SIZE];
-    int dugRow[DIG_MAX_CELLS];
+    int dugRow[DIG_LIST_SIZE];
+    int cellCount = 0;
     float *from = &DAT_1049f200[DAT_104bfdb4][3][2];
     float *to = &heightCopy[1][0];
     for (int column = 0; column < DIG_COPY_COLUMNS; column++)
@@ -106,7 +106,6 @@ extern "C" void FUN_1003bc60(int x, int y, int mode, int radius)
     offset.y -= DAT_1020d860[DAT_104bfdb4]->y;
     offset.z -= DAT_1020d860[DAT_104bfdb4]->base;
 
-    int cellCount = 0;
     for (int row = HEIGHT_FIRST; row < HEIGHT_LAST; row++)
     {
         int dy = row * HEIGHT_STEP - y;

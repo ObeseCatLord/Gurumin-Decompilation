@@ -95,8 +95,8 @@ static __forceinline void SelectLine(DWORD componentType)
     memset(&g_mixerLine, 0, sizeof(g_mixerLine));
     g_mixerLine.cbStruct = LINE_STRUCT_SIZE;
     g_mixerLine.dwComponentType = componentType;
-    g_mixerLine.dwDestination = 0;
     g_mixerLine.dwSource = 0;
+    g_mixerLine.dwDestination = 0;
     mixerGetLineInfo((HMIXEROBJ)MixerControls::handle, &g_mixerLine, MIXER_GETLINEINFOF_COMPONENTTYPE);
 }
 
@@ -120,8 +120,8 @@ extern "C" int MixOpen(void)
     MixerControls::phoneSpare = MIXER_NO_CONTROL;
     memset(&g_mixerLine, 0, sizeof(g_mixerLine));
     g_mixerLine.cbStruct = LINE_STRUCT_SIZE;
-    g_mixerLine.dwDestination = 0;
     g_mixerLine.dwSource = 0;
+    g_mixerLine.dwDestination = 0;
     mixerGetLineInfo((HMIXEROBJ)MixerControls::handle, &g_mixerLine, MIXER_GETLINEINFOF_DESTINATION);
     if (MixerControls::peakMeter == 0)
         QueryControlId(CONTROL_TYPE_PEAKMETER, &MixerControls::peakMeter);

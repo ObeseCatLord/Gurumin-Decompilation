@@ -86,45 +86,53 @@ int FUN_10034210(const Vec4 *start, Vec4 *step, float unusedRadius, Vec4 *normal
         contactNormal.Fill(0.0f);
         penetration = 0.0f;
         int outside = 0;
-        float low = position.x - SWEEP_RADIUS;
-        float limit = (float)DAT_10210ff0;
-        if (low < limit)
         {
-            contactNormal.x = 1.0f;
-            penetration = limit - low;
-            outside = 1;
+            float low = position.x - SWEEP_RADIUS;
+            float limit = (float)DAT_10210ff0;
+            if (low < limit)
+            {
+                contactNormal.x = 1.0f;
+                penetration = limit - low;
+                outside = 1;
+            }
         }
-        float high = position.x + SWEEP_RADIUS;
-        limit = (float)DAT_10210ff4;
-        if (high > limit)
         {
-            contactNormal.x = -1.0f;
-            limit = limit - high;
-            outside = 1;
-            if (penetration < limit)
-                penetration = limit;
+            float high = position.x + SWEEP_RADIUS;
+            float limit = (float)DAT_10210ff4;
+            if (high > limit)
+            {
+                contactNormal.x = -1.0f;
+                limit = limit - high;
+                outside = 1;
+                if (penetration < limit)
+                    penetration = limit;
+            }
         }
-        low = position.y - SWEEP_RADIUS;
-        limit = (float)DAT_10210ffc;
-        if (low < limit)
         {
-            contactNormal.y = 1.0f;
-            limit = limit - low;
-            outside = 1;
-            if (penetration < limit)
-                penetration = limit;
+            float low = position.y - SWEEP_RADIUS;
+            float limit = (float)DAT_10210ffc;
+            if (low < limit)
+            {
+                contactNormal.y = 1.0f;
+                limit = limit - low;
+                outside = 1;
+                if (penetration < limit)
+                    penetration = limit;
+            }
         }
-        high = position.y + SWEEP_RADIUS;
-        limit = (float)DAT_10210ff8;
-        if (high > limit)
         {
-            contactNormal.y = -1.0f;
-            limit = limit - high;
-            outside = 1;
-            if (penetration < limit)
-                penetration = limit;
+            float high = position.y + SWEEP_RADIUS;
+            float limit = (float)DAT_10210ff8;
+            if (high > limit)
+            {
+                contactNormal.y = -1.0f;
+                limit = limit - high;
+                outside = 1;
+                if (penetration < limit)
+                    penetration = limit;
+            }
         }
-        low = position.z - SWEEP_RADIUS;
+        float low = position.z - SWEEP_RADIUS;
         if (low < 0.0f)
         {
             contactNormal.z = 1.0f;
@@ -136,7 +144,7 @@ int FUN_10034210(const Vec4 *start, Vec4 *step, float unusedRadius, Vec4 *normal
         if (position.z + SWEEP_RADIUS > SWEEP_CEILING)
         {
             contactNormal.z = -1.0f;
-            limit = SWEEP_CEILING - (position.y + SWEEP_RADIUS);
+            float limit = SWEEP_CEILING - (position.y + SWEEP_RADIUS);
             if (penetration < limit)
                 penetration = limit;
             outside = 1;

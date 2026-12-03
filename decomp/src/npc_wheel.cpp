@@ -46,7 +46,7 @@ int FUN_10047440(int index)
     player.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
     self.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
     int *react = &DAT_10210b30[index];
-    if (*react == 0 && (DAT_1020b430[index].state != 1 || DAT_1020b430[index].sawPlayer == 0))
+    if (DAT_10210b30[index] == 0 && (DAT_1020b430[index].state != 1 || DAT_1020b430[index].sawPlayer == 0))
     {
         if ((DAT_1020b430[index].sawPlayer |= FUN_10043e20(&self, &player, DAT_10db6ee8[index].heading,
                                                          (float)DAT_1020b430[index].talk, 1.099525f, 250.0f, 1)) != 0)
@@ -122,8 +122,8 @@ int FUN_10047440(int index)
     }
     else
     {
+        float saved = DAT_10255160[index][0];
         float *angle = &DAT_10255160[index][0];
-        float saved = *angle;
         if (DAT_104bf8f8[index] == 0 || DAT_1021d138[index] != 15)
         {
             DAT_104bf8f8[index] = 1;

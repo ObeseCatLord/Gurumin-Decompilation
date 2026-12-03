@@ -1182,3 +1182,12 @@ cross-jumps the identical tails and schedules the merged tail as one block. Matc
 (the two offset copies; ~20 other spellings incl. operator=, reference/pointer locals and inline accessors all kept
 push-first) and Enemy_ChasePlayer (RotateZ in each arm). Also matched Save_Write: typed float locals for a Vec4
 copied into a byte buffer, instead of raw-bit int casts.
+
+## Slot order of named locals and temporaries (round R1, toys)
+cl 13.00 /O2: float compiler temporaries that are live across every named local (const-float& temps, inline atan2f
+parameter temps) take the lowest slots, below all named scalars; aggregate temps (a Vec4 return value) sit above the
+named aggregate. A temp whose lifetime is disjoint from a named local reuses that local's dead slot, and a named local
+first defined after a temp takes the temp's slot. Among named scalars live together, declaration order, names and
+reference count did not decide; the order of first read did (earliest read lowest; `Use(A, B)` pushes B first, so B
+is lowest). Store-only or constant-initialised locals and address-taken locals do not follow that rule. Applied to
+six slot-order walls (dash slash, hover strike, perch swoop, char equipment, LiftProbes, FUN_100b9150): no match.

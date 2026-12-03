@@ -34,6 +34,7 @@
 #define GROUND_PROBE_PERIOD 30
 #define GROUND_PROBE_MASK 0x4000000
 #define ALPHA_MIN 0.0f
+#define NPG_FIELD_SIZE 0x40                // room for each of the two text fields of NPG
 #define POST_STRENGTH_MAX 1.0f
 #define NODE_PROXIMITY_FLOOR -10000.0f
 
@@ -68,10 +69,8 @@ static inline void StartChange(float &value, float &step, int &framesLeft, float
     }
 }
 
-static inline float DegreesToRadians(double degrees)
-{
-    return (float)(degrees * DEGREES_TO_RADIANS_NUMERATOR / 180.0);
-}
+// A macro rather than a function: an inline parameter would spill the parsed double to a stack temporary.
+#define DegreesToRadians(degrees) ((degrees) * DEGREES_TO_RADIANS_NUMERATOR / 180.0)
 
 // The model that stands for slot `slot` (its alias, when it has one).
 static inline int ModelOf(WorldRenderer *world, int slot)
@@ -88,8 +87,8 @@ static __forceinline int ParseLipDuration(const char *text)
     return atol(text);
 }
 
-// Frames of one pass divided by the weights of the lip textures set so far (at least 1).
-static __forceinline int LipRepeatCount(WorldRenderer *world, int character)
+// Sum of the weights of the lip textures set so far.
+static __forceinline int LipWeightTotal(WorldRenderer *world, int character)
 {
     int total = 0;
     for (int e = 0; e < LIP_ENTRIES; e++)
@@ -98,11 +97,22 @@ static __forceinline int LipRepeatCount(WorldRenderer *world, int character)
             break;
         total += world->lipWeights[character][e];
     }
+    return total;
+}
+
+// Frames of one pass divided by the weight total of the character (at least 1).
+static __forceinline int LipRepeatFromTotal(WorldRenderer *world, int character, int total)
+{
     if (total > 0)
         total = world->lipDuration[character] / total;
     if (total < 1)
         total = 1;
     return total;
+}
+
+static __forceinline int LipRepeatCount(WorldRenderer *world, int character)
+{
+    return LipRepeatFromTotal(world, character, LipWeightTotal(world, character));
 }
 
 // Asks the host to open the movie named `field` and keeps the screen size it reports (packed 10 bits each).
@@ -145,6 +155,25 @@ static __forceinline void StartPicturePosition(WorldRenderer *world, int line, c
     world->pictureInWorld[n] = inWorld;
 }
 
+// RPK / RP2: restarts the path keys of model n (and of its partner) at the current frame. The original has the same
+// body in two separate arms.
+static __forceinline void RestartModelPath(WorldRenderer *world, int line, char *field, int current)
+{
+    if (world->models != 0)
+    {
+        world->GetMessageField(line, 1, field);
+        long n = atol(field);
+        int model = ModelOf(world, n);
+        world->pathStart[model] = current;
+        world->models[model].M_10161a60();
+        if (world->modelPartner[n] >= 0)
+        {
+            world->pathStart[world->modelPartner[n]] = current;
+            world->models[world->modelPartner[n]].M_10161a60();
+        }
+    }
+}
+
 // CS2 / CS3 / CSE: sends a voice line to the host as a voice id (event[0]), or as the text of field `textField` when
 // the id is 0 or the field starts with '0'. Nothing is sent while events are muted or the script is being skipped.
 static __forceinline void SendVoice(WorldRenderer *world, int line, char *field, int *event, int skipping, int textField)
@@ -177,11 +206,12 @@ static inline float Atan2(float y, float x)
 // and no motions are started. Returns 1.
 int WorldRenderer::RunScriptFrames(int silent)
 {
-    char field[0x100];
+    char field[2 * NPG_FIELD_SIZE];  // the original frame holds only 0x80 bytes here (NPG parses its second field into the upper half)
     char newName[0x100];
     char fileName[0x100];
     char parentName[0x100];
     char removeName[0x100];
+    char upFileName[0x100];
     int skipping = 0;
     levelKeyHit = 0;
     if (silent == 0 && callback != 0)
@@ -261,16 +291,16 @@ int WorldRenderer::RunScriptFrames(int silent)
                 long n = FIELD_INT(1);
                 float angle = DegreesToRadians(FIELD_FLOAT(2));
                 long frames = FIELD_INT(3);
-                if (frames < 2)
+                if (frames > 1)
+                {
+                    nodeAngleZFrames[n] = frames;
+                    nodeAngleZStep[n] = (angle - nodeAngleZ[n]) / (float)frames;
+                }
+                else
                 {
                     nodeAngleZ[n] = angle;
                     nodeAngleZStep[n] = 0;
                     nodeAngleZFrames[n] = 0;
-                }
-                else
-                {
-                    nodeAngleZFrames[n] = frames;
-                    nodeAngleZStep[n] = (angle - nodeAngleZ[n]) / (float)frames;
                 }
             }
             else if (IS_COMMAND('O', 'R', 'A'))
@@ -278,16 +308,16 @@ int WorldRenderer::RunScriptFrames(int silent)
                 long n = FIELD_INT(1);
                 float value = (float)FIELD_FLOAT(2);
                 long frames = FIELD_INT(3);
-                if (frames < 2)
+                if (frames > 1)
+                {
+                    nodeAFrames[n] = frames;
+                    nodeAStep[n] = (value - nodeA[n]) / (float)frames;
+                }
+                else
                 {
                     nodeA[n] = value;
                     nodeAStep[n] = 0;
                     nodeAFrames[n] = 0;
-                }
-                else
-                {
-                    nodeAFrames[n] = frames;
-                    nodeAStep[n] = (value - nodeA[n]) / (float)frames;
                 }
             }
             else if (IS_COMMAND('O', 'R', 'T'))
@@ -295,16 +325,16 @@ int WorldRenderer::RunScriptFrames(int silent)
                 long n = FIELD_INT(1);
                 float value = (float)FIELD_FLOAT(2);
                 long frames = FIELD_INT(3);
-                if (frames < 2)
+                if (frames > 1)
+                {
+                    nodeTFrames[n] = frames;
+                    nodeTStep[n] = (value - nodeT[n]) / (float)frames;
+                }
+                else
                 {
                     nodeT[n] = value;
                     nodeTStep[n] = 0;
                     nodeTFrames[n] = 0;
-                }
-                else
-                {
-                    nodeTFrames[n] = frames;
-                    nodeTStep[n] = (value - nodeT[n]) / (float)frames;
                 }
             }
             else if (IS_COMMAND('O', 'R', 'S'))
@@ -312,16 +342,16 @@ int WorldRenderer::RunScriptFrames(int silent)
                 long n = FIELD_INT(1);
                 float value = (float)FIELD_FLOAT(2);
                 long frames = FIELD_INT(3);
-                if (frames < 2)
+                if (frames > 1)
+                {
+                    nodeScaleFrames[n] = frames;
+                    nodeScaleStep[n] = (value - nodeScale[n]) / (float)frames;
+                }
+                else
                 {
                     nodeScale[n] = value;
                     nodeScaleStep[n] = 0;
                     nodeScaleFrames[n] = 0;
-                }
-                else
-                {
-                    nodeScaleFrames[n] = frames;
-                    nodeScaleStep[n] = (value - nodeScale[n]) / (float)frames;
                 }
             }
             else if (IS_COMMAND('O', 'R', 'Y'))
@@ -329,16 +359,16 @@ int WorldRenderer::RunScriptFrames(int silent)
                 long n = FIELD_INT(1);
                 float angle = DegreesToRadians(FIELD_FLOAT(2));
                 long frames = FIELD_INT(3);
-                if (frames < 2)
+                if (frames > 1)
+                {
+                    nodeAngleYFrames[n] = frames;
+                    nodeAngleYStep[n] = (angle - nodeAngleY[n]) / (float)frames;
+                }
+                else
                 {
                     nodeAngleY[n] = angle;
                     nodeAngleYStep[n] = 0;
                     nodeAngleYFrames[n] = 0;
-                }
-                else
-                {
-                    nodeAngleYFrames[n] = frames;
-                    nodeAngleYStep[n] = (angle - nodeAngleY[n]) / (float)frames;
                 }
             }
             else if (IS_COMMAND('O', 'R', 'X'))
@@ -346,16 +376,16 @@ int WorldRenderer::RunScriptFrames(int silent)
                 long n = FIELD_INT(1);
                 float angle = DegreesToRadians(FIELD_FLOAT(2));
                 long frames = FIELD_INT(3);
-                if (frames < 2)
+                if (frames > 1)
+                {
+                    nodeAngleXFrames[n] = frames;
+                    nodeAngleXStep[n] = (angle - nodeAngleX[n]) / (float)frames;
+                }
+                else
                 {
                     nodeAngleX[n] = angle;
                     nodeAngleXStep[n] = 0;
                     nodeAngleXFrames[n] = 0;
-                }
-                else
-                {
-                    nodeAngleXFrames[n] = frames;
-                    nodeAngleXStep[n] = (angle - nodeAngleX[n]) / (float)frames;
                 }
             }
             else if (IS_COMMAND('A', 'L', 'N'))
@@ -417,15 +447,15 @@ int WorldRenderer::RunScriptFrames(int silent)
                 else if (FIELD_ENDS_WITH(".mpg") || FIELD_ENDS_WITH("mpeg"))
                 {
                     pictureKind[n] = PICTURE_SCREEN_EXACT;
-                    moviePicture = n;
                     notifyPending = 2;
+                    moviePicture = n;
                     StartMovie(this, WORLD_EVENT_MOVIE_MPEG, field);
                 }
                 else if (FIELD_ENDS_WITH("avi"))
                 {
                     pictureKind[n] = PICTURE_SCREEN_EXACT;
-                    notifyPending = 2;
                     moviePicture = n;
+                    notifyPending = 2;
                     StartMovie(this, WORLD_EVENT_MOVIE_MPEG, field);
                 }
                 else
@@ -575,7 +605,7 @@ int WorldRenderer::RunScriptFrames(int silent)
             else if (IS_COMMAND('N', 'P', 'G'))
             {
                 FIELD_SKIP(1);
-                FIELD_TEXT(2);
+                FIELD_INTO(2, field + NPG_FIELD_SIZE);  // parsed into the upper half; the host only gets the first field
                 if (eventsMuted == 0)
                     callback(WORLD_EVENT_NPG, (int)field);
             }
@@ -812,13 +842,7 @@ int WorldRenderer::RunScriptFrames(int silent)
                 lipCountdown[character] = 0;
                 lipActive[character] = 1;
                 lipIndex[character] = 0;
-                int total = 0;
-                for (int e = 0; e < LIP_ENTRIES; e++)
-                {
-                    if (lipNames[character][e][0] == 0)
-                        break;
-                    total += lipWeights[character][e];
-                }
+                int total = LipWeightTotal(this, character);
                 if (total == 0)
                 {
                     lipCountdown[character] = 0;
@@ -828,7 +852,7 @@ int WorldRenderer::RunScriptFrames(int silent)
                 }
                 else
                 {
-                    lipRepeat[character] = LipRepeatCount(this, character);
+                    lipRepeat[character] = LipRepeatFromTotal(this, character, total);
                     lipPause[character] = 0;
                 }
             }
@@ -987,7 +1011,7 @@ int WorldRenderer::RunScriptFrames(int silent)
                             int texture = FUN_10174ce0(FUN_1013f8a0(field, 0), 0, 0);
                             if (texture > 0)
                             {
-                                models[n].M_10161a20(texture);
+                                models[ModelOf(this, n)].M_10161a20(texture);
                                 if (modelPartner[n] >= 0)
                                     models[modelPartner[n]].M_10161a20(texture);
                             }
@@ -1041,12 +1065,11 @@ int WorldRenderer::RunScriptFrames(int silent)
                     FIELD_TEXT(2);
                     int model = ModelOf(this, n);
                     m_eb058[n] = -1;
-                    char fileName[0x100];
-                    sprintf(fileName, "up%s", field);
-                    if (strcmp(modelFileNames[model], fileName) != 0)
+                    sprintf(upFileName, "up%s", field);
+                    if (strcmp(modelFileNames[model], upFileName) != 0)
                     {
-                        models[model].root->PreScanFile(FUN_1013f8a0(fileName, 0), 0);
-                        strcpy(modelFileNames[model], fileName);
+                        models[model].root->PreScanFile(FUN_1013f8a0(upFileName, 0), 0);
+                        strcpy(modelFileNames[model], upFileName);
                     }
                 }
             }
@@ -1079,7 +1102,7 @@ int WorldRenderer::RunScriptFrames(int silent)
                     long speed = FIELD_INT(3);
                     long a = FIELD_INT(4);
                     long b = FIELD_INT(5);
-                    models[n].SetPlayback(motion, speed, a, b, -1, 0);
+                    models[ModelOf(this, n)].SetPlayback(motion, speed, a, b, -1, 0);
                     if (modelPartner[n] >= 0)
                         models[modelPartner[n]].SetPlayback(motion, speed, a, b, -1, 0);
                 }
@@ -1095,7 +1118,7 @@ int WorldRenderer::RunScriptFrames(int silent)
                     long b = FIELD_INT(5);
                     long c = FIELD_INT(6);
                     long d = FIELD_INT(7);
-                    models[n].SetPlayback(motion, speed, a, b, c, d);
+                    models[ModelOf(this, n)].SetPlayback(motion, speed, a, b, c, d);
                     if (modelPartner[n] >= 0)
                         models[modelPartner[n]].SetPlayback(motion, speed, a, b, c, d);
                 }
@@ -1105,7 +1128,8 @@ int WorldRenderer::RunScriptFrames(int silent)
                 if (models != 0 && silent == 0)
                 {
                     long n = FIELD_INT(1);
-                    models[n].UpdateCollision();
+                    int model = ModelOf(this, n);
+                    models[model].UpdateCollision();
                     if (modelPartner[n] >= 0)
                         models[modelPartner[n]].UpdateCollision();
                 }
@@ -1183,7 +1207,7 @@ int WorldRenderer::RunScriptFrames(int silent)
             else if (IS_COMMAND('R', 'F', 'Q'))
             {
                 long n = FIELD_INT(1);
-                levelKeys[n].Clear();
+                levelKeys[MIN(LEVEL_COUNT - 1, MAX(0, n))].Clear();
             }
             else if (IS_COMMAND('R', 'L', 'K'))
             {
@@ -1266,20 +1290,13 @@ int WorldRenderer::RunScriptFrames(int silent)
                     }
                 }
             }
-            else if (IS_COMMAND('R', 'P', 'K') || IS_COMMAND('R', 'P', '2'))
+            else if (IS_COMMAND('R', 'P', 'K'))
             {
-                if (models != 0)
-                {
-                    long n = FIELD_INT(1);
-                    int model = ModelOf(this, n);
-                    pathStart[model] = current;
-                    models[model].M_10161a60();
-                    if (modelPartner[n] >= 0)
-                    {
-                        pathStart[modelPartner[n]] = current;
-                        models[modelPartner[n]].M_10161a60();
-                    }
-                }
+                RestartModelPath(this, line, field, current);
+            }
+            else if (IS_COMMAND('R', 'P', '2'))
+            {
+                RestartModelPath(this, line, field, current);
             }
             else if (IS_COMMAND('A', 'P', 'K'))
             {

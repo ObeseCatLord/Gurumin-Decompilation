@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 55.2372,
+  "fuzzy_match_percent": 55.2294,
   "total_code": "1835281",
   "matched_code": "502207",
   "matched_code_percent": 27.364,
@@ -3869,7 +3869,7 @@
   {
    "name": "app/camera_update",
    "measures": {
-    "fuzzy_match_percent": 34.2553,
+    "fuzzy_match_percent": 33.2727,
     "total_code": "13586",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -3894,14 +3894,14 @@
     {
      "name": ".text",
      "size": "13586",
-     "fuzzy_match_percent": 34.2553
+     "fuzzy_match_percent": 33.2727
     }
    ],
    "functions": [
     {
      "name": "?Camera_Update@@YAHPAUVec4@@0@Z",
      "size": "13586",
-     "fuzzy_match_percent": 34.2553,
+     "fuzzy_match_percent": 33.2727,
      "metadata": {
       "virtual_address": "269927392"
      }
@@ -26679,7 +26679,7 @@
   {
    "name": "app/value_command",
    "measures": {
-    "fuzzy_match_percent": 33.4946,
+    "fuzzy_match_percent": 34.4802,
     "total_code": "13452",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -26704,14 +26704,14 @@
     {
      "name": ".text",
      "size": "13452",
-     "fuzzy_match_percent": 33.4946
+     "fuzzy_match_percent": 34.4802
     }
    ],
    "functions": [
     {
      "name": "?Script_ValueCommand@@YAHHH@Z",
      "size": "13452",
-     "fuzzy_match_percent": 33.4946,
+     "fuzzy_match_percent": 34.4802,
      "metadata": {
       "virtual_address": "269488560"
      }
@@ -28379,7 +28379,7 @@
   {
    "name": "app/world_script",
    "measures": {
-    "fuzzy_match_percent": 14.7797,
+    "fuzzy_match_percent": 14.2944,
     "total_code": "29897",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -28404,14 +28404,14 @@
     {
      "name": ".text",
      "size": "29897",
-     "fuzzy_match_percent": 14.7797
+     "fuzzy_match_percent": 14.2944
     }
    ],
    "functions": [
     {
      "name": "?RunScriptFrames@WorldRenderer@@QAEHH@Z",
      "size": "29897",
-     "fuzzy_match_percent": 14.7797,
+     "fuzzy_match_percent": 14.2944,
      "metadata": {
       "virtual_address": "269995152"
      }

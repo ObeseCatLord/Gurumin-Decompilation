@@ -359,8 +359,8 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                             DAT_1101d894 = 1;
                         else
                         {
-                            DAT_1101d894 = 2;
                             pathEye.Copy(pathEyeBack);
+                            DAT_1101d894 = 2;
                         }
                     }
                 }
@@ -562,7 +562,193 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                         break;
 
                     int blocked = collision->CastSegment("CA", FOLLOW_RAY_MASK, &DAT_11af3e28, &DAT_118e6c78, &hit, 0);
-                    if (blocked == 0)
+                    int found = 0;
+                    if (blocked != 0)
+                    {
+                        wallEye = hit;
+                        Vec4 firstHit = hit;
+                        if (DAT_1101de30 == 0)
+                        {
+                            float wallDistance = hit.Distance(DAT_118e6c78);
+                            if (wallDistance < FOLLOW_NEAR_WALL)
+                            {
+                                searching = 4;
+                                if (DAT_10203448 < 0.9)
+                                {
+                                    if (wallDistance >= 700.0f || DAT_10203448 <= 1.0)
+                                    {
+                                        if (DAT_10203448 > 10.0f)
+                                            DAT_10203448 = 10.0f;
+                                    }
+                                    else
+                                        DAT_10203448 = 1.0f;
+                                }
+                                else if (wallDistance >= 300.0f)
+                                {
+                                    if (wallDistance >= 350.0f)
+                                    {
+                                        if (wallDistance < 400.0f)
+                                            DAT_10203448 = 2.0f;
+                                    }
+                                    else
+                                        DAT_10203448 = 5.0f;
+                                }
+                                else
+                                {
+                                    searching = 8;
+                                    DAT_10203448 = 10.0f;
+                                }
+                                hit.Copy(DAT_11af3e28);
+                            }
+                        }
+                        // Two pairs of clear eye and target slots the original builds for the wall search (it builds
+                        // them with inline loops of Vec4 constructor calls; here cl emits the vector constructor iterator instead).
+                        Vec4 clearEyes[2];
+                        Vec4 clearTargets[2];
+                        int moved = 0;
+                        if (DAT_1101de30 == 0 && searching != 0)
+                        {
+                            Vec4 stepHit;
+                            Vec4 trial;
+                            Vec4 trialEye;
+                            float aimAngle = Atan2(heading2.x, -heading2.y);
+                            float snapped = SnapAngle(aimAngle, FOLLOW_SNAP_DEGREES);
+                            int bestStep = 0;
+                            found = 0;
+                            // First try the eye straight behind the target.
+                            trial.Fill(0);
+                            trial.y = backOffset.y;
+                            trial.z = backOffset.z;
+                            trial.RotateX(DAT_1101de18);
+                            trial.RotateZ(snapped);
+                            trialEye.Copy(playerTop - trial * DAT_1020344c);
+                            FUN_1016be80(&trialEye, &playerTop);
+                            probeStart.Copy(trialEye);
+                            probeEnd.Copy(playerTop);
+                            firstHit.Copy(trialEye);  // the hit point starts at the eye, so a clear line leaves it far from the target
+                            camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &probeStart, &probeEnd, &firstHit, 0);
+                            if (firstHit.Distance(probeEnd) >= FOLLOW_NEAR_WALL)
+                            {
+                                DAT_1101de2c = 1;
+                                wallEye.Copy(firstHit);
+                                DAT_11af3e28.Copy(firstHit);
+                                DAT_118e6c78.Copy(probeEnd);
+                                found = 0;
+                                moved = 1;
+                            }
+                            else
+                            {
+                                int tries = searching * 2 + 4;
+                                for (int step = 0; step < tries; step++)
+                                {
+                                    int half = step / 2;
+                                    trial.Fill(0);
+                                    trial.y = backOffset.y;
+                                    trial.z = backOffset.z;
+                                    trial.RotateX(DAT_1101de18);
+                                    float stepAngle;
+                                if (step < 2)
+                                {
+                                    if (step % 2 == 0)
+                                    {
+                                        stepAngle = aimAngle - searchStep * (double)(half + 1) * DAT_10203448 * 0.1;
+                                        trial.RotateZ(stepAngle);
+                                    }
+                                    else
+                                    {
+                                        stepAngle = aimAngle - -searchStep * (double)(half + 1) * DAT_10203448 * 0.1;
+                                        trial.RotateZ(stepAngle);
+                                    }
+                                }
+                                else if (step % 2 == 0)
+                                {
+                                    stepAngle = SnapAngle(snapped - (float)half * searchStep, FOLLOW_SNAP_DEGREES);
+                                    trial.RotateZ(stepAngle);
+                                }
+                                else
+                                {
+                                    stepAngle = SnapAngle(snapped - -((float)half * searchStep), FOLLOW_SNAP_DEGREES);
+                                    trial.RotateZ(stepAngle);
+                                }
+                                    trialEye.Copy(playerTop - trial * DAT_1020344c);
+                                    FUN_1016be80(&trialEye, &playerTop);
+                                    probeStart.Copy(trialEye);
+                                    probeEnd.Copy(playerTop);
+                                    if (camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &probeStart, &probeEnd, &stepHit, 0) == 0)
+                                    {
+                                        bestStep = step;
+                                        DAT_11af3e28.Copy(probeStart);
+                                        DAT_118e6c78.Copy(probeEnd);
+                                        if (step < 2)
+                                        {
+                                            clearEyes[step].Copy(probeStart);
+                                            clearTargets[step].Copy(probeEnd);
+                                        }
+                                        found = 1;
+                                        break;
+                                    }
+                                    if (step < 2 || stepHit.Distance(playerTop) > firstHit.Distance(playerTop))
+                                    {
+                                        bestStep = step;
+                                        DAT_11af3e28.Copy(probeStart);
+                                        DAT_118e6c78.Copy(probeEnd);
+                                        if (step < 2)
+                                        {
+                                            clearEyes[step].Copy(stepHit);
+                                            clearTargets[step].Copy(probeEnd);
+                                        }
+                                        else
+                                        {
+                                            firstHit.Copy(stepHit);
+                                            found = 1;
+                                            if (firstHit.Distance(playerTop) >= FOLLOW_NEAR_WALL)
+                                            {
+                                                DAT_11af3e28.Copy(probeStart);
+                                                DAT_118e6c78.Copy(probeEnd);
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+                                if (found != 0)
+                                {
+                                    DAT_1101de2c = 1;
+                                    DAT_11af3e28.Copy(clearEyes[bestStep % 2]);
+                                    DAT_118e6c78.Copy(clearTargets[bestStep % 2]);
+                                    moved = 1;
+                                    if (bestStep > 2 && DAT_1101d88c == 0)
+                                        StartCutBlend(previousEye, previousTarget, cutFlagged);
+                                }
+                            }
+                            if (found == 0)
+                                DAT_11af3e28.Copy(wallEye);
+                        }
+                        if (found == 0)
+                            DAT_11af3e28.Copy(wallEye);
+                        bool retry = false;
+                        if (!retried)
+                        {
+                            if (DAT_1101de3c == 0 || DAT_118e6cc8.Distance(DAT_11af3e68) > DAT_11af3e28.Distance(DAT_118e6c78))
+                            {
+                                if (moved != 0 && DAT_11af3ef8.x != DAT_11af3f58.x)
+                                {
+                                    retry = true;
+                                    retried = true;
+                                    DAT_11af3e28.Copy(playerTop + (DAT_118e6cc8 - DAT_11af3e68));
+                                    DAT_118e6c78.Copy(playerTop);
+                                    if (DAT_11af3f58.x > 0)
+                                        DAT_10fabe8c = FOLLOW_RETRY_PUSH_FRAMES;
+                                    if (DAT_11af3f58.x < 0)
+                                        DAT_10faaa80 = FOLLOW_RETRY_PUSH_FRAMES;
+                                }
+                            }
+                        }
+                        DAT_1101de3c = moved;
+                        DAT_11af3ef8.Copy(DAT_11af3f58);
+                        if (retry)
+                            continue;
+                    }
+                    else
                     {
                         DAT_1101de3c = 0;
                         DAT_11af3ef8.Copy(DAT_11af3f58);
@@ -575,122 +761,17 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                         }
                         break;
                     }
-
-                    wallEye = hit;
-                    if (DAT_1101de30 == 0)
+                    if (found != 0)
+                        camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &DAT_11af3e28, &DAT_118e6c78, &hit, 0);
+                    hit.Distance(playerTop);
+                    if (DAT_1101de28 != 0 &&
+                        (DAT_118e6c78.InRect(&DAT_10f668a8) != 0 || DAT_11af3e28.InRect(&DAT_10f668a8) != 0))
                     {
-                        float wallDistance = hit.Distance(DAT_118e6c78);
-                        if (wallDistance < FOLLOW_NEAR_WALL)
-                        {
-                            searching = 4;
-                            if (DAT_10203448 < 0.9)
-                            {
-                                if (wallDistance >= 700.0f || DAT_10203448 <= 1.0)
-                                {
-                                    if (DAT_10203448 > 10.0f)
-                                        DAT_10203448 = 10.0f;
-                                }
-                                else
-                                    DAT_10203448 = 1.0f;
-                            }
-                            else if (wallDistance >= 300.0f)
-                            {
-                                if (wallDistance >= 350.0f)
-                                {
-                                    if (wallDistance < 400.0f)
-                                        DAT_10203448 = 2.0f;
-                                }
-                                else
-                                    DAT_10203448 = 5.0f;
-                            }
-                            else
-                            {
-                                searching = 8;
-                                DAT_10203448 = 10.0f;
-                            }
-                            hit.Copy(DAT_11af3e28);
-                        }
+                        float limit = DAT_10f668a8.max.z + FOLLOW_EYE_LIMIT_MARGIN;
+                        if (DAT_11af3e28.z < limit)
+                            DAT_11af3e28.z = limit;
                     }
-                    // Two pairs of clear eye and target slots the original builds for the wall search and never reads (it builds
-                    // them with inline loops of Vec4 constructor calls; here cl emits the vector constructor iterator instead).
-                    Vec4 clearEyes[2];
-                    Vec4 clearTargets[2];
-                    int found = 0;
-                    int moved = 0;
-                    if (DAT_1101de30 == 0 && searching != 0)
-                    {
-                        float snapped = SnapAngle(Atan2(heading2.x, -heading2.y), FOLLOW_SNAP_DEGREES);
-                        int tries = searching * 2 + 4;
-                        int foundStep = 0;
-                        Vec4 trial;
-                        Vec4 trialEye;
-                        for (int step = 0; step < tries; step++)
-                        {
-                            int half = step / 2;
-                            float sideSign = (step % 2 == 0) ? 1.0f : -1.0f;
-                            float stepAngle;
-                            if (step < 16)
-                                stepAngle = snapped - sideSign * searchStep * (float)(half + 1) * DAT_10203448 * FOLLOW_SEARCH_EASE;
-                            else
-                                stepAngle = SnapAngle(snapped - sideSign * (float)half * searchStep, FOLLOW_SNAP_DEGREES);
-                            trial.Fill(0);
-                            trial.y = FOLLOW_BACK;
-                            trial.z = DAT_1101dddc - FOLLOW_HEIGHT_BASE;
-                            trial.RotateX(DAT_1101de18);
-                            trial.RotateZ(stepAngle);
-                            trialEye.Copy(playerTop - trial * DAT_1020344c);
-                            FUN_1016be80(&trialEye, &playerTop);
-                            probeStart.Copy(trialEye);
-                            probeEnd.Copy(playerTop);
-                            if (camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &probeStart, &probeEnd, &wallEye, 0) == 0)
-                            {
-                                DAT_1101de2c = 1;
-                                DAT_11af3e28.Copy(trialEye);
-                                DAT_118e6c78.Copy(playerTop);
-                                found = 1;
-                                moved = 1;
-                                foundStep = step;
-                                break;
-                            }
-                        }
-                        if (found != 0 && foundStep > 2 && DAT_1101d88c == 0)
-                            StartCutBlend(previousEye, previousTarget, cutFlagged);
-                    }
-                    if (found == 0)
-                        DAT_11af3e28.Copy(wallEye);
-                    bool retry = false;
-                    if (!retried)
-                    {
-                        if (DAT_1101de3c == 0 || DAT_118e6cc8.Distance(DAT_11af3e68) > DAT_11af3e28.Distance(DAT_118e6c78))
-                        {
-                            if (moved != 0 && DAT_11af3ef8.x != DAT_11af3f58.x)
-                            {
-                                retry = true;
-                                retried = true;
-                                DAT_11af3e28.Copy(playerTop + (DAT_118e6cc8 - DAT_11af3e68));
-                                DAT_118e6c78.Copy(playerTop);
-                                if (DAT_11af3f58.x > 0)
-                                    DAT_10fabe8c = FOLLOW_RETRY_PUSH_FRAMES;
-                                if (DAT_11af3f58.x < 0)
-                                    DAT_10faaa80 = FOLLOW_RETRY_PUSH_FRAMES;
-                            }
-                        }
-                    }
-                    DAT_1101de3c = moved;
-                    if (!retry)
-                    {
-                        if (found != 0)
-                            camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &DAT_11af3e28, &DAT_118e6c78, &hit, 0);
-                        hit.Distance(DAT_118e6c78);
-                        if (DAT_1101de28 != 0 &&
-                            (DAT_118e6c78.InRect(&DAT_10f668a8) != 0 || DAT_11af3e28.InRect(&DAT_10f668a8) != 0))
-                        {
-                            float limit = DAT_10f668a8.max.z + FOLLOW_EYE_LIMIT_MARGIN;
-                            if (DAT_11af3e28.z < limit)
-                                DAT_11af3e28.z = limit;
-                        }
-                        break;
-                    }
+                    break;
                 }
             }
         finishFollow:

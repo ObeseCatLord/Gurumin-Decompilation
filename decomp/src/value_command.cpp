@@ -159,6 +159,9 @@ int Script_ValueCommand(int id, int value)
         Script_SceneCommand(id, value);
         return 0;
     }
+    // The original keeps one 256-byte scratch buffer for the whole function (a /GS array: it sits right below the
+    // cookie, above the entry objects); the result card stages its two 13-byte labels in the start of it.
+    char labelBuffer[256];
     Vec4 pointA;
     Vec4 pointB;
     // The original constructs one more vector and a matrix at entry (and destroys the matrix at exit); no case reads them.
@@ -450,15 +453,11 @@ int Script_ValueCommand(int id, int value)
         FUN_10016580(DAT_10875e48[stage]);
         DAT_104bfe70 = 0;
         strcpy(DAT_1020da50[0], DAT_10874e48[stage]);
-        {
-            // The original copies these two 13-byte labels through a stack array.
-            char defeatedLabel[13] = "\x93|\x82\xb5\x82\xbd\x93G\x82\xcc\x90\x94";
-            strcpy(DAT_1020da50[1], defeatedLabel);
-        }
-        {
-            char treasureLabel[13] = "\x95\xf3\x94\xa0\x82\xe2\x92\xd9\x82\xcc\x90\x94";
-            strcpy(DAT_1020da50[2], treasureLabel);
-        }
+        // The original stages the two labels through a function-wide 256-byte scratch buffer.
+        strcpy(labelBuffer, "\x93|\x82\xb5\x82\xbd\x93G\x82\xcc\x90\x94");
+        strcpy(DAT_1020da50[1], labelBuffer);
+        strcpy(labelBuffer, "\x95\xf3\x94\xa0\x82\xe2\x92\xd9\x82\xcc\x90\x94");
+        strcpy(DAT_1020da50[2], labelBuffer);
         strcpy(DAT_1020da50[4], "\x82\x66\x82\x81\x82\x8d\x82\x85\x82\x6e\x82\x96\x82\x85\x82\x92");
         strcpy(DAT_1020da50[5], "\x8e\x9e\x8a\xd4");
         strcpy(DAT_1020da50[6], "\x91\x8d\x8d\x87\x95\x5d\x89\xbf");
@@ -861,8 +860,8 @@ int Script_ValueCommand(int id, int value)
     }
     else if (id == VALUE_REMOVE_ITEM_100)
     {
-        int item = value;
         int count = 100;
+        int item = value;
         FUN_100120a0(&item, &count);
     }
     else if (id == VALUE_NOP_4E23)
@@ -891,8 +890,8 @@ int Script_ValueCommand(int id, int value)
     }
     else if (id == VALUE_REMOVE_ITEM)
     {
-        int count = DAT_10c6356c;
         int item = value;
+        int count = DAT_10c6356c;
         FUN_100120a0(&item, &count);
     }
     else if (id == VALUE_GET_HELMET)

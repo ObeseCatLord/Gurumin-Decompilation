@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 55.5536,
+  "fuzzy_match_percent": 55.6028,
   "total_code": "1835281",
-  "matched_code": "508696",
-  "matched_code_percent": 27.7176,
+  "matched_code": "509602",
+  "matched_code_percent": 27.767,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1514,
-  "matched_functions": 1239,
-  "matched_functions_percent": 81.8362,
+  "matched_functions": 1240,
+  "matched_functions_percent": 81.9022,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 507,
   "complete_units": 265,
-  "matched_rules_code": "508069",
-  "matched_rules_code_percent": 27.6834,
-  "matched_rules_functions": 1238,
-  "matched_rules_functions_percent": 81.7701
+  "matched_rules_code": "508975",
+  "matched_rules_code_percent": 27.7328,
+  "matched_rules_functions": 1239,
+  "matched_rules_functions_percent": 81.8362
  },
  "units": [
   {
@@ -16015,32 +16015,32 @@
   {
    "name": "app/model_bank",
    "measures": {
-    "fuzzy_match_percent": 80.4986,
+    "fuzzy_match_percent": 94.3327,
     "total_code": "6527",
-    "matched_code": "4871",
-    "matched_code_percent": 74.6285,
+    "matched_code": "5777",
+    "matched_code_percent": 88.5093,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 14,
-    "matched_functions": 12,
-    "matched_functions_percent": 85.7143,
+    "matched_functions": 13,
+    "matched_functions_percent": 92.8571,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
     "complete_units": 0,
-    "matched_rules_code": "4871",
-    "matched_rules_code_percent": 74.6285,
-    "matched_rules_functions": 12,
-    "matched_rules_functions_percent": 85.7143
+    "matched_rules_code": "5777",
+    "matched_rules_code_percent": 88.5093,
+    "matched_rules_functions": 13,
+    "matched_rules_functions_percent": 92.8571
    },
    "sections": [
     {
      "name": ".text",
      "size": "6527",
-     "fuzzy_match_percent": 80.4986
+     "fuzzy_match_percent": 94.3327
     }
    ],
    "functions": [
@@ -16095,7 +16095,7 @@
     {
      "name": "?LightDirection@ModelBank@@QAEPAUVec4@@PAUAnimModel@@PAU2@1@Z",
      "size": "906",
-     "fuzzy_match_percent": 23.5491,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "269896720"
      }
@@ -16103,7 +16103,7 @@
     {
      "name": "?LightForRoot@ModelBank@@QAEPAUVec4@@PAUNode@@PAU2@1@Z",
      "size": "750",
-     "fuzzy_match_percent": 22.6389,
+     "fuzzy_match_percent": 50.6793,
      "metadata": {
       "virtual_address": "269993456"
      }

@@ -201,6 +201,9 @@ int ModelBank::AddLitModel(AnimModel *model)
     return 0;
 }
 
+// Index of the spare entry's first light vector in `lighting`.
+enum { SPARE_LIGHT_BASE = LIGHT_SPARE_ENTRY * LIGHT_VECTORS };
+
 // 0x10164c10 (ModelBank::LightDirection). Returns the 22 light vectors of `model` (0 when the bank is off or the
 // model is not lit). With `position` and `target` given, the model's key light (vector LIGHT_KEY_DIRECTION) is
 // aimed from `target` to `position` (length 2), its colour (LIGHT_KEY_COLOUR) grows with the distance (1.2 plus
@@ -224,23 +227,22 @@ Vec4 *ModelBank::LightDirection(AnimModel *model, Vec4 *position, Vec4 *target)
             positions[0].z += 500.0f;
             positions[0].x += 100.0f;
             positions[0].y -= 200.0f;
-            Vec4 *light = &lighting[LIGHT_SPARE_ENTRY * LIGHT_VECTORS];
-            light[0].Set(1.0f, -1.0f, 1.0f, 0);
-            light[1].Set(1.0f, 1.0f, 1.0f, 0);
-            light[2].Set(0, 0, 0, 0);
-            light[3].Set(0, 0, 0, 0);
-            light[4].Set(0, 0, 0, 0);
-            light[5].Set(0, 0, 0, 0);
-            light[LIGHT_AMBIENT].Set(0.1f, 0.1f, 0.1f, 0);
-            light[LIGHT_KEY_DIRECTION].Copy(*position - *target);
-            light[LIGHT_KEY_DIRECTION].Copy(Vec3_Normalized(&light[LIGHT_KEY_DIRECTION]) * 2.0f);
-            light[LIGHT_KEY_DIRECTION].w = 1.0f;
-            light[LIGHT_KEY_COLOUR].w = 1.0f;
+            lighting[SPARE_LIGHT_BASE + 0].Set(1.0f, -1.0f, 1.0f, 0);
+            lighting[SPARE_LIGHT_BASE + 1].Set(1.0f, 1.0f, 1.0f, 0);
+            lighting[SPARE_LIGHT_BASE + 2].Set(0, 0, 0, 0);
+            lighting[SPARE_LIGHT_BASE + 3].Set(0, 0, 0, 0);
+            lighting[SPARE_LIGHT_BASE + 4].Set(0, 0, 0, 0);
+            lighting[SPARE_LIGHT_BASE + 5].Set(0, 0, 0, 0);
+            lighting[SPARE_LIGHT_BASE + LIGHT_AMBIENT].Set(0.1f, 0.1f, 0.1f, 0);
+            lighting[SPARE_LIGHT_BASE + LIGHT_KEY_DIRECTION].Copy(*position - *target);
+            lighting[SPARE_LIGHT_BASE + LIGHT_KEY_DIRECTION].Copy(Vec3_Normalized(&lighting[SPARE_LIGHT_BASE + LIGHT_KEY_DIRECTION]) * 2.0f);
+            lighting[SPARE_LIGHT_BASE + LIGHT_KEY_DIRECTION].w = 1.0f;
+            lighting[SPARE_LIGHT_BASE + LIGHT_KEY_COLOUR].w = 1.0f;
             float brightness = (*position - *target).Length() / LIGHT_FADE_DISTANCE + LIGHT_BASE_BRIGHTNESS;
-            light[LIGHT_KEY_COLOUR].z = brightness;
-            light[LIGHT_KEY_COLOUR].y = brightness;
-            light[LIGHT_KEY_COLOUR].x = brightness;
-            light[LIGHT_KEY_COLOUR].Copy(light[LIGHT_KEY_COLOUR] * 0.8f);
+            lighting[SPARE_LIGHT_BASE + LIGHT_KEY_COLOUR].z = brightness;
+            lighting[SPARE_LIGHT_BASE + LIGHT_KEY_COLOUR].y = brightness;
+            lighting[SPARE_LIGHT_BASE + LIGHT_KEY_COLOUR].x = brightness;
+            lighting[SPARE_LIGHT_BASE + LIGHT_KEY_COLOUR].Copy(lighting[SPARE_LIGHT_BASE + LIGHT_KEY_COLOUR] * 0.8f);
         }
         return &lighting[LIGHT_SPARE_ENTRY * LIGHT_VECTORS];
     }
@@ -250,17 +252,16 @@ Vec4 *ModelBank::LightDirection(AnimModel *model, Vec4 *position, Vec4 *target)
         {
             if (position != 0 && target != 0)
             {
-                Vec4 *light = &lighting[i * LIGHT_VECTORS];
-                light[LIGHT_KEY_DIRECTION].Copy(*position - *target);
-                light[LIGHT_KEY_DIRECTION].Copy(Vec3_Normalized(&light[LIGHT_KEY_DIRECTION]) * 2.0f);
-                light[LIGHT_KEY_DIRECTION].w = 1.0f;
-                light[LIGHT_KEY_COLOUR].w = 1.0f;
+                lighting[i * LIGHT_VECTORS + LIGHT_KEY_DIRECTION].Copy(*position - *target);
+                lighting[i * LIGHT_VECTORS + LIGHT_KEY_DIRECTION].Copy(Vec3_Normalized(&lighting[i * LIGHT_VECTORS + LIGHT_KEY_DIRECTION]) * 2.0f);
+                lighting[i * LIGHT_VECTORS + LIGHT_KEY_DIRECTION].w = 1.0f;
+                lighting[i * LIGHT_VECTORS + LIGHT_KEY_COLOUR].w = 1.0f;
                 float brightness = (*position - *target).Length() / LIGHT_FADE_DISTANCE + LIGHT_BASE_BRIGHTNESS;
-                light[LIGHT_KEY_COLOUR].z = brightness;
-                light[LIGHT_KEY_COLOUR].y = brightness;
-                light[LIGHT_KEY_COLOUR].x = brightness;
-                light[LIGHT_KEY_COLOUR].Copy(light[LIGHT_KEY_COLOUR] * 0.8f);
-                light[LIGHT_AMBIENT].Set(0.1f, 0.1f, 0.1f, 0);
+                lighting[i * LIGHT_VECTORS + LIGHT_KEY_COLOUR].z = brightness;
+                lighting[i * LIGHT_VECTORS + LIGHT_KEY_COLOUR].y = brightness;
+                lighting[i * LIGHT_VECTORS + LIGHT_KEY_COLOUR].x = brightness;
+                lighting[i * LIGHT_VECTORS + LIGHT_KEY_COLOUR].Copy(lighting[i * LIGHT_VECTORS + LIGHT_KEY_COLOUR] * 0.8f);
+                lighting[i * LIGHT_VECTORS + LIGHT_AMBIENT].Set(0.1f, 0.1f, 0.1f, 0);
             }
             return &lighting[i * LIGHT_VECTORS];
         }
@@ -297,23 +298,22 @@ Vec4 *ModelBank::LightForRoot(Node *root, Vec4 *position, Vec4 *target)
     positions[0].z += 500.0f;
     positions[0].x += 100.0f;
     positions[0].y -= 200.0f;
-    Vec4 *light = &lighting[LIGHT_SPARE_ENTRY * LIGHT_VECTORS];
-    light[0].Set(1.0f, -1.0f, 1.0f, 0);
-    light[1].Set(1.0f, 1.0f, 1.0f, 0);
-    light[2].Set(0, 0, 0, 0);
-    light[3].Set(0, 0, 0, 0);
-    light[4].Set(0, 0, 0, 0);
-    light[5].Set(0, 0, 0, 0);
-    light[LIGHT_AMBIENT].Set(0.1f, 0.1f, 0.1f, 0);
-    light[LIGHT_KEY_DIRECTION].Copy(*position - *target);
-    light[LIGHT_KEY_DIRECTION].Copy(Vec3_Normalized(&light[LIGHT_KEY_DIRECTION]) * 2.0f);
-    light[LIGHT_KEY_DIRECTION].w = 1.0f;
-    light[LIGHT_KEY_COLOUR].w = 1.0f;
+    lighting[SPARE_LIGHT_BASE + 0].Set(1.0f, -1.0f, 1.0f, 0);
+    lighting[SPARE_LIGHT_BASE + 1].Set(1.0f, 1.0f, 1.0f, 0);
+    lighting[SPARE_LIGHT_BASE + 2].Set(0, 0, 0, 0);
+    lighting[SPARE_LIGHT_BASE + 3].Set(0, 0, 0, 0);
+    lighting[SPARE_LIGHT_BASE + 4].Set(0, 0, 0, 0);
+    lighting[SPARE_LIGHT_BASE + 5].Set(0, 0, 0, 0);
+    lighting[SPARE_LIGHT_BASE + LIGHT_AMBIENT].Set(0.1f, 0.1f, 0.1f, 0);
+    lighting[SPARE_LIGHT_BASE + LIGHT_KEY_DIRECTION].Copy(*position - *target);
+    lighting[SPARE_LIGHT_BASE + LIGHT_KEY_DIRECTION].Copy(Vec3_Normalized(&lighting[SPARE_LIGHT_BASE + LIGHT_KEY_DIRECTION]) * 2.0f);
+    lighting[SPARE_LIGHT_BASE + LIGHT_KEY_DIRECTION].w = 1.0f;
+    lighting[SPARE_LIGHT_BASE + LIGHT_KEY_COLOUR].w = 1.0f;
     float brightness = (*position - *target).Length() / LIGHT_FADE_DISTANCE + LIGHT_BASE_BRIGHTNESS;
-    light[LIGHT_KEY_COLOUR].z = brightness;
-    light[LIGHT_KEY_COLOUR].y = brightness;
-    light[LIGHT_KEY_COLOUR].x = brightness;
-    light[LIGHT_KEY_COLOUR].Copy(light[LIGHT_KEY_COLOUR] * 0.8f);
+    lighting[SPARE_LIGHT_BASE + LIGHT_KEY_COLOUR].z = brightness;
+    lighting[SPARE_LIGHT_BASE + LIGHT_KEY_COLOUR].y = brightness;
+    lighting[SPARE_LIGHT_BASE + LIGHT_KEY_COLOUR].x = brightness;
+    lighting[SPARE_LIGHT_BASE + LIGHT_KEY_COLOUR].Copy(lighting[SPARE_LIGHT_BASE + LIGHT_KEY_COLOUR] * 0.8f);
     }
     return &lighting[LIGHT_SPARE_ENTRY * LIGHT_VECTORS];
 }

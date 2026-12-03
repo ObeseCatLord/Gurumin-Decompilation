@@ -1191,3 +1191,51 @@ first defined after a temp takes the temp's slot. Among named scalars live toget
 reference count did not decide; the order of first read did (earliest read lowest; `Use(A, B)` pushes B first, so B
 is lowest). Store-only or constant-initialised locals and address-taken locals do not follow that rule. Applied to
 six slot-order walls (dash slash, hover strike, perch swoop, char equipment, LiftProbes, FUN_100b9150): no match.
+
+## Rounds Q-T: the 2.6-6.6 KB band (batches 455-457, no matches)
+Twenty-eight functions of 2.6-6.6 KB were worked across rounds Q, S and T, plus six slot-order walls in round R. None
+matched. In this band the remaining differences are mostly stack-slot layout and register roles; few are structural.
+Each row's open.tsv notes (tags Q1-Q3, R1, S1-S3, T1-T3) list every spelling tried.
+
+Partial levers (kept, they moved the bytes toward the original):
+- A one-pass `for (int pass = 0; pass < 1; pass++)` written as `int pass = 0; do { ... } while (++pass < 1);` removes
+  the entry jmp and gives the original prologue (Enemy_ChaseLungeAndSpit, 4134 -> 3319 diffs).
+- Writing the no-node arm twice (`if (scene == 0) {zeros} else { node = Find(); if (node != 0) {...} else {zeros} }`)
+  lets cl merge both into the first copy (Scene_RunCommand READ_NODE_POSITION block now exact).
+- A block-local `int group` shares the slot of a conversion temporary, so the frame size equals the original's
+  (FUN_10079470).
+- A flag as `int` (dword slot) instead of `bool`, and two `cond ? RotateZ(a) : RotateZ(b)` as if/else with a shared
+  call tail, give the original Vec4 slots (Enemy_RoamAndSpit, 3000 -> 2772).
+- A call result stored in a named local before its test gives `cmp reg,zeroreg` instead of `test` (FUN_100fc4a0).
+- Dropping copy locals and storing straight to the member (`veered`, a `heading` copy) (RollingTire, 107 -> 102 rows).
+
+Failed (no spelling moved the bytes):
+- Slots of entry-constructed Vec4 locals depend only on declaration position; all 24 orders of four Vec4s in
+  Enemy_WanderHopAndSpit left every slot in place.
+- Where the original keeps a float local in the shared low (temporary) slots and ours puts it in the fixed Vec4 region
+  (Enemy_ShyGhost `distance`), declaration position, `const`, casts, a wrapper helper, a shared function-scope variable
+  and an extra unused local all fail.
+- Tie-breaks between locals with equal reference counts (FUN_100615f0: four locals with five references each): 22
+  declare/assign orders, no effect.
+- Which callee-saved register holds the zero web (Partner_Follow, FUN_1007c050, FieldItemMenu_Update): global `> 0`
+  forms, pointer or reference locals, early declarations, no lever.
+- Flags the original reloads from a stack slot where cl 13.00 here rematerialises `xor eax,eax`: type changes, one
+  shared flag, `= restart`, no effect.
+- Dead loads the original keeps (a parameter loaded before `rand`, `test` vs `cmp` on an unused remainder): inline
+  helpers with an unused parameter, zero literal spellings and a 1526-compile permuter run, no effect.
+
+## Round U: small functions with low fuzzy (batch 458, +1)
+Eighteen functions under 1.2 KB at 24-44% fuzzy. One matched: ModelBank::LightDirection (0x10164c10) after its
+`Vec4 *light = &lighting[...]` pointer locals were removed and `lighting[base + k]` indexed directly (the pointer-local
+lever again; LightForRoot in the same file went 557 -> 363 diffs with it, the rest is a vector-constructor call vs
+expand choice for two one-element Vec4 arrays). Walls found in the others (open.tsv tag U1-U3):
+- Constants or zero kept in a callee-saved register by the original where ours has no such web (constant 1 in ebx in
+  FUN_10148590, ecx = 3 in FUN_10011520, ebp zero in FindOrLoadSound).
+- ListBank::AssignValue: the original keeps `group`/`index` in esi/edi across atol/atof; ours treats them as
+  address-taken and reloads them. Plain copies after FindVariable would fix most of it but are steering locals;
+  inline TypeOf/ValueSlot accessors fix the frame but move the slot computation before the call.
+- TextureObject::Upload: the original computes `pixels + 2` minus `pixels + 1` at run time and spills it; cl folds
+  every spelling into one lea.
+- FUN_10011240: an unidentified 72-byte object above the Vec4 in the original frame; no honest source found.
+- Sequential clamps `if (s <= LOW) s = LOW; if (s >= HIGH) s = HIGH;` reproduce the original's threading
+  (ToRgbBytes), but its after-ret stubs are still missing.

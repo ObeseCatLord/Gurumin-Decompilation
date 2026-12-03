@@ -519,3 +519,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 455 | 38 | levers | high-fuzzy 2.6-5 KB band (Q1-Q3, 12 functions) + named-vs-temporary slot toys (R1, 6 slot-order walls): no new matches; slot-order rule in NOTES; 1239 of 1514, 27.72% |
 | 456 | 38 | band | 2.6-5 KB at 40-86% (S1-S3, 16 functions): no new matches; Scene_RunCommand 2007->1979 (READ_NODE_POSITION block exact), FUN_10079470 frame equal, Player_WalkAlongPath 1088->963; 1239 of 1514, fuzzy 55.50% |
 | 457 | 38 | band | 5-6.6 KB (T1-T3, 12 functions): no new matches; Enemy_ChaseLungeAndSpit do-while 4134->3319, Enemy_RoamAndSpit 3000->2772 (Vec4 slots equal), RollingTire 107->102 rows; 1239 of 1514, fuzzy 55.55% |
+| 458 | 38 | small | under 1.2 KB at 24-44% fuzzy (U1-U3, 18 functions): +1 ModelBank::LightDirection (pointer locals removed, `lighting` indexed); LightForRoot 557->363; NOTES Rounds Q-T and Round U; 1240 of 1514, 27.77%, fuzzy 55.60% |

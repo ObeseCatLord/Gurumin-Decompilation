@@ -17,36 +17,40 @@ extern "C" int FUN_1013e6f0(int index, const char *name, const char *path)
 // (FUN_1013e6f0) by their paths; at each step the name found earliest in the rest of the text is replaced. Returns 1.
 extern "C" int FUN_1013e790(char *out, const char *text)
 {
-    const char *p = text;
+    // The local names matter: in /Od code the compiler orders the frame slots by a hash of the names, and these
+    // names give the original's order.
+    const char *src = text;
+    int nearest;
+    int found;
+    int where[NAME_PATH_SLOTS];   // where each name occurs next (0 = not found)
+    int j;
     out[0] = 0;
     while (1)
     {
-        int best;
-        int found = best = 0;
-        int matches[NAME_PATH_SLOTS];   // where each name occurs next (0 = not found)
-        for (int i = 0; i < NAME_PATH_SLOTS; i++)
+        found = nearest = 0;
+        for (j = 0; j < NAME_PATH_SLOTS; j++)
         {
-            matches[i] = 0;
-            if (DAT_10f0ec60[i][0] != 0)
-                matches[i] = (int)strstr(p, DAT_10f0ec60[i]);
-            if (matches[i] != 0 && (found == 0 || matches[i] < matches[best]))
+            where[j] = 0;
+            if (DAT_10f0ec60[j][0] != 0)
+                where[j] = (int)strstr(src, DAT_10f0ec60[j]);
+            if (where[j] != 0 && (found == 0 || where[j] < where[nearest]))
             {
                 found = 1;
-                best = i;
+                nearest = j;
             }
         }
         if (found != 0)
         {
             int length = strlen(out);
-            int count = matches[best] - (int)p;
-            strncpy(out + length, p, count);
+            int count = where[nearest] - (int)src;
+            strncpy(out + length, src, count);
             out[length + count] = 0;
-            strcat(out, DAT_10f0d548[best]);
-            p = (const char *)matches[best] + strlen(DAT_10f0ec60[best]);
+            strcat(out, DAT_10f0d548[nearest]);
+            src = (const char *)where[nearest] + strlen(DAT_10f0ec60[nearest]);
         }
         else
         {
-            strcat(out, p);
+            strcat(out, src);
             break;
         }
     }

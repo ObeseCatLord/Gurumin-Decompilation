@@ -200,145 +200,147 @@ int Char_LaserZone(int index)
         Vec4 step;
         for (int pair = 0; pair < LASER_PATTERN_COUNT; pair++)
         {
-            if (LASER_PATTERN(index, pair) == 0)
-                continue;
-            step.Fill(0.0f);
-            int code = LASER_PATTERN(index, pair);
-            switch (code % LASER_CODE_TYPE)
+            if (LASER_PATTERN(index, pair) != 0)
             {
-            case LASER_SWEEP_UP:
-                step.y = (float)(code / LASER_CODE_TYPE % 100);
-                ScaleLaserStep(step);
-                LaserEndA(index, pair)->matrix.translation.y += step.y;
-                LaserEndB(index, pair)->matrix.translation.y += step.y;
-                UpdateLaserWorld(index, pair);
-                if (LaserEndA(index, pair)->matrix.translation.y > DAT_10802bf8[index].step.y)
-                    LASER_PATTERN(index, pair) = 0;
-                break;
-            case LASER_SWEEP_DOWN:
-                step.y = (float)(code / -LASER_CODE_TYPE % 100);
-                ScaleLaserStep(step);
-                LaserEndA(index, pair)->matrix.translation.y += step.y;
-                LaserEndB(index, pair)->matrix.translation.y += step.y;
-                UpdateLaserWorld(index, pair);
-                if (LaserEndA(index, pair)->matrix.translation.y < DAT_10802bf8[index].position.y)
-                    LASER_PATTERN(index, pair) = 0;
-                break;
-            case LASER_SWEEP_RIGHT:
-                step.x = (float)(code / LASER_CODE_TYPE % 100);
-                ScaleLaserStep(step);
-                LaserEndA(index, pair)->matrix.translation.x += step.x;
-                LaserEndB(index, pair)->matrix.translation.x += step.x;
-                UpdateLaserWorld(index, pair);
-                if (LaserEndA(index, pair)->matrix.translation.x > DAT_10802bf8[index].step.x)
-                    LASER_PATTERN(index, pair) = 0;
-                break;
-            case LASER_SWEEP_LEFT:
-                step.x = (float)(code / -LASER_CODE_TYPE % 100);
-                ScaleLaserStep(step);
-                LaserEndA(index, pair)->matrix.translation.x += step.x;
-                LaserEndB(index, pair)->matrix.translation.x += step.x;
-                UpdateLaserWorld(index, pair);
-                if (LaserEndA(index, pair)->matrix.translation.x < DAT_10802bf8[index].position.x)
-                    LASER_PATTERN(index, pair) = 0;
-                break;
-            case LASER_CORNER_LOW_LOW:
-                step.x = (float)(code / LASER_CODE_TYPE % 100);
-                SetCornerStep(code, step);
-                ScaleLaserStep(step);
-                if (LaserEndA(index, pair)->matrix.translation.x > DAT_10802bf8[index].step.x)
+                // A free slot (pattern 0) has nothing to move.
+                step.Fill(0.0f);
+                int code = LASER_PATTERN(index, pair);
+                switch (code % LASER_CODE_TYPE)
                 {
+                case LASER_SWEEP_UP:
+                    step.y = (float)(code / LASER_CODE_TYPE % 100);
+                    ScaleLaserStep(step);
                     LaserEndA(index, pair)->matrix.translation.y += step.y;
+                    LaserEndB(index, pair)->matrix.translation.y += step.y;
+                    UpdateLaserWorld(index, pair);
                     if (LaserEndA(index, pair)->matrix.translation.y > DAT_10802bf8[index].step.y)
                         LASER_PATTERN(index, pair) = 0;
-                }
-                else
-                    LaserEndA(index, pair)->matrix.translation.x += step.x;
-                if (LaserEndB(index, pair)->matrix.translation.y > DAT_10802bf8[index].step.y)
-                {
-                    LaserEndB(index, pair)->matrix.translation.x += step.x;
-                    if (LaserEndB(index, pair)->matrix.translation.x > DAT_10802bf8[index].step.x)
-                        LASER_PATTERN(index, pair) = 0;
-                }
-                else
-                    LaserEndB(index, pair)->matrix.translation.y += step.y;
-                UpdateLaserWorld(index, pair);
-                break;
-            case LASER_CORNER_HIGH_LOW:
-                step.x = (float)(code / LASER_CODE_TYPE % 100);
-                SetCornerStep(code, step);
-                ScaleLaserStep(step);
-                if (LaserEndA(index, pair)->matrix.translation.x < DAT_10802bf8[index].position.x)
-                {
+                    break;
+                case LASER_SWEEP_DOWN:
+                    step.y = (float)(code / -LASER_CODE_TYPE % 100);
+                    ScaleLaserStep(step);
                     LaserEndA(index, pair)->matrix.translation.y += step.y;
-                    if (LaserEndA(index, pair)->matrix.translation.y > DAT_10802bf8[index].step.y)
-                        LASER_PATTERN(index, pair) = 0;
-                }
-                else
-                    LaserEndA(index, pair)->matrix.translation.x -= step.x;
-                if (LaserEndB(index, pair)->matrix.translation.y > DAT_10802bf8[index].step.y)
-                {
-                    LaserEndB(index, pair)->matrix.translation.x -= step.x;
-                    if (LaserEndB(index, pair)->matrix.translation.x < DAT_10802bf8[index].position.x)
-                        LASER_PATTERN(index, pair) = 0;
-                }
-                else
                     LaserEndB(index, pair)->matrix.translation.y += step.y;
-                UpdateLaserWorld(index, pair);
-                break;
-            case LASER_CORNER_LOW_HIGH:
-                step.x = (float)(code / LASER_CODE_TYPE % 100);
-                SetCornerStep(code, step);
-                ScaleLaserStep(step);
-                if (LaserEndA(index, pair)->matrix.translation.x > DAT_10802bf8[index].step.x)
-                {
-                    LaserEndA(index, pair)->matrix.translation.y -= step.y;
+                    UpdateLaserWorld(index, pair);
                     if (LaserEndA(index, pair)->matrix.translation.y < DAT_10802bf8[index].position.y)
                         LASER_PATTERN(index, pair) = 0;
-                }
-                else
+                    break;
+                case LASER_SWEEP_RIGHT:
+                    step.x = (float)(code / LASER_CODE_TYPE % 100);
+                    ScaleLaserStep(step);
                     LaserEndA(index, pair)->matrix.translation.x += step.x;
-                if (LaserEndB(index, pair)->matrix.translation.y < DAT_10802bf8[index].position.y)
-                {
                     LaserEndB(index, pair)->matrix.translation.x += step.x;
-                    if (LaserEndB(index, pair)->matrix.translation.x > DAT_10802bf8[index].step.x)
+                    UpdateLaserWorld(index, pair);
+                    if (LaserEndA(index, pair)->matrix.translation.x > DAT_10802bf8[index].step.x)
                         LASER_PATTERN(index, pair) = 0;
+                    break;
+                case LASER_SWEEP_LEFT:
+                    step.x = (float)(code / -LASER_CODE_TYPE % 100);
+                    ScaleLaserStep(step);
+                    LaserEndA(index, pair)->matrix.translation.x += step.x;
+                    LaserEndB(index, pair)->matrix.translation.x += step.x;
+                    UpdateLaserWorld(index, pair);
+                    if (LaserEndA(index, pair)->matrix.translation.x < DAT_10802bf8[index].position.x)
+                        LASER_PATTERN(index, pair) = 0;
+                    break;
+                case LASER_CORNER_LOW_LOW:
+                    step.x = (float)(code / LASER_CODE_TYPE % 100);
+                    SetCornerStep(code, step);
+                    ScaleLaserStep(step);
+                    if (LaserEndA(index, pair)->matrix.translation.x > DAT_10802bf8[index].step.x)
+                    {
+                        LaserEndA(index, pair)->matrix.translation.y += step.y;
+                        if (LaserEndA(index, pair)->matrix.translation.y > DAT_10802bf8[index].step.y)
+                            LASER_PATTERN(index, pair) = 0;
+                    }
+                    else
+                        LaserEndA(index, pair)->matrix.translation.x += step.x;
+                    if (LaserEndB(index, pair)->matrix.translation.y > DAT_10802bf8[index].step.y)
+                    {
+                        LaserEndB(index, pair)->matrix.translation.x += step.x;
+                        if (LaserEndB(index, pair)->matrix.translation.x > DAT_10802bf8[index].step.x)
+                            LASER_PATTERN(index, pair) = 0;
+                    }
+                    else
+                        LaserEndB(index, pair)->matrix.translation.y += step.y;
+                    UpdateLaserWorld(index, pair);
+                    break;
+                case LASER_CORNER_HIGH_LOW:
+                    step.x = (float)(code / LASER_CODE_TYPE % 100);
+                    SetCornerStep(code, step);
+                    ScaleLaserStep(step);
+                    if (LaserEndA(index, pair)->matrix.translation.x < DAT_10802bf8[index].position.x)
+                    {
+                        LaserEndA(index, pair)->matrix.translation.y += step.y;
+                        if (LaserEndA(index, pair)->matrix.translation.y > DAT_10802bf8[index].step.y)
+                            LASER_PATTERN(index, pair) = 0;
+                    }
+                    else
+                        LaserEndA(index, pair)->matrix.translation.x -= step.x;
+                    if (LaserEndB(index, pair)->matrix.translation.y > DAT_10802bf8[index].step.y)
+                    {
+                        LaserEndB(index, pair)->matrix.translation.x -= step.x;
+                        if (LaserEndB(index, pair)->matrix.translation.x < DAT_10802bf8[index].position.x)
+                            LASER_PATTERN(index, pair) = 0;
+                    }
+                    else
+                        LaserEndB(index, pair)->matrix.translation.y += step.y;
+                    UpdateLaserWorld(index, pair);
+                    break;
+                case LASER_CORNER_LOW_HIGH:
+                    step.x = (float)(code / LASER_CODE_TYPE % 100);
+                    SetCornerStep(code, step);
+                    ScaleLaserStep(step);
+                    if (LaserEndA(index, pair)->matrix.translation.x > DAT_10802bf8[index].step.x)
+                    {
+                        LaserEndA(index, pair)->matrix.translation.y -= step.y;
+                        if (LaserEndA(index, pair)->matrix.translation.y < DAT_10802bf8[index].position.y)
+                            LASER_PATTERN(index, pair) = 0;
+                    }
+                    else
+                        LaserEndA(index, pair)->matrix.translation.x += step.x;
+                    if (LaserEndB(index, pair)->matrix.translation.y < DAT_10802bf8[index].position.y)
+                    {
+                        LaserEndB(index, pair)->matrix.translation.x += step.x;
+                        if (LaserEndB(index, pair)->matrix.translation.x > DAT_10802bf8[index].step.x)
+                            LASER_PATTERN(index, pair) = 0;
+                    }
+                    else
+                        LaserEndB(index, pair)->matrix.translation.y -= step.y;
+                    UpdateLaserWorld(index, pair);
+                    break;
+                case LASER_CORNER_HIGH_HIGH:
+                    step.x = (float)(code / LASER_CODE_TYPE % 100);
+                    SetCornerStep(code, step);
+                    ScaleLaserStep(step);
+                    if (LaserEndA(index, pair)->matrix.translation.x < DAT_10802bf8[index].position.x)
+                    {
+                        LaserEndA(index, pair)->matrix.translation.y -= step.y;
+                        if (LaserEndA(index, pair)->matrix.translation.y < DAT_10802bf8[index].position.y)
+                            LASER_PATTERN(index, pair) = 0;
+                    }
+                    else
+                        LaserEndA(index, pair)->matrix.translation.x -= step.x;
+                    if (LaserEndB(index, pair)->matrix.translation.y < DAT_10802bf8[index].position.y)
+                    {
+                        LaserEndB(index, pair)->matrix.translation.x -= step.x;
+                        if (LaserEndB(index, pair)->matrix.translation.x < DAT_10802bf8[index].position.x)
+                            LASER_PATTERN(index, pair) = 0;
+                    }
+                    else
+                        LaserEndB(index, pair)->matrix.translation.y -= step.y;
+                    UpdateLaserWorld(index, pair);
+                    break;
                 }
-                else
-                    LaserEndB(index, pair)->matrix.translation.y -= step.y;
-                UpdateLaserWorld(index, pair);
-                break;
-            case LASER_CORNER_HIGH_HIGH:
-                step.x = (float)(code / LASER_CODE_TYPE % 100);
-                SetCornerStep(code, step);
-                ScaleLaserStep(step);
-                if (LaserEndA(index, pair)->matrix.translation.x < DAT_10802bf8[index].position.x)
+                if (LASER_PATTERN(index, pair) == 0)
                 {
-                    LaserEndA(index, pair)->matrix.translation.y -= step.y;
-                    if (LaserEndA(index, pair)->matrix.translation.y < DAT_10802bf8[index].position.y)
-                        LASER_PATTERN(index, pair) = 0;
+                    Vec4 player;
+                    player.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
+                    if (player.x > DAT_10802bf8[index].position.x && player.x < DAT_10802bf8[index].step.x &&
+                        player.y > DAT_10802bf8[index].position.y && player.y < DAT_10802bf8[index].step.y)
+                        DAT_1020b430[index].laserHits++;
+                    DAT_10daaa80.RemoveOwnedBy(pair + LASER_EFFECT_OWNER);
                 }
-                else
-                    LaserEndA(index, pair)->matrix.translation.x -= step.x;
-                if (LaserEndB(index, pair)->matrix.translation.y < DAT_10802bf8[index].position.y)
-                {
-                    LaserEndB(index, pair)->matrix.translation.x -= step.x;
-                    if (LaserEndB(index, pair)->matrix.translation.x < DAT_10802bf8[index].position.x)
-                        LASER_PATTERN(index, pair) = 0;
-                }
-                else
-                    LaserEndB(index, pair)->matrix.translation.y -= step.y;
-                UpdateLaserWorld(index, pair);
-                break;
-            }
-            if (LASER_PATTERN(index, pair) == 0)
-            {
-                Vec4 player;
-                player.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
-                if (player.x > DAT_10802bf8[index].position.x && player.x < DAT_10802bf8[index].step.x &&
-                    player.y > DAT_10802bf8[index].position.y && player.y < DAT_10802bf8[index].step.y)
-                    DAT_1020b430[index].laserHits++;
-                DAT_10daaa80.RemoveOwnedBy(pair + LASER_EFFECT_OWNER);
             }
         }
     }

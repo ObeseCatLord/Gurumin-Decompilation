@@ -499,7 +499,7 @@ extern "C" int FUN_10112140(void)
     {
         FUN_1000cb30(TEXT_DIFFICULTY);
         FUN_1000cb90(TEXT_PICK_DIFFICULTY);
-        unsigned int unlocked = DAT_104c0230;
+        unsigned short unlocked = DAT_104c0230;   // the costume bits are read as a 16-bit value
         if ((unlocked & 0x10) != 0)
         {
             DAT_104b7200.OpenWindow(WINDOW_LIST_PANEL, 0x20, 0x50, 0xb4, 0xa0);
@@ -513,8 +513,7 @@ extern "C" int FUN_10112140(void)
         }
         else
         {
-            unsigned short costumes = unlocked & 7;
-            if (costumes == 6 || costumes == 7)
+            if ((unlocked & 7) == 6 || (unlocked & 7) == 7)
             {
                 DAT_104b7200.OpenWindow(WINDOW_LIST_PANEL, 0x20, 0x50, 0xb4, 0x88);
                 DAT_104b7200.SetWindowResult(WINDOW_LIST_PANEL, &DAT_1030c524);
@@ -524,7 +523,7 @@ extern "C" int FUN_10112140(void)
                 DAT_104b7200.AddFlagEntry(WINDOW_LIST_PANEL, NAME_HARD, &DAT_1030c528);
                 DAT_104b7200.AddFlagEntry(WINDOW_LIST_PANEL, NAME_PLEASURE, &DAT_1030c5a0);
             }
-            else if (((unsigned short)unlocked & COSTUME_MASK_BONUS) != 0)
+            else if ((unlocked & COSTUME_MASK_BONUS) != 0)
             {
                 DAT_104b7200.OpenWindow(WINDOW_LIST_PANEL, 0x20, 0x50, 0xb4, 0x70);
                 DAT_104b7200.SetWindowResult(WINDOW_LIST_PANEL, &DAT_1030c524);

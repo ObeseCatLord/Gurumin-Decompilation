@@ -57,7 +57,9 @@ int Game::LoadMapData(const char *path, void (*progress)(const char *, int))
 {
     MapFront &front = *(MapFront *)this;
     front.progress = progress;
-    memset(m_3ee694, 0, FLAG_CLEAR_COUNT * sizeof(int));
+    // Clears the map's flags one by one.
+    for (int flag = 0; flag < FLAG_CLEAR_COUNT; flag++)
+        m_3ee694[flag] = 0;
     for (int i = 0; i < FACE_FRAME_LIMIT; i++)
         faceFrame[i].first = MAP_FACE_FRAME_NONE;
     memset(charMot, 0, sizeof(charMot));

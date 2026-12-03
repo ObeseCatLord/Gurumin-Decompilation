@@ -127,7 +127,7 @@ static inline float Atan2(float y, float x)
 }
 
 // Slot kinds whose clamp of the three per-slot counters differs.
-static void ClampKindCounters(int slot, int kind)
+static __forceinline void ClampKindCounters(int slot, int kind)
 {
     if (kind == 0x46 || kind == 0x69 || kind == 0x6b || kind == 0x32)
     {
@@ -172,7 +172,7 @@ static void ClampKindCounters(int slot, int kind)
 }
 
 // Starts a character's behaviour over: the whole CharState and the last positions are cleared.
-static void ClearBehaviour(int slot)
+static __forceinline void ClearBehaviour(int slot)
 {
     memset(&DAT_1020b430[slot], 0, sizeof(CharState));
     DAT_10802bf8[slot].position.Fill(0.0f);
@@ -180,7 +180,7 @@ static void ClearBehaviour(int slot)
 }
 
 // Sets bit `bit` (mod 32) of script flag word `word`; flag 0 and the flags past 3999 are never written.
-static void SetFlagBit(int word, int bit)
+static __forceinline void SetFlagBit(int word, int bit)
 {
     int current = ScriptFlag(word);
     unsigned int updated = current | (1 << (bit & 0x1f));
@@ -231,9 +231,7 @@ int Scene_Frame()
 {
     int gauge = DAT_10c64ad8;
     int bank = DAT_10c64ad0;
-    if (bank != 0 && gauge == 400)
-        DAT_10c64f78 = 1;
-    else if (bank == 0 && gauge == 300)
+    if (bank != 0 && gauge == 400 || bank == 0 && gauge == 300)
         DAT_10c64f78 = 1;
     else
         DAT_10c64f78 = 0;
@@ -524,21 +522,19 @@ int Scene_Frame()
     for (int index = PEOPLE_SLOT_FIRST; index < PEOPLE_SLOT_END; index++)
     {
         FUN_1001d7d0(index);
-        CharSlot &slot = DAT_10daaae8[index];
-        AnimModel &model = DAT_10db6ee8[index];
-        int kind = slot.kind;
+        int kind = DAT_10daaae8[index].kind;
         ClampKindCounters(index, kind);
         if (DAT_104c037c == DAT_104bf8b8 && kind == CHAR_KIND_ENEMY && DAT_1020b430[index].behaviour == 0x1b &&
             DAT_1020b430[index].state == 1)
             Char_UpdateByKind(index);
-        if (DAT_10210d30[index] != 0 && DAT_1020b430[index].behaviour == 0xb && slot.kind == CHAR_KIND_ENEMY)
+        if (DAT_10210d30[index] != 0 && DAT_1020b430[index].behaviour == 0xb && DAT_10daaae8[index].kind == CHAR_KIND_ENEMY)
         {
             DAT_1020b430[index].behaviour = 0;
             DAT_10c67f60.Set(1.0f, 1.0f, 1.0f, 1.0f);
             DAT_10daa800.Copy((DAT_10c67f60 - DAT_10da90d0) * 0.06666667f);
             DAT_1042da68 = 15;
         }
-        if (DAT_10c62ed0 == MAP_SHORT_START && DAT_10315350[index] != 0 && slot.kind == CHAR_KIND_ENEMY &&
+        if (DAT_10c62ed0 == MAP_SHORT_START && DAT_10315350[index] != 0 && DAT_10daaae8[index].kind == CHAR_KIND_ENEMY &&
             DAT_1020b430[index].behaviour == 0x26 && (DAT_1020b430[index].values[9] != 0 || DAT_1021bdf8[index][8] != 0))
         {
             DAT_1020b430[index].values[9] = 0;
@@ -550,10 +546,10 @@ int Scene_Frame()
         {
             if (DAT_1021f3c0[index] == 3)
             {
-                kind = slot.kind;
+                kind = DAT_10daaae8[index].kind;
                 if (kind == 9 || kind == 0xb || kind == 0x28 || kind == 0x2a || kind == 0x21 || kind == 4 || kind == 0xe ||
                     kind == 0x54 || kind == 0x48)
-                    model.mode = 0;
+                    DAT_10db6ee8[index].mode = 0;
                 if (index == PEOPLE_SLOT_FIRST)
                 {
                     for (int n = 0x22; n != 0; n--)
@@ -586,85 +582,79 @@ int Scene_Frame()
                 DAT_1021b4c8[index] = (char)(index % 5) - 1;
                 DAT_10867e18[index].Fill(0.0f);
                 DAT_10256420[index] = 0;
-                model.m_0294 = 0;
+                DAT_10db6ee8[index].m_0294 = 0;
                 DAT_10253a58[index] = 0;
                 DAT_1042dba8[index] = 0;
                 DAT_102199b8[index] = 0;
                 DAT_1042dea8[index] = 0;
-                DAT_10255f10[index] = slot.stats[2];
-                model.shadowOpacity = 0xf;
+                DAT_10255f10[index] = DAT_10daaae8[index].stats[2];
+                DAT_10db6ee8[index].shadowOpacity = 0xf;
                 DAT_1021f940[index] = 0;
                 DAT_1020e138[index] = -1;
-                if (slot.kind == 0x19)
+                if (DAT_10daaae8[index].kind == 0x19)
                     for (int n = 0; n < 0x32; n++)
                         DAT_10254598[n] = 0;
-                DAT_104c4438[index].Copy(model.matrix.GetTranslation());
-                int code = slot.routeRecord;
+                DAT_104c4438[index].Copy(DAT_10db6ee8[index].matrix.GetTranslation());
+                int code = DAT_10daaae8[index].routeRecord;
                 DAT_1030b8f8[index] = 0;
                 DAT_104483e8[index] = 0;
                 DAT_10453008[index] = 0;
-                if (code < PARTNER_CODE_MAX + 1)
+                if (code > PARTNER_CODE_MAX)
                 {
-                    if (code < 0x65)
-                    {
-                        if (code < 0)
-                        {
-                            DAT_10210d30[index] = 2;
-                            DAT_10254090[index] = 0;
-                            DAT_104c4438[index].Copy(model.matrix.GetTranslation());
-                            model.SetPosition(SLOT_NOT_IN_PLAY, 0.0f, 0.0f);
-                            if (FUN_1013f880() % 5 == 0)
-                            {
-                                for (int partner = PEOPLE_SLOT_FIRST; partner < index && DAT_10db6ee8[partner].root != 0; partner++)
-                                {
-                                    if (DAT_10daaae8[partner].routeRecord == -slot.routeRecord &&
-                                        DAT_104c4438[partner].x >= -20000.0f && FUN_1013f880() % 2 == 0)
-                                    {
-                                        DAT_10254090[index] = DAT_10254090[partner];
-                                        DAT_10453008[partner] = index + PARTNER_LINK_BASE;
-                                        DAT_104c4438[index].Copy(DAT_104c4438[partner]);
-                                        DAT_10db6ee8[index].SetPosition(DAT_10db6ee8[partner].matrix.translation.x,
-                                                                        DAT_10db6ee8[partner].matrix.translation.y,
-                                                                        DAT_10db6ee8[partner].matrix.translation.z);
-                                        DAT_10db6ee8[partner].SetPosition(PARTNER_PARK_X,
-                                                                          DAT_10db6ee8[partner].matrix.translation.y,
-                                                                          DAT_10db6ee8[partner].matrix.translation.z);
-                                        DAT_1021b4c8[index] = DAT_1021b4c8[partner];
-                                        DAT_10210d30[index] = 0;
-                                        DAT_10210d30[partner] = 2;
-                                        DAT_1020d540[index] = DAT_1020d540[partner];
-                                        DAT_10867e18[index].Copy(DAT_10867e18[partner]);
-                                        DAT_10254390[index] = DAT_10254390[partner];
-                                        DAT_10256420[index] = DAT_10256420[partner];
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    else
-                    {
-                        slot.m_00c0 = 0;
-                        slot.m_00c4 = 0;
-                        slot.m_00c8 = 0;
-                        slot.money = code % 100;
-                    }
-                }
-                else
-                {
-                    slot.routeRecord = code - 500;
+                    DAT_10daaae8[index].routeRecord = code - 500;
                     if (FUN_1013f880() % 1000 < 100)
                     {
-                        slot.m_00c0 = 0;
-                        slot.m_00c4 = 0;
-                        slot.m_00c8 = 0;
-                        slot.money = slot.routeRecord % 100;
+                        DAT_10daaae8[index].m_00c0 = 0;
+                        DAT_10daaae8[index].m_00c4 = 0;
+                        DAT_10daaae8[index].m_00c8 = 0;
+                        DAT_10daaae8[index].money = DAT_10daaae8[index].routeRecord % 100;
+                    }
+                }
+                else if (code > 0x64)
+                {
+                    DAT_10daaae8[index].m_00c0 = 0;
+                    DAT_10daaae8[index].m_00c4 = 0;
+                    DAT_10daaae8[index].m_00c8 = 0;
+                    DAT_10daaae8[index].money = code % 100;
+                }
+                else if (code < 0)
+                {
+                    DAT_10210d30[index] = 2;
+                    DAT_10254090[index] = 0;
+                    DAT_104c4438[index].Copy(DAT_10db6ee8[index].matrix.GetTranslation());
+                    DAT_10db6ee8[index].SetPosition(SLOT_NOT_IN_PLAY, 0.0f, 0.0f);
+                    if (FUN_1013f880() % 5 == 0)
+                    {
+                        for (int partner = PEOPLE_SLOT_FIRST; partner < index && DAT_10db6ee8[partner].root != 0; partner++)
+                        {
+                            if (DAT_10daaae8[partner].routeRecord == -DAT_10daaae8[index].routeRecord &&
+                                DAT_104c4438[partner].x >= -20000.0f && FUN_1013f880() % 2 == 0)
+                            {
+                                DAT_10254090[index] = DAT_10254090[partner];
+                                DAT_10453008[partner] = index + PARTNER_LINK_BASE;
+                                DAT_104c4438[index].Copy(DAT_104c4438[partner]);
+                                DAT_10db6ee8[index].SetPosition(DAT_10db6ee8[partner].matrix.translation.x,
+                                                                DAT_10db6ee8[partner].matrix.translation.y,
+                                                                DAT_10db6ee8[partner].matrix.translation.z);
+                                DAT_10db6ee8[partner].SetPosition(PARTNER_PARK_X,
+                                                                  DAT_10db6ee8[partner].matrix.translation.y,
+                                                                  DAT_10db6ee8[partner].matrix.translation.z);
+                                DAT_1021b4c8[index] = DAT_1021b4c8[partner];
+                                DAT_10210d30[index] = 0;
+                                DAT_10210d30[partner] = 2;
+                                DAT_1020d540[index] = DAT_1020d540[partner];
+                                DAT_10867e18[index].Copy(DAT_10867e18[partner]);
+                                DAT_10254390[index] = DAT_10254390[partner];
+                                DAT_10256420[index] = DAT_10256420[partner];
+                                break;
+                            }
+                        }
                     }
                 }
             }
             if (DAT_10254090[index] == 1 && DAT_1021f3c0[index] == 3)
             {
-                if (model.matrix.translation.x >= -20000.0f)
+                if (DAT_10db6ee8[index].matrix.translation.x >= -20000.0f)
                     DAT_10453008[index] = -1;
                 else
                 {
@@ -681,10 +671,10 @@ int Scene_Frame()
         }
         if (DAT_10254090[index] == 0)
         {
-            if (DAT_10210d30[index] == 0 || slot.kind == 0x2d || slot.kind == 0x2b || slot.kind < -1 ||
+            if (DAT_10210d30[index] == 0 || DAT_10daaae8[index].kind == 0x2d || DAT_10daaae8[index].kind == 0x2b || DAT_10daaae8[index].kind < -1 ||
                 DAT_1021f3c0[index] != 3 || DAT_104bfe1c != 0 || DAT_104bfe6c != 0 || DAT_104bfeb0 != 0 ||
                 DAT_104c0094 != 0 || DAT_104bfdf0 != 0 || DAT_104c0135 != 0 || DAT_10c62ed0 == MAP_TOKATYU ||
-                DAT_10c62ed0 == MAP_TOKATYU_B || slot.kind == 0x21)
+                DAT_10c62ed0 == MAP_TOKATYU_B || DAT_10daaae8[index].kind == 0x21)
             {
                 int wait = DAT_10453008[index];
                 if (wait < 1 && DAT_1021f3c0[index] == 3 && DAT_104bfe1c == 0 && DAT_104bfe6c == 0 &&
@@ -692,36 +682,36 @@ int Scene_Frame()
                     wait > PARTNER_PARKED_WAIT)
                 {
                     DAT_10453008[index] = wait + 1;
-                    model.alpha = (float)(wait + 1) / 30.0f + 1.0f;
+                    DAT_10db6ee8[index].alpha = (float)(wait + 1) / 30.0f + 1.0f;
                 }
             }
             else
             {
-                if ((slot.stats[STAT_BUSY] == 0 && slot.routeRecord > -1) || (slot.kind == 0x11 && slot.routeRecord > -1))
+                if ((DAT_10daaae8[index].stats[STAT_BUSY] == 0 && DAT_10daaae8[index].routeRecord > -1) || (DAT_10daaae8[index].kind == 0x11 && DAT_10daaae8[index].routeRecord > -1))
                 {
                     if (index > 0x58)
                         SetFlagBit(DAT_10c63ffc * 2 + 0x3e9, index - 0x59);
                     else
                         SetFlagBit(DAT_10c63ffc * 2 + 1000, index - PEOPLE_SLOT_FIRST);
                 }
-                if (slot.kind != 6 && DAT_104c4438[index].x > -50000.0f)
+                if (DAT_10daaae8[index].kind != 6 && DAT_104c4438[index].x > -50000.0f)
                 {
                     if (DAT_10453008[index] > -1000 && DAT_10453008[index] < 10000)
                         DAT_10453008[index]++;
                     int timer = DAT_10453008[index];
                     if (timer <= PARTNER_LINK_BASE)
                     {
-                        int delayClass = slot.m_00d8 % 10 - 1;
-                        if (slot.m_00d8 % 10 != 0 && DAT_101d6564[delayClass > 0 ? delayClass : 0] <= timer &&
+                        int delayClass = DAT_10daaae8[index].m_00d8 % 10 - 1;
+                        if (DAT_10daaae8[index].m_00d8 % 10 != 0 && DAT_101d6564[delayClass > 0 ? delayClass : 0] <= timer &&
                             DAT_10210d30[index] == 2)
                         {
                             int target = index;
-                            if (FUN_1013f880() % 10000 < 500 && slot.routeRecord != 0)
+                            if (FUN_1013f880() % 10000 < 500 && DAT_10daaae8[index].routeRecord != 0)
                             {
                                 for (int other = PEOPLE_SLOT_FIRST; other < PEOPLE_SLOT_END; other++)
                                 {
                                     if (DAT_10210d30[other] == 2 && DAT_10453008[other] < -1000 &&
-                                        DAT_10daaae8[other].routeRecord == -slot.routeRecord)
+                                        DAT_10daaae8[other].routeRecord == -DAT_10daaae8[index].routeRecord)
                                     {
                                         DAT_10453008[index] = other + PARTNER_LINK_BASE;
                                         DAT_104c4438[other].Copy(DAT_104c4438[index]);
@@ -776,14 +766,14 @@ int Scene_Frame()
                                 DAT_1030b8f8[target] = 0;
                                 DAT_103086b0[target] = 1;
                                 DAT_102199b8[index] = 2;
-                                model.alpha = 0.0f;
+                                DAT_10db6ee8[index].alpha = 0.0f;
                                 DAT_1042dea8[index] = 0x5a;
                                 DAT_1030c480[index] = 0;
                                 DAT_10467510[index] = 0;
-                                model.m_02a8 = 0;
-                                model.holdState = HOLD_FREE;
-                                model.holdWeight = 0.0f;
-                                model.m_022c.Fill(0.0f);
+                                DAT_10db6ee8[index].m_02a8 = 0;
+                                DAT_10db6ee8[index].holdState = HOLD_FREE;
+                                DAT_10db6ee8[index].holdWeight = 0.0f;
+                                DAT_10db6ee8[index].m_022c.Fill(0.0f);
                                 DAT_10210d30[index] = 0;
                                 DAT_104686b0[index] = 0;
                                 DAT_1020d4c0[index] = 0;
@@ -795,34 +785,34 @@ int Scene_Frame()
                                 DAT_10254090[index] = 1;
                                 DAT_10802bf8[index].position.Fill(0.0f);
                                 DAT_10802bf8[index].step.Fill(0.0f);
-                                int look = slot.stats[9];
+                                int look = DAT_10daaae8[index].stats[9];
                                 DAT_10315350[index] = 0;
                                 DAT_1021f6c0[index] = 0;
                                 DAT_102548c0[index] = 0;
                                 DAT_10219e40[index] = 0;
                                 DAT_1042d9e8[index] = 0;
-                                if (look < 1000 && ((slot.kind != 0x31 && DAT_1030b668[index] != 0x31) || look % 100 == 0))
+                                if (look < 1000 && ((DAT_10daaae8[index].kind != 0x31 && DAT_1030b668[index] != 0x31) || look % 100 == 0))
                                 {
-                                    if (slot.kind == 0x10 || DAT_1030b668[index] == 0x10)
+                                    if (DAT_10daaae8[index].kind == 0x10 || DAT_1030b668[index] == 0x10)
                                     {
-                                        Node *armour = model.root->Find("@EN_016ar.lwo", 0);
+                                        Node *armour = DAT_10db6ee8[index].root->Find("@EN_016ar.lwo", 0);
                                         if (armour != 0)
                                             armour->ClearFlags(NODE_FLAGS_HIDE);
                                     }
                                 }
                                 else
                                 {
-                                    if (slot.kind == 0x10 || DAT_1030b668[index] == 0x10)
+                                    if (DAT_10daaae8[index].kind == 0x10 || DAT_1030b668[index] == 0x10)
                                     {
-                                        Node *armour = model.root->Find("@EN_016ar.lwo", 0);
+                                        Node *armour = DAT_10db6ee8[index].root->Find("@EN_016ar.lwo", 0);
                                         if (armour != 0)
                                             armour->SetFlags(NODE_FLAGS_HIDE);
                                     }
                                     int weapon = 0;
-                                    if (slot.kind == 0x31 || DAT_1030b668[index] == 0x31)
-                                        weapon = slot.stats[9] % 100;
-                                    FUN_100404e0(index, slot.stats[9] / 10000000 % 100, slot.stats[9] / 100000 % 100,
-                                                 slot.stats[9] / 1000 % 100, weapon, 0, 0);
+                                    if (DAT_10daaae8[index].kind == 0x31 || DAT_1030b668[index] == 0x31)
+                                        weapon = DAT_10daaae8[index].stats[9] % 100;
+                                    FUN_100404e0(index, DAT_10daaae8[index].stats[9] / 10000000 % 100, DAT_10daaae8[index].stats[9] / 100000 % 100,
+                                                 DAT_10daaae8[index].stats[9] / 1000 % 100, weapon, 0, 0);
                                 }
                             }
                             else
@@ -845,7 +835,7 @@ int Scene_Frame()
                 }
             }
         }
-        if (slot.kind == -0x65)
+        if (DAT_10daaae8[index].kind == -0x65)
             DAT_1020b46c[index].value = 0;
         if (DAT_1042d9e8[index] != 0 && DAT_10219e40[index] > -1)
         {
@@ -860,7 +850,7 @@ int Scene_Frame()
         {
             Vec4 position;
             DAT_1021b4c8[index]++;
-            position.Copy(model.matrix.GetTranslation());
+            position.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
             Vec4 centre = position;
             int visible = 1;
             bool seen = false;
@@ -899,20 +889,20 @@ int Scene_Frame()
                     Vec4 hit;
                     hit.Fill(0.0f);
                     hit.x = SLOT_NOT_IN_PLAY;
-                    if (model.headNode != 0)
-                        from.Copy(model.headNode->worldMatrix.GetTranslation());
+                    if (DAT_10db6ee8[index].headNode != 0)
+                        from.Copy(DAT_10db6ee8[index].headNode->worldMatrix.GetTranslation());
                     else
                     {
-                        from.x = model.matrix.translation.x;
-                        from.y = model.matrix.translation.y;
-                        from.z = model.matrix.translation.z + 30.0f;
-                        from.w = model.matrix._44;
+                        from.x = DAT_10db6ee8[index].matrix.translation.x;
+                        from.y = DAT_10db6ee8[index].matrix.translation.y;
+                        from.z = DAT_10db6ee8[index].matrix.translation.z + 30.0f;
+                        from.w = DAT_10db6ee8[index].matrix._44;
                     }
                     to.Copy(from);
                     to.z -= 100000.0f;
                     if (DAT_10255f08 == 0 || DAT_10255f08->Collide(0, 0x4000000, &to, &from, &hit) == 0)
                     {
-                        Node *loaded = model.loadedRoot;
+                        Node *loaded = DAT_10db6ee8[index].loadedRoot;
                         if (FUN_101ae4d0(&(loaded->bounds + loaded->worldMatrix.GetTranslation()), &DAT_108392d8,
                                          loaded->cullMargin) == 0)
                             FUN_100627d0(index);

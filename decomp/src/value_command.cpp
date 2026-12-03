@@ -169,13 +169,20 @@ int Script_ValueCommand(int id, int value)
     {
         int picture = DAT_10255960[value].picture;
         DAT_10c6356c = value;
-        for (int line = 0; line < 8; line++)
-            DAT_1020da50[line][0] = 0;
-        if (picture >= 0)
+        // The original clears the eight panel lines with eight separate stores.
+        DAT_1020da50[0][0] = 0;
+        DAT_1020da50[1][0] = 0;
+        DAT_1020da50[2][0] = 0;
+        DAT_1020da50[3][0] = 0;
+        DAT_1020da50[4][0] = 0;
+        DAT_1020da50[5][0] = 0;
+        DAT_1020da50[6][0] = 0;
+        DAT_1020da50[7][0] = 0;
+        if (picture > WINDOW_PICTURE_NONE)
         {
             if (DAT_1049efd8[picture].slot == DAT_102028cc)
             {
-                for (int record = 0; record < PICTURE_RECORD_COUNT; record++)
+                for (int record = 0; record < PICTURE_RECORD_COUNT; record--)
                 {
                     if (DAT_1049efd8[record].slot == -1)
                     {

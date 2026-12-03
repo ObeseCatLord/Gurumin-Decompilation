@@ -18,3 +18,9 @@ inline int LoadTexture(const char *name, const char *alphaName)
         return FUN_10173550(FUN_1013f8a0(name, 0), FUN_1013f8a0(alphaName, 0), 0);
     return FUN_10173550(FUN_1013f8a0(name, 0), 0, 0);
 }
+
+// The BMP branch alone, for callers that know their file is a .bmp (the HUD loads "ico01.bmp" with its alpha image).
+inline int LoadBmpTexture(const char *name, const char *alphaName)
+{
+    return FUN_10173550(FUN_1013f8a0(name, 0), FUN_1013f8a0(alphaName, 0), 0);
+}

@@ -28,6 +28,6 @@ int Shaga_PushOut(int index);
 // calls it.
 int FUN_10042a30(void);
 
-extern "C" char DAT_104c011f;   // HUD timer of the money counter (set to 8 when money was added)
+extern "C" unsigned char DAT_104c011f;   // HUD timer of the money counter (set to 8 when money was added)
 
 #endif

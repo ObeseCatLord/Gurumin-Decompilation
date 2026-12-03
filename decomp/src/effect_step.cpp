@@ -66,7 +66,7 @@
 #define EFFECT_TINT_UNIT 0.1f
 
 // A random angle in radians, uniform over `degrees` degrees centred on 0.
-static __forceinline float RandomTurn(float degrees)
+static __forceinline float RandomTurn(const float &degrees)
 {
     return ((float)(FUN_1013f880() % EFFECT_RANDOM_DEGREES) * degrees / (float)EFFECT_RANDOM_DEGREES -
             degrees * 0.5f) * EFFECT_PI / EFFECT_HALF_TURN_DEGREES;
@@ -102,15 +102,31 @@ static __forceinline int AttachLight(EffectRecord &rec, int definition)
     return 1;
 }
 
-// Turns the step of an effect towards the direction `toTarget` by the fraction `turn` (0 = keep the step, 1 = point
-// straight at the target). The target is given in the world; the step is kept in the space of the effect's matrix,
-// so the direction is brought into it first. The step keeps its length.
-static __forceinline void SteerStep(EffectRecord &rec, const Vec4 &toTarget, float turn)
+// Turns the step of an effect towards the point `target`, given as the translation of a matrix (the owner's or the
+// target's) with `local` taken away, by the fraction `turn` (0 = keep the step, 1 = point straight at it). The target
+// is given in the world; the step is kept in the space of the effect's matrix, so the direction is brought into it
+// first. The step keeps its length. The direction is worked out after the step length and the inverse matrix.
+static __forceinline void SteerStepToMatrix(EffectRecord &rec, Matrix4 *target, const Vec4 &local, const float &turn)
 {
     Vec4 aim;
     float length = rec.step.Length();
     Matrix4 inverse = InverseMatrix(rec.worldMatrix);
-    aim.Copy(toTarget);
+    aim.Copy(target->GetTranslation() - local);
+    aim.Normalized3();
+    Vec4 heading = rec.step;
+    heading.Normalized3();
+    aim.Copy(TransformNormal(aim, inverse) * turn + heading * (1.0f - turn));
+    aim.Normalized3();
+    rec.step.Copy(aim * length);
+}
+
+// The same, towards a point the host gave (`point` minus `local`).
+static __forceinline void SteerStepToPoint(EffectRecord &rec, const Vec4 &point, const Vec4 &local, const float &turn)
+{
+    Vec4 aim;
+    float length = rec.step.Length();
+    Matrix4 inverse = InverseMatrix(rec.worldMatrix);
+    aim.Copy(point - local);
     aim.Normalized3();
     Vec4 heading = rec.step;
     heading.Normalized3();
@@ -121,7 +137,7 @@ static __forceinline void SteerStep(EffectRecord &rec, const Vec4 &toTarget, flo
 
 // Starts the `child.count` copies of a child effect of record `record` (each knows its number in
 // options.m_0018). Returns how many of them stay attached to it.
-static int StartChildEffects(EffectManager *manager, int record, const EffectChild &child, int updateLastFrame)
+static __forceinline int StartChildEffects(EffectManager *manager, int record, const EffectChild &child, int updateLastFrame)
 {
     EffectRecord &rec = DAT_1115cfe8[record];
     Vec4 position;
@@ -389,13 +405,13 @@ int EffectManager::Step(int record, int list)
         {
             float turn = (float)target.value / EFFECT_PERCENT;
             if (rec.matrixOwner != 0)
-                SteerStep(rec, const_cast<Matrix4 *>(rec.matrixOwner)->GetTranslation() - local, turn);
+                SteerStepToMatrix(rec, const_cast<Matrix4 *>(rec.matrixOwner), local, turn);
         }
         else if (target.type == EFFECT_TARGET_STEER_TARGET)
         {
             float turn = (float)target.value / EFFECT_PERCENT;
             if (rec.m_0188 != 0)
-                SteerStep(rec, reinterpret_cast<Matrix4 *>(rec.m_0188)->GetTranslation() - local, turn);
+                SteerStepToMatrix(rec, reinterpret_cast<Matrix4 *>(rec.m_0188), local, turn);
         }
         else if (target.type == EFFECT_TARGET_STEER_HOST)
         {
@@ -411,7 +427,7 @@ int EffectManager::Step(int record, int list)
                                                                           (float)rec.options.m_0018, &aimOptions);
                 rec.options.m_0014 = aimOptions.m_0014;
                 if (aimed > 0)
-                    SteerStep(rec, *aimOptions.m_0030 - local, turn);
+                    SteerStepToPoint(rec, *aimOptions.m_0030, local, turn);
             }
         }
         else if (target.type == EFFECT_TARGET_SET_HEIGHT)
@@ -484,6 +500,7 @@ int EffectManager::Step(int record, int list)
     // The light of kinds 6, 7 and 0x16: one point per frame at the position of the current part.
     if (def.kind == 6 || def.kind == 7 || def.kind == EFFECT_KIND_LIGHT_22)
     {
+        int lightPart = rec.part;
         Vec4 point;
         Vec4 colour;
         Vec4 colour2;
@@ -501,7 +518,7 @@ int EffectManager::Step(int record, int list)
             head.tracks[10].Sample(rec.m_0010, &strength, &strengthRest, &strengthRest, &strengthRest, 0);
         else
             strength = 0.0f;
-        point.Copy(rec.partPositions[rec.part]);
+        point.Copy(rec.partPositions[lightPart]);
         float width;
         if (def.trackFlags[0] != 0)
         {
@@ -536,6 +553,7 @@ int EffectManager::Step(int record, int list)
     // The ribbon of kind 0x11 between the owner's and the target's position: two points a frame.
     if (def.kind == EFFECT_KIND_LIGHT_INTERLEAVED && rec.matrixOwner != 0 && rec.m_0188 != 0)
     {
+        int lightPart = rec.part;
         Vec4 point;
         Vec4 colour;
         Vec4 colour2;
@@ -553,7 +571,7 @@ int EffectManager::Step(int record, int list)
             head.tracks[10].Sample(rec.m_0010, &strength, &strengthRest, &strengthRest, &strengthRest, 0);
         else
             strength = 0.0f;
-        point.Copy(rec.partPositions[rec.part]);
+        point.Copy(rec.partPositions[lightPart]);
         float startWidth;
         float endWidth;
         if (def.trackFlags[0] != 0)

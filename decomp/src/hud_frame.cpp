@@ -465,7 +465,7 @@ int Hud_DrawFrame(void)
     {
         {
             if (DAT_102028d8 == -1)
-                DAT_102028d8 = LoadTexture("ico01.bmp", "ico01a.bmp");
+                DAT_102028d8 = LoadBmpTexture("ico01.bmp", "ico01a.bmp");
             HUD_TEXTURE(texWaku01).DrawFrameAltPlain(0x22a, 5, 0x25e, 0x39, 0.2f, 0.5f, 1, 0, 0);
             HUD_TEXTURE(texWaku01).DrawFrameAltPlain(0x1fa, 5, 0x22e, 0x39, 0.2f, 0.5f, 1, 0, 0);
             HUD_TEXTURE(texWaku01).DrawTinted(0x202, 5, 0x222, 0x15, 0.375f, 0.4375f, 0.5f, 0.5f, 0.0f, 1.0f, 0.0f,
@@ -730,27 +730,28 @@ int Hud_DrawFrame(void)
                                               0.0f);
             HUD_TEXTURE(texWaku02).DrawTinted(0x64, 0x1c, 0x74, 0x2c, 0.25f, 0.0f, 0.3125f, 0.0625f, 0.7f, 1.0f,
                                               0.0f, 0.0f);
-            if (DAT_10daaae8[0].stats[STAT_HEALTH] < DAT_10daaae8[0].stats[STAT_MAX_HEALTH] / 4)
+            int health = DAT_10daaae8[0].stats[STAT_HEALTH];
+            float shake;
+            if (health < DAT_10daaae8[0].stats[STAT_MAX_HEALTH] / 4)
             {
-                int health = DAT_10daaae8[0].stats[STAT_HEALTH];
                 if (health < 0)
                 {
                     health = 0;
                     DAT_10daaae8[0].stats[STAT_HEALTH] = 0;
                     FUN_1000e750();
                 }
-                float shake = (float)DAT_104c011d / 10.0f;
+                shake = (float)DAT_104c011d / 10.0f;
                 FUN_10012d90(100, 0x1c, health, 1.0f, 2, shake, shake);
             }
-            else if (DAT_10daaae8[0].stats[STAT_HEALTH] < DAT_10daaae8[0].stats[STAT_MAX_HEALTH] / 2)
+            else if (health < DAT_10daaae8[0].stats[STAT_MAX_HEALTH] / 2)
             {
-                float shake = (float)DAT_104c011d / 10.0f;
-                FUN_10012d90(100, 0x1c, DAT_10daaae8[0].stats[STAT_HEALTH], 1.0f, 1, shake, shake);
+                shake = (float)DAT_104c011d / 10.0f;
+                FUN_10012d90(100, 0x1c, health, 1.0f, 1, shake, shake);
             }
             else
             {
-                float shake = (float)DAT_104c011d / 10.0f;
-                FUN_10012d90(100, 0x1c, DAT_10daaae8[0].stats[STAT_HEALTH], 1.0f, 0, shake, shake);
+                shake = (float)DAT_104c011d / 10.0f;
+                FUN_10012d90(100, 0x1c, health, 1.0f, 0, shake, shake);
             }
             FUN_10012d90(0x90, 0x1c, DAT_10daaae8[0].stats[STAT_MAX_HEALTH], 1.0f, 0, 0.0f, 0.0f);
             int pickupX = 0;

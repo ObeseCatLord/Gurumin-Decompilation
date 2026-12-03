@@ -204,18 +204,6 @@ extern "C" int FUN_1008fea0(void);                          // 0x1008fea0 (drill
 #define DODGE_STATE_BLOCK_SIZE 0xc0
 #define WATER_NODE_FLAG 4
 
-// The effect that follows the costume's helmet: `scopeEffect` is the variant used with the scope nodes (costume 6).
-static __forceinline int HelmetEffect(int kind, int scopeEffect)
-{
-    if (kind == 0x1a)
-        return scopeEffect ? 0x859a : 0x8598;
-    if (kind == 0x1c)
-        return 0x85fc;
-    if (kind == 0x1d)
-        return 0x8660;
-    return scopeEffect ? 0x8536 : 0x8534;
-}
-
 // Shows one home ghost pair: the "-1" ghost while `state` is 2, otherwise the "-2" one.
 static __forceinline void SetHomeGhostPair(int state, const char *first, const char *second)
 {
@@ -399,14 +387,38 @@ static __forceinline void UpdateBanners()
 
 // Starts the scope effect of costume 6 at the node `tip` of the drill, on the placement matrix `attach` (the effect
 // takes the options that mark its owner).
-static __forceinline void StartScopeEffect(int effect, Node *tip, const Vec4 &position, Matrix4 &attach)
+// The effect depends on the helmet kind of the costume (read again at every call, as in the original); each case
+// makes its own call.
+static __forceinline void StartScopeEffect(Node *tip, const Vec4 &position, Matrix4 &attach)
 {
     if (tip != 0)
         attach.SetTranslation(tip->worldMatrix.GetTranslation());
     EffectOptions options;
     options.flags = 1;
     options.m_0004 = SCOPE_EFFECT_OWNER;
-    DAT_10daaa80.Start(effect, position, -1, 0, 0, 0, 0, &attach, &options, 0);
+    int kind = DAT_1088e6b0[DAT_10daaae8[0].costume].helmetKind;
+    if (kind == 0x1a)
+        DAT_10daaa80.Start(0x859a, position, -1, 0, 0, 0, 0, &attach, &options, 0);
+    else if (kind == 0x1c)
+        DAT_10daaa80.Start(0x85fc, position, -1, 0, 0, 0, 0, &attach, &options, 0);
+    else if (kind == 0x1d)
+        DAT_10daaa80.Start(0x8660, position, -1, 0, 0, 0, 0, &attach, &options, 0);
+    else
+        DAT_10daaa80.Start(0x8536, position, -1, 0, 0, 0, 0, &attach, &options, 0);
+}
+
+// The same effects without the scope options, for the costumes that have no scope nodes.
+static __forceinline void StartHelmetEffect(const Vec4 &position, Matrix4 &attach)
+{
+    int kind = DAT_1088e6b0[DAT_10daaae8[0].costume].helmetKind;
+    if (kind == 0x1a)
+        DAT_10daaa80.Start(0x8598, position, -1, 0, 0, 0, 0, &attach, 0, 0);
+    else if (kind == 0x1c)
+        DAT_10daaa80.Start(0x85fc, position, -1, 0, 0, 0, 0, &attach, 0, 0);
+    else if (kind == 0x1d)
+        DAT_10daaa80.Start(0x8660, position, -1, 0, 0, 0, 0, &attach, 0, 0);
+    else
+        DAT_10daaa80.Start(0x8534, position, -1, 0, 0, 0, 0, &attach, 0, 0);
 }
 
 // Loads one texture, `.iti` files as iti, the others as bitmaps.
@@ -445,7 +457,7 @@ int Field_Update()
         DAT_10c64f10 = 0;
         for (i = 0; i < HUD_TEXTURE_SLOT_COUNT; i++)
         {
-            if (DAT_10202808[i] > -1)
+            if (DAT_10202808[i] >= 0)
                 FUN_10174c70(DAT_10202808[i], 0);
             DAT_10202808[i] = -1;
         }
@@ -501,20 +513,13 @@ int Field_Update()
             Node *oldScope = DAT_10db6ee8[0].root->Find("scop", 0);
             if (oldScope != 0)
                 DAT_10db6ee8[0].root->RemoveChild(oldScope, 0);
-            if (DAT_10db6ee8[0].root == 0)
-            {
-                DAT_104c00f8 = 0;
-                DAT_104c00fc = 0;
-                DAT_104c0100 = 0;
-                DAT_104c0104 = 0;
-            }
-            else
+            if (DAT_10db6ee8[0].root != 0)
             {
                 DAT_104c00f8 = DAT_10db6ee8[0].root->Find("scop-pt", 0);
-                if (DAT_10db6ee8[0].root == 0)
-                    DAT_104c00fc = 0;
-                else
+                if (DAT_10db6ee8[0].root != 0)
                     DAT_104c00fc = DAT_10db6ee8[0].root->Find("charbase0", 0);
+                else
+                    DAT_104c00fc = 0;
                 DAT_104c0100 = 0;
                 DAT_104c0104 = 0;
                 if (DAT_10c655f0 == COSTUME_SCOPE)
@@ -522,6 +527,13 @@ int Field_Update()
                     DAT_104c0100 = DAT_10db6ee8[0].root->Find("scop-2pt", 0);
                     DAT_104c0104 = DAT_10db6ee8[0].root->Find("scop-3pt", 0);
                 }
+            }
+            else
+            {
+                DAT_104c00f8 = 0;
+                DAT_104c00fc = 0;
+                DAT_104c0100 = 0;
+                DAT_104c0104 = 0;
             }
         }
         DAT_102028dc = 0;
@@ -1050,20 +1062,19 @@ int Field_Update()
         // The scope effects follow the nodes of the drill.
         if (DAT_10c63384 == 0)
         {
-            int kind = DAT_1088e6b0[DAT_10daaae8[0].costume].helmetKind;
             Vec4 origin;
             Matrix4 attach;
             attach.SetIdentity();
             if (DAT_10c655f0 == COSTUME_SCOPE)
             {
-                StartScopeEffect(HelmetEffect(kind, 1), DAT_1021c630, origin, attach);
+                StartScopeEffect(DAT_1021c630, origin, attach);
                 if (DAT_1021c638 != 0)
-                    StartScopeEffect(HelmetEffect(kind, 1), DAT_1021c638, origin, attach);
+                    StartScopeEffect(DAT_1021c638, origin, attach);
                 if (DAT_1021c63c != 0)
-                    StartScopeEffect(HelmetEffect(kind, 1), DAT_1021c63c, origin, attach);
+                    StartScopeEffect(DAT_1021c63c, origin, attach);
             }
             else
-                DAT_10daaa80.Start(HelmetEffect(kind, 0), origin, -1, 0, 0, 0, 0, &attach, 0, 0);
+                StartHelmetEffect(origin, attach);
         }
         if (DAT_104bfe70 != 0)
         {
@@ -1088,99 +1099,118 @@ int Field_Update()
             if (hold.m_0010 < hold.age)
             {
                 hold.age = 0;
-                Vec4 where((float)hold.position[0], (float)hold.position[1], (float)hold.position[2], 0);
+                Vec4 where;
+                where.x = (float)hold.position[0];
+                where.y = (float)hold.position[1];
+                where.z = (float)hold.position[2];
+                where.w = 0;
                 DAT_10daaa80.Start(hold.effect, where, -1, -1, 0, 0, 0, 0, 0, 0);
             }
         }
 
-        // The camera and the matrices of the frame.
-        Matrix4 parent;
-        Matrix4 viewProjection;
-        Matrix4 projection;
-        Matrix4 view;
-        parent.SetIdentity();
-        FUN_1016ac50(&DAT_118e69e8, &DAT_118e6cb8, &view, &projection);
-        viewProjection = view * projection;
-        DAT_10866da8 = projection;
-        DAT_10836ec8 = parent;
-        DAT_108392d8 = viewProjection;
-        DAT_10836cd8 = view * DAT_104c03f8;
-        if (DAT_1020c344 == 0)
+        // The camera and the matrices of the frame (their scope ends after the clouds).
         {
-            DAT_104c03a0->Advance();
-            DAT_104c03a4 = DAT_104c03a0->frame;
-        }
-        else
-        {
-            DAT_104c03a0->frame = DAT_104c03a4;
-            DAT_104c03a0->m_0004 = (float)DAT_104c03a4;
-        }
-        Player_UpdateFrame();
-        DAT_104c039c->StartProximityPass(DAT_1086df38.m, &DAT_108392d8, 0, DAT_104c03a4, 0);
-        DAT_10db6ee8[0].m_0294 = 1;
-        if (DAT_104c03a0->blending == 0)
-            DAT_10db6ee8[0].motionFrame = DAT_104c03a4;
-        int visibleCount = 0;
-        float distances[CHAR_SLOT_COUNT];
-        DAT_10db6ee8[0].UpdateFrame(&DAT_108392d8, 1, 0, 0, 0);
-        if (DAT_10c63384 == 0)
-        {
-            for (i = 1; i < CHAR_SLOT_COUNT; i++)
+            Matrix4 parent;
+            Matrix4 viewProjection;
+            Matrix4 projection;
+            Matrix4 view;
+            FUN_1016ac50(&DAT_118e69e8, &DAT_118e6cb8, &view, &projection);
+            parent.SetIdentity();
+            viewProjection = view * projection;
+            DAT_10866da8 = projection;
+            DAT_10836ec8 = parent;
+            DAT_108392d8 = viewProjection;
+            DAT_10836cd8 = view * DAT_104c03f8;
+            if (DAT_1020c344 == 0)
             {
-                AnimModel &model = DAT_10db6ee8[i];
-                if (model.root != 0 && model.matrix._41 > OBJECT_VISIBLE_X)
+                DAT_104c03a0->Advance();
+                DAT_104c03a4 = DAT_104c03a0->frame;
+            }
+            else
+            {
+                DAT_104c03a0->frame = DAT_104c03a4;
+                DAT_104c03a0->m_0004 = (float)DAT_104c03a4;
+            }
+            Player_UpdateFrame();
+            DAT_104c039c->StartProximityPass(DAT_1086df38.m, &DAT_108392d8, 0, DAT_104c03a4, 0);
+            DAT_10db6ee8[0].m_0294 = 1;
+            if (DAT_104c03a0->blending == 0)
+                DAT_10db6ee8[0].motionFrame = DAT_104c03a4;
+            int visibleCount = 0;
+            float distances[CHAR_SLOT_COUNT];
+            DAT_10db6ee8[0].UpdateFrame(&DAT_108392d8, 1, 0, 0, 0);
+            if (DAT_10c63384 == 0)
+            {
+                for (i = 1; i < CHAR_SLOT_COUNT; i++)
                 {
-                    model.UpdateFrame(&DAT_108392d8, 1, 1, DAT_104bf8a4, 0);
-                    if (DAT_104bfe6c == 0)
+                    AnimModel &model = DAT_10db6ee8[i];
+                    if (model.root != 0 && model.matrix._41 > OBJECT_VISIBLE_X)
                     {
-                        Vec4 at = model.matrix.GetTranslation();
-                        Vec4 eyeAt = model.matrix.GetTranslation();
-                        float farDistance = i == 0 ? NEAR_CULL_DISTANCE2_PLAYER : NEAR_CULL_DISTANCE2_OTHER;
-                        if (at.DistanceSquared(DAT_118e6cb8) <= MAP_NEAR_DISTANCE2
-                            && eyeAt.DistanceSquared(DAT_118e69e8) >= farDistance && (i != 0 || FUN_10015710(i) != 0))
-                            model.m_2378 = 0;
+                        model.UpdateFrame(&DAT_108392d8, 1, 1, DAT_104bf8a4, 0);
+                        if (DAT_104bfe6c == 0)
+                        {
+                            if (i == 0)
+                            {
+                                if (DAT_10db6ee8[i].matrix.GetTranslation().DistanceSquared(DAT_118e6cb8) <= MAP_NEAR_DISTANCE2
+                                    && DAT_10db6ee8[i].matrix.GetTranslation().DistanceSquared(DAT_118e69e8) >=
+                                           NEAR_CULL_DISTANCE2_PLAYER
+                                    && FUN_10015710(i) != 0)
+                                    DAT_10db6ee8[i].m_2378 = 0;
+                                else
+                                    DAT_10db6ee8[i].m_2378 = 1;
+                            }
+                            else
+                            {
+                                if (DAT_10db6ee8[i].matrix.GetTranslation().DistanceSquared(DAT_118e6cb8) <= MAP_NEAR_DISTANCE2
+                                    && DAT_10db6ee8[i].matrix.GetTranslation().DistanceSquared(DAT_118e69e8) >=
+                                           NEAR_CULL_DISTANCE2_OTHER)
+                                    DAT_10db6ee8[i].m_2378 = 0;
+                                else
+                                    DAT_10db6ee8[i].m_2378 = 1;
+                            }
+                        }
                         else
-                            model.m_2378 = 1;
+                            model.m_2378 = 0;
+                        DAT_10315140[visibleCount] = i;
+                        Vec4 position = model.matrix.GetTranslation();
+                        distances[visibleCount] = position.DistanceSquared(DAT_118e69e8);
+                        visibleCount++;
+                        if (DAT_10daaae8[i].kind >= CHAR_KIND_SCRIPTED)
+                            FUN_101148b0(i);
+                        else
+                            Char_UpdateByKind(i);
                     }
-                    else
-                        model.m_2378 = 0;
-                    DAT_10315140[visibleCount] = i;
-                    Vec4 position = model.matrix.GetTranslation();
-                    distances[visibleCount] = position.DistanceSquared(DAT_118e69e8);
-                    visibleCount++;
-                    if (DAT_10daaae8[i].kind < CHAR_KIND_SCRIPTED)
-                        Char_UpdateByKind(i);
-                    else
-                        FUN_101148b0(i);
                 }
+                DAT_104c0054 = visibleCount;
+                FUN_10165020(distances, 0, 0, DAT_10315140, visibleCount);
             }
-            DAT_104c0054 = visibleCount;
-            FUN_10165020(distances, 0, 0, DAT_10315140, visibleCount);
-        }
-        else
-            DAT_104c0054 = 0;
+            else
+                DAT_104c0054 = 0;
 
-        // The player's place on the screen, and the three clouds.
-        Vec4 screen = Project(DAT_1086df38.GetTranslation(), DAT_108392d8);
-        screen.x = (screen.x + 1.0f) * 320.0f;
-        screen.y = (screen.y - 1.0f) * -240.0f;
-        DAT_1020c318 = (int)screen.x;
-        DAT_1020c31c = (int)screen.y;
-        Node *kumo[CLOUD_COUNT] = { DAT_1021c624, DAT_1021c628, DAT_1021c62c };
-        for (i = 0; i < CLOUD_COUNT; i++)
-        {
-            Vec4 &cloud = DAT_10803ab8[(i & 1) + (i / 2) * 4];
-            cloud.x = cloud.x - CLOUD_SPEED;
-            if (cloud.x < CLOUD_RESET_X)
+            // The player's place on the screen, and the three clouds.
+            Vec4 screen;
+            screen.Copy(DAT_1086df38.GetTranslation());
+            screen.Copy(Project(screen, DAT_108392d8));
+            screen.x = (screen.x + 1.0f) * 320.0f;
+            screen.y = (screen.y - 1.0f) * -240.0f;
+            DAT_1020c318 = (int)screen.x;
+            DAT_1020c31c = (int)screen.y;
+            Node *kumo[CLOUD_COUNT] = { DAT_1021c624, DAT_1021c628, DAT_1021c62c };
+            for (i = 0; i < CLOUD_COUNT; i++)
             {
-                cloud.x = CLOUD_START_X;
-                cloud.y = CLOUD_MAX_Y - (float)(FUN_1013f880() % CLOUD_RANGE);
-                cloud.z = CLOUD_HEIGHT;
+                Vec4 &cloud = DAT_10803ab8[(i & 1) + (i / 2) * 4];
+                cloud.x = cloud.x - CLOUD_SPEED;
+                if (cloud.x < CLOUD_RESET_X)
+                {
+                    cloud.x = CLOUD_START_X;
+                    cloud.y = CLOUD_MAX_Y - (float)(FUN_1013f880() % CLOUD_RANGE);
+                    cloud.z = CLOUD_HEIGHT;
+                }
+                kumo[i]->matrix.SetTranslation(cloud);
+                kumo[i]->matrix._43 = kumo[i]->matrix._43 + 100.0f;
+                kumo[i]->matrix._41 = kumo[i]->matrix._41 - 200.0f;
+                kumo[i]->matrix._42 = kumo[i]->matrix._42 - 100.0f;
             }
-            kumo[i]->matrix.SetTranslation(cloud);
-            kumo[i]->matrix._43 = kumo[i]->matrix._43 + 100.0f;
-            kumo[i]->matrix._41 = kumo[i]->matrix._41 - 200.0f;
-            kumo[i]->matrix._42 = kumo[i]->matrix._42 - 100.0f;
         }
         DAT_10daaa80.Update(0, tick == tickCount - 1, 1);
         FUN_10021c80();
@@ -1302,8 +1332,8 @@ int Field_Update()
         Matrix4 viewProjection;
         Matrix4 projection;
         Matrix4 view;
-        parent.SetIdentity();
         FUN_1016ac50(&DAT_118e69e8, &DAT_118e6cb8, &view, &projection);
+        parent.SetIdentity();
         viewProjection = view * projection;
         DAT_10866da8 = projection;
         DAT_10836ec8 = parent;

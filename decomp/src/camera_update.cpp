@@ -80,7 +80,7 @@ inline float Atan2(float y, float x)
 // a/b/c (half, quarter, eighth) and A/B/C (double, 4x, 8x) set the scale, the next character is the height
 // ('5' = 0, 5 units per step). Advances *position past the prefix and returns the scaled height; the caller
 // steps past the height character.
-static float ReadShake(const char *text, int *position)
+static inline float ReadShake(const char *text, int *position)
 {
     float scale = 1.0f;
     if (text[*position] == 'L')
@@ -121,7 +121,7 @@ static float ReadShake(const char *text, int *position)
 
 // Plays the shake strings of the four scripted camera slots: every slot advances one entry per frame, the slot
 // in use (DAT_1101de34) lifts `eye` and `target` by its entry.
-static void PlayScriptShakes(Vec4 *eye, Vec4 *target)
+static inline void PlayScriptShakes(Vec4 *eye, Vec4 *target)
 {
     for (int slot = 0; slot < CAMERA_SCRIPT_SLOTS; slot++)
     {
@@ -140,7 +140,7 @@ static void PlayScriptShakes(Vec4 *eye, Vec4 *target)
 }
 
 // Advances the caption shake string (DAT_1101d8b8) by one entry and returns its height, or 0 when it has ended.
-static float StepCaptionShake(void)
+static inline float StepCaptionShake(void)
 {
     if (DAT_1101d8b8[0] != 0 && DAT_1101d9b8 < (int)strlen(DAT_1101d8b8))
     {
@@ -152,7 +152,7 @@ static float StepCaptionShake(void)
 }
 
 // Publishes the scripted camera: eye and target as the camera, the smoothed pair and the sound/view copies.
-static int PublishScripted(Vec4 *eye, Vec4 *target)
+static inline int PublishScripted(Vec4 *eye, Vec4 *target)
 {
     DAT_11af3e28.Copy(*eye);
     DAT_118e6c78.Copy(*target);
@@ -166,7 +166,7 @@ static int PublishScripted(Vec4 *eye, Vec4 *target)
 // The end shared by the path camera and the free camera: restores the previous camera when the mode says so,
 // damps the smoothed pair towards the new eye and target (0.3 per frame, at once while a cut is flagged), adds the
 // caption shake and publishes. Clears the cut flag.
-static int FinishFollowCamera(Vec4 *eye, Vec4 *target, const Vec4 &previousEye, const Vec4 &previousTarget)
+static inline int FinishFollowCamera(Vec4 *eye, Vec4 *target, const Vec4 &previousEye, const Vec4 &previousTarget)
 {
     if (DAT_1101de1c == 1)
         DAT_11af3e28.Copy(previousEye);
@@ -200,7 +200,7 @@ static int FinishFollowCamera(Vec4 *eye, Vec4 *target, const Vec4 &previousEye, 
 
 // Starts the blend of a camera cut (DAT_1101d88c): remembers the camera of the frame before; when a cut was
 // flagged the blend starts from the new camera instead.
-static void StartCutBlend(const Vec4 &previousEye, const Vec4 &previousTarget, int cutFlagged)
+static inline void StartCutBlend(const Vec4 &previousEye, const Vec4 &previousTarget, int cutFlagged)
 {
     DAT_1101d88c = 1;
     DAT_11af3f08.Copy(previousEye);
@@ -215,7 +215,7 @@ static void StartCutBlend(const Vec4 &previousEye, const Vec4 &previousTarget, i
 // Moves the second path follow's eye one step towards `sample` (the path eye): the step is `fraction` of the way,
 // its length is smoothed by DAT_1101872c (grows 15 per cent per frame, between 3 and 60, never past the distance).
 // A turn of more than a quarter circle about the target starts a cut blend.
-static void StepPathEye(const Vec4 &sample, float fraction, float heading, const Vec4 &previousEye,
+static inline void StepPathEye(const Vec4 &sample, float fraction, float heading, const Vec4 &previousEye,
                         const Vec4 &previousTarget, int cutFlagged)
 {
     Vec4 move;
@@ -266,7 +266,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
     Vec4 toEye;
     toEye.Copy(DAT_11af3e28 - DAT_118e6c78);
     float heading = Atan2(toEye.x, toEye.y);
-    if (DAT_1101d88c != 0 && ++DAT_1101d88c > CUT_BLEND_FRAMES - 1)
+    if (DAT_1101d88c != 0 && ++DAT_1101d88c >= CUT_BLEND_FRAMES)
         DAT_1101d88c = 0;
 
     if (DAT_1101ddf4 != 0)

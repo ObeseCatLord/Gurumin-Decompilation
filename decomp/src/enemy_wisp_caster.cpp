@@ -202,7 +202,6 @@ Matrix4 RotationX(float angle);   // 0x101b1ad0
 #define WISP_RITUAL_SCALE 2.5f
 #define WISP_RITUAL_EFFECT 0x259
 #define WISP_RITUAL_EFFECT_LAST 0x25b
-#define WISP_RITUAL_EFFECT_COUNT 9
 #define WISP_RITUAL_SHOT_EFFECT 0x68c
 #define WISP_RITUAL_SHOT_SCALE 1.5f
 #define WISP_RITUAL_SHOT_SOUND 0x2ca
@@ -228,9 +227,6 @@ Matrix4 RotationX(float angle);   // 0x101b1ad0
 #define WISP_MOTION_RESTORE_BLEND 3
 #define WISP_STAT_STAGE 1
 
-// The original expands none of math.h's inline float functions in this function.
-#pragma inline_depth(0)
-
 // 0x10071ee0 (Enemy_WispCaster). Every frame the two wisps of the slot (DAT_10868838[index][0..1], their matrices
 // hold a life counter in _14, a velocity in _11/_12, the target velocity in _21/_22 and an offset in _41/_42) drift
 // towards the player, and some smoke effects start at random spots. The character stays held until it is hit
@@ -246,7 +242,6 @@ Matrix4 RotationX(float angle);   // 0x101b1ad0
 // while the slot is flagged gone or nothing is wanted of it, 0 otherwise.
 int Enemy_WispCaster(int index)
 {
-    Vec4 player;
     DAT_10db6ee8[index].root->M_10194730(WISP_NODE_STATE, WISP_NODE_MASK_A);
     DAT_10db6ee8[index].root->M_10194730(WISP_NODE_STATE, WISP_NODE_MASK_B);
     DAT_10db6ee8[index].uniformScale = WISP_SCALE;
@@ -254,40 +249,39 @@ int Enemy_WispCaster(int index)
         DAT_104c0110 = index;
     if (DAT_1020b430[index].revealed == 0)
         DAT_10daaae8[index].held = 1;
+    Vec4 player;
     player.Copy(DAT_10db6ee8[WISP_SLOT_PLAYER].matrix.GetTranslation());
     DAT_1020b430[index].wispsActive = 0;
     for (int wispIndex = 0; wispIndex < WISP_COUNT; wispIndex++)
     {
-        Matrix4 &wisp = DAT_10868838[index][wispIndex];
+// The wisp is named by the table expression, not by a reference: the original strength-reduces the table walk
+// (a reference local keeps the pointer in a stack slot instead).
+#define wisp DAT_10868838[index][wispIndex]
         Vec4 aim;
-        if (wisp._14 >= WISP_ALIVE_FROM)
+        if (!(wisp._14 < WISP_ALIVE_FROM))
         {
             DAT_1020b430[index].wispsActive = 1;
             wisp._14 = wisp._14 + 1.0f;
-            if (rand() % WISP_RETARGET_ROLL != 0)
+            if ((int)wisp._14 % WISP_RETARGET_ROLL != 0)
             {
-                float velocityHeading = (float)atan2(wisp._11, wisp._12) + WISP_PI;
-                float playerHeading = (float)atan2(player.x - wisp._41, player.y - wisp._42) + WISP_PI;
-                for (; velocityHeading < -WISP_PI; velocityHeading = velocityHeading + WISP_TWO_PI)
-                {
-                }
-                for (; WISP_PI < velocityHeading; velocityHeading = velocityHeading - WISP_TWO_PI)
-                {
-                }
-                for (; playerHeading < -WISP_PI; playerHeading = playerHeading + WISP_TWO_PI)
-                {
-                }
-                for (; WISP_PI < playerHeading; playerHeading = playerHeading - WISP_TWO_PI)
-                {
-                }
+                float velocityHeading = atan2f(wisp._11, wisp._12) + WISP_PI;
+                float playerHeading = atan2f(player.x - wisp._41, player.y - wisp._42) + WISP_PI;
+                while (velocityHeading < -WISP_PI)
+                    velocityHeading = velocityHeading + WISP_TWO_PI;
+                while (velocityHeading > WISP_PI)
+                    velocityHeading = velocityHeading - WISP_TWO_PI;
+                while (playerHeading < -WISP_PI)
+                    playerHeading = playerHeading + WISP_TWO_PI;
+                while (playerHeading > WISP_PI)
+                    playerHeading = playerHeading - WISP_TWO_PI;
                 float weight = (float)(FUN_1013f880() % 5 + 1) / 5.0f;
                 float gap = (float)fabs(velocityHeading - playerHeading);
                 if (!(gap < WISP_PI))
                 {
-                    if (velocityHeading <= 0.0f)
-                        velocityHeading = velocityHeading + WISP_TWO_PI;
-                    else
+                    if (velocityHeading > 0.0f)
                         velocityHeading = velocityHeading - WISP_TWO_PI;
+                    else
+                        velocityHeading = velocityHeading + WISP_TWO_PI;
                 }
                 velocityHeading = weight * velocityHeading + (1.0f - weight) * playerHeading;
                 velocityHeading = (float)(FUN_1013f880() % WISP_STEER_JITTER - WISP_STEER_JITTER_HALF) * WISP_DEGREE +
@@ -298,9 +292,11 @@ int Enemy_WispCaster(int index)
                 wisp._21 = aim.x;
                 wisp._22 = aim.y;
             }
-            if (wisp._14 <= WISP_LIFETIME)
+            if (wisp._14 > WISP_LIFETIME)
+                wisp.SetIdentity();
+            else
             {
-                if (rand() % WISP_SMOKE_ROLL == 0 && FUN_1013f880() % 2 != 0)
+                if ((int)wisp._14 % WISP_SMOKE_ROLL == 0 && FUN_1013f880() % 2 != 0)
                 {
                     Vec4 smoke;
                     Matrix4 smokeMatrix;
@@ -319,60 +315,51 @@ int Enemy_WispCaster(int index)
                     DAT_10daaa80.Start(WISP_SMOKE_EFFECT, smoke, -1, -1, 0, 0, 0, &smokeMatrix, &smokeOptions,
                                        &DAT_10219770[index]);
                 }
-                if (wisp._11 <= wisp._21)
-                {
-                    if (wisp._11 < wisp._21)
-                    {
-                        wisp._11 = wisp._11 + WISP_DRIFT_STEP;
-                        if (wisp._21 < wisp._11)
-                            wisp._11 = wisp._21;
-                    }
-                }
-                else
+                if (wisp._11 > wisp._21)
                 {
                     wisp._11 = wisp._11 - WISP_DRIFT_STEP;
                     if (wisp._11 < wisp._21)
                         wisp._11 = wisp._21;
                 }
-                if (wisp._12 <= wisp._22)
+                else if (wisp._11 < wisp._21)
                 {
-                    if (wisp._12 < wisp._22)
-                    {
-                        wisp._12 = wisp._12 + WISP_DRIFT_STEP;
-                        if (wisp._22 < wisp._12)
-                            wisp._12 = wisp._22;
-                    }
+                    wisp._11 = wisp._11 + WISP_DRIFT_STEP;
+                    if (wisp._11 > wisp._21)
+                        wisp._11 = wisp._21;
                 }
-                else
+                if (wisp._12 > wisp._22)
                 {
                     wisp._12 = wisp._12 - WISP_DRIFT_STEP;
                     if (wisp._12 < wisp._22)
                         wisp._12 = wisp._22;
                 }
+                else if (wisp._12 < wisp._22)
+                {
+                    wisp._12 = wisp._12 + WISP_DRIFT_STEP;
+                    if (wisp._12 > wisp._22)
+                        wisp._12 = wisp._22;
+                }
                 wisp._41 = wisp._11 + wisp._41;
                 wisp._42 = wisp._12 + wisp._42;
             }
-            else
-                wisp.SetIdentity();
         }
     }
+#undef wisp
     if (DAT_10868838[index][0]._14 > 0.9f)
     {
-        if (rand() % WISP_SOUND_PERIOD == WISP_SOUND_RESIDUE && DAT_10868838[index][0]._14 < WISP_SOUND_YOUNG)
+        if ((int)DAT_10868838[index][0]._14 % WISP_SOUND_PERIOD == WISP_SOUND_RESIDUE && DAT_10868838[index][0]._14 < WISP_SOUND_YOUNG)
             FUN_1003ad20(WISP_SOUND_FLICKER, &(const Vec4 &)DAT_10868838[index][0].GetTranslation(), WISP_SOUND_VOLUME);
-        if (rand() % WISP_SOUND_CRACKLE_ROLL == WISP_SOUND_CRACKLE_MATCH ||
+        if ((int)DAT_10868838[index][0]._14 % WISP_SOUND_CRACKLE_ROLL == WISP_SOUND_CRACKLE_MATCH ||
             FUN_1013f880() % WISP_SOUND_CRACKLE_CHANCE == 0)
             FUN_1003ad20(WISP_SOUND_CRACKLE, &(const Vec4 &)DAT_10868838[index][0].GetTranslation(),
                          WISP_SOUND_VOLUME);
     }
-    if (DAT_10210d30[index] != 0)
+    if (DAT_10210d30[index] != 0 || DAT_104483e8[index] == 0)
     {
-        if (DAT_104c0110 == index)
+        if (DAT_10210d30[index] != 0 && DAT_104c0110 == index)
             DAT_104c0110 = 0;
         return 1;
     }
-    if (DAT_104483e8[index] == 0)
-        return 1;
     if (DAT_1020b430[index].reactFrames == 0)
     {
         DAT_10daaae8[index].m_0084 = 6;
@@ -418,20 +405,19 @@ int Enemy_WispCaster(int index)
     }
     if (level != 0 && DAT_1020b430[index].shielded != 0)
     {
-        int savedFrame = DAT_1020b430[index].savedMotionFrame;
         DAT_102550e0[index] = 0;
         DAT_104c0110 = index;
         DAT_1020b430[index].reactFrames = WISP_REVEAL_FRAMES;
-        if (savedFrame < 0)
-            DAT_10db6ee8[index].PlayMotion(DAT_1020b430[index].savedMotion, 1, WISP_MOTION_RESTORE_BLEND,
-                                           WISP_MOTION_SPEED);
-        else
+        if (DAT_1020b430[index].savedMotionFrame > -1)
         {
             DAT_10db6ee8[index].PlayMotion(DAT_1020b430[index].savedMotion, 1, 0, WISP_MOTION_SPEED);
             DAT_10db6ee8[index].motion->frame = DAT_1020b430[index].savedMotionFrame;
             DAT_10db6ee8[index].motion->m_0004 = (float)DAT_1020b430[index].savedMotionFrame;
             DAT_10db6ee8[index].motion->Advance();
         }
+        else
+            DAT_10db6ee8[index].PlayMotion(DAT_1020b430[index].savedMotion, 1, WISP_MOTION_RESTORE_BLEND,
+                                           WISP_MOTION_SPEED);
     }
     DAT_1020b430[index].shielded = 0;
     if (DAT_1020b430[index].revealed == 0 && DAT_1042d9e8[index] != 0)
@@ -441,8 +427,8 @@ int Enemy_WispCaster(int index)
         DAT_1020b430[index].revealed = 1;
         FUN_1003a7d0(WISP_REVEAL_MODEL, place.x, place.y, place.z, 0, 0, 0, DAT_10db6ee8[index].heading);
         DAT_10836c70.ResetFrameTimer();
-        if ((DAT_10db6ee8[index].matrix.GetTranslation() - DAT_118e6cb8).LengthSquared3() < WISP_HEAR_RANGE_SQUARED ||
-            index < WISP_FIRST_FAR_SLOT)
+        float hearDistanceSquared = (DAT_10db6ee8[index].matrix.GetTranslation() - DAT_118e6cb8).LengthSquared3();
+        if (hearDistanceSquared < WISP_HEAR_RANGE_SQUARED || index < WISP_FIRST_FAR_SLOT)
         {
             Vec4 revealPlace;
             revealPlace.Set(DAT_10db6ee8[index].matrix._41, DAT_10db6ee8[index].matrix._42,
@@ -458,20 +444,7 @@ int Enemy_WispCaster(int index)
         DAT_104483e8[index] = -1;
         if (flatRange > WISP_FAR_RANGE && DAT_10db6ee8[index].m_238c != 0)
         {
-            if (DAT_1020b430[index].revealed == 0)
-            {
-                if (FUN_1013f880() % 100 < WISP_UNREVEALED_SWIPE_CHANCE)
-                {
-                    DAT_1020b430[index].state = WISP_STATE_SWIPE;
-                    DAT_1020b430[index].wispFrames = 0;
-                }
-                else if (FUN_1013f880() % 100 < WISP_UNREVEALED_DASH_CHANCE)
-                {
-                    DAT_1020b430[index].state = WISP_STATE_DASH;
-                    DAT_1020b430[index].wispFrames = 0;
-                }
-            }
-            else
+            if (DAT_1020b430[index].revealed != 0)
             {
                 if (FUN_1013f880() % 100 < WISP_RITUAL_CHANCE)
                 {
@@ -491,8 +464,21 @@ int Enemy_WispCaster(int index)
                     DAT_1020b430[index].wispFrames = 0;
                 }
             }
+            else
+            {
+                if (FUN_1013f880() % 100 < WISP_UNREVEALED_SWIPE_CHANCE)
+                {
+                    DAT_1020b430[index].state = WISP_STATE_SWIPE;
+                    DAT_1020b430[index].wispFrames = 0;
+                }
+                else if (FUN_1013f880() % 100 < WISP_UNREVEALED_DASH_CHANCE)
+                {
+                    DAT_1020b430[index].state = WISP_STATE_DASH;
+                    DAT_1020b430[index].wispFrames = 0;
+                }
+            }
         }
-        DAT_10db6ee8[index].targetHeading = (float)atan2(diff.x, diff.y) + WISP_PI;
+        DAT_10db6ee8[index].targetHeading = atan2f(diff.x, diff.y) + WISP_PI;
         move.Fill(0.0f);
         move.y = WISP_STALK_SPEED;
         move.RotateZ(-DAT_10db6ee8[index].heading);
@@ -688,13 +674,14 @@ int Enemy_WispCaster(int index)
                 }
                 if (DAT_1020b430[index].sprayFrames % WISP_DASH_PUFF_PERIOD == 0 && FUN_1013f880() % 2 != 0)
                 {
-                    Matrix4 turn = RotationZ(DAT_10db6ee8[index].targetHeading);
-                    Matrix4 tilt = RotationX(-WISP_PI - (float)(FUN_1013f880() % WISP_DASH_FLAME_TILT_RANGE -
-                                                                WISP_DASH_FLAME_TILT_HALF) *
-                                                           WISP_DEGREE);
-                    matrix = tilt * turn;
-                    effectPos.Copy(place + DAT_10802bf8[index].step);
-                    matrix.SetTranslation(effectPos);
+                    {
+                        Matrix4 turn = RotationZ(DAT_10db6ee8[index].targetHeading);
+                        Matrix4 tilt = RotationX(-WISP_PI - (float)(FUN_1013f880() % WISP_DASH_FLAME_TILT_RANGE -
+                                                                    WISP_DASH_FLAME_TILT_HALF) *
+                                                               WISP_DEGREE);
+                        matrix = tilt * turn;
+                    }
+                    matrix.SetTranslation(place + DAT_10802bf8[index].step);
                     matrix._43 = matrix._43 + WISP_DASH_FLAME_LIFT;
                     effectPos.Fill(0.0f);
                     FUN_1001d8b0(index, WISP_DASH_FLAME_EFFECT, effectPos, -1, -1, 0, 0, 0, &matrix, 0);
@@ -740,9 +727,11 @@ int Enemy_WispCaster(int index)
             DAT_1020b430[index].wispFrames = 1;
             motionCut = 1;
             DAT_1020b430[index].stepCount = 0;
-            Matrix4 turn = RotationZ(DAT_10db6ee8[index].targetHeading);
-            Matrix4 scale = Scaling(WISP_LUNGE_SCALE, WISP_LUNGE_SCALE, WISP_LUNGE_SCALE);
-            matrix = scale * turn;
+            {
+                Matrix4 turn = RotationZ(DAT_10db6ee8[index].targetHeading);
+                Matrix4 scale = Scaling(WISP_LUNGE_SCALE, WISP_LUNGE_SCALE, WISP_LUNGE_SCALE);
+                matrix = scale * turn;
+            }
             effectPos.Fill(0.0f);
             FUN_1001d8b0(index, WISP_LUNGE_EFFECT, effectPos, -1, -1, &DAT_1021bdf8[index][1]->worldMatrix, 0, 0,
                          &matrix, &ownedOptions);
@@ -854,10 +843,10 @@ int Enemy_WispCaster(int index)
             move.Copy(DAT_10802bf8[index].step);
             if (DAT_1020b430[index].stepCount % WISP_CHARGE_MOTION_FRAME_STEP == 0)
             {
-                EffectOptions ownedOptions;
-                ownedOptions.owner = index;
                 matrix = RotationZ(DAT_10db6ee8[index].targetHeading);
                 effectPos.Fill(0.0f);
+                EffectOptions ownedOptions;
+                ownedOptions.owner = index;
                 FUN_1001d8b0(index, WISP_CHARGE_SPARK_EFFECT, effectPos, -1, -1, &DAT_10868838[index][2], 0, 0,
                              &matrix, &ownedOptions);
             }
@@ -866,36 +855,48 @@ int Enemy_WispCaster(int index)
                 DAT_1021f6c0[index] = 1;
             else
                 move.Copy(move * WISP_CHARGE_DAMP);
-            int mapClear = DAT_10db6ee8[index].IsClearOfMapLimited(&move);
-            if (mapClear == 0 || DAT_10db6ee8[index].IsClearAny(&move) == 0)
+            // The original has the blocked-path burst twice, one copy for each of the two tests.
+            if (DAT_10db6ee8[index].IsClearOfMapLimited(&move) != 0)
+            {
+                if (DAT_10db6ee8[index].IsClearAny(&move) == 0)
+                {
+                    DAT_1020b430[index].wispFrames = 2;
+                    DAT_1020b430[index].stepCount = 0;
+                    matrix = Scaling(WISP_BURST_SCALE, WISP_BURST_SCALE, WISP_BURST_SCALE);
+                    matrix.SetTranslation(DAT_1021bdf8[index][1]->worldMatrix.GetTranslation() + move * WISP_BURST_SCALE);
+                    effectPos.Fill(0.0f);
+                    for (int burst = 0; burst < WISP_BURST_COUNT; burst++)
+                        FUN_1001d8b0(index, WISP_BURST_EFFECT, effectPos, -1, -1, 0, 0, 0, &matrix, 0);
+                    FUN_10065b10(index, WISP_BURST_SOUND, 0, 0);
+                    FUN_1016b230(WISP_BURST_CAPTION);
+                }
+                DAT_10db6ee8[index].SetPosition(place.x + move.x, place.y + move.y, place.z + move.z);
+                DAT_10868838[index][2] = DAT_1021bdf8[index][1]->worldMatrix;
+                DAT_10868838[index][2].SetTranslation(DAT_1021bdf8[index][1]->worldMatrix.GetTranslation() +
+                                                      move * WISP_BURST_NODE_REACH);
+            }
+            else
             {
                 DAT_1020b430[index].wispFrames = 2;
                 DAT_1020b430[index].stepCount = 0;
                 matrix = Scaling(WISP_BURST_SCALE, WISP_BURST_SCALE, WISP_BURST_SCALE);
-                effectPos.Copy(DAT_1021bdf8[index][1]->worldMatrix.GetTranslation() + move * WISP_BURST_SCALE);
-                matrix.SetTranslation(effectPos);
+                matrix.SetTranslation(DAT_1021bdf8[index][1]->worldMatrix.GetTranslation() + move * WISP_BURST_SCALE);
                 effectPos.Fill(0.0f);
                 for (int burst = 0; burst < WISP_BURST_COUNT; burst++)
                     FUN_1001d8b0(index, WISP_BURST_EFFECT, effectPos, -1, -1, 0, 0, 0, &matrix, 0);
                 FUN_10065b10(index, WISP_BURST_SOUND, 0, 0);
                 FUN_1016b230(WISP_BURST_CAPTION);
             }
-            if (mapClear != 0)
-            {
-                DAT_10db6ee8[index].SetPosition(place.x + move.x, place.y + move.y, place.z + move.z);
-                DAT_10868838[index][2] = DAT_1021bdf8[index][1]->worldMatrix;
-                DAT_10868838[index][2].SetTranslation(DAT_1021bdf8[index][1]->worldMatrix.GetTranslation() +
-                                                      move * WISP_BURST_NODE_REACH);
-            }
             if (DAT_1020b430[index].stepCount % WISP_CHARGE_FLAME_ROLL == 0 && FUN_1013f880() % 2 != 0 &&
                 DAT_1020b430[index].stepCount > WISP_CHARGE_FLAME_FROM)
             {
-                Matrix4 turn = RotationZ(DAT_10db6ee8[index].targetHeading);
-                Matrix4 tilt = RotationX(-WISP_QUARTER_TURN -
-                                         (float)(FUN_1013f880() % WISP_CHARGE_FLAME_TILT_RANGE) * WISP_DEGREE);
-                matrix = tilt * turn;
-                effectPos.Copy(place + move);
-                matrix.SetTranslation(effectPos);
+                {
+                    Matrix4 turn = RotationZ(DAT_10db6ee8[index].targetHeading);
+                    Matrix4 tilt = RotationX(-WISP_QUARTER_TURN -
+                                             (float)(FUN_1013f880() % WISP_CHARGE_FLAME_TILT_RANGE) * WISP_DEGREE);
+                    matrix = tilt * turn;
+                }
+                matrix.SetTranslation(place + move);
                 matrix._43 = matrix._43 + WISP_CHARGE_FLAME_LIFT;
                 effectPos.Fill(0.0f);
                 FUN_1001d8b0(index, WISP_DASH_FLAME_EFFECT, effectPos, -1, -1, 0, 0, 0, &matrix, 0);
@@ -904,8 +905,7 @@ int Enemy_WispCaster(int index)
                 DAT_1020b430[index].stepCount > WISP_CHARGE_FLAME_FROM)
             {
                 matrix = Scaling(WISP_CHARGE_SPLASH_SCALE, WISP_CHARGE_SPLASH_SCALE, WISP_CHARGE_SPLASH_SCALE);
-                effectPos.Copy(place + move);
-                matrix.SetTranslation(effectPos);
+                matrix.SetTranslation(place + move);
                 matrix._41 = ((float)(FUN_1013f880() % WISP_CHARGE_SPLASH_RANGE) - WISP_CHARGE_SPLASH_HALF) +
                              matrix._41;
                 matrix._42 = ((float)(FUN_1013f880() % WISP_CHARGE_SPLASH_RANGE) - WISP_CHARGE_SPLASH_HALF) +
@@ -963,13 +963,23 @@ int Enemy_WispCaster(int index)
             effectPos.z = WISP_RITUAL_HEIGHT;
             effectPos.RotateZ(-DAT_10db6ee8[index].targetHeading);
             effectPos.Copy(effectPos + place);
-            Matrix4 turn = RotationZ(DAT_10db6ee8[index].targetHeading);
-            Matrix4 scale = Scaling(WISP_RITUAL_SCALE, WISP_RITUAL_SCALE, WISP_RITUAL_SCALE);
-            matrix = scale * turn;
+            {
+                Matrix4 turn = RotationZ(DAT_10db6ee8[index].targetHeading);
+                Matrix4 scale = Scaling(WISP_RITUAL_SCALE, WISP_RITUAL_SCALE, WISP_RITUAL_SCALE);
+                matrix = scale * turn;
+            }
             matrix.SetTranslation(effectPos);
             effectPos.Fill(0.0f);
-            for (int burst = 0; burst < WISP_RITUAL_EFFECT_COUNT; burst++)
-                FUN_1001d8b0(index, WISP_RITUAL_EFFECT, effectPos, -1, -1, 0, 0, 0, &matrix, 0);
+            // The ritual conjures nine bursts of effect 0x259 (written out one by one) and a last one of 0x25b.
+            FUN_1001d8b0(index, WISP_RITUAL_EFFECT, effectPos, -1, -1, 0, 0, 0, &matrix, 0);
+            FUN_1001d8b0(index, WISP_RITUAL_EFFECT, effectPos, -1, -1, 0, 0, 0, &matrix, 0);
+            FUN_1001d8b0(index, WISP_RITUAL_EFFECT, effectPos, -1, -1, 0, 0, 0, &matrix, 0);
+            FUN_1001d8b0(index, WISP_RITUAL_EFFECT, effectPos, -1, -1, 0, 0, 0, &matrix, 0);
+            FUN_1001d8b0(index, WISP_RITUAL_EFFECT, effectPos, -1, -1, 0, 0, 0, &matrix, 0);
+            FUN_1001d8b0(index, WISP_RITUAL_EFFECT, effectPos, -1, -1, 0, 0, 0, &matrix, 0);
+            FUN_1001d8b0(index, WISP_RITUAL_EFFECT, effectPos, -1, -1, 0, 0, 0, &matrix, 0);
+            FUN_1001d8b0(index, WISP_RITUAL_EFFECT, effectPos, -1, -1, 0, 0, 0, &matrix, 0);
+            FUN_1001d8b0(index, WISP_RITUAL_EFFECT, effectPos, -1, -1, 0, 0, 0, &matrix, 0);
             FUN_1001d8b0(index, WISP_RITUAL_EFFECT_LAST, effectPos, -1, -1, 0, 0, 0, &matrix, 0);
         }
         else if (DAT_10db6ee8[index].motionFrame == WISP_RITUAL_SHOT_FRAME)

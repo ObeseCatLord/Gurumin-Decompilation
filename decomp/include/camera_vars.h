@@ -88,7 +88,7 @@ extern "C" int DAT_1101d8a0;
 extern "C" int DAT_1101d8a4;                              // the current path
 extern "C" int DAT_1101d8a8;
 extern "C" int DAT_1101d8ac;
-extern "C" int DAT_1101d8b0;
+extern "C" unsigned int DAT_1101d8b0;
 extern "C" int DAT_1101d8b4;
 extern "C" char DAT_1101d8b8[0x100];                     // title caption text
 extern "C" int DAT_1101d9b8;

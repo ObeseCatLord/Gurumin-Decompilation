@@ -142,11 +142,16 @@ int FUN_100b9150(int index)
     else if (DAT_1020b430[index].state == GESTURE_STATE_DONE)
     {
         DAT_1020b430[index].cheerReady = 0;
-        DAT_1020b430[index].wait = 0;
-        if (DAT_1020b430[index].sawPlayer == 0)
-            DAT_1020b430[index].state = GESTURE_STATE_PERFORM;
-        else if (DAT_1020b430[index].sawPlayer != 0)
+        if (DAT_1020b430[index].sawPlayer != 0)
+        {
+            DAT_1020b430[index].wait = 0;
             DAT_1020b430[index].state = GESTURE_STATE_SLEEP;
+        }
+        else
+        {
+            DAT_1020b430[index].wait = 0;
+            DAT_1020b430[index].state = GESTURE_STATE_PERFORM;
+        }
         if (FUN_1013f880() % 100 < GESTURE_BOW_CHANCE && DAT_1020b430[index].state != GESTURE_STATE_SLEEP)
             DAT_1020b430[index].state = GESTURE_STATE_BOW;
     }

@@ -137,10 +137,14 @@ extern "C" int FUN_10019310(void)
     }
     DAT_10866d98.Copy(DAT_118e69e8);
     DAT_10edbd48.Copy(DAT_118e6cb8);
-    if (DAT_104c035c == 0 || --DAT_104c035c == 0)
+    if (DAT_104c035c != 0)
+        DAT_104c035c--;
+    if (DAT_104c035c == 0)
     {
         DAT_108393d8.Copy(DAT_108393d8 * 0.6f);
         DAT_10da93f0.Copy(DAT_10da93f0 * 0.6f);
+        DAT_10866d98.Copy(DAT_108393d8);
+        DAT_10edbd48.Copy(DAT_10da93f0);
     }
     else
     {
@@ -151,9 +155,9 @@ extern "C" int FUN_10019310(void)
         targetStep.Copy((DAT_10c67ff0 - DAT_10edbd48).Divided((float)(1 - half)));
         DAT_108393d8.Copy(DAT_108393d8 * 0.85f + positionStep * 0.15f);
         DAT_10da93f0.Copy(DAT_10da93f0 * 0.85f + targetStep * 0.15f);
+        DAT_10866d98.Copy(DAT_108393d8);
+        DAT_10edbd48.Copy(DAT_10da93f0);
     }
-    DAT_10866d98.Copy(DAT_108393d8);
-    DAT_10edbd48.Copy(DAT_10da93f0);
     DAT_118e6cb8.Copy(DAT_118e6cb8 + DAT_10edbd48 * 0.5f + (DAT_10f08aa0 - DAT_118e6cb8) * 0.5f);
     DAT_118e69e8.Copy(DAT_118e69e8 + DAT_10866d98 * 0.5f + (DAT_104d29d8 - DAT_118e69e8) * 0.5f);
     DAT_118e6c78.Copy(DAT_118e6cb8);

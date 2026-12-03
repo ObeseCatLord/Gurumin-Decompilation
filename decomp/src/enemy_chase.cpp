@@ -41,17 +41,22 @@ extern "C" int FUN_10027630(int index, int wander)
     float distance = toPlayer.Length2D();
     if (DAT_1020b430[index].pausing == 0)
     {
-        step.y = -2.0f;
-        if (DAT_1020b430[index].running != 0)
+        if (DAT_1020b430[index].running == 0)
+        {
+            step.y = -2.0f;
+            step.RotateZ(-DAT_10db6ee8[index].heading);
+        }
+        else
+        {
             step.y = -8.0f;
-        step.RotateZ(-DAT_10db6ee8[index].heading);
-        float *speed = &DAT_10255160[index][0];
-        if (step.Length() > *speed)
-            *speed += 0.1f;
-        else if (step.Length() < *speed)
-            *speed -= 0.1f;
+            step.RotateZ(-DAT_10db6ee8[index].heading);
+        }
+        if (step.Length() > DAT_10255160[index][0])
+            DAT_10255160[index][0] += 0.1f;
+        else if (step.Length() < DAT_10255160[index][0])
+            DAT_10255160[index][0] -= 0.1f;
         step.Normalized3();
-        step.Copy(step * *speed);
+        step.Copy(step * DAT_10255160[index][0]);
         DAT_10db6ee8[index].matrix.m[12] += step.x;
         DAT_10db6ee8[index].matrix.m[13] += step.y;
         DAT_10db6ee8[index].matrix.m[14] += 20.0f;

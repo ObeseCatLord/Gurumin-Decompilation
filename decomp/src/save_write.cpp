@@ -56,28 +56,27 @@ int FUN_100106e0(const char *path)
         unsigned char thumbnail[0x30000];
         DAT_118d0ba8[DAT_108360f8].CaptureRgb24(thumbnail);
         memcpy(body, thumbnail, 0x30000);
-        int map = DAT_10c62ed0;
-        // the start position is copied as raw bits
-        int x = *(int *)&DAT_108029b8.x;
-        int y = *(int *)&DAT_108029b8.y;
-        int z = *(int *)&DAT_108029b8.z;
-        int w = *(int *)&DAT_108029b8.w;
-        // the state behind the thumbnail, written with a cursor (`size` follows it)
-        size += 0x30000;
+        // the start position, kept in locals while the state is written behind the thumbnail with a cursor
         unsigned char *p = body + 0x30000;
+        size += 0x30000;
+        int map = DAT_10c62ed0;
+        float x = DAT_108029b8.x;
+        float y = DAT_108029b8.y;
+        float z = DAT_108029b8.z;
+        float w = DAT_108029b8.w;
         *(int *)p = map;
         p += 4;
         size += 4;
-        *(int *)p = x;
+        *(float *)p = x;
         p += 4;
         size += 4;
-        *(int *)p = y;
+        *(float *)p = y;
         p += 4;
         size += 4;
-        *(int *)p = z;
+        *(float *)p = z;
         p += 4;
         size += 4;
-        *(int *)p = w;
+        *(float *)p = w;
         p += 4;
         size += 4;
         *(int *)p = DAT_104bfd18;

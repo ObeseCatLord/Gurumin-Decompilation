@@ -46,7 +46,7 @@ int FontRenderer::DrawText(int x, int y, const char *text, int colour, float dep
         GetTextExtentPoint32A(dc, text, strlen(text), &extent);
         TextOutA(dc, 0, 0, text, strlen(text));
         unsigned short colour16 = (colour >> 4 & 0xf) | (colour >> 12 & 0xf) << 4 | (colour >> 12 & 0xff00);
-        unsigned short opaque = colour16 | PIXEL_OPAQUE;
+        int opaque = colour16 | PIXEL_OPAQUE;
         GetBitmapBits(bitmap, extent.cy << 10, buffers[slot]);
         int rowOffset = 0;
         for (int row = 0; row < extent.cy; row++)
@@ -55,7 +55,7 @@ int FontRenderer::DrawText(int x, int y, const char *text, int colour, float dep
             for (int column = 0; column < extent.cx; column++)
             {
                 unsigned short *pixel = (unsigned short *)((char *)buffers[slot] + offset);
-                *pixel = *pixel == PIXEL_WHITE ? colour16 : opaque;
+                *pixel = *pixel != PIXEL_WHITE ? opaque : colour16;
                 offset += 2;
             }
             rowOffset += TEXT_TEXTURE_PITCH;

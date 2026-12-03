@@ -149,7 +149,10 @@ extern "C" int FUN_1007d0a0(void)
                                     }
                                     else
                                     {
-                                        DAT_1020e538.DrawOutlined(frameLeft + 0x9a, DAT_10c6356c != 0 ? frameTop + (line * 5 + 5) * 4 : frameTop + 0x16 + line * LINE_HEIGHT, DAT_1020da50[1 + line], TEXT_COLOUR, 0, alpha, TEXT_SCALE);
+                                        if (DAT_10c6356c == 0)
+                                            DAT_1020e538.DrawOutlined(frameLeft + 0x9a, frameTop + 0x16 + line * LINE_HEIGHT, DAT_1020da50[1 + line], TEXT_COLOUR, 0, alpha, TEXT_SCALE);
+                                        else
+                                            DAT_1020e538.DrawOutlined(frameLeft + 0x9a, frameTop + (line * 5 + 5) * 4, DAT_1020da50[1 + line], TEXT_COLOUR, 0, alpha, TEXT_SCALE);
                                     }
                                 }
                                 DAT_1020e538.DrawOutlined(SCREEN_CENTRE_X - (titleWidth >> 1), frameTop - 0x1c,
@@ -168,7 +171,10 @@ extern "C" int FUN_1007d0a0(void)
                                     }
                                     else
                                     {
-                                        DAT_1020e538.DrawOutlined(frameLeft + 0x9a, DAT_10c6356c != 0 ? frameTop + (line * 5 + 5) * 4 : frameTop + 0x16 + line * LINE_HEIGHT, DAT_1020da50[line], TEXT_COLOUR, 0, alpha, TEXT_SCALE);
+                                        if (DAT_10c6356c == 0)
+                                            DAT_1020e538.DrawOutlined(frameLeft + 0x9a, frameTop + 0x16 + line * LINE_HEIGHT, DAT_1020da50[line], TEXT_COLOUR, 0, alpha, TEXT_SCALE);
+                                        else
+                                            DAT_1020e538.DrawOutlined(frameLeft + 0x9a, frameTop + (line * 5 + 5) * 4, DAT_1020da50[line], TEXT_COLOUR, 0, alpha, TEXT_SCALE);
                                     }
                                 }
                             }
@@ -186,7 +192,10 @@ extern "C" int FUN_1007d0a0(void)
                                 }
                                 else
                                 {
-                                    DAT_1020e538.DrawOutlined(frameLeft + 0x12, DAT_10c6356c != 0 ? frameTop + (line * 5 + 5) * 4 : frameTop + 0x16 + line * LINE_HEIGHT, DAT_1020da50[1 + line], TEXT_COLOUR, 0, alpha, TEXT_SCALE);
+                                    if (DAT_10c6356c == 0)
+                                        DAT_1020e538.DrawOutlined(frameLeft + 0x12, frameTop + 0x16 + line * LINE_HEIGHT, DAT_1020da50[1 + line], TEXT_COLOUR, 0, alpha, TEXT_SCALE);
+                                    else
+                                        DAT_1020e538.DrawOutlined(frameLeft + 0x12, frameTop + (line * 5 + 5) * 4, DAT_1020da50[1 + line], TEXT_COLOUR, 0, alpha, TEXT_SCALE);
                                 }
                             }
                             DAT_1020e538.DrawOutlined(SCREEN_CENTRE_X - (titleWidth >> 1), frameTop - 0x1c,
@@ -205,7 +214,10 @@ extern "C" int FUN_1007d0a0(void)
                                 }
                                 else
                                 {
-                                    DAT_1020e538.DrawOutlined(frameLeft + 0x12, DAT_10c6356c != 0 ? frameTop + 0x12 + line * LINE_HEIGHT : frameTop + 0x16 + line * LINE_HEIGHT, DAT_1020da50[line], TEXT_COLOUR, 0, alpha, TEXT_SCALE);
+                                    if (DAT_10c6356c == 0)
+                                        DAT_1020e538.DrawOutlined(frameLeft + 0x12, frameTop + 0x16 + line * LINE_HEIGHT, DAT_1020da50[line], TEXT_COLOUR, 0, alpha, TEXT_SCALE);
+                                    else
+                                        DAT_1020e538.DrawOutlined(frameLeft + 0x12, frameTop + 0x12 + line * LINE_HEIGHT, DAT_1020da50[line], TEXT_COLOUR, 0, alpha, TEXT_SCALE);
                                 }
                             }
                         }

@@ -160,6 +160,11 @@ extern "C" int FUN_1004d4b0()
                         }
                     }
                 }
+                else
+                {
+                    FUN_100211a0(region, point);
+                    continue;
+                }
                 FUN_100211a0(region, point);
             }
             if (!anyMorphing)

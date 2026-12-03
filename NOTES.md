@@ -1174,3 +1174,11 @@ Node::ComputeBounds and Node::UpdateVisibleCells. Keep the pointer walk where th
 (e.g. FontRenderer::DrawGlyph `add ebx,2`). Biased induction pointers (toy rule, L1): cl biases the pointer by the
 second non-zero displacement referenced in IR order (a first reference at +0 is skipped), so the bias tells which
 member the loop reads second.
+
+## Per-arm tails after an if/else join (rounds J4, N, O)
+When the first residue sits right after an if/else join (push/mov ecx order, a register choice, an extra or missing
+jmp at the merge), write the post-join statements at the end of each arm instead of once after the join. cl
+cross-jumps the identical tails and schedules the merged tail as one block. Matched Game::MoveCursor, Camera_Shift
+(the two offset copies; ~20 other spellings incl. operator=, reference/pointer locals and inline accessors all kept
+push-first) and Enemy_ChasePlayer (RotateZ in each arm). Also matched Save_Write: typed float locals for a Vec4
+copied into a byte buffer, instead of raw-bit int casts.

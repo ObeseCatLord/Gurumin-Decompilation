@@ -104,33 +104,17 @@ int Node::CastSegment2(const char *name, unsigned mask, Vec4 *from, Vec4 *to, Ve
                 tagOffset = TAG_OFFSET_OVF;
         }
     }
-    else
+    else if (DAT_11b04514 != 0)
     {
-        if (DAT_11b002c0 != 0)
+        if (this->name[0] == 'C' && this->name[1] == 'D' && this->name[2] == 'L')
         {
-            if (DAT_11b04514 != 0)
-            {
-                if (this->name[0] == 'C' && this->name[1] == 'D' && this->name[2] == 'L')
-                {
-                    tagOffset = TAG_OFFSET_REGION;
-                    if (((char *)DAT_11b002c0)[(this->name[3] - '0') * REGION_DIGIT_TENS + (this->name[4] - '0')] == 0)
-                        goto testChildren;
-                }
-                if (this->name[0] == 'O' && this->name[1] == 'v' && this->name[2] == 'F')
-                    tagOffset = TAG_OFFSET_OVF;
-            }
+            int cellIndex = (this->name[3] - '0') * REGION_DIGIT_TENS + (this->name[4] - '0');
+            tagOffset = TAG_OFFSET_REGION;
+            if ((DAT_11b002c0 != 0 ? ((char *)DAT_11b002c0)[cellIndex] : DAT_11afffe8[cellIndex]) == 0)
+                goto testChildren;
         }
-        else if (DAT_11b04514 != 0)
-        {
-            if (this->name[0] == 'C' && this->name[1] == 'D' && this->name[2] == 'L')
-            {
-                tagOffset = TAG_OFFSET_REGION;
-                if (DAT_11afffe8[(this->name[3] - '0') * REGION_DIGIT_TENS + (this->name[4] - '0')] == 0)
-                    goto testChildren;
-            }
-            if (this->name[0] == 'O' && this->name[1] == 'v' && this->name[2] == 'F')
-                tagOffset = TAG_OFFSET_OVF;
-        }
+        if (this->name[0] == 'O' && this->name[1] == 'v' && this->name[2] == 'F')
+            tagOffset = TAG_OFFSET_OVF;
     }
 
     if ((mask == 0 || (flags & mask) == mask) &&

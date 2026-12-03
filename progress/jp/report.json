@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 55.0552,
+  "fuzzy_match_percent": 55.1051,
   "total_code": "1835281",
-  "matched_code": "501253",
-  "matched_code_percent": 27.3121,
+  "matched_code": "502207",
+  "matched_code_percent": 27.364,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1514,
-  "matched_functions": 1232,
-  "matched_functions_percent": 81.3738,
+  "matched_functions": 1233,
+  "matched_functions_percent": 81.4399,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 507,
   "complete_units": 261,
-  "matched_rules_code": "500626",
-  "matched_rules_code_percent": 27.2779,
-  "matched_rules_functions": 1231,
-  "matched_rules_functions_percent": 81.3078
+  "matched_rules_code": "501580",
+  "matched_rules_code_percent": 27.3299,
+  "matched_rules_functions": 1232,
+  "matched_rules_functions_percent": 81.3738
  },
  "units": [
   {
@@ -22315,32 +22315,32 @@
   {
    "name": "app/scene_node",
    "measures": {
-    "fuzzy_match_percent": 95.2404,
+    "fuzzy_match_percent": 99.7546,
     "total_code": "17084",
-    "matched_code": "15092",
-    "matched_code_percent": 88.34,
+    "matched_code": "16046",
+    "matched_code_percent": 93.9241,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 82,
-    "matched_functions": 80,
-    "matched_functions_percent": 97.561,
+    "matched_functions": 81,
+    "matched_functions_percent": 98.7805,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
     "complete_units": 0,
-    "matched_rules_code": "15092",
-    "matched_rules_code_percent": 88.34,
-    "matched_rules_functions": 80,
-    "matched_rules_functions_percent": 97.561
+    "matched_rules_code": "16046",
+    "matched_rules_code_percent": 93.9241,
+    "matched_rules_functions": 81,
+    "matched_rules_functions_percent": 98.7805
    },
    "sections": [
     {
      "name": ".text",
      "size": "17084",
-     "fuzzy_match_percent": 95.2404
+     "fuzzy_match_percent": 99.7546
     }
    ],
    "functions": [
@@ -22859,7 +22859,7 @@
     {
      "name": "?ComputeBounds@Node@@QAEHXZ",
      "size": "954",
-     "fuzzy_match_percent": 19.1598,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "270129376"
      }
@@ -27613,7 +27613,7 @@
   {
    "name": "app/visibility",
    "measures": {
-    "fuzzy_match_percent": 74.425,
+    "fuzzy_match_percent": 97.2225,
     "total_code": "626",
     "matched_code": "226",
     "matched_code_percent": 36.1022,
@@ -27638,14 +27638,14 @@
     {
      "name": ".text",
      "size": "626",
-     "fuzzy_match_percent": 74.425
+     "fuzzy_match_percent": 97.2225
     }
    ],
    "functions": [
     {
      "name": "?UpdateVisibleCells@Node@@QAEHXZ",
      "size": "233",
-     "fuzzy_match_percent": 32.9167,
+     "fuzzy_match_percent": 94.1667,
      "metadata": {
       "virtual_address": "270113760"
      }

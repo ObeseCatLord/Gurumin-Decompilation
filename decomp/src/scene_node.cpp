@@ -1903,22 +1903,21 @@ int Node::ComputeBounds()
             float packMinX = 999999.0f;
             float packMinY = 999999.0f;
             float packMinZ = 999999.0f;
-            const Vertex *vertex = packs[i].vertices;
             for (int j = 0; j < packs[i].vertexCount; j++)
             {
-                if (vertex->position[0] < packMinX)
-                    packMinX = vertex->position[0];
-                if (vertex->position[0] > packMaxX)
-                    packMaxX = vertex->position[0];
-                if (vertex->position[1] < packMinY)
-                    packMinY = vertex->position[1];
-                if (vertex->position[1] > packMaxY)
-                    packMaxY = vertex->position[1];
-                if (vertex->position[2] < packMinZ)
-                    packMinZ = vertex->position[2];
-                if (vertex->position[2] > packMaxZ)
-                    packMaxZ = vertex->position[2];
-                vertex++;
+                const Vertex &vertex = packs[i].vertices[j];
+                if (vertex.position[0] < packMinX)
+                    packMinX = vertex.position[0];
+                if (vertex.position[0] > packMaxX)
+                    packMaxX = vertex.position[0];
+                if (vertex.position[1] < packMinY)
+                    packMinY = vertex.position[1];
+                if (vertex.position[1] > packMaxY)
+                    packMaxY = vertex.position[1];
+                if (vertex.position[2] < packMinZ)
+                    packMinZ = vertex.position[2];
+                if (vertex.position[2] > packMaxZ)
+                    packMaxZ = vertex.position[2];
             }
             if (packMinX < minX)
                 minX = packMinX;
@@ -1960,16 +1959,15 @@ int Node::ComputeBounds()
         bounds.x = (minX + maxX) / 2.0f;
         bounds.y = (minY + maxY) / 2.0f;
         bounds.z = (minZ + maxZ) / 2.0f;
-        float radius = size.Length() / 2.0f;
+        bounds.w = size.Length() / 2.0f;
         box[NODE_BOX_MIN].x = minX;
         box[NODE_BOX_MIN].y = minY;
         box[NODE_BOX_MIN].z = minZ;
-        box[NODE_BOX_MAX].x = maxX;
         box[NODE_BOX_MIN].w = 1.0f;
+        box[NODE_BOX_MAX].x = maxX;
         box[NODE_BOX_MAX].y = maxY;
         box[NODE_BOX_MAX].z = maxZ;
         box[NODE_BOX_MAX].w = 1.0f;
-        bounds.w = radius;
     }
     return 1;
 }

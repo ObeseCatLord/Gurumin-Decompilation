@@ -90,7 +90,7 @@ static inline int ModelOf(WorldRenderer *world, int slot)
 }
 
 // Duration of a lip text: seconds when it has a decimal point, frames otherwise.
-static inline int ParseLipDuration(const char *text)
+static __forceinline int ParseLipDuration(const char *text)
 {
     if (strchr(text, '.') != 0)
         return (int)(atof(text) * SCRIPT_FRAME_RATE);
@@ -98,7 +98,7 @@ static inline int ParseLipDuration(const char *text)
 }
 
 // Frames of one pass divided by the weights of the lip textures set so far (at least 1).
-static int LipRepeatCount(WorldRenderer *world, int character)
+static __forceinline int LipRepeatCount(WorldRenderer *world, int character)
 {
     int total = 0;
     for (int e = 0; e < LIP_ENTRIES; e++)
@@ -112,6 +112,46 @@ static int LipRepeatCount(WorldRenderer *world, int character)
     if (total < 1)
         total = 1;
     return total;
+}
+
+// Asks the host to open the movie named `field` and keeps the screen size it reports (packed 10 bits each).
+static __forceinline void StartMovie(WorldRenderer *world, int event, char *field)
+{
+    unsigned int size = world->callback(event, (int)field);
+    world->screenHeight = size & 0x3ff;
+    world->screenWidth = (size >> 10) & 0x3ff;
+    world->screenTexture = (size >> 20) & 0x3ff;
+}
+
+// SP2 / SP3: moves picture n to x, y, z over the given frames; `inWorld` = 1 draws it in the 3D scene.
+static __forceinline void StartPicturePosition(WorldRenderer *world, int line, char *field, char inWorld)
+{
+    world->GetMessageField(line, 1, field);
+    long n = atol(field);
+    world->GetMessageField(line, 2, field);
+    Vec4 target;
+    target.x = (float)atof(field);
+    world->GetMessageField(line, 3, field);
+    target.y = (float)atof(field);
+    world->GetMessageField(line, 4, field);
+    target.z = (float)atof(field);
+    world->GetMessageField(line, 5, field);
+    long frames = atol(field);
+    if (frames < 2)
+    {
+        world->picturePositions[n].Copy(target);
+        world->picturePositionStep[n].Fill(0);
+        world->picturePositionFrames[n] = 0;
+    }
+    else
+    {
+        float count = (float)frames;
+        world->picturePositionStep[n].x = (target.x - world->picturePositions[n].x) / count;
+        world->picturePositionStep[n].y = (target.y - world->picturePositions[n].y) / count;
+        world->picturePositionFrames[n] = frames;
+        world->picturePositionStep[n].z = (target.z - world->picturePositions[n].z) / count;
+    }
+    world->pictureInWorld[n] = inWorld;
 }
 
 static int SameName(const char *a, const char *b)
@@ -354,50 +394,45 @@ int WorldRenderer::RunScriptFrames(int silent)
                 long n = FIELD_INT(1);
                 FIELD_TEXT(2);
                 pictureKind[n] = PICTURE_TEXTURE;
-                int movieCode = 0;
                 if (FIELD_ENDS_WITH("mmv"))
                 {
                     pictureKind[n] = PICTURE_SCREEN;
                     movieActive = 1;
                     moviePicture = n;
-                    movieCode = WORLD_EVENT_MOVIE_AVI;
+                    StartMovie(this, WORLD_EVENT_MOVIE_AVI, field);
                 }
                 else if (FIELD_ENDS_WITH("mv3"))
                 {
                     pictureKind[n] = PICTURE_SCREEN_FLIPPED;
                     moviePicture = n;
                     notifyPending = 1;
-                    movieCode = WORLD_EVENT_MOVIE_MV3;
+                    StartMovie(this, WORLD_EVENT_MOVIE_MV3, field);
                 }
                 else if (FIELD_ENDS_WITH(".mpg") || FIELD_ENDS_WITH("mpeg"))
                 {
                     pictureKind[n] = PICTURE_SCREEN_EXACT;
                     moviePicture = n;
                     notifyPending = 2;
-                    movieCode = WORLD_EVENT_MOVIE_MPEG;
+                    StartMovie(this, WORLD_EVENT_MOVIE_MPEG, field);
                 }
                 else if (FIELD_ENDS_WITH("avi"))
                 {
                     pictureKind[n] = PICTURE_SCREEN_EXACT;
                     notifyPending = 2;
                     moviePicture = n;
-                    movieCode = WORLD_EVENT_MOVIE_MPEG;
+                    StartMovie(this, WORLD_EVENT_MOVIE_MPEG, field);
                 }
                 else
                 {
                     textures[n] = FUN_10174ce0(FUN_1013f8a0(field, 0), 0, 0);
                 }
-                if (movieCode != 0)
-                {
-                    unsigned int size = callback(movieCode, (int)field);
-                    screenHeight = size & 0x3ff;
-                    screenWidth = (size >> 10) & 0x3ff;
-                    screenTexture = (size >> 20) & 0x3ff;
-                }
                 pictureAlpha[n] = 0;
                 pictureAlphaStep[n] = 0;
                 pictureAlphaFrames[n] = 0;
-                pictureUVs[n].Set(0, 0, 1.0f, 1.0f);
+                pictureUVs[n].x = 0;
+                pictureUVs[n].y = 0;
+                pictureUVs[n].z = 1.0f;
+                pictureUVs[n].w = 1.0f;
                 pictureUVStep[n].Fill(0);
                 pictureUVFrames[n] = 0;
                 pictureAngle[n] = 0;
@@ -420,8 +455,9 @@ int WorldRenderer::RunScriptFrames(int silent)
             else if (IS_COMMAND('S', 'U', 'V'))
             {
                 long n = FIELD_INT(1);
+                FIELD_TEXT(2);
                 Vec4 target;
-                target.x = (float)FIELD_FLOAT(2);
+                target.x = (float)atof(field);
                 target.y = (float)FIELD_FLOAT(3);
                 target.z = (float)FIELD_FLOAT(4);
                 target.w = (float)FIELD_FLOAT(5);
@@ -445,59 +481,66 @@ int WorldRenderer::RunScriptFrames(int silent)
             else if (IS_COMMAND('S', 'R', 'O'))
             {
                 long n = FIELD_INT(1);
-                float value = (float)FIELD_FLOAT(2);
+                FIELD_TEXT(2);
+                Vec4 target;
+                target.x = (float)atof(field);
                 long frames = FIELD_INT(3);
                 if (frames < 2)
                 {
-                    pictureAngle[n] = value;
+                    pictureAngle[n] = target.x;
                     pictureAngleStep[n] = 0;
                     pictureAngleFrames[n] = 0;
                 }
                 else
                 {
                     pictureAngleFrames[n] = frames;
-                    pictureAngleStep[n] = (value - pictureAngle[n]) / (float)frames;
+                    pictureAngleStep[n] = (target.x - pictureAngle[n]) / (float)frames;
                 }
             }
             else if (IS_COMMAND('S', 'S', 'P'))
             {
                 long n = FIELD_INT(1);
-                float value = (float)FIELD_FLOAT(2);
+                FIELD_TEXT(2);
+                Vec4 target;
+                target.x = (float)atof(field);
                 long frames = FIELD_INT(3);
                 if (frames < 2)
                 {
-                    pictureGrey[n] = value;
+                    pictureGrey[n] = target.x;
                     pictureGreyStep[n] = 0;
                     pictureGreyFrames[n] = 0;
                 }
                 else
                 {
                     pictureGreyFrames[n] = frames;
-                    pictureGreyStep[n] = (value - pictureGrey[n]) / (float)frames;
+                    pictureGreyStep[n] = (target.x - pictureGrey[n]) / (float)frames;
                 }
             }
             else if (IS_COMMAND('S', 'P', 'T'))
             {
                 long n = FIELD_INT(1);
-                float value = (float)FIELD_FLOAT(2);
+                FIELD_TEXT(2);
+                Vec4 target;
+                target.x = (float)atof(field);
                 long frames = FIELD_INT(3);
                 if (frames < 2)
                 {
-                    pictureAlpha[n] = value;
+                    pictureAlpha[n] = target.x;
                     pictureAlphaStep[n] = 0;
                     pictureAlphaFrames[n] = 0;
                 }
                 else
                 {
                     pictureAlphaFrames[n] = frames;
-                    pictureAlphaStep[n] = (value - pictureAlpha[n]) / (float)frames;
+                    pictureAlphaStep[n] = (target.x - pictureAlpha[n]) / (float)frames;
                 }
             }
             else if (IS_COMMAND('S', 'P', 'S'))
             {
                 long n = FIELD_INT(1);
+                FIELD_TEXT(2);
                 Vec4 target;
-                target.x = (float)FIELD_FLOAT(2);
+                target.x = (float)atof(field);
                 target.y = (float)FIELD_FLOAT(3);
                 long frames = FIELD_INT(4);
                 if (frames < 2)
@@ -513,30 +556,13 @@ int WorldRenderer::RunScriptFrames(int silent)
                     pictureSizeStep[n].y = (target.y - pictureSizes[n].y) / (float)frames;
                 }
             }
-            else if (IS_COMMAND('S', 'P', '2') || IS_COMMAND('S', 'P', '3'))
+            else if (IS_COMMAND('S', 'P', '2'))
             {
-                char inWorld = messages[line][2] == '3';
-                long n = FIELD_INT(1);
-                Vec4 target;
-                target.x = (float)FIELD_FLOAT(2);
-                target.y = (float)FIELD_FLOAT(3);
-                target.z = (float)FIELD_FLOAT(4);
-                long frames = FIELD_INT(5);
-                if (frames < 2)
-                {
-                    picturePositions[n].Copy(target);
-                    picturePositionStep[n].Fill(0);
-                    picturePositionFrames[n] = 0;
-                }
-                else
-                {
-                    float count = (float)frames;
-                    picturePositionStep[n].x = (target.x - picturePositions[n].x) / count;
-                    picturePositionStep[n].y = (target.y - picturePositions[n].y) / count;
-                    picturePositionFrames[n] = frames;
-                    picturePositionStep[n].z = (target.z - picturePositions[n].z) / count;
-                }
-                pictureInWorld[n] = inWorld;
+                StartPicturePosition(this, line, field, 0);
+            }
+            else if (IS_COMMAND('S', 'P', '3'))
+            {
+                StartPicturePosition(this, line, field, 1);
             }
             else if (IS_COMMAND('N', 'P', 'G'))
             {

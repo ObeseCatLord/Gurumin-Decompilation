@@ -89,6 +89,12 @@
 #define BS005_VOICE_COOLDOWN_SHORT 0x1e
 #define BS005_VOICE_COOLDOWN_LONG 0x2d
 
+// Plays a footstep or thud sound at a world position (the caller passes the bone position as a temporary).
+static __forceinline void PlayFootstep(int sound, const Vec4 &where)
+{
+    FUN_1003ad20(sound, &where, 1.0f);
+}
+
 // The boss kinds share a voice arbitration: a line is said only when the voice counter that guards the kind is clear
 // (the golem and the prince keep it in their own slot, the others in a neighbour's), then the counter is started.
 static __forceinline void SayLine(int index, int sound, int cooldown)
@@ -302,8 +308,8 @@ int Bs005_Update(int index)
             endingA.targetHeading = DAT_10db6ee8[index].heading;
             endingB.heading = DAT_10db6ee8[index].heading;
             DAT_1020b430[index].bs005.endingTimer = BS005_ENDING_START;
-            endingA.m_0000.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
-            endingB.m_0000.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
+            DAT_10da9150.Copy(DAT_118e69e8);
+            DAT_10868818.Copy(DAT_118e6cb8);
             DAT_10db6ee8[index].root->M_101946b0(0, 0xffffffff);
             endingA.root->M_101946b0(0, 0xffffffff);
             endingB.root->M_101946b0(0, 0xffffffff);
@@ -376,8 +382,10 @@ int Bs005_Update(int index)
                     FUN_10065b10(index, 0x2fe, 1, 0);
                 float fade = (float)(0xa8 - clock);
                 float rise = (float)(clock - 90);
-                endingA.scale.Set(1.0f, endingA.scale.y + fade * fade * 0.004213826f,
-                                  endingA.scale.z - rise * rise * 0.009481108f, endingA.scale.w - rise / 3081.0f);
+                endingA.scale.x = 1.0f;
+                endingA.scale.y = endingA.scale.y + fade * fade * 0.004213826f;
+                endingA.scale.z = endingA.scale.z - rise * rise * 0.009481108f;
+                endingA.scale.w = endingA.scale.w - rise / 3081.0f;
                 if (endingA.scale.w < 0.0f)
                     DAT_10db6ee8[124].scale.w = 0.0f;
             }
@@ -485,9 +493,7 @@ int Bs005_Update(int index)
         refreshMotion = 0;
         if ((DAT_10c635f8 == 2 && DAT_10c66cc0 == 2 && level > 2) || level > 0x14)
         {
-            if (DAT_1020b430[index].bs005.motionFrame < 0)
-                DAT_10db6ee8[index].PlayMotion(DAT_1020b430[index].bs005.motionLayer, 1, 3, 1.0f);
-            else
+            if (DAT_1020b430[index].bs005.motionFrame > -1)
             {
                 DAT_10db6ee8[index].PlayMotion(DAT_1020b430[index].bs005.motionLayer, 1, 0, 1.0f);
                 DAT_10db6ee8[index].motion->m_0004 = (float)DAT_1020b430[index].bs005.motionFrame;
@@ -495,6 +501,8 @@ int Bs005_Update(int index)
                 DAT_10db6ee8[index].motionFrame = DAT_1020b430[index].bs005.motionFrame;
                 DAT_10db6ee8[index].motion->Advance();
             }
+            else
+                DAT_10db6ee8[index].PlayMotion(DAT_1020b430[index].bs005.motionLayer, 1, 3, 1.0f);
             DAT_10db6ee8[index].m_0294 = 1;
             if (DAT_10c635f8 == 0)
                 DAT_102550e0[index] = 4;
@@ -517,61 +525,35 @@ int Bs005_Update(int index)
             FUN_10065b10(index, 0x21a, 1, 0);
             break;
         case 0x12d:
-        {
-            Vec4 heard = DAT_1021bdf8[index][0]->worldMatrix.GetTranslation();
-            FUN_1003ad20(0x20d, &heard, 1.0f);
+            PlayFootstep(0x20d, DAT_1021bdf8[index][0]->worldMatrix.GetTranslation());
             break;
-        }
         case 0x142:
-        {
-            Vec4 heard = DAT_1021bdf8[index][0]->worldMatrix.GetTranslation();
-            FUN_1003ad20(0x21b, &heard, 1.0f);
+            PlayFootstep(0x21b, DAT_1021bdf8[index][0]->worldMatrix.GetTranslation());
             break;
-        }
         case 0x18b:
-        {
-            Vec4 heard = DAT_1021bdf8[index][1]->worldMatrix.GetTranslation();
-            FUN_1003ad20(0x20d, &heard, 1.0f);
+            PlayFootstep(0x20d, DAT_1021bdf8[index][1]->worldMatrix.GetTranslation());
             break;
-        }
         case 0x19c:
-        {
-            Vec4 heard = DAT_1021bdf8[index][1]->worldMatrix.GetTranslation();
-            FUN_1003ad20(0x21b, &heard, 1.0f);
+            PlayFootstep(0x21b, DAT_1021bdf8[index][1]->worldMatrix.GetTranslation());
             break;
-        }
         case 0x20c: case 0x23b: case 0x267:
-        {
-            Vec4 heard = DAT_1021bdf8[index][0]->worldMatrix.GetTranslation();
-            FUN_1003ad20(0x212, &heard, 1.0f);
+            PlayFootstep(0x212, DAT_1021bdf8[index][0]->worldMatrix.GetTranslation());
             break;
-        }
         case 0x1f5: case 0x224: case 0x251:
-        {
-            Vec4 heard = DAT_1021bdf8[index][1]->worldMatrix.GetTranslation();
-            FUN_1003ad20(0x212, &heard, 1.0f);
+            PlayFootstep(0x212, DAT_1021bdf8[index][1]->worldMatrix.GetTranslation());
             break;
-        }
         case 0x2b4:
             FUN_10065b10(index, 0x217, 1, 0);
             break;
         case 0x3b4:
-        {
-            Vec4 heard = (DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() +
-                          DAT_1021bdf8[index][1]->worldMatrix.GetTranslation()) * 0.5f;
-            FUN_1003ad20(0x214, &heard, 1.0f);
+            PlayFootstep(0x214, (DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() + DAT_1021bdf8[index][1]->worldMatrix.GetTranslation()) * 0.5f);
             break;
-        }
         case 0x2c2:
             FUN_10065b10(index, 0x21c, 1, 0);
             break;
         case 0x3bd:
-        {
-            Vec4 heard = (DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() +
-                          DAT_1021bdf8[index][1]->worldMatrix.GetTranslation()) * 0.5f;
-            FUN_1003ad20(0x213, &heard, 1.0f);
+            PlayFootstep(0x213, (DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() + DAT_1021bdf8[index][1]->worldMatrix.GetTranslation()) * 0.5f);
             break;
-        }
         case 0x458:
             FUN_10065b10(index, 0x215, 1, 0);
             break;
@@ -579,53 +561,29 @@ int Bs005_Update(int index)
             FUN_10065b10(index, 0x216, 1, 0);
             break;
         case 0x88: case 0x4ad:
-        {
-            Vec4 heard = DAT_1021bdf8[index][0]->worldMatrix.GetTranslation();
-            FUN_1003ad20(0x20e, &heard, 1.0f);
+            PlayFootstep(0x20e, DAT_1021bdf8[index][0]->worldMatrix.GetTranslation());
             break;
-        }
         case 0x99: case 0x4bd:
-        {
-            Vec4 heard = DAT_1021bdf8[index][1]->worldMatrix.GetTranslation();
-            FUN_1003ad20(0x20e, &heard, 1.0f);
+            PlayFootstep(0x20e, DAT_1021bdf8[index][1]->worldMatrix.GetTranslation());
             break;
-        }
         case 0xb7: case 0x4e0:
-        {
-            Vec4 heard = DAT_1021bdf8[index][0]->worldMatrix.GetTranslation();
-            FUN_1003ad20(0x20f, &heard, 1.0f);
+            PlayFootstep(0x20f, DAT_1021bdf8[index][0]->worldMatrix.GetTranslation());
             break;
-        }
         case 0xed: case 0x51a:
-        {
-            Vec4 heard = DAT_1021bdf8[index][1]->worldMatrix.GetTranslation();
-            FUN_1003ad20(0x20f, &heard, 1.0f);
+            PlayFootstep(0x20f, DAT_1021bdf8[index][1]->worldMatrix.GetTranslation());
             break;
-        }
         case 0x216: case 0x243: case 0x270: case 0x584: case 0x5ac: case 0x5d4:
-        {
-            Vec4 heard = DAT_1021bdf8[index][0]->worldMatrix.GetTranslation();
-            FUN_1003ad20(0x210, &heard, 1.0f);
+            PlayFootstep(0x210, DAT_1021bdf8[index][0]->worldMatrix.GetTranslation());
             break;
-        }
         case 0x200: case 0x22d: case 0x25a: case 0x570: case 0x598: case 0x5c0:
-        {
-            Vec4 heard = DAT_1021bdf8[index][1]->worldMatrix.GetTranslation();
-            FUN_1003ad20(0x210, &heard, 1.0f);
+            PlayFootstep(0x210, DAT_1021bdf8[index][1]->worldMatrix.GetTranslation());
             break;
-        }
         case 0x57d: case 0x5a4: case 0x5cc:
-        {
-            Vec4 heard = DAT_1021bdf8[index][0]->worldMatrix.GetTranslation();
-            FUN_1003ad20(0x211, &heard, 1.0f);
+            PlayFootstep(0x211, DAT_1021bdf8[index][0]->worldMatrix.GetTranslation());
             break;
-        }
         case 0x56a: case 0x590: case 0x5b7:
-        {
-            Vec4 heard = DAT_1021bdf8[index][1]->worldMatrix.GetTranslation();
-            FUN_1003ad20(0x211, &heard, 1.0f);
+            PlayFootstep(0x211, DAT_1021bdf8[index][1]->worldMatrix.GetTranslation());
             break;
-        }
         }
     }
     if (DAT_102550e0[index] != 0)
@@ -1276,6 +1234,7 @@ int Bs005_Update(int index)
             rightHit = 1;
             options.followOwner = 1;
             power = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM] - 3;
+            goto finish;
         }
         else if (DAT_10db6ee8[index].motionFrame > 0x4bc && DAT_10db6ee8[index].motionFrame < 0x4c3)
         {

@@ -952,23 +952,23 @@ int Bs002_Update(int index)
             if (frames == 0)
                 DAT_1020b3f0[index].variant = FUN_1013f880() % 6 - 1;
             DAT_1020b430[index].bs002.frames++;
-            if (DAT_1020b430[index].bs002.frames < 6)
-            {
-                goal.Set(ownPos.x, ownPos.y, (float)DAT_1020b430[index].bs002.height, 0.0f);
-                DAT_1020b430[index].bs002.mode = 1;
-            }
-            else
+            if (DAT_1020b430[index].bs002.frames > 5)
             {
                 RingGoal(goal, (float)(DAT_1020b430[index].bs002.angle + DAT_1020b430[index].bs002.direction * 0x14) / 1000.0f, 1000.0f, DAT_1020b430[index].bs002.height);
                 scratch.Copy(goal - ownPos);
                 model.targetHeading = Atan2(scratch.x, scratch.y) + BS002_PI;
-                if (DAT_1020b430[index].bs002.frames < 0x15)
-                    goal.Set(ownPos.x, ownPos.y, (float)DAT_1020b430[index].bs002.height, 0.0f);
-                else
+                if (DAT_1020b430[index].bs002.frames > 0x14)
                 {
                     DAT_1020b430[index].bs002.angle += DAT_1020b430[index].bs002.direction * -8;
                     RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, 1000.0f, DAT_1020b430[index].bs002.height);
                 }
+                else
+                    goal.Set(ownPos.x, ownPos.y, (float)DAT_1020b430[index].bs002.height, 0.0f);
+            }
+            else
+            {
+                goal.Set(ownPos.x, ownPos.y, (float)DAT_1020b430[index].bs002.height, 0.0f);
+                DAT_1020b430[index].bs002.mode = 1;
             }
             moveMode = BS002_MOVE_TOWARDS;
             if (DAT_1020b430[index].bs002.frames < 0x2d)
@@ -1033,8 +1033,7 @@ int Bs002_Update(int index)
                 {
                     if (DAT_1021f3c0[target] == 'B')
                     {
-                        Vec4 spot = DAT_10db6ee8[target].matrix.GetTranslation();
-                        float gap = Atan2(spot.y, spot.x) - ringAngle;
+                        float gap = Atan2(DAT_10db6ee8[target].matrix.m[13], DAT_10db6ee8[target].matrix.m[12]) - ringAngle;
                         if (DAT_1020b430[index].bs002.direction < 1)
                         {
                             while (gap < -BS002_TWO_PI)

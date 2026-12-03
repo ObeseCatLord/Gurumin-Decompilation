@@ -23,6 +23,7 @@
 #include "script_system.h"
 #include "texture_manager.h"
 #include "game.h"
+#include "game_set_script_flag.h"
 
 #include "enemy_fighter.h"
 #include "hop_spit_enemy.h"
@@ -119,8 +120,7 @@ int Enemy_UpdateFighter(int index)
     DAT_10210d30[index + FIGHTER_TWIN] = 0;
     DAT_1021f9c0[index + FIGHTER_TWIN] = 0;
     DAT_10255a88[index + FIGHTER_TWIN] = 0;
-    TWIN.heading = MODEL.heading;
-    TWIN.targetHeading = MODEL.heading;
+    TWIN.heading = TWIN.targetHeading = MODEL.heading;
     if (TWIN.root != 0)
         TWIN.root->M_10194730(0x20, 0x400);
     if (MODEL.motionFrame > -1)
@@ -269,12 +269,9 @@ int Enemy_UpdateFighter(int index)
     {
         // The defeat sequence: the models flash and shrink away, the camera circles the body, then the map goes on.
         int counter;
-        int flagBase;
         FUN_10011c60();
-        flagBase = DAT_10c63ffc * 2 + 1000;
-        roll = DAT_10874848.TestScriptFlag(flagBase);
-        if (flagBase < 4000 && flagBase != 0)
-            DAT_10c62edc[flagBase] = roll | (1 << ((index - FIGHTER_FIRST_SLOT) & 0x1f));
+        roll = DAT_10874848.TestScriptFlag(DAT_10c63ffc * 2 + 1000);
+        StoreScriptFlag(DAT_10874848, DAT_10c63ffc * 2 + 1000, roll | (1 << ((index - FIGHTER_FIRST_SLOT) & 0x1f)));
         SLOT.m_0141 = 1;
         SLOT.stats[3] = 0;
         SLOT.stats[STAT_BUSY] = 1;

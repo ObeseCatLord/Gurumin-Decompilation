@@ -104,14 +104,14 @@ static const float FLARE_U[FLARE_VERTEX_COUNT] = { 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
 static const float FLARE_V[FLARE_VERTEX_COUNT] = { 0.0f, 0.0f, 0.4f, 0.4f, 0.6f, 0.6f, 1.0f, 1.0f };
 
 // The sprite blend mode a definition's `blend` value stands for, -1 for an unknown value.
-static int BlendMode(int blend)
+static __forceinline int BlendMode(int blend)
 {
     static const int modes[7] = { BLEND_ALPHA, BLEND_ADD, BLEND_MULTIPLY, 10, 11, 12, 13 };
     return blend >= 0 && blend < 7 ? modes[blend] : -1;
 }
 
 // Sets the blend mode of the next texture draw.
-static void SetDrawBlend(int blend)
+static __forceinline void SetDrawBlend(int blend)
 {
     int mode = BlendMode(blend);
     if (mode >= 0)
@@ -119,7 +119,7 @@ static void SetDrawBlend(int blend)
 }
 
 // Sets the blend mode of the effect batch.
-static void SetBatchBlend(int blend)
+static __forceinline void SetBatchBlend(int blend)
 {
     int mode = BlendMode(blend);
     if (mode >= 0)
@@ -127,7 +127,7 @@ static void SetBatchBlend(int blend)
 }
 
 // 1 when the effect's position is far enough outside the visible area that it is not drawn.
-static int OutsideVisibleArea(const EffectRecord &rec)
+static __forceinline int OutsideVisibleArea(const EffectRecord &rec)
 {
     const Vec4 &point = rec.partPositions[rec.part];
     if (point.x <= DAT_10f668a8.min.x - TRAIL_CULL_MARGIN)
@@ -146,43 +146,43 @@ static int OutsideVisibleArea(const EffectRecord &rec)
 }
 
 // Moves a projected point (-1..1) to the 640x480 screen.
-static void ToScreen(Vec4 &point)
+static __forceinline void ToScreen(Vec4 &point)
 {
     point.x = point.x * TRAIL_SCREEN_WIDTH / 2.0f + SCREEN_CENTRE_X;
     point.y = SCREEN_CENTRE_Y - point.y * TRAIL_SCREEN_HEIGHT / 2.0f;
 }
 
-static int OffScreen(float x, float y)
+static __forceinline int OffScreen(float x, float y)
 {
     return x < -TRAIL_HIDE_DISTANCE || x > TRAIL_HIDE_DISTANCE || y < -TRAIL_HIDE_DISTANCE || y > TRAIL_HIDE_DISTANCE;
 }
 
 // A colour channel (1.0 = full) as a byte.
-static unsigned int Channel(float value)
+static __forceinline unsigned int Channel(float value)
 {
     float limited = 1.0f <= value ? 1.0f : value;
     return (unsigned int)(int)(limited * TRAIL_CHANNEL_SCALE);
 }
 
 // The diffuse colour with the given alpha.
-static unsigned int PackArgb(const Vec4 &colour, float alpha)
+static __forceinline unsigned int PackArgb(const Vec4 &colour, float alpha)
 {
     return (((Channel(alpha) << 8 | Channel(colour.x)) << 8 | Channel(colour.y)) << 8) | Channel(colour.z);
 }
 
 // The diffuse colour of a vertex that fades out completely (alpha 0).
-static unsigned int PackRgb(const Vec4 &colour)
+static __forceinline unsigned int PackRgb(const Vec4 &colour)
 {
     return ((Channel(colour.x) << 8 | Channel(colour.y)) << 8 | Channel(colour.z)) & 0xffffff;
 }
 
-static unsigned int PackSpecular(const Vec4 &colour)
+static __forceinline unsigned int PackSpecular(const Vec4 &colour)
 {
     return (Channel(colour.z) << 8 | Channel(colour.y)) << 8 | Channel(colour.x);
 }
 
 // Fills a vertex that is already on the screen.
-static void SetVertex(ScreenVertex &vertex, float x, float y, float z, float rhw, unsigned int diffuse,
+static __forceinline void SetVertex(ScreenVertex &vertex, float x, float y, float z, float rhw, unsigned int diffuse,
                       unsigned int specular, float u, float v)
 {
     vertex.x = x;
@@ -196,7 +196,7 @@ static void SetVertex(ScreenVertex &vertex, float x, float y, float z, float rhw
 }
 
 // Reads track flag `flag` (the definition's tracks 4 to 10) at the effect's frame, or fills the vector with `fill`.
-static void ReadTrack(const EffectDef &def, EffectDef &head, int flag, const EffectRecord &rec, Vec4 &out, float fill)
+static __forceinline void ReadTrack(const EffectDef &def, EffectDef &head, int flag, const EffectRecord &rec, Vec4 &out, float fill)
 {
     if (def.trackFlags[flag] == 0)
         out.Fill(fill);
@@ -205,7 +205,7 @@ static void ReadTrack(const EffectDef &def, EffectDef &head, int flag, const Eff
 }
 
 // The effect colour (track flag 1, default white), multiplied by the manager's colour when the definition says so.
-static void ReadColour(EffectManager &manager, const EffectDef &def, EffectDef &head, const EffectRecord &rec,
+static __forceinline void ReadColour(EffectManager &manager, const EffectDef &def, EffectDef &head, const EffectRecord &rec,
                        Vec4 &colour)
 {
     if (def.trackFlags[1] == 0)
@@ -219,7 +219,7 @@ static void ReadColour(EffectManager &manager, const EffectDef &def, EffectDef &
 }
 
 // The turn of the effect about x and y (track flag 6, none by default).
-static void ReadTurn(const EffectDef &def, EffectDef &head, const EffectRecord &rec, float &turnX, float &turnY)
+static __forceinline void ReadTurn(const EffectDef &def, EffectDef &head, const EffectRecord &rec, float &turnX, float &turnY)
 {
     turnX = 0.0f;
     turnY = 0.0f;
@@ -232,7 +232,7 @@ static void ReadTurn(const EffectDef &def, EffectDef &head, const EffectRecord &
 
 // Leaves a sprite of the effect in a sprite table (it fades out over `lifetime` frames, drawn by DrawSpriteA/B):
 // takes the next record of the pass's ring.
-static void LeaveSprite(EffectSprite *table, int &cursor, int pass, const EffectRecord &rec, const Vec4 &position,
+static __forceinline void LeaveSprite(EffectSprite *table, int &cursor, int pass, const EffectRecord &rec, const Vec4 &position,
                         const Vec4 &colour, const Vec4 &colour2, float size, float rotation, float u0, float v0,
                         float u1, float v1, int lifetime)
 {
@@ -261,7 +261,7 @@ static void LeaveSprite(EffectSprite *table, int &cursor, int pass, const Effect
 }
 
 // The debug shapes of kinds 0x10 and 0xf and of definitions with a hit test (shown while the debug flag is set).
-static void DrawDebugShape(EffectDef &def, EffectDef &head, EffectRecord &rec, const Matrix4 &view)
+static __forceinline void DrawDebugShape(EffectDef &def, EffectDef &head, EffectRecord &rec, const Matrix4 &view)
 {
     if (def.kind == EFFECT_KIND_DEBUG_CYLINDER || def.kind == EFFECT_KIND_DEBUG_BOX)
     {
@@ -327,7 +327,7 @@ static void DrawDebugShape(EffectDef &def, EffectDef &head, EffectRecord &rec, c
 
 // Kind 0x17: a streak from where the effect started to where it is, built in light EFFECT_LIGHT_STREAK and drawn
 // by DrawLight.
-static int DrawStreak(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec, int definition,
+static __forceinline int DrawStreak(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec, int definition,
                       const Matrix4 &view, const Matrix4 *camera)
 {
     if (manager.m_0050 != 0 && OutsideVisibleArea(rec))
@@ -363,7 +363,7 @@ static int DrawStreak(EffectManager &manager, EffectDef &def, EffectDef &head, E
 }
 
 // Kind 0xe: a flare drawn as a strip of eight vertices between the effect's start and its position.
-static int DrawFlare(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec, const Matrix4 &view)
+static __forceinline int DrawFlare(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec, const Matrix4 &view)
 {
     if (manager.m_0050 != 0 && OutsideVisibleArea(rec))
         return 0;
@@ -429,7 +429,7 @@ static int DrawFlare(EffectManager &manager, EffectDef &def, EffectDef &head, Ef
 // Kinds 0xd and 0xc: a disc of four rings (seven points each) round the effect's position, drawn as three bands of
 // triangles; the outer and inner ring fade to transparent. `nearDepth` is where a point counts as in front of the
 // camera.
-static int DrawDisc(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec, const Matrix4 &view,
+static __forceinline int DrawDisc(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec, const Matrix4 &view,
                     double nearDepth)
 {
     if (manager.m_0050 != 0 && OutsideVisibleArea(rec))
@@ -499,7 +499,7 @@ static int DrawDisc(EffectManager &manager, EffectDef &def, EffectDef &head, Eff
 }
 
 // Kind 0x15: a cone of three rings of six points drawn as an indexed mesh through the effect vertex shader.
-static int DrawCone(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec, const Matrix4 &view)
+static __forceinline int DrawCone(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec, const Matrix4 &view)
 {
     if (manager.m_0050 != 0 && OutsideVisibleArea(rec))
         return 0;
@@ -570,7 +570,7 @@ static int DrawCone(EffectManager &manager, EffectDef &def, EffectDef &head, Eff
 
 // The quad kinds 5, 0xb and 0x13: four corners (in the quad's own plane) turned by the effect's roll and turns,
 // placed with its world matrix, projected and drawn as a textured quad. Returns 0.
-static int DrawPlacedQuad(EffectDef &def, EffectRecord &rec, const Matrix4 &view, const Vec4 corners[4],
+static __forceinline int DrawPlacedQuad(EffectDef &def, EffectRecord &rec, const Matrix4 &view, const Vec4 corners[4],
                           const Vec4 uvs[4], const Vec4 colours[4], const Vec4 speculars[4], float turnX, float turnY)
 {
     Matrix4 placement = RotationZ(rec.options.angle);
@@ -596,7 +596,7 @@ static int DrawPlacedQuad(EffectDef &def, EffectRecord &rec, const Matrix4 &view
 }
 
 // The colours of the four corners of a quad: the effect colour and the second colour.
-static void FillQuadColours(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec,
+static __forceinline void FillQuadColours(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec,
                             Vec4 colours[4], Vec4 speculars[4])
 {
     Vec4 colour;
@@ -611,7 +611,7 @@ static void FillQuadColours(EffectManager &manager, EffectDef &def, EffectDef &h
 }
 
 // The texture coordinates of a quad that shows the whole texture.
-static void FillWholeTexture(Vec4 uvs[4])
+static __forceinline void FillWholeTexture(Vec4 uvs[4])
 {
     uvs[0].Set(0.0f, 0.0f, 0.0f, 0.0f);
     uvs[1].Set(1.0f, 0.0f, 0.0f, 0.0f);
@@ -620,7 +620,7 @@ static void FillWholeTexture(Vec4 uvs[4])
 }
 
 // Kind 5: a square quad of half size `size` (track flag 0, 10 by default), the whole texture.
-static int DrawQuadCentred(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec,
+static __forceinline int DrawQuadCentred(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec,
                            const Matrix4 &view)
 {
     if (manager.m_0050 != 0 && OutsideVisibleArea(rec))
@@ -644,7 +644,7 @@ static int DrawQuadCentred(EffectManager &manager, EffectDef &def, EffectDef &he
 }
 
 // Kind 0xb: a quad standing on its bottom edge: width 2 x size.x, height 2 x size.y (track flag 0, 10 by default).
-static int DrawQuadStanding(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec,
+static __forceinline int DrawQuadStanding(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec,
                             const Matrix4 &view)
 {
     if (manager.m_0050 != 0 && OutsideVisibleArea(rec))
@@ -665,7 +665,7 @@ static int DrawQuadStanding(EffectManager &manager, EffectDef &def, EffectDef &h
 }
 
 // Kind 0x13: like kind 5 with the texture rectangle from the tracks (flags 5, 3 and 4: offset, shift and size).
-static int DrawQuadTextured(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec,
+static __forceinline int DrawQuadTextured(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec,
                             const Matrix4 &view)
 {
     if (manager.m_0050 != 0 && OutsideVisibleArea(rec))
@@ -699,7 +699,7 @@ static int DrawQuadTextured(EffectManager &manager, EffectDef &def, EffectDef &h
 
 // Kinds 1 and 0x12: a textured square at the effect's position, a sprite that shrinks with the depth. The first
 // time it is drawn (with no culling) it also leaves a sprite in each sprite table that its definition asks for.
-static int DrawSpriteKind(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec,
+static __forceinline int DrawSpriteKind(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec,
                           const Matrix4 &view, int pass)
 {
     if (manager.m_0050 != 0 && OutsideVisibleArea(rec))
@@ -764,7 +764,7 @@ static int DrawSpriteKind(EffectManager &manager, EffectDef &def, EffectDef &hea
 }
 
 // Kinds 2 and 3: two nested shapes (squares or hexagons) at the effect's position whose outer ring is transparent.
-static int DrawBurst(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec, const Matrix4 &view)
+static __forceinline int DrawBurst(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec, const Matrix4 &view)
 {
     if (manager.m_0050 != 0 && OutsideVisibleArea(rec))
         return 0;
@@ -833,7 +833,7 @@ static int DrawBurst(EffectManager &manager, EffectDef &def, EffectDef &head, Ef
 
 // Kinds 8 and 9: a ribbon of `lightFrames` points from where the effect started to where it is, built in light
 // EFFECT_LIGHT_RIBBON and drawn by DrawLight. Returns 1.
-static int DrawRibbon(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec, int definition,
+static __forceinline int DrawRibbon(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec, int definition,
                       const Matrix4 &view, const Matrix4 *camera)
 {
     if (manager.m_0050 != 0 && OutsideVisibleArea(rec))
@@ -872,7 +872,7 @@ static int DrawRibbon(EffectManager &manager, EffectDef &def, EffectDef &head, E
 
 // Kinds 4, 10 and 0x14: the model of the definition (a node) scaled, turned and placed with the effect's world
 // matrix, queued with the effect's colour (and, for kind 0x14, an added tint).
-static int DrawModel(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec, int definition,
+static __forceinline int DrawModel(EffectManager &manager, EffectDef &def, EffectDef &head, EffectRecord &rec, int definition,
                      const Matrix4 &view, const Matrix4 *camera)
 {
     if (manager.m_0050 != 0 && OutsideVisibleArea(rec))

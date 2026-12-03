@@ -3,18 +3,18 @@
 100 of 117 game functions matched (batch 403). Open functions, closest first (fuzzy % from the build):
 
 - 10003640 ?Open@MmioFile@@QAEHPBD0@Z, 1085 bytes, 98%
-- 10006810 ?PlaySE@SoundChannel@@QAEHPBDHPAM11111HM@Z, 4140 bytes, 92%
+- 10006810 ?PlaySE@SoundChannel@@QAEHPBDHPAM11111HM@Z, 4140 bytes, 92% P2Y3: src_od/sound_play.cpp (/Od): the remaining 4-byte slot at -0x98 is an unreferenced local in the original; not added (dummy local rule).
 - 10007840 ?Update3DPan@SoundChannel@@QAEHXZ, 774 bytes, 84%
 - 10001630 ?LoadSource@Mp3Stream@@QAEXXZ, 222 bytes, 79%
 - 10008790 ?InitTrackedAllocator@@YAXXZ, 254 bytes, 65%
-- 10008890 _MixOpen, 1663 bytes, 54%
+- 10008890 _MixOpen, 1663 bytes, 54% P2Y3: re-read with the helper sbs: the whole stream matches except the single promotion (original ebp=&g_mixerControl, 0x18 immediate; ours ebp=0x18). `&scoreText`-style pointer forms and statement orders already tried; no new lever.
 - 10002e70 ?CheckKey@WaveStream@@QAEHPAEHI@Z, 553 bytes, 50% S2b: 1505-evaluation move search over the 31 key assignments from the current order found nothing under 42 diffs. N1: all 435 two-statement swaps of the key order: best 40 diffs (first diff at byte 63 in every near variant: the name[6] and name[3] byte temporaries swap stack slots 0x17/0x18; the tail stores are scheduled differently whatever the source order). P2W2: CheckKey: tail written as `return a && b`, `if (!= || !=) return 0; return 1` and swapped operands (42/42/44 diffs); the original compares sum in eax/ecx, ours ecx/edx; middle block (name[3]/name[6] temp slots 0x17/0x18) unchanged.
 - 10001ec0 ?RewindDecoder@OggStream@@QAEHXZ, 421 bytes, 48%
 - 10006250 ?FindOrLoadSound@@YAHPBD@Z, 1193 bytes, 41% P2W2: FindOrLoadSound: not retried this pass (known structural difference in the archived arm).
 - 10001710 ?Read@Mp3Stream@@QAEIPAEI@Z, 1226 bytes, 38%
 - 10001ce0 ?StartDecoder@OggStream@@QAEHXZ, 470 bytes, 21%
 - 10001000 ?GetBaseFileName@@YAXPADPBD@Z: MATCH (round 30 U1)
-- 10004c20 ?Read@WaveStream@@QAEHPAEH@Z, 2154 bytes, 13%
+- 10004c20 ?Read@WaveStream@@QAEHPAEH@Z, 2154 bytes, 13% P2Y1: first 340 lines identical; the difference is the seekPending skip loop: the original schedules `add ebp,0x13e20` (skippedBytes) inside the inlined DecodeNextBlock tail, before its encodeStream test, and keeps `dest`/`remaining` updates in other registers; moving `skippedBytes +=` before the decode call gave 629 -> 593 diffs (not applied).
 - 10007dd0 ?Open@SoundChannel@@QAEHPBDHHHI@Z, 693 bytes, 12% P2W1: really 27 diffs (96%): everything matches up to the dwFlags ternary, then ecx/edx are swapped for the rest of the function (the original reuses eax for `lea eax,[eax*8+0x100c0]` and ecx for dwBufferBytes; ours ecx/edx); `(const flags) + (mode == 1) * 8` operand order changes nothing.
 - 10001500 ?BuildWavHeader@Mp3Stream@@QAEXPBUWavSourceFormat@@@Z, 270 bytes, 12%
 - 10008360 ?Init@SoundChannel@@QAEHPAUHWND__@@PAUIDirectSound8@@PAUIDirectSoundBuffer@@@Z, 673 bytes, 11%

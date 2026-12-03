@@ -72,17 +72,22 @@ int Node::CastSegment(const char *name, unsigned mask, Vec4 *from, Vec4 *to, Vec
     float hitT;       // IntersectTriangle's outputs (not used here)
     float texU;
     float texV;
+    // "only enabled regions" (DAT_11b04514) as it stands after the visibility cells are refreshed (that sets it)
+    char onlyEnabledRegions;
     if (visibilityCells != 0)
     {
         UpdateVisibleCells();
-        DAT_11b04514 = 1;
+        onlyEnabledRegions = 1;
+        DAT_11b04514 = onlyEnabledRegions;
     }
+    else
+        onlyEnabledRegions = DAT_11b04514;
     int tagOffset = TAG_OFFSET_PLAIN;
     if (kind != NODE_KIND_NONE)
     {
         if (DAT_11b002c0 != 0)
         {
-            if (DAT_11b04514 != 0)
+            if (onlyEnabledRegions != 0)
             {
                 if (kind < VISIBILITY_CELL_COUNT)
                 {
@@ -95,7 +100,7 @@ int Node::CastSegment(const char *name, unsigned mask, Vec4 *from, Vec4 *to, Vec
                     tagOffset = TAG_OFFSET_OVF;
             }
         }
-        else if (DAT_11b04514 != 0)
+        else if (onlyEnabledRegions != 0)
         {
             if (kind < VISIBILITY_CELL_COUNT)
             {
@@ -112,7 +117,7 @@ int Node::CastSegment(const char *name, unsigned mask, Vec4 *from, Vec4 *to, Vec
     {
         if (DAT_11b002c0 != 0)
         {
-            if (DAT_11b04514 != 0)
+            if (onlyEnabledRegions != 0)
             {
                 if (this->name[0] == 'C' && this->name[1] == 'D' && this->name[2] == 'L')
                 {
@@ -124,7 +129,7 @@ int Node::CastSegment(const char *name, unsigned mask, Vec4 *from, Vec4 *to, Vec
                     tagOffset = TAG_OFFSET_OVF;
             }
         }
-        else if (DAT_11b04514 != 0)
+        else if (onlyEnabledRegions != 0)
         {
             if (this->name[0] == 'C' && this->name[1] == 'D' && this->name[2] == 'L')
             {

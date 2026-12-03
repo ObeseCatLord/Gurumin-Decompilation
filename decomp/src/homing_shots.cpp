@@ -30,6 +30,12 @@
 #define SHOT_YAW 1
 #define SHOT_SPEED 2
 
+// acos returning a float (the result is rounded to float before it is stored).
+inline float Acos(double value)
+{
+    return (float)acos(value);
+}
+
 inline float Atan2(float y, float x)
 {
     return (float)atan2(y, x);
@@ -83,7 +89,7 @@ int Kind43_UpdateShots(void)
             float distance2D = (player - DAT_10802bf8[slot].position).Length2D();
             float pitchGoal;
             if (distance > SHOT_MIN_AIM_DISTANCE)
-                pitchGoal = (float)acos(distance2D / distance);
+                pitchGoal = Acos(distance2D / distance);
             else
                 pitchGoal = 0.0f;
             if (player.z > DAT_10802bf8[slot].position.z)
@@ -103,7 +109,8 @@ int Kind43_UpdateShots(void)
                         DAT_10255160[slot][SHOT_PITCH] = pitchGoal;
                 }
                 float yawDelta = Atan2(player.x - DAT_10802bf8[slot].position.x,
-                                       player.y - DAT_10802bf8[slot].position.y) + SHOT_ANGLE_HALF_TURN - DAT_10255160[slot][SHOT_YAW];
+                                       player.y - DAT_10802bf8[slot].position.y) + SHOT_ANGLE_HALF_TURN;
+                yawDelta = yawDelta - DAT_10255160[slot][SHOT_YAW];
                 for (; yawDelta > SHOT_ANGLE_HALF_TURN; yawDelta -= SHOT_ANGLE_FULL_TURN)
                 {
                 }

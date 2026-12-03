@@ -61,8 +61,9 @@
 #define BALL_NODE "@ball"
 #define BALL_CAPTION "454536L"
 #define BALL_LOOP_SOUND 0x237
-#define BALL_FLAME_FIRST 0x3f8
-#define BALL_FLAME_LAST 0x551
+// The flame frames lie strictly between these two ballFrame values.
+#define BALL_FLAME_AFTER 0x3f7
+#define BALL_FLAME_BEFORE 0x552
 #define BALL_SPARK_FRAME 0x550
 #define BALL_DUST_PERIOD 20
 #define BALL_DUST_SKIP_FIRST 0x53c
@@ -202,7 +203,7 @@ int Char_RollingBall(int index)
         DAT_1020b430[index].ballRollFrame++;
         DAT_10802bf8[index].step.Copy(DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() - DAT_10802bf8[index].position);
         DAT_10802bf8[index].position.Copy(DAT_1021bdf8[index][0]->worldMatrix.GetTranslation());
-        if (DAT_1020b430[index].ballFrame >= BALL_FLAME_FIRST && DAT_1020b430[index].ballFrame <= BALL_FLAME_LAST)
+        if (DAT_1020b430[index].ballFrame > BALL_FLAME_AFTER && DAT_1020b430[index].ballFrame < BALL_FLAME_BEFORE)
         {
             Matrix4 matrix;
             Vec4 offset;

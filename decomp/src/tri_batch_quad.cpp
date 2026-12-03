@@ -22,7 +22,7 @@ static __forceinline int ColorByte(float channel)
 }
 
 // Fills vertex `index` of the batch (position already in back buffer pixels, rhw 1).
-#define PUT_QUAD_VERTEX(px, py, tu, tv)     do     {         int index = first++;         vertices[index].x = (px);         vertices[index].y = (py);         vertices[index].u = (tu);         vertices[index].v = (tv);         vertices[index].z = z;         vertices[index].rhw = 1.0f;         vertices[index].diffuse = diffuse;         vertices[index].specular = specular;     } while (0)
+#define PUT_QUAD_VERTEX(px, py, tu, tv)     do     {         vertices[first].x = (px);         vertices[first].y = (py);         vertices[first].u = (tu);         vertices[first].v = (tv);         vertices[first].z = z;         vertices[first].rhw = 1.0f;         vertices[first].diffuse = diffuse;         vertices[first].specular = specular;         first++;     } while (0)
 
 // 0x10172cb0 (TriangleBatch::AppendQuad). Appends a quad (two triangles, six vertices) from (left, top) to
 // (right, bottom) for a 640x480 screen, scaled to the back buffer. The corners are first turned by `rotation`

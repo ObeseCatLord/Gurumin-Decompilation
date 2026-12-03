@@ -1129,3 +1129,15 @@ Npc_PushCart 0x10047440. Use it only where the original's bytes show fmul -K; fa
 Variable negation (round X1): cl 13.00 also folds `-x * y + C` into fsubr and `-x / K` into `x / -K`; where the original
 keeps `fld x; fchs; fmul|fdiv`, cast the negated operand: `(float)(-x) * y`. Applied in Regions_StartLightMorph,
 Regions_Build and Game_LoadData (sites now exact). The only fmul -K; fadd sites in APP.dll are the two matched ones.
+
+## /Od frame order follows the local names (round Y2)
+TextureManager::CreateDevice 0x10148b00 (src_od/render_device.cpp) matched by renaming its locals. In /Od units the slot order
+is not declaration order: the compiler walks the locals in a name-hash order (names that collide keep later-declared first,
+higher address) and puts the /GS cookie just before the first array-holding local (here the adapter identifier), so locals walked
+earlier sit above the cookie. The original order (createdCaps, flags, display mode, rect, window | cookie | identifier, hardware
+caps, result) needed names that hash in that order; 4 renames were not enough, a toy search was. Method: a toy function with one
+`struct S1 {int v;}` local per name, /Od /GS /FAs, read the `_name$ = -N` offsets from the listing (0.5 s per try, scratch
+`od/`), hill-climb on the inversion count against the wanted order with a vocabulary of readable names per local, then confirm
+on the real unit. Names found: createdDeviceCaps, flags, adapterMode, clientArea, gameWindow, adapterId, hwProbe, outcome.
+/O2 frames do not do this (toy: equal-count slots follow declaration order, names irrelevant), so stack-slot walls in /O2 code
+are not a naming problem. Use it for any other /Od unit (names_od.cpp, helper src_od trees) whose frame offsets differ.

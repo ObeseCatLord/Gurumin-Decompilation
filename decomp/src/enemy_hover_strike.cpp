@@ -104,6 +104,9 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #define HOVSTRIKE_MOVE_SET 1              // action: hand the velocity to Character_SetMove
 #define HOVSTRIKE_MOVE_FLY 2              // action: move the model by the velocity (when the way is clear)
 
+// Highest altitude of the hover: the ground height of the character plus `height`.
+#define HOVSTRIKE_CEILING(height) ((float)DAT_1020b430[index].hoverBase + (float)(height))
+
 // 0x100ade30 (Enemy_HoverAndCallStrike). Every frame the model is unlocked from the game's own moves (mode 0, locked)
 // and every 15 frames it probes the ground below it (hoverBase = ground height, hoverGrounded = 1; without ground
 // and when DAT_10db9274 is set the player's height + 75) and puts its shadow on the ground. Step 0 finds its nodes and
@@ -399,49 +402,33 @@ int Enemy_HoverAndCallStrike(int index, int variant)
     }
     if (action == HOVSTRIKE_MOVE_SET)
     {
-        if (DAT_1020b430[index].hoverGrounded == 0)
+        if (DAT_1020b430[index].hoverGrounded == 0 && out.z + self.z > HOVSTRIKE_CEILING(HOVSTRIKE_LOW_HEIGHT))
         {
-            float limit = (float)DAT_1020b430[index].hoverBase + (float)HOVSTRIKE_LOW_HEIGHT;
-            if (out.z + self.z > limit)
-            {
-                out.z = limit - self.z;
-                if (out.z < HOVSTRIKE_FLOOR_LIMIT)
-                    out.z = HOVSTRIKE_FLOOR_LIMIT;
-            }
+            out.z = HOVSTRIKE_CEILING(HOVSTRIKE_LOW_HEIGHT) - self.z;
+            if (out.z < HOVSTRIKE_FLOOR_LIMIT)
+                out.z = HOVSTRIKE_FLOOR_LIMIT;
         }
-        else
+        else if (DAT_1020b430[index].hoverGrounded != 0 && out.z + self.z > HOVSTRIKE_CEILING(HOVSTRIKE_HIGH_HEIGHT))
         {
-            float limit = (float)DAT_1020b430[index].hoverBase + (float)HOVSTRIKE_HIGH_HEIGHT;
-            if (out.z + self.z > limit)
-            {
-                out.z = limit - self.z;
-                if (out.z < HOVSTRIKE_FLOOR_LIMIT)
-                    out.z = HOVSTRIKE_FLOOR_LIMIT;
-            }
+            out.z = HOVSTRIKE_CEILING(HOVSTRIKE_HIGH_HEIGHT) - self.z;
+            if (out.z < HOVSTRIKE_FLOOR_LIMIT)
+                out.z = HOVSTRIKE_FLOOR_LIMIT;
         }
         FUN_100241e0(index, out.x, out.y, out.z);
     }
     else if (action == HOVSTRIKE_MOVE_FLY)
     {
-        if (DAT_1020b430[index].hoverGrounded == 0)
+        if (DAT_1020b430[index].hoverGrounded == 0 && out.z + self.z > HOVSTRIKE_CEILING(HOVSTRIKE_LOW_HEIGHT))
         {
-            float limit = (float)DAT_1020b430[index].hoverBase + (float)HOVSTRIKE_LOW_HEIGHT;
-            if (out.z + self.z > limit)
-            {
-                out.z = limit - self.z;
-                if (out.z < HOVSTRIKE_FLOOR_LIMIT)
-                    out.z = HOVSTRIKE_FLOOR_LIMIT;
-            }
+            out.z = HOVSTRIKE_CEILING(HOVSTRIKE_LOW_HEIGHT) - self.z;
+            if (out.z < HOVSTRIKE_FLOOR_LIMIT)
+                out.z = HOVSTRIKE_FLOOR_LIMIT;
         }
-        else
+        else if (DAT_1020b430[index].hoverGrounded != 0 && out.z + self.z > HOVSTRIKE_CEILING(HOVSTRIKE_HIGH_HEIGHT))
         {
-            float limit = (float)DAT_1020b430[index].hoverBase + (float)HOVSTRIKE_HIGH_HEIGHT;
-            if (out.z + self.z > limit)
-            {
-                out.z = limit - self.z;
-                if (out.z < HOVSTRIKE_FLOOR_LIMIT)
-                    out.z = HOVSTRIKE_FLOOR_LIMIT;
-            }
+            out.z = HOVSTRIKE_CEILING(HOVSTRIKE_HIGH_HEIGHT) - self.z;
+            if (out.z < HOVSTRIKE_FLOOR_LIMIT)
+                out.z = HOVSTRIKE_FLOOR_LIMIT;
         }
         if (DAT_10db6ee8[index].IsClearOfMapLimited(&out) != 0 && DAT_10db6ee8[index].IsClearAny(&out) != 0)
         {

@@ -57,7 +57,9 @@ int AnimModel::LiftProbes(float *nearest, Vec4 *probes, int probeCount, AnimMode
         step = 1;
     lifted = 0;
     nearestHit = LIFT_NO_HIT_DISTANCE;
-    if (collider == 0 || m_231c == 0)
+    if (collider == 0)
+        return 0;
+    if (m_231c == 0)
         return 0;
     Vec4 hitPoint;
     Vec4 hitNormal;
@@ -141,7 +143,7 @@ int AnimModel::LiftProbes(float *nearest, Vec4 *probes, int probeCount, AnimMode
         if (result == -1 || (result >= 0 && lastResult != 0 && lastResult - 1 == result))
             break;
         lastResult = result + 1;
-        do
+        for (;;)
         {
             hit = 0;
             hitData = 0;
@@ -166,35 +168,40 @@ int AnimModel::LiftProbes(float *nearest, Vec4 *probes, int probeCount, AnimMode
                     break;
                 lifted = 1;
                 liftCount += step;
-                if (probes[probeIndex].z < floors[probeIndex])
+                if (floors[probeIndex] > probes[probeIndex].z)
                     probes[probeIndex].z = floors[probeIndex];
                 stepSize = (float)step;
                 probes[probeIndex].z += stepSize;
                 floors[probeIndex] = probes[probeIndex].z;
-            }
-            else
-            {
-                if (mode != LIFT_REPORT_HITS || hit == 0)
+                mapSteps++;
+                if (mapSteps >= LIFT_MAX_MAP_STEPS)
                     break;
+            }
+            else if (mode == LIFT_REPORT_HITS && hit != 0)
+            {
                 if (outHit != 0)
                     *outHit = hitData;
-                if (probes[probeIndex].z < floors[probeIndex])
+                if (floors[probeIndex] > probes[probeIndex].z)
                     probes[probeIndex].z = floors[probeIndex];
                 stepSize = (float)step;
                 probes[probeIndex].z += stepSize;
                 floors[probeIndex] = probes[probeIndex].z;
                 if (outFlag != 0)
                     *outFlag = 1;
+                mapSteps++;
+                if (mapSteps >= LIFT_MAX_MAP_STEPS)
+                    break;
             }
-            mapSteps++;
-        } while (mapSteps < LIFT_MAX_MAP_STEPS);
+            else
+                break;
+        }
         if (result == -2)
             result = probeIndex;
         else if (liftCount == 0 || result == -1)
             break;
     restart:;
     }
-    if (nearestHit < *nearest)
+    if (*nearest > nearestHit)
         *nearest = nearestHit;
     DAT_11b002c0 = 0;
     return result;

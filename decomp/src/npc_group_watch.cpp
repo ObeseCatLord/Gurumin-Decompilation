@@ -95,13 +95,11 @@ extern "C" int FUN_100b1800(int index)
                 DAT_1020b430[slot].behaviour == GROUP_BEHAVIOUR && DAT_1020b430[index].talk == DAT_1020b430[slot].talk)
                 DAT_1020b430[index].groupSize++;
         }
-        DAT_10210b30[index] = 0;
         DAT_1020b430[index].sightScale = DAT_1020b430[index].talk / 10;
         DAT_1020b430[index].groupDigit = DAT_1020b430[index].talk % 10;
         DAT_10255f10[index] = DAT_1020b430[index].talk % 10;
-        return 0;
     }
-    if (state == GROUP_STATE_WATCHING)
+    else if (state == GROUP_STATE_WATCHING)
     {
         if (DAT_1020b430[index].watchPhase == GROUP_PHASE_IDLE)
         {
@@ -220,7 +218,6 @@ extern "C" int FUN_100b1800(int index)
             DAT_1020b430[index].state = GROUP_STATE_ALARMED;
             DAT_1020b430[index].wait = 0;
             FUN_1001b670(index, GROUP_ALARM_WAKE_RANGE, 0);
-            DAT_10210b30[index] = 0;
         }
     }
     else if (state == GROUP_STATE_ALARMED)
@@ -240,5 +237,7 @@ extern "C" int FUN_100b1800(int index)
         if (DAT_1020b430[index].wait == GROUP_ALARM_RESET_FRAMES)
             FUN_10043cc0(index);
     }
+    // every state ends by clearing the "told to react" flag of this slot
+    DAT_10210b30[index] = 0;
     return 0;
 }

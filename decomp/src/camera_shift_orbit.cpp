@@ -40,7 +40,9 @@ extern "C" int FUN_10019670(void)
     }
     DAT_10866d98.Copy(DAT_118e69e8);
     DAT_10edbd48.Copy(DAT_118e6cb8);
-    if (DAT_104c035c == 0 || --DAT_104c035c == 0)
+    if (DAT_104c035c != 0)
+        DAT_104c035c--;
+    if (DAT_104c035c == 0)
     {
         DAT_108393d8.Copy(DAT_108393d8 * SHIFT_FADE);
         DAT_10da93f0.Copy(DAT_10da93f0 * SHIFT_FADE);

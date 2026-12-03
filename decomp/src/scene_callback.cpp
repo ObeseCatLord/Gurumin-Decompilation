@@ -266,14 +266,14 @@ int Scene_HostCallback(int code, int *args)
                 DAT_10db6ee8[slot].SetDropCollider(DAT_10255f08);
                 DAT_10daaae8[slot].stats[STAT_HEALTH] = CALLBACK_FULL_HEALTH;
                 DAT_10daaae8[slot].stats[STAT_MAX_HEALTH] = CALLBACK_FULL_HEALTH;
-                for (int word = 0; word < 0x10; word++)
-                    DAT_1020b430[slot].words[word] = 0;
                 DAT_10467ba0[slot] = 0;
                 DAT_102239d0[slot] = 0;
                 DAT_10210d30[slot] = 0;
                 DAT_104686b0[slot] = 0;
                 DAT_1020d4c0[slot] = 0;
                 DAT_102550e0[slot] = 0;
+                for (int word = 0; word < 0x10; word++)
+                    DAT_1020b430[slot].words[word] = 0;
                 DAT_10254090[slot] = 1;
                 DAT_10218fc0[slot] = 0;
                 DAT_10210b30[slot] = 0;

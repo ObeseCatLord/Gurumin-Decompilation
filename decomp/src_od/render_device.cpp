@@ -35,16 +35,18 @@ extern "C" void FUN_101b2260(void);
 // size, fills the present parameters (DAT_10f0ff84) and creates the device (hardware vertex processing on the HAL
 // device, else software on HAL, else the reference device), then calls OnResetDevice. Returns 1 on success, 0 on
 // failure, or E_FAIL when Direct3D is missing.
+// The local names matter: in /Od code the compiler orders the frame slots (and puts the /GS cookie before the first
+// array-holding local) by a hash of the names, and these names give the original's order.
 int TextureManager::CreateDevice()
 {
-    D3DCAPS9_ createdCaps;
-    unsigned long behaviorFlags;
-    D3DDISPLAYMODE_ displayMode;
-    RECT clientRect;
-    HWND window;
-    D3DADAPTER_IDENTIFIER9_ identifier;
-    D3DCAPS9_ hardwareCaps;
-    int result;
+    D3DCAPS9_ createdDeviceCaps;
+    unsigned long flags;
+    D3DDISPLAYMODE_ adapterMode;
+    RECT clientArea;
+    HWND gameWindow;
+    D3DADAPTER_IDENTIFIER9_ adapterId;
+    D3DCAPS9_ hwProbe;
+    int outcome;
 
     FUN_101b4948(GetTickCount());
     if (FUN_101b2670() == 0)
@@ -77,42 +79,42 @@ int TextureManager::CreateDevice()
         return 0x80004005;
     FUN_1013e6d0();
     FUN_101b2260();
-    if (DAT_10f141d8->GetAdapterDisplayMode(ADAPTER_DEFAULT, &displayMode) != 0)
+    if (DAT_10f141d8->GetAdapterDisplayMode(ADAPTER_DEFAULT, &adapterMode) != 0)
     {
         DAT_10f141d8->Release();
         return 0;
     }
-    if (displayMode.Format == D3DFMT_R8G8B8_)
+    if (adapterMode.Format == D3DFMT_R8G8B8_)
         DAT_10f65540 = 1;
-    if (displayMode.Format == D3DFMT_X1R5G5B5_)
+    if (adapterMode.Format == D3DFMT_X1R5G5B5_)
         DAT_10f65540 = 1;
     if (DAT_10f654a4 != 0)
     {
-        if (DAT_10f65514 != 0 || displayMode.Format == D3DFMT_X8R8G8B8_ || displayMode.Format == D3DFMT_R8G8B8_)
+        if (DAT_10f65514 != 0 || adapterMode.Format == D3DFMT_X8R8G8B8_ || adapterMode.Format == D3DFMT_R8G8B8_)
         {
             // the desktop mode already is a 32-bit one (or the game is fullscreen): keep the colour depth
         }
         else
             DAT_10f654a4 = 0;
     }
-    else if (DAT_10f65514 != 0 || displayMode.Format == D3DFMT_R5G6B5_ || displayMode.Format == D3DFMT_X1R5G5B5_)
+    else if (DAT_10f65514 != 0 || adapterMode.Format == D3DFMT_R5G6B5_ || adapterMode.Format == D3DFMT_X1R5G5B5_)
     {
         // the desktop mode already is a 16-bit one (or the game is fullscreen): keep the colour depth
     }
     else
         DAT_10f654a4 = 1;
-    if (DAT_10f141d8->GetAdapterIdentifier(ADAPTER_DEFAULT, 0, &identifier) != 0)
+    if (DAT_10f141d8->GetAdapterIdentifier(ADAPTER_DEFAULT, 0, &adapterId) != 0)
     {
         DAT_10f141d8->Release();
         return 0;
     }
-    strcpy(DAT_10f140d0, identifier.Description);
+    strcpy(DAT_10f140d0, adapterId.Description);
     if (_strnicmp(DAT_10f140d0, TRIDENT_ADAPTER_NAME, strlen(TRIDENT_ADAPTER_NAME)) == 0)
         DAT_10f65550 = 0;
-    window = DAT_10f6569c;
-    GetClientRect(window, &clientRect);
-    SetWindowPos(window, 0, 0, 0, DAT_10202b24 + (DAT_10202b24 - clientRect.right),
-                 DAT_10202b28 + (DAT_10202b28 - clientRect.bottom), SWP_SIZE_ONLY);
+    gameWindow = DAT_10f6569c;
+    GetClientRect(gameWindow, &clientArea);
+    SetWindowPos(gameWindow, 0, 0, 0, DAT_10202b24 + (DAT_10202b24 - clientArea.right),
+                 DAT_10202b28 + (DAT_10202b28 - clientArea.bottom), SWP_SIZE_ONLY);
     memset(&DAT_10f0ff84, 0, sizeof(DAT_10f0ff84));
     DAT_10f0ff84.Windowed = DAT_10f65514 == 0;
     DAT_10f0ff84.BackBufferWidth = DAT_10202b24;
@@ -125,7 +127,7 @@ int TextureManager::CreateDevice()
         DAT_10f0ff84.SwapEffect = D3DSWAPEFFECT_COPY_;
     if (DAT_10f65514 != 0)
         DAT_10f0ff84.SwapEffect = D3DSWAPEFFECT_COPY_;
-    DAT_10f0ff84.BackBufferFormat = displayMode.Format;
+    DAT_10f0ff84.BackBufferFormat = adapterMode.Format;
     if (DAT_10f65514 != 0)
     {
         if (DAT_10f654a4 != 0)
@@ -140,20 +142,20 @@ int TextureManager::CreateDevice()
         DAT_10f0ff84.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE_;
     else
         DAT_10f0ff84.PresentationInterval = D3DPRESENT_INTERVAL_ONE_;
-    behaviorFlags = BEHAVIOR_NONE;
+    flags = BEHAVIOR_NONE;
     if (DAT_10f65488 != 0)
-        behaviorFlags |= D3DCREATE_MULTITHREADED_;
+        flags |= D3DCREATE_MULTITHREADED_;
     DAT_10f655c0 = 1;
     DAT_10f141d0 = 2;
     DAT_10f65528 = 0x10;
     DAT_10f65524 = 0;
     if (DAT_10f65550 != 0 &&
-        DAT_10f141d8->CreateDevice(ADAPTER_DEFAULT, D3DDEVTYPE_HAL_, window,
-                                   behaviorFlags | D3DCREATE_HARDWARE_VERTEXPROCESSING_, &DAT_10f0ff84,
+        DAT_10f141d8->CreateDevice(ADAPTER_DEFAULT, D3DDEVTYPE_HAL_, gameWindow,
+                                   flags | D3DCREATE_HARDWARE_VERTEXPROCESSING_, &DAT_10f0ff84,
                                    &DAT_10f1fcf0) == 0)
     {
-        DAT_10f1fcf0->GetDeviceCaps(&hardwareCaps);
-        if (hardwareCaps.MaxVertexShaderConst >= MIN_HARDWARE_SHADER_CONSTANTS)
+        DAT_10f1fcf0->GetDeviceCaps(&hwProbe);
+        if (hwProbe.MaxVertexShaderConst >= MIN_HARDWARE_SHADER_CONSTANTS)
         {
             DAT_10f141d0 = 0;
             DAT_10f65528 = 0;
@@ -165,18 +167,18 @@ int TextureManager::CreateDevice()
     }
     if (DAT_10f141d0 == 2)
     {
-        result = DAT_10f141d8->CreateDevice(ADAPTER_DEFAULT, D3DDEVTYPE_HAL_, window,
-                                            behaviorFlags | D3DCREATE_SOFTWARE_VERTEXPROCESSING_, &DAT_10f0ff84,
+        outcome = DAT_10f141d8->CreateDevice(ADAPTER_DEFAULT, D3DDEVTYPE_HAL_, gameWindow,
+                                            flags | D3DCREATE_SOFTWARE_VERTEXPROCESSING_, &DAT_10f0ff84,
                                             &DAT_10f1fcf0);
-        if (result != 0 &&
-            DAT_10f141d8->CreateDevice(ADAPTER_DEFAULT, D3DDEVTYPE_REF_, window,
-                                       behaviorFlags | D3DCREATE_SOFTWARE_VERTEXPROCESSING_, &DAT_10f0ff84,
+        if (outcome != 0 &&
+            DAT_10f141d8->CreateDevice(ADAPTER_DEFAULT, D3DDEVTYPE_REF_, gameWindow,
+                                       flags | D3DCREATE_SOFTWARE_VERTEXPROCESSING_, &DAT_10f0ff84,
                                        &DAT_10f1fcf0) != 0)
             return 0;
     }
     timeBeginPeriod(1);
-    DAT_10f1fcf0->GetDeviceCaps(&createdCaps);
-    if (createdCaps.PixelShaderVersion >= MIN_PIXEL_SHADER_VERSION)
+    DAT_10f1fcf0->GetDeviceCaps(&createdDeviceCaps);
+    if (createdDeviceCaps.PixelShaderVersion >= MIN_PIXEL_SHADER_VERSION)
         DAT_10f65524 = 1;
     else
         DAT_10f654e4 = 0;

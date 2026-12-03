@@ -174,9 +174,7 @@ int Enemy_StalkAndDashSlash(int index)
         else if (DAT_1020b430[index].state == DASH_STEP_STALK)
         {
             delta = player.y - self.y;
-            float dx = player.x - self.x;
-            delta = (float)atan2((double)dx, (double)delta);
-            DAT_10db6ee8[index].targetHeading = delta + DASH_PI;
+            DAT_10db6ee8[index].targetHeading = atan2f(player.x - self.x, delta) + DASH_PI;
             if (amount > DASH_FAR)
             {
                 move.y = DASH_WALK_SPEED;

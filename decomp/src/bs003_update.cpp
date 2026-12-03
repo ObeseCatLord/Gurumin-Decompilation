@@ -92,7 +92,7 @@ static __forceinline float FoldHeading(float angle)
 
 // Loads the model's and the lizard's nodes the fight reads: the bones from the boss's own tree and the animation
 // nodes from the model tree of tokatyu.it3 (DAT_104c0390).
-static void FindBossNodes(int index)
+static __forceinline void FindBossNodes(int index)
 {
     Node *root = DAT_10db6ee8[index].root;
     DAT_1042d918[BS003_BONE_HEAD] = (int)root->Find("Bip01 Head", 0);
@@ -116,14 +116,8 @@ static void FindBossNodes(int index)
     DAT_1021bdf8[index - 1][2] = DAT_10255f08->Find("mp_307", 0);
 }
 
-// Matrix of animation node `node` of the boss's slot at `frame`.
-static __forceinline Matrix4 NodeAt(int index, int node, int frame)
-{
-    return DAT_1021bdf8[index][node]->extra->AnimatedMatrix(frame);
-}
-
 // The map model follows the "mapmove" node: its matrix goes to the map's two nodes and the map model slot.
-static void PlaceMapModel(int index, const Matrix4 &mapPose)
+static __forceinline void PlaceMapModel(int index, const Matrix4 &mapPose)
 {
     DAT_1021bdf8[index - 1][2]->matrix = mapPose;
     DAT_1021bdf8[index - 1][2]->worldMatrix = mapPose;
@@ -138,7 +132,7 @@ static __forceinline int HasKey(int index, int node, int frame)
 }
 
 // Starts the BS_003 form `variant` on the boss's model and gives it its look (the texture sets of the three forms).
-static void ChangeForm(int index, int variant)
+static __forceinline void ChangeForm(int index, int variant)
 {
     FUN_10034920(index, variant);
     FUN_1015c9e0(0xf);
@@ -146,7 +140,7 @@ static void ChangeForm(int index, int variant)
 }
 
 // Keeps the boss where it is but turns it upright again (the cut-scene hands over to the next state).
-static void ResetBossRotation(int index)
+static __forceinline void ResetBossRotation(int index)
 {
     Vec4 position;
     position.Copy(DAT_10db6ee8[index].root->matrix.GetTranslation());
@@ -155,7 +149,7 @@ static void ResetBossRotation(int index)
 }
 
 // Remembers where the player stands as the cut-scene's shot point (integers, as the scene scripts keep them).
-static void StoreShotPoint(const Vec4 &point)
+static __forceinline void StoreShotPoint(const Vec4 &point)
 {
     DAT_10c6356c = (int)point.x;
     DAT_10c63570 = (int)point.y;
@@ -163,7 +157,7 @@ static void StoreShotPoint(const Vec4 &point)
 }
 
 // Options the boss's effects start with: its effect parameter, a random size around one and the list.
-static void InitBossEffectOptions(EffectOptions &options, int index, float size, int list)
+static __forceinline void InitBossEffectOptions(EffectOptions &options, int index, float size, int list)
 {
     options.m_0000 = 0;
     options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
@@ -185,15 +179,15 @@ int Bs003_Update(int index)
     else
         DAT_104c02c7 = DAT_1020b430[index].state > 8 ? 25 : 50;
     Matrix4 mapPose;
+    Matrix4 scratchPose; // working matrix: the node poses and the facing
     Matrix4 bodyPose;
-    Matrix4 sightPose;
-    Vec4 playerPos;
-    Vec4 bossPos;
     Vec4 zero;
     Vec4 bodyPos;
     Vec4 sightPos;
-    mapPose.m[12] = 2150.0f;
-    mapPose.m[14] = 6400.0f;
+    Vec4 mapOffset;
+    mapOffset.x = 2150.0f;
+    mapOffset.y = 0.0f;
+    mapOffset.z = 6400.0f;
     DAT_10db6ee8[index].uniformScale = 0.1f;
     DAT_10db6ee8[index].m_2390 = 0;
     DAT_10db6ee8[index - 1].m_2390 = 0;
@@ -202,6 +196,8 @@ int Bs003_Update(int index)
     DAT_10255a88[index] = 0;
     DAT_10daaae8[index].stats[STAT_BUSY] = 1;
     DAT_104c0110 = index;
+    Vec4 playerPos;
+    Vec4 bossPos;
     playerPos.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
     bossPos.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
     DAT_10db6ee8[index].important = 1;
@@ -227,13 +223,15 @@ int Bs003_Update(int index)
         state.bossFrame = 0;
         state.state = BS003_STATE_WAIT_FOR_LOOKOUT;
         state.bossBeamSlot = -1;
-        mapPose = NodeAt(index, BS003_NODE_MAP_MOVE, 0);
+        mapPose = DAT_1021bdf8[index][BS003_NODE_MAP_MOVE]->extra->AnimatedMatrix(0);
         PlaceMapModel(index, mapPose);
         DAT_10802c08[index][0].Fill(0.0f);
-        bodyPose = NodeAt(index, BS003_NODE_BODY_MOVE, state.bossFrame) * mapPose;
-        sightPose = NodeAt(index, BS003_NODE_SIGHT, state.bossFrame) * mapPose;
-        bodyPos = bodyPose.GetTranslation();
-        sightPos = sightPose.GetTranslation();
+        scratchPose = DAT_1021bdf8[index][BS003_NODE_BODY_MOVE]->extra->AnimatedMatrix(state.bossFrame);
+        bodyPose = scratchPose * mapPose;
+        scratchPose = DAT_1021bdf8[index][BS003_NODE_SIGHT]->extra->AnimatedMatrix(state.bossFrame);
+        scratchPose = scratchPose * mapPose;
+        bodyPos.Copy(bodyPose.GetTranslation());
+        sightPos.Copy(scratchPose.GetTranslation());
         bossPos.Copy(bodyPos);
         DAT_10255160[index][0] = Atan2(sightPos.x - bodyPos.x, sightPos.y - bodyPos.y);
         DAT_10255160[index][1] = DAT_10255160[index][0];
@@ -242,16 +240,15 @@ int Bs003_Update(int index)
         while (DAT_10255160[index][1] < -BS003_PI)
             DAT_10255160[index][1] += BS003_TWO_PI;
         float rise = sightPos.z - bodyPos.z;
-        Matrix4 facing;
         if (rise > 0.0f)
-            facing = RotationX(-(float)acos((sightPos - bodyPos).Length2D() / (sightPos - bodyPos).Length())) *
+            scratchPose = RotationX(-(float)acos((sightPos - bodyPos).Length2D() / (sightPos - bodyPos).Length())) *
                      RotationZ(DAT_10255160[index][0]);
         else if (rise < 0.0f)
-            facing = RotationX(acosf((sightPos - bodyPos).Length2D() / (sightPos - bodyPos).Length())) *
+            scratchPose = RotationX(acosf((sightPos - bodyPos).Length2D() / (sightPos - bodyPos).Length())) *
                      RotationZ(DAT_10255160[index][0]);
         else
-            facing = RotationZ(DAT_10255160[index][0]);
-        DAT_10db6ee8[index].root->matrix = facing;
+            scratchPose = RotationZ(DAT_10255160[index][0]);
+        DAT_10db6ee8[index].root->matrix = scratchPose;
         DAT_10daaae8[index].stats[STAT_HEALTH] = DAT_10daaae8[index].stats[STAT_MAX_HEALTH];
         DAT_10daaae8[index - 1].stats[STAT_HEALTH] = DAT_10daaae8[index - 1].stats[STAT_MAX_HEALTH];
         FUN_10034920(index, 2);
@@ -272,24 +269,25 @@ int Bs003_Update(int index)
             DAT_104bf8ec = 0;
             DAT_104bf8e4 = 30;
         }
-        mapPose = NodeAt(index, BS003_NODE_MAP_MOVE, state.bossFrame);
+        mapPose = DAT_1021bdf8[index][BS003_NODE_MAP_MOVE]->extra->AnimatedMatrix(state.bossFrame);
         PlaceMapModel(index, mapPose);
-        bodyPose = NodeAt(index, BS003_NODE_BODY_MOVE, state.bossFrame) * mapPose;
-        sightPose = NodeAt(index, BS003_NODE_SIGHT, state.bossFrame) * mapPose;
-        bodyPos = bodyPose.GetTranslation();
-        sightPos = sightPose.GetTranslation();
+        scratchPose = DAT_1021bdf8[index][BS003_NODE_BODY_MOVE]->extra->AnimatedMatrix(state.bossFrame);
+        bodyPose = scratchPose * mapPose;
+        scratchPose = DAT_1021bdf8[index][BS003_NODE_SIGHT]->extra->AnimatedMatrix(state.bossFrame);
+        scratchPose = scratchPose * mapPose;
+        bodyPos.Copy(bodyPose.GetTranslation());
+        sightPos.Copy(scratchPose.GetTranslation());
         DAT_10255160[index][0] = Atan2(sightPos.x - bodyPos.x, sightPos.y - bodyPos.y) - BS003_HALF_PI;
         float rise = sightPos.z - bodyPos.z;
-        Matrix4 facing;
         if (rise > 0.0f)
-            facing = RotationX(-(float)acos((sightPos - bodyPos).Length2D() / (sightPos - bodyPos).Length())) *
+            scratchPose = RotationX(-(float)acos((sightPos - bodyPos).Length2D() / (sightPos - bodyPos).Length())) *
                      RotationZ(DAT_10255160[index][0]);
         else if (rise < 0.0f)
-            facing = RotationX(acosf((sightPos - bodyPos).Length2D() / (sightPos - bodyPos).Length())) *
+            scratchPose = RotationX(acosf((sightPos - bodyPos).Length2D() / (sightPos - bodyPos).Length())) *
                      RotationZ(DAT_10255160[index][0]);
         else
-            facing = RotationZ(DAT_10255160[index][0]);
-        DAT_10db6ee8[index].root->matrix = facing;
+            scratchPose = RotationZ(DAT_10255160[index][0]);
+        DAT_10db6ee8[index].root->matrix = scratchPose;
     }
     else if (state.state == BS003_STATE_INTRODUCTION)
     {
@@ -435,7 +433,7 @@ int Bs003_Update(int index)
     if (DAT_104bfe6c == 0)
     {
         int frame = (state.bossFrame > 0 || state.state >= 100) ? state.bossFrame : 0;
-        mapPose = NodeAt(index, BS003_NODE_MAP_MOVE, frame);
+        mapPose = DAT_1021bdf8[index][BS003_NODE_MAP_MOVE]->extra->AnimatedMatrix(frame);
         Vec4 &lookPoint = DAT_10802bb8[index][0];
         lookPoint.Copy(DAT_118e69e8);
         if ((lookPoint - mapPose.GetTranslation()).Length2D() > 2700.0f)
@@ -458,10 +456,12 @@ int Bs003_Update(int index)
         if (state.state > BS003_STATE_LAST_SCENE_STATE)
             return 0;
         PlaceMapModel(index, mapPose);
-        bodyPose = NodeAt(index, BS003_NODE_BODY_MOVE, state.bossFrame > 0 ? state.bossFrame : 0) * mapPose;
-        sightPose = NodeAt(index, BS003_NODE_SIGHT, state.bossFrame > 0 ? state.bossFrame : 0) * mapPose;
-        bodyPos = bodyPose.GetTranslation();
-        sightPos = sightPose.GetTranslation();
+        scratchPose = DAT_1021bdf8[index][BS003_NODE_BODY_MOVE]->extra->AnimatedMatrix(state.bossFrame > 0 ? state.bossFrame : 0);
+        bodyPose = scratchPose * mapPose;
+        scratchPose = DAT_1021bdf8[index][BS003_NODE_SIGHT]->extra->AnimatedMatrix(state.bossFrame > 0 ? state.bossFrame : 0);
+        scratchPose = scratchPose * mapPose;
+        bodyPos.Copy(bodyPose.GetTranslation());
+        sightPos.Copy(scratchPose.GetTranslation());
         DAT_10255160[index][0] = Atan2(sightPos.x - bodyPos.x, sightPos.y - bodyPos.y) - BS003_HALF_PI;
         float rise = sightPos.z - bodyPos.z;
         float pitch;
@@ -832,12 +832,12 @@ int Bs003_Update(int index)
         {
             Matrix4 &piece = DAT_10868838[index][shard];
             piece.SetIdentity();
-            piece.SetTranslation(NodeAt(index, BS003_NODE_THUNDER, state.bossFrame + 0x1e).GetTranslation());
+            piece.SetTranslation(DAT_1021bdf8[index][BS003_NODE_THUNDER]->extra->AnimatedMatrix(state.bossFrame + 0x1e).GetTranslation());
             piece.translation.z = 4540.0f;
             piece._14 = 120.0f;
             piece._24 = 1.0f;
-            Vec4 launch = NodeAt(index, BS003_NODE_THUNDER, state.bossFrame + 0x1e).GetTranslation();
-            Vec4 landing = NodeAt(index, BS003_NODE_THUNDER, state.bossFrame + 0x1e).GetTranslation();
+            Vec4 launch = DAT_1021bdf8[index][BS003_NODE_THUNDER]->extra->AnimatedMatrix(state.bossFrame + 0x1e).GetTranslation();
+            Vec4 landing = DAT_1021bdf8[index][BS003_NODE_THUNDER]->extra->AnimatedMatrix(state.bossFrame + 0x1e).GetTranslation();
             Vec4 delta = launch - landing;
             piece._21 = delta.x;
             piece._22 = delta.y;

@@ -63,13 +63,13 @@
 #define MIN_LENGTH 0.001
 #define POSE_COUNT_LAST 15
 
-static float Atan2(float y, float x)
+static __forceinline float Atan2(float y, float x)
 {
     return (float)atan2(y, x);
 }
 
 // Brings an angle into -pi..pi.
-static float WrapAngle(float angle)
+static __forceinline float WrapAngle(float angle)
 {
     while (ANGLE_PI < angle)
         angle -= ANGLE_TWO_PI;
@@ -78,7 +78,7 @@ static float WrapAngle(float angle)
     return angle;
 }
 
-static float ClampAngle(float angle, float lowest, float highest)
+static __forceinline float ClampAngle(float angle, float lowest, float highest)
 {
     float atLeast = lowest <= angle ? angle : lowest;
     if (atLeast <= highest)
@@ -88,7 +88,7 @@ static float ClampAngle(float angle, float lowest, float highest)
 
 // The node's local matrix at `frame` the way UpdateWorld picks it: a negative frame takes a stored pose, an animated
 // node samples its extra data, a node with frame matrices takes the one for the frame (clamped to the last).
-static void LocalMatrixAtFrame(Node *node, int frame, Matrix4 &out)
+static __forceinline void LocalMatrixAtFrame(Node *node, int frame, Matrix4 &out)
 {
     if (frame < 0)
     {
@@ -117,7 +117,7 @@ static void LocalMatrixAtFrame(Node *node, int frame, Matrix4 &out)
 
 // Turns `joint` (whose rest matrix is held in its saved block) so that the point its child sits at, `childLocal` in the
 // joint's space, swings towards `goal`: first about y, then about z, each angle wrapped and kept inside the saved limits.
-static void AimJoint(Node *joint, Matrix4 &parentMatrix, Matrix4 &childLocal, const Vec4 &goal)
+static __forceinline void AimJoint(Node *joint, Matrix4 &parentMatrix, Matrix4 &childLocal, const Vec4 &goal)
 {
     NodeSaved *held = joint->saved;
     Matrix4 world = held->matrix * parentMatrix;
@@ -142,7 +142,7 @@ static void AimJoint(Node *joint, Matrix4 &parentMatrix, Matrix4 &childLocal, co
 
 // Eases the tracked angle held->angle.y towards `aim`: the step grows by 0.15 per frame up to 3 (counted in angle.z while
 // the angle rises, in vec0.y while it falls) and is 0.12566 times the counter.
-static void EaseTrackedAngle(NodeSaved *held, float aim)
+static __forceinline void EaseTrackedAngle(NodeSaved *held, float aim)
 {
     if (aim <= held->angle.y)
     {
@@ -177,7 +177,7 @@ static void EaseTrackedAngle(NodeSaved *held, float aim)
 }
 
 // Moves the tracked angle held->angle.x towards `aim` by at most 0.03 per frame.
-static void StepTrackedAngle(NodeSaved *held, float aim)
+static __forceinline void StepTrackedAngle(NodeSaved *held, float aim)
 {
     if (aim <= held->angle.x)
     {

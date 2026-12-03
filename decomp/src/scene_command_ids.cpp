@@ -43,7 +43,6 @@
 #include "scene_frame_vars.h"
 #include "scene_command_ids.h"
 #include "game_main.h"                 // FUN_10137b10 (the frame step)
-#include "game_script_flag.h"
 
 // 0x10001fd0: the game's out-of-line absolute value of a float (math_float.cpp calls it floorf).
 #define FLOAT_SIGN_CLEARED floorf
@@ -60,6 +59,9 @@
 #define OFF_SCREEN (-200000.0f)
 #define HEADING_OFFSET 3.14159f
 #define HEADING_OFFSET_SHORT 3.1415f
+#define HEADING_OFFSET_THROW 0.2618f   // the thrown effects are turned this far from the model's heading
+#define THROW_REACH 75.0f              // height above the player the throw aims at, and the height gap that tilts it
+#define QUARTER_TURN_HALF_PI 1.5708f   // tilt that points an effect's axis along the horizon
 #define FLAG_ARG_A 0x1a4
 #define FLAG_ARG_B 0x1a5
 #define FLAG_ARG_C 0x1a6
@@ -80,7 +82,7 @@ inline float Atan2(float y, float x)
 }
 
 // Marks character `index` as in play the first time a command touches it and remembers where it stands.
-static void MarkInPlay(int index)
+static __forceinline void MarkInPlay(int index)
 {
     if (DAT_1020d540[index] == 0)
     {
@@ -121,7 +123,7 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_TOGGLE_LEVER)
     {
-        Vec4 where;
+        Vec4 &where = scratchA;
         if (DAT_10874848.TestScriptFlag(DAT_1032d4b8[value]) == 0)
         {
             where = DAT_10db6ee8[value].matrix.GetTranslation();
@@ -254,14 +256,16 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_PEOPLE_ARRIVE)
     {
-        Vec4 base = DAT_10db6ee8[0].matrix.GetTranslation();
+        Vec4 &base = scratchA;
+        base.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
         for (int i = SLOT_FIRST_PEOPLE; i < SLOT_END_PEOPLE; i++)
         {
             if (DAT_10daaae8[i].routeRecord == value)
             {
                 DAT_10210b30[i] = 1;
                 DAT_10453008[i] = -1;
-                Vec4 position = DAT_10db6ee8[i].matrix.GetTranslation();
+                Vec4 &position = scratchB;
+                position.Copy(DAT_10db6ee8[i].matrix.GetTranslation());
                 position.x = position.x * -1.0f - (float)REGISTER_X;
                 if ((DAT_10c63588 & 1) == 0)
                 {
@@ -289,14 +293,16 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_PEOPLE_ARRIVE_SIMPLE)
     {
-        Vec4 base = DAT_10db6ee8[0].matrix.GetTranslation();
+        Vec4 &base = scratchA;
+        base.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
         for (int i = SLOT_FIRST_PEOPLE; i < SLOT_END_PEOPLE; i++)
         {
             if (DAT_10daaae8[i].routeRecord == value)
             {
                 DAT_10210b30[i] = 1;
                 DAT_10453008[i] = -10000;
-                Vec4 position = DAT_10db6ee8[i].matrix.GetTranslation();
+                Vec4 &position = scratchB;
+                position.Copy(DAT_10db6ee8[i].matrix.GetTranslation());
                 position.x = position.x * -1.0f - (float)REGISTER_X;
                 DAT_10db6ee8[i].targetHeading = Atan2(base.x - position.x, base.y - position.y) + HEADING_OFFSET;
                 DAT_10db6ee8[i].heading = DAT_10db6ee8[i].targetHeading;
@@ -398,14 +404,16 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_PEOPLE_RETURN)
     {
-        Vec4 base = DAT_10db6ee8[0].matrix.GetTranslation();
+        Vec4 &base = scratchA;
+        base.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
         for (int i = SLOT_FIRST_PEOPLE; i < SLOT_END_PEOPLE; i++)
         {
             if (DAT_10daaae8[i].routeRecord == value)
             {
                 DAT_10daaae8[i].routeRecord = 0;
                 DAT_102199b8[i] = 1;
-                Vec4 position = DAT_10db6ee8[i].matrix.GetTranslation();
+                Vec4 &position = scratchB;
+                position.Copy(DAT_10db6ee8[i].matrix.GetTranslation());
                 DAT_10db6ee8[i].targetHeading = Atan2(base.x - position.x, base.y - position.y) + HEADING_OFFSET;
                 DAT_10db6ee8[i].heading = DAT_10db6ee8[i].targetHeading;
                 Matrix4 turn = RotationZ(DAT_10db6ee8[i].heading);
@@ -527,7 +535,8 @@ int Script_SceneCommand(int id, int value)
                     DAT_10db6ee8[i].m_028c = 0;
                     DAT_1021f3c0[i] = (char)0xfb;
                     FUN_10065b10(i, 0x33a, 0, 0);
-                    Vec4 where = DAT_10db6ee8[i].matrix.GetTranslation();
+                    Vec4 &where = scratchA;
+                    where.Copy(DAT_10db6ee8[i].matrix.GetTranslation());
                     FUN_1003a7d0("O_001br.it3", where.x, where.y, where.z, 0, 0.0f, 0.0f, 0.0f);
                     DAT_10db6ee8[i].SetPosition(-250000.0f, 0.0f, 0.0f);
                 }
@@ -602,20 +611,16 @@ int Script_SceneCommand(int id, int value)
         float health = (float)(value - DAT_10daaae8[0].stats[4]);
         if (health <= 1.0f)
             health = 1.0f;
-        int damage = (int)health;
         if ((DAT_104c02c8 & 0x40) != 0)
-            FUN_1005dbf0((damage + (damage >> 0x1f & 3)) >> 2);
+            FUN_1005dbf0((int)health / 4);
         else if ((DAT_104c02c8 & 0x30) == 0x30)
-            FUN_1005dbf0(damage / 3);
+            FUN_1005dbf0((int)health / 3);
         else if ((DAT_104c02c8 & 0x20) != 0)
-            FUN_1005dbf0(damage / 2);
+            FUN_1005dbf0((int)health / 2);
         else if ((DAT_104c02c8 & 0x10) == 0)
-            FUN_1005dbf0(damage);
+            FUN_1005dbf0((int)health);
         else
-        {
-            damage = damage * 3;
-            FUN_1005dbf0((damage + (damage >> 0x1f & 3)) >> 2);
-        }
+            FUN_1005dbf0((int)health * 3 / 4);
         return 0;
     }
     if (id == SCENE_ID_SHOW_KEY_PROMPT)
@@ -782,7 +787,8 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_FIND_FREE_SPOT)
     {
-        Vec4 playerPosition = DAT_10db6ee8[0].matrix.GetTranslation();
+        Vec4 &playerPosition = scratchA;
+        playerPosition.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
         Vec4 centre;
         centre.x = (float)DAT_10874848.TestScriptFlag(FLAG_ARG_D);
         centre.y = (float)DAT_10874848.TestScriptFlag(FLAG_ARG_E);
@@ -819,14 +825,16 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_BRING_OBJECT_BACK)
     {
-        Vec4 base = DAT_10db6ee8[0].matrix.GetTranslation();
+        Vec4 &base = scratchA;
+        base.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
         for (int i = SLOT_FIRST_PEOPLE; i < SLOT_END_PEOPLE; i++)
         {
             if (DAT_10daaae8[i].routeRecord == value && (DAT_10daaae8[i].kind == 0x29 || DAT_10daaae8[i].kind == 4))
             {
                 DAT_10daaae8[i].routeRecord = 0;
                 DAT_102199b8[i] = 1;
-                Vec4 position = DAT_10db6ee8[i].matrix.GetTranslation();
+                Vec4 &position = scratchB;
+                position.Copy(DAT_10db6ee8[i].matrix.GetTranslation());
                 DAT_10db6ee8[i].targetHeading = Atan2(base.x - position.x, base.y - position.y) + HEADING_OFFSET;
                 DAT_10db6ee8[i].heading = DAT_10db6ee8[i].targetHeading;
                 Matrix4 turn = RotationZ(DAT_10db6ee8[i].heading);
@@ -907,8 +915,10 @@ int Script_SceneCommand(int id, int value)
         scratchA.Fill(0.0f);
         scratchA.x = -(float)DAT_102559f0;
         scratchA.y = -(float)DAT_1042d9e4;
-        Vec4 behind = scratchA * 100.0f;
-        Vec4 camera = DAT_10db6ee8[0].matrix.GetTranslation() + behind;
+        Vec4 &behind = scratchB;
+        behind.Copy(scratchA * 100.0f);
+        Vec4 &camera = scratchC;
+        camera.Copy(DAT_10db6ee8[0].matrix.GetTranslation() + behind);
         DAT_118e69e8.Copy(camera);
         DAT_11af3e28.Copy(camera);
         DAT_11018734 = 1;
@@ -933,7 +943,8 @@ int Script_SceneCommand(int id, int value)
                 DAT_10db6ee8[0].m_008d = 0;
                 return 0;
             }
-            Vec4 toPlayer = DAT_10db6ee8[0].matrix.GetTranslation() - DAT_10db6ee8[value].matrix.GetTranslation();
+            Vec4 &toPlayer = scratchA;
+            toPlayer.Copy(DAT_10db6ee8[0].matrix.GetTranslation() - DAT_10db6ee8[value].matrix.GetTranslation());
             if (toPlayer.Length() < 10.0f)
             {
                 REGISTER_X = -1;
@@ -958,7 +969,8 @@ int Script_SceneCommand(int id, int value)
             }
             DAT_104c4438[1].Copy(DAT_10db6ee8[value].matrix.GetTranslation());
         }
-        Vec4 toGoal = DAT_10db6ee8[0].matrix.GetTranslation() - DAT_10db6ee8[value].matrix.GetTranslation();
+        Vec4 &toGoal = scratchB;
+        toGoal.Copy(DAT_10db6ee8[0].matrix.GetTranslation() - DAT_10db6ee8[value].matrix.GetTranslation());
         toGoal.Copy(toGoal);
         float distance = toGoal.Length2D();
         int ticks = (int)(distance / 9.0f);
@@ -1004,7 +1016,8 @@ int Script_SceneCommand(int id, int value)
             DAT_10c63578 = 0;
             return 0;
         }
-        Vec4 toPlayer = DAT_10db6ee8[0].matrix.GetTranslation() - DAT_10db6ee8[value].matrix.GetTranslation();
+        Vec4 &toPlayer = scratchA;
+        toPlayer.Copy(DAT_10db6ee8[0].matrix.GetTranslation() - DAT_10db6ee8[value].matrix.GetTranslation());
         toPlayer.z = 0.0f;
         DAT_10db6ee8[value].targetHeading = Atan2(toPlayer.x, toPlayer.y) + HEADING_OFFSET_SHORT;
         float distance = toPlayer.Length2D();
@@ -1414,7 +1427,8 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_SIGHT_TEST)
     {
-        Vec4 playerPosition = DAT_10db6ee8[0].matrix.GetTranslation();
+        Vec4 &playerPosition = scratchA;
+        playerPosition.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
         Vec4 other;
         other.x = (float)DAT_10874848.TestScriptFlag(FLAG_ARG_A);
         other.y = (float)DAT_10874848.TestScriptFlag(FLAG_ARG_B);
@@ -1564,7 +1578,8 @@ int Script_SceneCommand(int id, int value)
     if (id == SCENE_ID_TEST_MODEL_IN_VIEW)
     {
         float margin = DAT_10db6ee8[value].loadedRoot->cullMargin;
-        Vec4 centre = DAT_10db6ee8[value].loadedRoot->bounds + DAT_10db6ee8[value].matrix.GetTranslation();
+        Vec4 &centre = scratchA;
+        centre.Copy(DAT_10db6ee8[value].loadedRoot->bounds + DAT_10db6ee8[value].matrix.GetTranslation());
         REGISTER_X = FUN_101ae4d0(&centre, &DAT_108392d8, margin);
         return 0;
     }
@@ -1741,21 +1756,47 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_THROW_FROM_MODEL)
     {
-        Node *effectNode = DAT_10255f08->Find("@efc_Null", 0);
+        // Throws effects from the model's "@efc_Null" node: the player's position is kept for the sounds, the effects
+        // are tilted up or down towards a point 75 above the player once the node is more than 75 above or below it.
+        Node *effectNode = DAT_10db6ee8[value].root->Find("@efc_Null", 0);
         if (effectNode != 0)
         {
+            Vec4 playerPosition;
             EffectOptions options;
-            Vec4 position = DAT_10db6ee8[value].matrix.GetTranslation();
-            Matrix4 placement = RotationZ(DAT_10db6ee8[value].heading + 0.2618f);
-            placement.SetTranslation(DAT_10db6ee8[value].matrix.GetTranslation());
-            options.m_0000 = DAT_10daaae8[value].stats[STAT_EFFECT_PARAM];
+            Matrix4 placement;
+            Vec4 noOffset;
+            playerPosition.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
+            options.m_0000 = 0;
+            options.m_0004 = DAT_10daaae8[value].stats[STAT_EFFECT_PARAM];
             options.m_0008 = 1.2f;
-            FUN_1001d8b0(value, 0x3e9, position, -1, -1, &effectNode->worldMatrix, 0, 0, &placement, &options);
-            FUN_1001d8b0(value, 0x3ec, position, -1, -1, &effectNode->worldMatrix, 0, 0x14, &placement, &options);
-            FUN_1001d8b0(value, 0x36fd, position, -1, -1, &effectNode->worldMatrix, 0, 0x14, &placement, &options);
+            placement = RotationZ(DAT_10db6ee8[value].heading + HEADING_OFFSET_THROW);
+            placement.SetTranslation(effectNode->worldMatrix.GetTranslation());
+            FUN_1001d8b0(value, 0x3e9, noOffset, -1, -1, &effectNode->worldMatrix, 0, 0, &placement, &options);
             FUN_10065b10(value, 0x1cb, 0, 0);
-            FUN_10054550(0x1cc, 0x14, &position);
-            FUN_10054550(0x1ca, 0x14, &position);
+            float tilt = 0.0f;
+            if (FLOAT_SIGN_CLEARED(effectNode->worldMatrix._43 - (playerPosition.z + THROW_REACH)) > THROW_REACH)
+            {
+                Vec4 toTarget;
+                Vec4 target;
+                target.Copy(playerPosition);
+                target.z = target.z + THROW_REACH;
+                toTarget.Copy(target - effectNode->worldMatrix.GetTranslation());
+                if (toTarget.Length() > 1.0f)
+                {
+                    if (toTarget.z > 0.0f)
+                        tilt = acosf(toTarget.Length2D() / toTarget.Length());
+                    else
+                        tilt = -acosf(toTarget.Length2D() / toTarget.Length());
+                }
+                else
+                    tilt = 0.0f;
+            }
+            FUN_1001d8b0(value, 0x3ec, noOffset, -1, -1, &effectNode->worldMatrix, 0, 0x14, &placement, &options);
+            placement = RotationX(tilt - QUARTER_TURN_HALF_PI) * RotationZ(DAT_10db6ee8[value].heading + HEADING_OFFSET_THROW);
+            placement.SetTranslation(effectNode->worldMatrix.GetTranslation());
+            FUN_1001d8b0(value, 0x36fd, noOffset, -1, -1, &effectNode->worldMatrix, 0, 0x14, &placement, &options);
+            FUN_10054550(0x1cc, 0x14, &playerPosition);
+            FUN_10054550(0x1ca, 0x14, &playerPosition);
         }
         return 0;
     }

@@ -160,6 +160,12 @@ static inline Node *Bs001BoneNode(int which)
     return (Node *)DAT_1042d918[which];
 }
 
+// The right toe bone when `right`, else the left one (picked as a node, not as an index).
+static inline Node *Bs001ToeNode(bool right)
+{
+    return right ? Bs001BoneNode(BS001_BONE_RIGHT_TOE) : Bs001BoneNode(BS001_BONE_LEFT_TOE);
+}
+
 // Brings `angle` into -pi..pi.
 static __forceinline float WrapAngle(float angle)
 {
@@ -326,16 +332,18 @@ static __forceinline void SmashStep(int index, Bs001State &self, AnimModel &mode
 // 0x1010c650 (Bs001_Update; C++ linkage). One frame of the BS_001 boss in slot `index`.
 int Bs001_Update(int index)
 {
-    AnimModel &model = DAT_10db6ee8[index];
-    AnimModel &partnerModel = DAT_10db6ee8[DAT_10daaae8[index].m_00a4];
-    int &fadeTrigger = DAT_10daaae8[index].stats[STAT_PICKUPS];
-    int restartMotion = 0;
-    int quickBlend = 0;
-    int syncFlag = 0;
-    int hardMode = DAT_10c635f8 == 2;
     Vec4 offset;
     Vec4 anchor;
     Vec4 shift;
+    int restartMotion = 0;
+    int quickBlend = 0;
+    int syncFlag = 0;
+    int hardMode = 0;
+    if (DAT_10c635f8 == 2)
+        hardMode = 1;
+    AnimModel &model = DAT_10db6ee8[index];
+    AnimModel &partnerModel = DAT_10db6ee8[DAT_10daaae8[index].m_00a4];
+    int &fadeTrigger = DAT_10daaae8[index].stats[STAT_PICKUPS];
 
     if (model.matrix._43 < BS001_LOST_HEIGHT && model.matrix._41 > BS001_LOST_LIMIT)
         fadeTrigger = 100;
@@ -1695,7 +1703,7 @@ int Bs001_Update(int index)
         {
             boneMatrix.SetIdentity();
             effectPos.Fill(0.0f);
-            Footstep(index, Bs001BoneNode(self.motionFrames % 0x1e != 0 ? BS001_BONE_RIGHT_TOE : BS001_BONE_LEFT_TOE),
+            Footstep(index, Bs001ToeNode(self.motionFrames % 0x1e != 0),
                      effectPos, boneMatrix);
         }
         break;
@@ -1703,17 +1711,17 @@ int Bs001_Update(int index)
     {
         int stride = self.motionFrames;
         if (stride < 0xd && stride % 10 == 0)
-            Footstep(index, Bs001BoneNode(stride % 0x14 != 0 ? BS001_BONE_RIGHT_TOE : BS001_BONE_LEFT_TOE), effectPos,
+            Footstep(index, Bs001ToeNode(stride % 0x14 != 0), effectPos,
                      boneMatrix);
         else if (stride > 0xc && (stride - 0xc) % 0xf == 0)
-            Footstep(index, Bs001BoneNode((stride - 0xc) % 0x1e != 0 ? BS001_BONE_RIGHT_TOE : BS001_BONE_LEFT_TOE),
+            Footstep(index, Bs001ToeNode((stride - 0xc) % 0x1e != 0),
                      effectPos, boneMatrix);
         break;
     }
     case 4:
         if (self.motionFrames % 10 == 0)
         {
-            Node *foot = Bs001BoneNode(self.motionFrames % 0x14 != 0 ? BS001_BONE_RIGHT_TOE : BS001_BONE_LEFT_TOE);
+            Node *foot = Bs001ToeNode(self.motionFrames % 0x14 != 0);
             if (foot != 0)
                 boneMatrix = foot->worldMatrix;
             BossEffect(index, BS001_EFFECT_FOOTSTEP, effectPos, 0, &boneMatrix, 0);

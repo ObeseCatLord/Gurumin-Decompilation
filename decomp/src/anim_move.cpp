@@ -78,55 +78,21 @@ enum ContactKind
     CONTACT_MODEL_HIT = 3
 };
 
-static const RingProbe RING_BLOCKED[] =
+// Sets one probe of a ring: the direction (x, 0, z) is turned into the frame of the move (`heading`) and scaled by the
+// horizontal speed and the entry's own factor. The direction is kept in slideDirs for the probe the move ends on.
+// `direction` is the caller's scratch vector (the original reuses one for the whole ring).
+static __forceinline void SetRingProbe(Vec4 &direction, Vec4 *probes, Vec4 *slideDirs, int index, float x, float z,
+                                       const Matrix4 &heading, float speed, float scale)
 {
-    { 1.0f, 1.0f, RING_SPEED_SHARE },
-    { -1.0f, 1.0f, RING_SPEED_SHARE },
-    { 1.0f, 0.5f, RING_SPEED_SHARE_LOW },
-    { -1.0f, 0.5f, RING_SPEED_SHARE_LOW }
-};
-
-static const RingProbe RING_STUCK[] =
-{
-    { 1.0f, 1.0f, 1.0f },
-    { -1.0f, 1.0f, 1.0f },
-    { 2.0f, 1.0f, RING_SPEED_SHARE },
-    { -2.0f, 1.0f, RING_SPEED_SHARE },
-    { 2.0f, 0.5f, RING_SPEED_SHARE },
-    { -2.0f, 0.5f, RING_SPEED_SHARE }
-};
-
-static const RingProbe RING_FREE[] =
-{
-    { 0.5f, 1.0f, 1.0f },
-    { -0.5f, 1.0f, 1.0f },
-    { 1.0f, 1.0f, 1.0f },
-    { -1.0f, 1.0f, 1.0f },
-    { 2.0f, 1.0f, RING_SPEED_SHARE },
-    { -2.0f, 1.0f, RING_SPEED_SHARE },
-    { 2.0f, 0.5f, RING_SPEED_SHARE_LOW },
-    { -2.0f, 0.5f, RING_SPEED_SHARE_LOW }
-};
-
-// Fills probes[first ..] with the ring: every entry's direction (x, 0, z) is turned into the frame of the move
-// (`heading`) and scaled by the horizontal speed and the entry's own factor. The direction is kept in slideDirs for
-// the probe the move ends on.
-static void SetRingProbes(Vec4 *probes, Vec4 *slideDirs, int first, const RingProbe *ring, int count, const Matrix4 &heading,
-                          float speed)
-{
-    for (int i = 0; i < count; i++)
-    {
-        Vec4 direction;
-        direction.Set(ring[i].x, 0, ring[i].z, 0);
-        direction.Normalized3();
-        slideDirs[first + i].Copy(direction);
-        probes[first + i].Copy(Project(direction, heading) * speed * ring[i].scale);
-    }
+    direction.Set(x, 0, z, 0);
+    direction.Normalized3();
+    slideDirs[index].Copy(direction);
+    probes[index].Copy(Project(direction, heading) * speed * scale);
 }
 
 // After a frame on the ground the shadow's matrix follows the model's: a full copy while m_0012 is 0, only the
 // position while it is 2.
-static void FollowWithShadow(AnimModel *model)
+static __forceinline void FollowWithShadow(AnimModel *model)
 {
     if (model->m_238c == 1)
     {
@@ -142,7 +108,7 @@ static void FollowWithShadow(AnimModel *model)
 }
 
 // Keeps the shadow under the model: its position is the model's, but never higher than the shadow already is.
-static void PlaceShadow(AnimModel *model, const Vec4 &position)
+static __forceinline void PlaceShadow(AnimModel *model, const Vec4 &position)
 {
     Vec4 shadowPosition;
     shadowPosition.Copy(model->shadowMatrix.GetTranslation());
@@ -158,7 +124,7 @@ static void PlaceShadow(AnimModel *model, const Vec4 &position)
 // the landing in m_0d48 when it came down on something. `mode` is the collision test mode of the ground probes,
 // `dampFall` lets the model slow its fall when a ground probe finds ground while it is in the air (verticalSpeed).
 // Returns the probe index the move ended on, -1 when the ground blocks it.
-static int SettleOnGround(AnimModel *model, Vec4 *probes, int probeIndex, const Vec4 &position, const Vec4 &move, int mode,
+static __forceinline int SettleOnGround(AnimModel *model, Vec4 *probes, int probeIndex, const Vec4 &position, const Vec4 &move, int mode,
                           int dampFall)
 {
     Vec4 groundHits[HIT_COUNT];
@@ -223,6 +189,44 @@ static int SettleOnGround(AnimModel *model, Vec4 *probes, int probeIndex, const 
     return result;
 }
 
+// Tests the probes the variant laid out, moves the model along the first clear one and settles it on the ground (see
+// SettleOnGround). Returns the probe index the move ends on (-1 when blocked). The wall-sliding walk (ProbeVariant
+// VARIANT_WALK) of a player runs the ground tests in mode 1 and never slows the fall.
+static __forceinline int MoveAlongProbes(AnimModel *model, Vec4 *probes, int probeCount, int variant, const Vec4 &position,
+                                         const Vec4 &move, float moveZ, float *nearest, AnimModel **hitIds, Vec4 *hits,
+                                         int *hitOther, int wantHitOther)
+{
+    int groundedBefore = model->m_238c;
+    model->m_023c = 4;
+    if (variant == VARIANT_WALK && model->m_2390 == 1)
+        DAT_11b002b4 = 0;
+    int probeResult = model->LiftProbes(nearest, probes, probeCount, hitIds, hits, wantHitOther != 0 ? hitOther : 0, 0,
+                                        model->m_2390, 0, 1, 0, 0, 0);
+    if (probeResult != 0)
+        model->m_0d44 = 1;
+    model->m_023c = 0;
+    if (probeResult == probeCount - 1)
+        model->velocity.Set(0, 0, 0, 0);
+    bool settle = probeResult >= 0 && probeResult < probeCount - 1;
+    if (variant != VARIANT_WALK && model->m_2390 != 1)
+        settle = false;
+    if (settle)
+    {
+        int settleMode = 0;
+        int dampFall = 1;
+        if (variant == VARIANT_WALK)
+        {
+            settleMode = 1;
+            dampFall = 0;
+        }
+        probeResult = SettleOnGround(model, probes, probeResult, position, move, settleMode, dampFall);
+    }
+    else if (moveZ < LAND_SPEED_LIMIT)
+        model->m_0d48 = 1;
+    model->m_238c = groundedBefore;
+    return probeResult;
+}
+
 // 0x10175f20 (AnimModel::MoveWithCollisions). Moves the model by the step (x, y, z) and tests the move against the
 // map and the other models: the step is limited to 30 (45 for a player) per axis and pulled towards pullTarget while
 // that lasts, then a ring of probes (the step itself, then turns of it, then smaller steps, then standing still) is
@@ -239,15 +243,12 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
         moveX = 0;
         moveY = 0;
     }
-    Vec4 requested;
-    requested.x = moveX;
-    requested.y = moveY;
-    requested.z = moveZ;
     if ((DAT_10203430 == 0 && (mode == 2 || mode == 0)) || m_0267 != 0)
         return 0;
     if (pullTarget != 0 && m_238c == 0)
     {
-        Vec4 pull = (*pullTarget - matrix.GetTranslation()).Divided(PULL_DIVISOR);
+        Vec4 pull;
+        pull.Copy((*pullTarget - matrix.GetTranslation()).Divided(PULL_DIVISOR));
         moveX = moveX * PULL_MOVE_SHARE + pull.x;
         moveY = moveY * PULL_MOVE_SHARE + pull.y;
         if (pull.z > PULL_LIFT_MINIMUM)
@@ -357,6 +358,8 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
         probes[1].x = 0;
         probes[1].y = 0;
         probes[1].z = m_237c * GROUND_REACH_NEAR;
+        probes[0].z = (float)(int)probes[0].z;
+        probes[1].z = (float)(int)probes[1].z;
         if (m_238c == 0 && groundProbes != 1)
         {
             probes[2].Copy(Project(probes[0], RotationY(-QUARTER_TURN)));
@@ -369,8 +372,6 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
         else
         {
             groundProbes = 1;
-            probes[0].z = (float)(int)probes[0].z;
-            probes[1].z = (float)(int)probes[1].z;
         }
         int probeCount = groundProbes + 1;
         m_023c = 4;
@@ -459,7 +460,14 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
         if (hitMatrix != 0)
         {
             Matrix4 *ground = (Matrix4 *)hitMatrix;
-            if (m_01d4 == hitMatrix)
+            if (m_01d4 != hitMatrix)
+            {
+                m_01d4 = hitMatrix;
+                m_01d8 = *ground;
+                m_0058.Copy(matrix.GetTranslation());
+                m_0018 = UnscaledMatrix(ground);
+            }
+            else
             {
                 Vec4 oldPosition = matrix.GetTranslation();
                 Matrix4 inverse = InverseMatrix(m_01d8);
@@ -480,13 +488,6 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
                 targetHeading = targetHeading - groundTurn;
                 m_0058.Copy(oldPosition);
                 m_01d8 = *ground;
-            }
-            else
-            {
-                m_01d4 = hitMatrix;
-                m_01d8 = *ground;
-                m_0058.Copy(matrix.GetTranslation());
-                m_0018 = UnscaledMatrix(ground);
             }
         }
         flat.w = 0;
@@ -534,42 +535,31 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
     bool idle = m_02a2 != 0;
     if (!idle && fabs(moveX) < STILL_DISTANCE && fabs(moveY) < STILL_DISTANCE && fabs(moveZ) < STILL_DISTANCE)
         idle = true;
-    if (idle)
+    if (!idle)
     {
-        probes[0].Fill(0.0f);
-        if (m_238c == 1)
-        {
-            velocity.Copy(probes[0]);
-            velocity.x = velocity.x - shiftX;
-            velocity.y = velocity.y - shiftY;
-            velocity.z = velocity.z - shiftZ;
-            m_2408.Copy(velocity * VELOCITY_SLOW);
-            m_2408.x = shiftX + m_2408.x;
-            m_2408.y = shiftY + m_2408.y;
-            m_2408.z = shiftZ + m_2408.z;
-        }
-        else
-        {
-            velocity.Copy(m_2408 * VELOCITY_KEEP + walkStep * VELOCITY_STEP);
-            m_2408.Copy(m_2408 * PUSH_KEEP + walkStep * PUSH_STEP);
-        }
-        probeResult = -1;
-    }
-    else
-    {
-        float angle = (float)atan2(moveY, moveX);
-        float flatSpeed = (float)sqrt(moveX * moveX + moveY * moveY);
         int variant = VARIANT_WALK;
         int probeCount = 0;
         bool wallAhead = false;
-        Vec4 up;
-        up.Set(0, 0, 1, 0);
-        up.Normalized3();
         if (m_02a1 != 0)
         {
+            Vec4 up;
+            up.Set(0, 0, 1, 0);
+            up.Normalized3();
+            float angle = (float)atan2(moveY, moveX);
+            float flatSpeed = (float)sqrt(moveX * moveX + moveY * moveY);
+            Vec4 ahead;
+            Vec4 high;
+            Vec4 low;
+            Vec4 mid;
+            ahead.Set(0, flatSpeed * AHEAD_REACH, moveZ, 0);
+            high.Copy(Project(ahead, RotationZ(angle)));
             variant = VARIANT_HOVER;
-            for (int i = 0; i < 6; i++)
-                probes[i].Copy(move);
+            probes[0].Copy(move);
+            probes[1].Copy(move);
+            probes[2].Copy(move);
+            probes[3].Copy(move);
+            probes[4].Copy(move);
+            probes[5].Copy(move);
             probes[1].RotateZ(FIFTH_TURN);
             probes[2].RotateZ(-FIFTH_TURN);
             probes[3].RotateZ(SIXTH_TURN);
@@ -577,18 +567,28 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
             probes[5].Copy(move * SHORT_PROBE_SCALE);
             probes[6].Copy(move * 0.0f);
             probeCount = 7;
+            probeResult = MoveAlongProbes(this, probes, probeCount, VARIANT_HOVER, position, move, moveZ, &nearest, hitIds, hits, &hitOther,
+                                          wantHitOther);
         }
         else if (m_02a0 != 0)
         {
             variant = VARIANT_FLY;
+            Vec4 up;
+            up.Set(0, 0, 1, 0);
+            up.Normalized3();
+            float angle = (float)atan2(moveY, moveX);
+            float flatSpeed = (float)sqrt(moveX * moveX + moveY * moveY);
             Vec4 ahead;
+            Vec4 high;
+            Vec4 low;
+            Vec4 mid;
             ahead.Set(0, flatSpeed * AHEAD_REACH, moveZ, 0);
-            Vec4 high = Project(ahead, RotationX(-QUARTER_TURN));
-            high = Project(high, RotationZ(angle));
-            Vec4 low = Project(ahead, RotationX(-SIXTH_TURN));
-            low = Project(low, RotationZ(angle));
-            Vec4 mid = Project(ahead, RotationX(-FIFTH_TURN));
-            mid = Project(mid, RotationZ(angle));
+            high.Copy(Project(ahead, RotationX(-QUARTER_TURN)));
+            high.Copy(Project(high, RotationZ(angle)));
+            low.Copy(Project(ahead, RotationX(-SIXTH_TURN)));
+            low.Copy(Project(low, RotationZ(angle)));
+            mid.Copy(Project(ahead, RotationX(-FIFTH_TURN)));
+            mid.Copy(Project(mid, RotationZ(angle)));
             probes[0].Copy(move);
             probes[1].Copy(mid);
             probes[2].Copy(high);
@@ -600,18 +600,28 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
                 for (int i = 1; i <= 6; i++)
                     if (probes[0].z < probes[i].z)
                         probes[i].z = probes[0].z;
+            probeResult = MoveAlongProbes(this, probes, probeCount, VARIANT_FLY, position, move, moveZ, &nearest, hitIds, hits, &hitOther,
+                                          wantHitOther);
         }
         else if (mode == 2)
         {
             variant = VARIANT_AIR;
+            Vec4 up;
+            up.Set(0, 0, 1, 0);
+            up.Normalized3();
+            float angle = (float)atan2(moveY, moveX);
+            float flatSpeed = (float)sqrt(moveX * moveX + moveY * moveY);
             Vec4 ahead;
+            Vec4 high;
+            Vec4 low;
+            Vec4 mid;
             ahead.Set(0, flatSpeed * AHEAD_REACH, moveZ, 0);
-            Vec4 high = Project(ahead, RotationX(-QUARTER_TURN));
-            high = Project(high, RotationZ(angle));
-            Vec4 low = Project(ahead, RotationX(SIXTH_TURN));
-            low = Project(low, RotationZ(angle));
-            Vec4 mid = Project(ahead, RotationX(-QUARTER_TURN));
-            mid = Project(mid, RotationZ(angle));
+            high.Copy(Project(ahead, RotationX(-QUARTER_TURN)));
+            high.Copy(Project(high, RotationZ(angle)));
+            low.Copy(Project(ahead, RotationX(SIXTH_TURN)));
+            low.Copy(Project(low, RotationZ(angle)));
+            mid.Copy(Project(ahead, RotationX(-QUARTER_TURN)));
+            mid.Copy(Project(mid, RotationZ(angle)));
             probes[0].Copy(move);
             probes[1].Copy(mid);
             probes[2].Copy(high);
@@ -635,139 +645,138 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
                 for (int i = 1; i <= 6; i++)
                     if (probes[0].z < probes[i].z)
                         probes[i].z = probes[0].z;
-        }
-        else if (m_2390 == 1)
-        {
-            if (speedDivisor == 0 && m_0013 == 0 && m_238c == 0)
-            {
-                probes[0].Copy(move);
-                contactState = 1;
-                int blockedResult = LiftProbes(&nearest, probes, 1, hitIds, hits, &hitOther, 0, m_2390, 0, 1, 0, 0, 0);
-                if (blockedResult == -1)
-                {
-                    bool blockedByWall = true;
-                    if (contactState != CONTACT_MODEL_HIT)
-                    {
-                        if (contactState != CONTACT_MAP_HIT)
-                            blockedByWall = false;
-                        else
-                        {
-                            Vec4 contact = m_0000;
-                            contact.Normalized3();
-                            Vec4 sideways;
-                            sideways.Set(move.x, move.y, 0, move.w);
-                            if (fabs(sideways.x) >= WALL_SLIDE_MINIMUM || fabs(sideways.y) >= WALL_SLIDE_MINIMUM)
-                            {
-                                sideways.Normalized3();
-                                if (fabs(Vec3_Dot(&contact, &sideways)) <= WALL_ALIGNED_DOT)
-                                    blockedByWall = false;
-                            }
-                        }
-                    }
-                    if (blockedByWall)
-                        wallAhead = true;
-                }
-                contactState = 0;
-            }
-            if (speedDivisor != 0)
-                wallAhead = true;
-            Vec4 flatStep;
-            flatStep.Set(moveX, moveY, 0, 0);
-            Matrix4 headingMatrix;
-            headingMatrix = DirectionMatrix(flatStep);
-            probes[0].Copy(move);
-            if (wallAhead)
-            {
-                SetRingProbes(probes, slideDirs, 4, RING_BLOCKED, 4, headingMatrix, flatSpeed);
-                probes[9].Copy(move * 0.0f);
-                for (int i = 4; i <= 7; i++)
-                    probes[i].z = probes[0].z;
-                float stepHeight = (float)fabs(move.z);
-                Vec4 stepDirection;
-                stepDirection.Copy(move);
-                Matrix4 stepMatrix = DirectionMatrix(stepDirection);
-                static const float verticalY[] = { -0.5f, -1.0f, -1.3f };
-                for (int i = 0; i < 3; i++)
-                {
-                    Vec4 direction;
-                    direction.Set(0, verticalY[i], 1.0f, 0);
-                    direction.Normalized3();
-                    slideDirs[1 + i].Copy(direction);
-                    probes[1 + i].Copy(Project(direction, stepMatrix) * stepHeight);
-                }
-                probeCount = 10;
-            }
-            else if (move.z > STEP_UP_LIMIT || m_237c > SPEED_STILL_LIMIT || m_238c == 0)
-            {
-                SetRingProbes(probes, slideDirs, 1, RING_FREE, 8, headingMatrix, flatSpeed);
-                probes[9].Copy(move * 0.0f);
-                for (int i = 1; i <= 8; i++)
-                    probes[i].z = probes[0].z;
-                probeCount = 10;
-            }
-            else
-            {
-                SetRingProbes(probes, slideDirs, 2, RING_STUCK, 6, headingMatrix, flatSpeed);
-                probes[8].Copy(move * 0.0f);
-                for (int i = 1; i <= 7; i++)
-                    probes[i].z = probes[0].z;
-                Vec4 direction;
-                direction.Set(0, -0.5f, 1.0f, 0);
-                direction.Normalized3();
-                slideDirs[1].Copy(direction);
-                probes[1].Copy(Project(direction, headingMatrix) * flatSpeed);
-                probeCount = 9;
-            }
+            probeResult = MoveAlongProbes(this, probes, probeCount, VARIANT_AIR, position, move, moveZ, &nearest, hitIds, hits, &hitOther,
+                                          wantHitOther);
         }
         else
         {
-            Vec4 ahead;
-            ahead.Set(0, flatSpeed * AHEAD_REACH, moveZ * 0.6f, 0);
-            Vec4 high = Project(ahead, RotationX(-QUARTER_TURN));
-            high = Project(high, RotationZ(angle));
-            Vec4 mid = Project(ahead, RotationX(-FIFTH_TURN));
-            mid = Project(mid, RotationZ(angle));
-            float lift = moveZ * TARGET_LIFT_SHARE;
-            high.z = high.z + lift;
-            mid.z = mid.z + lift;
-            probes[0].Copy(move);
-            probes[1].Copy(mid);
-            probes[2].Copy(high);
-            probes[3].Copy(RotateAboutAxis(&ahead, SIXTH_TURN, &move));
-            probes[4].Copy(RotateAboutAxis(&ahead, -SIXTH_TURN, &move));
-            probes[5].Copy(move * 0.0f);
-            probeCount = 6;
-        }
-        int groundedBefore = m_238c;
-        m_023c = 4;
-        if (variant == VARIANT_WALK && m_2390 == 1)
-            DAT_11b002b4 = 0;
-        int *hitOtherArg = 0;
-        if (wantHitOther != 0)
-            hitOtherArg = &hitOther;
-        probeResult = LiftProbes(&nearest, probes, probeCount, hitIds, hits, hitOtherArg, 0, m_2390, 0, 1, 0, 0, 0);
-        if (probeResult != 0)
-            m_0d44 = 1;
-        m_023c = 0;
-        if (probeResult == probeCount - 1)
-            velocity.Set(0, 0, 0, 0);
-        bool settle = probeResult >= 0 && probeResult < probeCount - 1;
-        if (variant != VARIANT_WALK && m_2390 != 1)
-            settle = false;
-        if (settle)
-        {
-            int settleMode = 0;
-            int dampFall = 1;
-            if (variant == VARIANT_WALK)
+            Vec4 up;
+            up.Set(0, 0, 1, 0);
+            up.Normalized3();
+            float angle = (float)atan2(moveY, moveX);
+            float flatSpeed = (float)sqrt(moveX * moveX + moveY * moveY);
+            if (m_2390 == 1)
             {
-                settleMode = 1;
-                dampFall = 0;
+                if (speedDivisor == 0 && m_0013 == 0 && m_238c == 0)
+                {
+                    probes[0].Copy(move);
+                    contactState = 1;
+                    int blockedResult = LiftProbes(&nearest, probes, 1, hitIds, hits, &hitOther, 0, m_2390, 0, 1, 0, 0, 0);
+                    if (blockedResult == -1)
+                    {
+                        bool blockedByWall = true;
+                        if (contactState != CONTACT_MODEL_HIT)
+                        {
+                            if (contactState != CONTACT_MAP_HIT)
+                                blockedByWall = false;
+                            else
+                            {
+                                Vec4 contact = m_0000;
+                                contact.Normalized3();
+                                Vec4 sideways;
+                                sideways.Set(move.x, move.y, 0, move.w);
+                                if (fabs(sideways.x) >= WALL_SLIDE_MINIMUM || fabs(sideways.y) >= WALL_SLIDE_MINIMUM)
+                                {
+                                    sideways.Normalized3();
+                                    if (fabs(Vec3_Dot(&contact, &sideways)) <= WALL_ALIGNED_DOT)
+                                        blockedByWall = false;
+                                }
+                            }
+                        }
+                        if (blockedByWall)
+                            wallAhead = true;
+                    }
+                    contactState = 0;
+                }
+                if (speedDivisor != 0)
+                    wallAhead = true;
+                Vec4 flatStep;
+                flatStep.Set(moveX, moveY, 0, 0);
+                Vec4 direction;
+                Matrix4 headingMatrix;
+                headingMatrix = DirectionMatrix(flatStep);
+                probes[0].Copy(move);
+                if (wallAhead)
+                {
+                    SetRingProbe(direction, probes, slideDirs, 4, 1.0f, 1.0f, headingMatrix, flatSpeed, RING_SPEED_SHARE);
+                    SetRingProbe(direction, probes, slideDirs, 5, -1.0f, 1.0f, headingMatrix, flatSpeed, RING_SPEED_SHARE);
+                    SetRingProbe(direction, probes, slideDirs, 6, 1.0f, 0.5f, headingMatrix, flatSpeed, RING_SPEED_SHARE_LOW);
+                    SetRingProbe(direction, probes, slideDirs, 7, -1.0f, 0.5f, headingMatrix, flatSpeed, RING_SPEED_SHARE_LOW);
+                    probes[9].Copy(move * 0.0f);
+                    for (int i = 4; i <= 7; i++)
+                        probes[i].z = probes[0].z;
+                    float stepHeight = (float)fabs(move.z);
+                    Vec4 stepDirection;
+                    stepDirection.Copy(move);
+                    Matrix4 stepMatrix = DirectionMatrix(stepDirection);
+                    static const float verticalY[] = { -0.5f, -1.0f, -1.3f };
+                    for (int i = 0; i < 3; i++)
+                    {
+                        direction.Set(0, verticalY[i], 1.0f, 0);
+                        direction.Normalized3();
+                        slideDirs[1 + i].Copy(direction);
+                        probes[1 + i].Copy(Project(direction, stepMatrix) * stepHeight);
+                    }
+                    probeCount = 10;
+                }
+                else if (move.z > STEP_UP_LIMIT || m_237c > SPEED_STILL_LIMIT || m_238c == 0)
+                {
+                    SetRingProbe(direction, probes, slideDirs, 1, 0.5f, 1.0f, headingMatrix, flatSpeed, 1.0f);
+                    SetRingProbe(direction, probes, slideDirs, 2, -0.5f, 1.0f, headingMatrix, flatSpeed, 1.0f);
+                    SetRingProbe(direction, probes, slideDirs, 3, 1.0f, 1.0f, headingMatrix, flatSpeed, 1.0f);
+                    SetRingProbe(direction, probes, slideDirs, 4, -1.0f, 1.0f, headingMatrix, flatSpeed, 1.0f);
+                    SetRingProbe(direction, probes, slideDirs, 5, 2.0f, 1.0f, headingMatrix, flatSpeed, RING_SPEED_SHARE);
+                    SetRingProbe(direction, probes, slideDirs, 6, -2.0f, 1.0f, headingMatrix, flatSpeed, RING_SPEED_SHARE);
+                    SetRingProbe(direction, probes, slideDirs, 7, 2.0f, 0.5f, headingMatrix, flatSpeed, RING_SPEED_SHARE_LOW);
+                    SetRingProbe(direction, probes, slideDirs, 8, -2.0f, 0.5f, headingMatrix, flatSpeed, RING_SPEED_SHARE_LOW);
+                    probes[9].Copy(move * 0.0f);
+                    for (int i = 1; i <= 8; i++)
+                        probes[i].z = probes[0].z;
+                    probeCount = 10;
+                }
+                else
+                {
+                    SetRingProbe(direction, probes, slideDirs, 2, 1.0f, 1.0f, headingMatrix, flatSpeed, 1.0f);
+                    SetRingProbe(direction, probes, slideDirs, 3, -1.0f, 1.0f, headingMatrix, flatSpeed, 1.0f);
+                    SetRingProbe(direction, probes, slideDirs, 4, 2.0f, 1.0f, headingMatrix, flatSpeed, RING_SPEED_SHARE);
+                    SetRingProbe(direction, probes, slideDirs, 5, -2.0f, 1.0f, headingMatrix, flatSpeed, RING_SPEED_SHARE);
+                    SetRingProbe(direction, probes, slideDirs, 6, 2.0f, 0.5f, headingMatrix, flatSpeed, RING_SPEED_SHARE);
+                    SetRingProbe(direction, probes, slideDirs, 7, -2.0f, 0.5f, headingMatrix, flatSpeed, RING_SPEED_SHARE);
+                    probes[8].Copy(move * 0.0f);
+                    for (int i = 1; i <= 7; i++)
+                        probes[i].z = probes[0].z;
+                    direction.Set(0, -0.5f, 1.0f, 0);
+                    direction.Normalized3();
+                    slideDirs[1].Copy(direction);
+                    probes[1].Copy(Project(direction, headingMatrix) * flatSpeed);
+                    probeCount = 9;
+                }
             }
-            probeResult = SettleOnGround(this, probes, probeResult, position, move, settleMode, dampFall);
+            else
+            {
+                Vec4 ahead;
+                Vec4 high;
+                Vec4 low;
+                Vec4 mid;
+                ahead.Set(0, flatSpeed * AHEAD_REACH, moveZ * 0.6f, 0);
+                high.Copy(Project(ahead, RotationX(-QUARTER_TURN)));
+                high.Copy(Project(high, RotationZ(angle)));
+                mid.Copy(Project(ahead, RotationX(-FIFTH_TURN)));
+                mid.Copy(Project(mid, RotationZ(angle)));
+                float lift = moveZ * TARGET_LIFT_SHARE;
+                high.z = high.z + lift;
+                mid.z = mid.z + lift;
+                probes[0].Copy(move);
+                probes[1].Copy(mid);
+                probes[2].Copy(high);
+                probes[3].Copy(RotateAboutAxis(&ahead, SIXTH_TURN, &move));
+                probes[4].Copy(RotateAboutAxis(&ahead, -SIXTH_TURN, &move));
+                probes[5].Copy(move * 0.0f);
+                probeCount = 6;
+            }
+            probeResult = MoveAlongProbes(this, probes, probeCount, VARIANT_WALK, position, move, moveZ, &nearest, hitIds, hits, &hitOther,
+                                          wantHitOther);
         }
-        else if (moveZ < LAND_SPEED_LIMIT)
-            m_0d48 = 1;
-        m_238c = groundedBefore;
         if (probeResult != -1)
         {
             m_0090.Copy(slideDirs[probeResult]);
@@ -794,6 +803,27 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
                 m_2374 = m_2374 + 1;
             }
         }
+    }
+    else
+    {
+        probes[0].Fill(0.0f);
+        if (m_238c == 1)
+        {
+            velocity.Copy(probes[0]);
+            velocity.x = velocity.x - shiftX;
+            velocity.y = velocity.y - shiftY;
+            velocity.z = velocity.z - shiftZ;
+            m_2408.Copy(velocity * VELOCITY_SLOW);
+            m_2408.x = shiftX + m_2408.x;
+            m_2408.y = shiftY + m_2408.y;
+            m_2408.z = shiftZ + m_2408.z;
+        }
+        else
+        {
+            velocity.Copy(m_2408 * VELOCITY_KEEP + walkStep * VELOCITY_STEP);
+            m_2408.Copy(m_2408 * PUSH_KEEP + walkStep * PUSH_STEP);
+        }
+        probeResult = -1;
     }
     if (probeResult == -1)
     {

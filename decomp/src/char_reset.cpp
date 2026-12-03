@@ -30,15 +30,17 @@ extern "C" int FUN_10043cc0(int index)
     if (DAT_10daaae8[index].kind == 0x62 && (DAT_1020b430[index].behaviour == 11 || DAT_1020b430[index].behaviour == 12))
         FUN_1000ec70(15, 1.0f, 1.0f, 1.0f, 1.0f);
     DAT_10daaae8[index].m_0141 = 0;
-    memset(&DAT_1020b430[index], 0, sizeof(CharState));
     DAT_10db6ee8[index].m_0267 = 0;
     DAT_10db6ee8[index].mode = 1;
     DAT_10255a88[index] = 1;
     DAT_10db6ee8[index].m_008d = 0;
+    // clears the whole state block, its 16 words one by one
+    for (int w = 0; w < 0x10; w++)
+        DAT_1020b430[index].words[w] = 0;
     DAT_10802bf8[index].position.Fill(0);
     DAT_10802bf8[index].step.Fill(0);
-    DAT_10db6ee8[index].m_0012 = 0;
     memset(DAT_1021bdf8[index], 0, sizeof(DAT_1021bdf8[index]));
+    DAT_10db6ee8[index].m_0012 = 0;
     int value = DAT_102548c0[index];
     DAT_102199b8[index] = 16;
     DAT_1020d540[index] = 1;

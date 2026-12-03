@@ -85,7 +85,8 @@ int FUN_10047440(int index)
             FUN_100241e0(index, move.x, move.y, 0);
             if (speed < 0.0f)
             {
-                speed = speed * -0.01f + DAT_10255160[index][0];
+                // The (float) cast is a rounding point under /Op: without it cl 13.00 rewrites `x * -0.01f + y` as `y - x * 0.01f`.
+                speed = (float)(speed * -0.01f) + DAT_10255160[index][0];
                 DAT_10255160[index][0] = speed;
                 if (speed > 6.283f)
                     DAT_10255160[index][0] = speed - 6.283f;

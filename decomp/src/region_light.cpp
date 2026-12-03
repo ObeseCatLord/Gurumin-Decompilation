@@ -301,7 +301,8 @@ int FUN_10062e70(const Vec4 *lights, int lightCount, int lighting)
                                                         float side = (heading / PI_TRUNCATED - 0.5f) * 2.0f;
                                                         if (side < 0.0f)
                                                         {
-                                                            side = (-side * (1.0f - VERTEX(other, w).nearness) + 1.0f) * 0.5f;
+                                                            // cast keeps the original's fld side; fchs; fmulp; fadd (no -x*y + 1 rewrite)
+                                                            side = ((float)(-side) * (1.0f - VERTEX(other, w).nearness) + 1.0f) * 0.5f;
                                                             side = (1.0f - side) * 0.3f + side;
                                                             POINT(other, w).tintFrom.x = side * VERTEX(other, w).baseTint.x;
                                                             POINT(other, w).tintFrom.y = side * VERTEX(other, w).baseTint.y;

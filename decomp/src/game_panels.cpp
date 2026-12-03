@@ -42,23 +42,25 @@ int Game::DrawCursor(int x, int y, float fade, int frame)
 
 // Draws a speech balloon from texWaku01: a top cap (lit or unlit), `rows` middle rows of 32 pixels and a
 // bottom cap, all 160 pixels wide. rowTop walks down the balloon: the cap, then each middle row starts where the
-// previous one ended; the bottom cap is placed from the original y. Not byte-identical yet (see open.tsv).
+// previous one ended; the bottom cap is placed from the original y. The middle rows are a countdown do-while behind a rows > 0 test.
 int Game::DrawBalloon(int x, int y, int lit, int rows, int a, int b, float fade)
 {
     FUN_1013f070(2, 0, 0);
-    int right = x + 0xa0;
-    int rowTop = y;
     if (lit != 0)
-        DAT_118d0ba8[texWaku01].DrawTinted(x, rowTop, right, rowTop + 0x20, 0.0f, 0.875f, 0.625f, 1.0f, 0, fade, 0, 0);
+        DAT_118d0ba8[texWaku01].DrawTinted(x, y, x + 0xa0, y + 0x20, 0.0f, 0.875f, 0.625f, 1.0f, 0, fade, 0, 0);
     else
-        DAT_118d0ba8[texWaku01].DrawTinted(x, rowTop, right, rowTop + 0x20, 0.0f, 0.5f, 0.625f, 0.625f, 0, fade, 0, 0);
-    rowTop += 0x20;
-    for (int i = 0; i < rows; i++)
+        DAT_118d0ba8[texWaku01].DrawTinted(x, y, x + 0xa0, y + 0x20, 0.0f, 0.5f, 0.625f, 0.625f, 0, fade, 0, 0);
+    if (rows > 0)
     {
-        DAT_118d0ba8[texWaku01].DrawTinted(x, rowTop, right, rowTop + 0x20, 0.0f, 0.625f, 0.625f, 0.75f, 0, fade, 0, 0);
-        rowTop += 0x20;
+        int rowTop = y + 0x20;
+        int rowsLeft = rows;
+        do
+        {
+            DAT_118d0ba8[texWaku01].DrawTinted(x, rowTop, x + 0xa0, rowTop + 0x20, 0.0f, 0.625f, 0.625f, 0.75f, 0, fade, 0, 0);
+            rowTop += 0x20;
+        } while (--rowsLeft != 0);
     }
-    DAT_118d0ba8[texWaku01].DrawTinted(x, y + rows * 0x20 + 0x20, right, y + rows * 0x20 + 0x3f, 0.0f, 0.75390625f, 0.625f, 0.875f, 0, fade, 0, 0);
+    DAT_118d0ba8[texWaku01].DrawTinted(x, y + rows * 0x20 + 0x20, x + 0xa0, y + rows * 0x20 + 0x3f, 0.0f, 0.75390625f, 0.625f, 0.875f, 0, fade, 0, 0);
     return 0;
 }
 

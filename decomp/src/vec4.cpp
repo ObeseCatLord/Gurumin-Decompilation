@@ -554,7 +554,8 @@ void Vec4::Mirror(const Vec4 &normal)
 
 // Cubic Hermite interpolation between `b` (t = 0) and `c` (t = 1) with neighbours `a` and `d`. The tangents are
 // (b - a) / 2 + (c - b) at b and (c - b) / 2 + (d - c) at c (not the usual Catmull-Rom halves of both differences).
-// Not byte-identical yet: cl 13.00 rewrites t3 * -2 as -(t3 + t3) and shares it with the b term (see open.tsv).
+// The (float) cast on the t3 * -2 product is a rounding point under /Op; without it cl 13.00 rewrites `t3 * -2 + t2x3` as
+// t2x3 - (t3 + t3) and shares that with the b term, which the original does not.
 // A member of the data-less base KeyInterpolator of KeyTrack and KeyBank (include/key_track.h): every caller loads
 // ecx with its own key container first (`mov ecx, edx`), and Spline itself never reads `this`.
 float KeyInterpolator::Spline(float t, float a, float b, float c, float d)
@@ -565,7 +566,7 @@ float KeyInterpolator::Spline(float t, float a, float b, float c, float d)
     float t2 = t * t;
     float t3 = t2 * t;
     float t2x3 = t2 * 3.0f;
-    return (t3 - (t2 + t2) + t) * tangentB + (t3 + t3 - t2x3 + 1.0f) * b + (t3 * -2.0f + t2x3) * c +
+    return (t3 - (t2 + t2) + t) * tangentB + (t3 + t3 - t2x3 + 1.0f) * b + ((float)(t3 * -2.0f) + t2x3) * c +
            (t3 - t2) * tangentC;
 }
 

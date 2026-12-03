@@ -172,10 +172,10 @@ extern "C" int FUN_10020560()
                                             }
                                             heading = (float)fabs(turn);
                                             float side = (heading / PI_TRUNCATED - 0.5f) * 2.0f;
-                                            float blend = 1.0f - DAT_104c03c0[other].vertices[w].nearness;
                                             if (side < 0.0f)
                                             {
-                                                side = (-side * blend + 1.0f) * 0.5f;
+                                                // cast keeps the original's fld side; fchs; fmulp; fadd (no -x*y + 1 rewrite)
+                                                side = ((float)(-side) * (1.0f - DAT_104c03c0[other].vertices[w].nearness) + 1.0f) * 0.5f;
                                                 side = (1.0f - side) * 0.3f + side;
                                                 DAT_104c03c0[other].vertices[w].tint.x = side * DAT_104c03c0[other].vertices[w].baseTint.x;
                                                 DAT_104c03c0[other].vertices[w].tint.y = side * DAT_104c03c0[other].vertices[w].baseTint.y;
@@ -186,7 +186,7 @@ extern "C" int FUN_10020560()
                                             }
                                             else
                                             {
-                                                side = (1.0f - side) * blend * 0.2f;
+                                                side = (1.0f - side) * (1.0f - DAT_104c03c0[other].vertices[w].nearness) * 0.2f;
                                                 side = side * 0.35f;
                                                 DAT_104c03c0[other].vertices[w].offset.x =
                                                     (1.0f - DAT_104c03c0[other].vertices[w].offset.x) * side + DAT_104c03c0[other].vertices[w].offset.x;

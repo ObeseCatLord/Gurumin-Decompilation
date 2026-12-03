@@ -1120,3 +1120,12 @@ Npc_GatedRouteCarrier (FUN_1007b870) matched once its address-taken out-params (
 lived in ONE plain block from their zero stores to the last call that writes them: they die there and later
 temporaries reuse their slots (original frame 0x64). Scoping them per call site instead lost the zero stores' order.
 Lever for slot-sharing walls: find the span where a group of locals is really live and close a block around it.
+
+## Float cast blocks the x*-K+y rewrite (round W4)
+cl 13.00 rewrites `x * -K + y` as `y - x*K` (fmul +K, fsubr; for K = 2 it becomes `y - (x+x)`). A cast on the product,
+`(float)(x * -K) + y`, is a precision point under /Op and keeps the original's fmul -K; fadd (toy, project flags). A named
+float local or a double literal adds an fstp/fld pair instead. Matched KeyInterpolator::Spline 0x101ad920 and
+Npc_PushCart 0x10047440. Use it only where the original's bytes show fmul -K; fadd, with a one-line comment.
+Variable negation (round X1): cl 13.00 also folds `-x * y + C` into fsubr and `-x / K` into `x / -K`; where the original
+keeps `fld x; fchs; fmul|fdiv`, cast the negated operand: `(float)(-x) * y`. Applied in Regions_StartLightMorph,
+Regions_Build and Game_LoadData (sites now exact). The only fmul -K; fadd sites in APP.dll are the two matched ones.

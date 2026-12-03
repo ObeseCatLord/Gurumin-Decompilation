@@ -8,14 +8,14 @@
 - 10001630 ?LoadSource@Mp3Stream@@QAEXXZ, 222 bytes, 79%
 - 10008790 ?InitTrackedAllocator@@YAXXZ, 254 bytes, 65%
 - 10008890 _MixOpen, 1663 bytes, 54%
-- 10002e70 ?CheckKey@WaveStream@@QAEHPAEHI@Z, 553 bytes, 50% S2b: 1505-evaluation move search over the 31 key assignments from the current order found nothing under 42 diffs. N1: all 435 two-statement swaps of the key order: best 40 diffs (first diff at byte 63 in every near variant: the name[6] and name[3] byte temporaries swap stack slots 0x17/0x18; the tail stores are scheduled differently whatever the source order).
+- 10002e70 ?CheckKey@WaveStream@@QAEHPAEHI@Z, 553 bytes, 50% S2b: 1505-evaluation move search over the 31 key assignments from the current order found nothing under 42 diffs. N1: all 435 two-statement swaps of the key order: best 40 diffs (first diff at byte 63 in every near variant: the name[6] and name[3] byte temporaries swap stack slots 0x17/0x18; the tail stores are scheduled differently whatever the source order). P2W2: CheckKey: tail written as `return a && b`, `if (!= || !=) return 0; return 1` and swapped operands (42/42/44 diffs); the original compares sum in eax/ecx, ours ecx/edx; middle block (name[3]/name[6] temp slots 0x17/0x18) unchanged.
 - 10001ec0 ?RewindDecoder@OggStream@@QAEHXZ, 421 bytes, 48%
-- 10006250 ?FindOrLoadSound@@YAHPBD@Z, 1193 bytes, 41%
+- 10006250 ?FindOrLoadSound@@YAHPBD@Z, 1193 bytes, 41% P2W2: FindOrLoadSound: not retried this pass (known structural difference in the archived arm).
 - 10001710 ?Read@Mp3Stream@@QAEIPAEI@Z, 1226 bytes, 38%
 - 10001ce0 ?StartDecoder@OggStream@@QAEHXZ, 470 bytes, 21%
 - 10001000 ?GetBaseFileName@@YAXPADPBD@Z: MATCH (round 30 U1)
 - 10004c20 ?Read@WaveStream@@QAEHPAEH@Z, 2154 bytes, 13%
-- 10007dd0 ?Open@SoundChannel@@QAEHPBDHHHI@Z, 693 bytes, 12%
+- 10007dd0 ?Open@SoundChannel@@QAEHPBDHHHI@Z, 693 bytes, 12% P2W1: really 27 diffs (96%): everything matches up to the dwFlags ternary, then ecx/edx are swapped for the rest of the function (the original reuses eax for `lea eax,[eax*8+0x100c0]` and ecx for dwBufferBytes; ours ecx/edx); `(const flags) + (mode == 1) * 8` operand order changes nothing.
 - 10001500 ?BuildWavHeader@Mp3Stream@@QAEXPBUWavSourceFormat@@@Z, 270 bytes, 12%
 - 10008360 ?Init@SoundChannel@@QAEHPAUHWND__@@PAUIDirectSound8@@PAUIDirectSoundBuffer@@@Z, 673 bytes, 11%
 
@@ -250,3 +250,5 @@ Round H11 (named locals that were temporaries, function-scope address-taken loca
   - CheckKey: moving key[16] and key[24] next to key[25] and key[20] (the original store order) = 127 differing bytes; the mismatch is the CSE temps, not the order. InitTrackedAllocator: `memset(g_allocTable, 0, sizeof g_allocTable)` for the table clear gives the same bytes as the loop; cookie and eax zero web unchanged.
 - s15: PlaySE (src_od/sound_play.cpp) rebuilt with /Od /Op-: still 245 differing bytes, only the unreferenced 4-byte slot (frame 0x110 vs 0x114); no source change.
 - T4: SoundChannel::Open (27 bytes, class (c) scratch registers): the three description stores in the other five orders (bytes/format/flags) are 390-398 diffs, `CHANNEL_SECTION_COUNT * nAvgBytesPerSec` is identical (27), flags written `A | B | C | (mode == 1) * LOCSOFTWARE` is 339. MmioFile::Open (10 bytes, class (c) stack slots): swapping the archive-name compare operands gives 12 (cl keeps `wanted` in the register whatever the source order: in the original the register holds the slot at 0x38, so wanted/entry sit in the other order), declaring `entry` before `wanted` is unchanged (10), comparing `lookup.name` directly is worse (555). Path buffers 0x140/0x340 still swapped.
+- P2W3: PlaySEExtended with PlaySE+Leave+return -1 inside the loop (the original's two tails) compiles to the same 192 bytes (cl merges the tails); the guard layout (first xor/ret kept) is unchanged. MmioFile::Open: swapping the wanted/entry declarations or the `==` operands does not change which operand sits in the register (original loads entry.word[0] into edx and compares with memory wanted; ours loads wanted); path buffers: original datPath/arcPath slots swapped (0x340/0x140) relative to ours.
+- P2W4: InitTrackedAllocator: no new lever (cookie needs an array whose uses vanish; zero web in eax vs rematerialised edx); BuildWavHeader: the 16 bit `mov dx,[edi+4]; mov ax,[edi]` + movzx pair appears in toys only when a WORD local is live across several uses (then it sits in si/di); with single-use WORD values cl folds the cast into `movzx r, word ptr`; the original's pair has no local that survives, so the source form is unknown (not applied); SoundChannel::Init: not retried (documented spill/schedule wall).

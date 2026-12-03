@@ -330,7 +330,8 @@ loadData:
             DAT_10f65538 = FUN_1000fb80;
             FUN_10012510(0, 0);
             model->Unload();
-            DAT_1032d4b0 = -DAT_104bf8f0 / 29.0f;
+            // cast keeps the original's fld; fchs; fdiv (no -x / K -> x / -K rewrite)
+            DAT_1032d4b0 = (float)(-DAT_104bf8f0) / 29.0f;
             DAT_104bf8e8 = 0.0f;
             DAT_104bf8ec = 0;
             DAT_104bf8e4 = 0x1d;

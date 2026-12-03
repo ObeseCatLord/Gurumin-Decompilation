@@ -129,19 +129,19 @@ extern "C" int FUN_1002f520(void)
     DAT_1020e538.DrawOutlined(SCORE_LABEL_X, SCORE_LABEL_Y, SCORE_LABEL_TEXT, COLOUR_WHITE, 0, 1.0f, 1.0f);
     if (DAT_1020c2ec != 0)
     {
-        // Both half widths are used by the pop draw and by its glow copy, which keeps the first one ahead of the grown
-        // TextWidth call; `width` is reused for the half width of the grown text.
+        // The half width of the plain number is taken before the grown TextWidth call and the half width of the grown
+        // text right after it (the pop draw and its glow copy both use the two); `width` is reused for the grown width.
         int halfWidth = HalfWidth(width);
-        width =
-            HalfWidth(DAT_1020e538.TextWidth(scoreText, (float)DAT_1020c2ec / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE));
+        width = DAT_1020e538.TextWidth(scoreText, (float)DAT_1020c2ec / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE);
+        int grownHalfWidth = HalfWidth(width);
         float pop = (float)DAT_1020c2ec;
         float rise = pop / SCORE_POP_RISE_DIVISOR;
         int y = SCORE_NUMBER_Y - (int)(rise * SCORE_POP_RISE + 0.5f);
-        DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - halfWidth - width, y, scoreText, COLOUR_WHITE, 0, 1.0f,
+        DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - halfWidth - grownHalfWidth, y, scoreText, COLOUR_WHITE, 0, 1.0f,
                                   pop / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE);
         int previousMode = DAT_10202b14;
         FUN_1013f070(RENDER_BLEND_MODE, BLEND_ADD, 0);
-        DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - halfWidth - width, y, scoreText, COLOUR_WHITE, 0,
+        DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - halfWidth - grownHalfWidth, y, scoreText, COLOUR_WHITE, 0,
                                   rise * SCORE_POP_GLOW, (float)DAT_1020c2ec / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE);
         FUN_1013f070(RENDER_BLEND_MODE, previousMode, 0);
     }

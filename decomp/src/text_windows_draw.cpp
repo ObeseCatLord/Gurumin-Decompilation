@@ -65,31 +65,29 @@ extern "C" int FUN_1007d0a0(void)
                 titleWidth = DAT_1020e538.TextWidth(DAT_1020da50[0], TITLE_SCALE);
             if (DAT_10255960[i].kind == TEXT_WINDOW_FRAMED)
             {
-                int style = DAT_10255960[i].style;
                 int left = DAT_10255960[i].x;
                 int top = DAT_10255960[i].y;
                 int frameLeft = left - WINDOW_MARGIN;
                 int frameTop = top - WINDOW_MARGIN;
+                int style = DAT_10255960[i].style;
                 float u0, v0, u1, v1;
                 int frameRight, frameBottom;
                 if (style == TEXT_WINDOW_STYLE_PICTURE_FULL)
                 {
-                    const PictureRecord &rec = DAT_1049efd8[DAT_10255960[i].picture];
-                    float width = (float)rec.right;
-                    u0 = ((float)rec.left + 0.5f) / width;
-                    float height = (float)rec.bottom;
-                    v0 = ((float)rec.top + 0.5f) / height;
+                    float width = (float)DAT_1049efd8[DAT_10255960[i].picture].right;
+                    u0 = ((float)DAT_1049efd8[DAT_10255960[i].picture].left + 0.5f) / width;
+                    float height = (float)DAT_1049efd8[DAT_10255960[i].picture].bottom;
+                    v0 = ((float)DAT_1049efd8[DAT_10255960[i].picture].top + 0.5f) / height;
                     u1 = (width - 0.5f) / width;
                     v1 = (height - 0.5f) / height;
                 }
                 else if (style == TEXT_WINDOW_STYLE_PICTURE_RECT)
                 {
                     float size = (float)DAT_10255960[i].tile;
-                    const PictureRecord &rec = DAT_1049efd8[DAT_10255960[i].picture];
-                    u0 = ((float)rec.left + 0.5f) / size;
-                    v0 = ((float)rec.top + 0.5f) / size;
-                    u1 = ((float)rec.right - 0.5f) / size;
-                    v1 = ((float)rec.bottom - 0.5f) / size;
+                    u0 = ((float)DAT_1049efd8[DAT_10255960[i].picture].left + 0.5f) / size;
+                    v0 = ((float)DAT_1049efd8[DAT_10255960[i].picture].top + 0.5f) / size;
+                    u1 = ((float)DAT_1049efd8[DAT_10255960[i].picture].right - 0.5f) / size;
+                    v1 = ((float)DAT_1049efd8[DAT_10255960[i].picture].bottom - 0.5f) / size;
                 }
                 else if (style != TEXT_WINDOW_STYLE_PLAIN)
                 {

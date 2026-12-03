@@ -20,7 +20,7 @@ Open, closest first (diffs from build output; all register/slot residues unless 
 - 100015c0 WriteStream (register rotation), 10004e50 EncodeStream (119 instr; band[1] is the induction pointer) S6: the original computes the first quality byte index (inc [length]) before the `quality == 0x10000` branch (the register rotation starts at edi); a ternary value moves the inc but becomes branchless (sete/and), the original is a jne over xor eax,eax.
 - 10001000 BandStatistics (1488 vs 1470: ebx scratch then re-zeroed; previous in edi)
 - 10002180 TransformLevel: transcribed in the original's shape (23 named window locals, 12 column pointers), behaviour
-  checked against the loop version on 400 random planes; 2576 vs ~2976 bytes, register/slot allocation differs
+  checked against the loop version on 400 random planes; 2576 vs ~2976 bytes, register/slot allocation differs; s13: re-read only (frame 0xa0 original with spilled column offsets; no cheap lever)
 - 10003e60 DecodeBand: MATCH (round H11, see below)
 - 10006e90 ExecPack (403: reload block before the loop top, two epilogues), 10006a40 EncodeChunk (510: the original
   also expands PutOneBit once at the match flag; run length in eax)

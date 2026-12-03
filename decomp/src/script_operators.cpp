@@ -56,36 +56,25 @@ int ListBank::ApplyOperator(const char *op)
     int count;
     if (op[0] == OP_PREFIX)
     {
-        char leftType = operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL];
-        if (leftType == SCRIPT_TYPE_FLOAT)
-        {
-            type = leftType;
-            count = 1;
-        }
-        else if (leftType == SCRIPT_TYPE_TEXT)
-        {
-            type = leftType;
-            count = 1;
-        }
-        else
-        {
-            if (leftType == SCRIPT_TYPE_INT)
-                type = SCRIPT_TYPE_INT;
-            count = 1;
-        }
+        if (operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL] == SCRIPT_TYPE_FLOAT)
+            type = operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL];
+        else if (operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL] == SCRIPT_TYPE_TEXT)
+            type = operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL];
+        else if (operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL] == SCRIPT_TYPE_INT)
+            type = SCRIPT_TYPE_INT;
+        count = 1;
     }
     else
     {
-        char leftType = operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL];
-        if (leftType == SCRIPT_TYPE_FLOAT)
-            type = leftType;
-        else if (leftType == SCRIPT_TYPE_TEXT)
-            type = leftType;
-        else if (leftType == SCRIPT_TYPE_INT && operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL + 1] == SCRIPT_TYPE_FLOAT)
+        if (operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL] == SCRIPT_TYPE_FLOAT)
+            type = operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL];
+        else if (operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL] == SCRIPT_TYPE_TEXT)
+            type = operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL];
+        else if (operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL] == SCRIPT_TYPE_INT && operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL + 1] == SCRIPT_TYPE_FLOAT)
             type = SCRIPT_TYPE_FLOAT;
-        else if (leftType == SCRIPT_TYPE_INT && operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL + 1] == SCRIPT_TYPE_INT)
+        else if (operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL] == SCRIPT_TYPE_INT && operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL + 1] == SCRIPT_TYPE_INT)
             type = SCRIPT_TYPE_INT;
-        else if (leftType == SCRIPT_TYPE_INT && operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL + 1] == SCRIPT_TYPE_TEXT)
+        else if (operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL] == SCRIPT_TYPE_INT && operandTypes[depth * LISTBANK_OPERANDS_PER_LEVEL + 1] == SCRIPT_TYPE_TEXT)
             type = SCRIPT_TYPE_INT;
         count = 2;
     }
@@ -111,13 +100,13 @@ int ListBank::ApplyOperator(const char *op)
                 else if (slotType == SCRIPT_TYPE_TEXT)
                 {
                     float number = (float)atof(operands[depth * LISTBANK_OPERANDS_PER_LEVEL + slot].text + 1);
-                    operands[depth * LISTBANK_OPERANDS_PER_LEVEL + slot].f() = (float)(double)number;
+                    operands[depth * LISTBANK_OPERANDS_PER_LEVEL + slot].f() = number;
                 }
             }
             else if (type == SCRIPT_TYPE_TEXT)
             {
                 if (slotType == SCRIPT_TYPE_INT)
-                    sprintf(operands[depth * LISTBANK_OPERANDS_PER_LEVEL + slot].text, "%d");
+                    sprintf(operands[depth * LISTBANK_OPERANDS_PER_LEVEL + slot].text, "%d", operands[depth * LISTBANK_OPERANDS_PER_LEVEL + slot].i());
                 else if (slotType == SCRIPT_TYPE_FLOAT)
                     sprintf(operands[depth * LISTBANK_OPERANDS_PER_LEVEL + slot].text, "%f", operands[depth * LISTBANK_OPERANDS_PER_LEVEL + slot].f());
             }

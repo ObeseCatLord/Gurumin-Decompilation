@@ -128,8 +128,8 @@ extern "C" int FUN_10020560()
                 point.z = DAT_104c03c0[region].vertices[v].z;
                 for (int other = 0; other < DAT_102564a0; other++)
                 {
-                    if (DAT_104c03c0[other].min.x <= point.x + NEIGHBOUR_RANGE && point.x - NEIGHBOUR_RANGE <= DAT_104c03c0[other].max.x &&
-                        DAT_104c03c0[other].min.y <= point.y + NEIGHBOUR_RANGE && point.y - NEIGHBOUR_RANGE <= DAT_104c03c0[other].max.y &&
+                    if (!(point.x + NEIGHBOUR_RANGE < DAT_104c03c0[other].min.x) && !(DAT_104c03c0[other].max.x < point.x - NEIGHBOUR_RANGE) &&
+                        !(point.y + NEIGHBOUR_RANGE < DAT_104c03c0[other].min.y) && !(DAT_104c03c0[other].max.y < point.y - NEIGHBOUR_RANGE) &&
                         DAT_104c03c0[other].hidden == 0)
                     {
                         for (int w = 0; w < DAT_104c03c0[other].pointCount; w++)

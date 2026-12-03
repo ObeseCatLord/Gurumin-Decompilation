@@ -287,8 +287,8 @@ int Npc_PerformTricks(int index)
                         DAT_10db6ee8[index].AddMotionSpeed(TRICKS_RETURN_SPEED);
                 }
             }
+            FUN_100241e0(index, step.x, step.y, 0);
         }
-        FUN_100241e0(index, step.x, step.y, 0);
     }
     else if (DAT_1020b430[index].state == TRICKS_STATE_BOW)
     {

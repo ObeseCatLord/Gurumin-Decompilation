@@ -15,6 +15,47 @@
 #define SET_NODE(name, bits)     node = DAT_10255f08->Find(name, 0);     if (node != 0)         node->SetFlags(bits)
 #define CLEAR_NODE(name, bits)     node = DAT_10255f08->Find(name, 0);     if (node != 0)         node->ClearFlags(bits)
 
+// Hides every version of one equipment part, then shows the version chosen by its script flag. Version 2 parts also
+// list their alpha nodes (`bodyNode`, `alphaNode`, `alphaFade`) for the alpha pass. Called four times by Map_ShowEquipment.
+static __forceinline void ShowEquipmentPart(int flag, const char *part, const char *versionA, const char *versionB,
+                                     const char *versionBA, const char *alphaNode, const char *alphaFade,
+                                     const char *versionCA, const char *bodyNode)
+{
+    Node *node;
+    SET_NODE(part, 0x20);
+    CLEAR_NODE(versionA, 4);
+    SET_NODE(versionB, 0x20);
+    CLEAR_NODE(versionBA, 4);
+    SET_NODE(alphaNode, 0x20);
+    SET_NODE(alphaFade, 0x20);
+    CLEAR_NODE(versionCA, 4);
+    CLEAR_NODE(bodyNode, 4);
+    if (DAT_10c62edc[flag] == 0)
+    {
+        CLEAR_NODE(part, 0x20);
+        SET_NODE(versionA, 4);
+        return;
+    }
+    if (DAT_10c62edc[flag] == 1)
+    {
+        CLEAR_NODE(versionB, 0x20);
+        SET_NODE(versionBA, 4);
+        return;
+    }
+    if (DAT_10c62edc[flag] == 2)
+    {
+        CLEAR_NODE(versionB, 0x20);
+        SET_NODE(versionBA, 4);
+        CLEAR_NODE(alphaNode, 0x20);
+        CLEAR_NODE(alphaFade, 0x20);
+        SET_NODE(versionCA, 4);
+        DAT_1049ef90[DAT_1032d868] = DAT_10255f08->Find(bodyNode, 0);
+        DAT_102550c0[DAT_1032d868] = DAT_10255f08->Find(alphaNode, 0);
+        DAT_1020aefc[DAT_1032d868] = DAT_10255f08->Find(alphaFade, 0);
+        DAT_1032d868++;
+    }
+}
+
 // 0x100135b0 (Map_ShowEquipment). Shows the versions of the four equipment parts chosen by flags 0x6d6-0x6d9, the
 // object set of flag 0x6db (0 = "object", else "object2") and the house of the same flag (3 = the second house),
 // then sets bit 4 on the first four listed alpha nodes. When DAT_104bfe6c is set the listed count moves to
@@ -22,130 +63,10 @@
 extern "C" int FUN_100135b0(void)
 {
     Node *node;
-    // part h03: hide every version, then show the one chosen by flag 0x6d6
-    SET_NODE("h03", 0x20);
-    CLEAR_NODE("h03a", 4);
-    SET_NODE("h03b", 0x20);
-    CLEAR_NODE("h03ba", 4);
-    SET_NODE("QQ0", 0x20);
-    SET_NODE("QQ0Alpha", 0x20);
-    CLEAR_NODE("h03ca", 4);
-    CLEAR_NODE("Q0", 4);
-    if (DAT_10c62edc[0x6d6] == 0)
-    {
-        CLEAR_NODE("h03", 0x20);
-        SET_NODE("h03a", 4);
-    }
-    else if (DAT_10c62edc[0x6d6] == 1)
-    {
-        CLEAR_NODE("h03b", 0x20);
-        SET_NODE("h03ba", 4);
-    }
-    else if (DAT_10c62edc[0x6d6] == 2)
-    {
-        CLEAR_NODE("h03b", 0x20);
-        SET_NODE("h03ba", 4);
-        CLEAR_NODE("QQ0", 0x20);
-        CLEAR_NODE("QQ0Alpha", 0x20);
-        SET_NODE("h03ca", 4);
-        DAT_1049ef90[DAT_1032d868] = DAT_10255f08->Find("Q0", 0);
-        DAT_102550c0[DAT_1032d868] = DAT_10255f08->Find("QQ0", 0);
-        DAT_1020aefc[DAT_1032d868] = DAT_10255f08->Find("QQ0Alpha", 0);
-        DAT_1032d868++;
-    }
-    // part h01: hide every version, then show the one chosen by flag 0x6d7
-    SET_NODE("h01", 0x20);
-    CLEAR_NODE("h01a", 4);
-    SET_NODE("h01b", 0x20);
-    CLEAR_NODE("h01ba", 4);
-    SET_NODE("QQ1", 0x20);
-    SET_NODE("QQ1Alpha", 0x20);
-    CLEAR_NODE("h01ca", 4);
-    CLEAR_NODE("Q1", 4);
-    if (DAT_10c62edc[0x6d7] == 0)
-    {
-        CLEAR_NODE("h01", 0x20);
-        SET_NODE("h01a", 4);
-    }
-    else if (DAT_10c62edc[0x6d7] == 1)
-    {
-        CLEAR_NODE("h01b", 0x20);
-        SET_NODE("h01ba", 4);
-    }
-    else if (DAT_10c62edc[0x6d7] == 2)
-    {
-        CLEAR_NODE("h01b", 0x20);
-        SET_NODE("h01ba", 4);
-        CLEAR_NODE("QQ1", 0x20);
-        CLEAR_NODE("QQ1Alpha", 0x20);
-        SET_NODE("h01ca", 4);
-        DAT_1049ef90[DAT_1032d868] = DAT_10255f08->Find("Q1", 0);
-        DAT_102550c0[DAT_1032d868] = DAT_10255f08->Find("QQ1", 0);
-        DAT_1020aefc[DAT_1032d868] = DAT_10255f08->Find("QQ1Alpha", 0);
-        DAT_1032d868++;
-    }
-    // part h06: hide every version, then show the one chosen by flag 0x6d8
-    SET_NODE("h06", 0x20);
-    CLEAR_NODE("h06a", 4);
-    SET_NODE("h06b", 0x20);
-    CLEAR_NODE("h06ba", 4);
-    SET_NODE("QQ2", 0x20);
-    SET_NODE("QQ2Alpha", 0x20);
-    CLEAR_NODE("h06ca", 4);
-    CLEAR_NODE("Q2", 4);
-    if (DAT_10c62edc[0x6d8] == 0)
-    {
-        CLEAR_NODE("h06", 0x20);
-        SET_NODE("h06a", 4);
-    }
-    else if (DAT_10c62edc[0x6d8] == 1)
-    {
-        CLEAR_NODE("h06b", 0x20);
-        SET_NODE("h06ba", 4);
-    }
-    else if (DAT_10c62edc[0x6d8] == 2)
-    {
-        CLEAR_NODE("h06b", 0x20);
-        SET_NODE("h06ba", 4);
-        CLEAR_NODE("QQ2", 0x20);
-        CLEAR_NODE("QQ2Alpha", 0x20);
-        SET_NODE("h06ca", 4);
-        DAT_1049ef90[DAT_1032d868] = DAT_10255f08->Find("Q2", 0);
-        DAT_102550c0[DAT_1032d868] = DAT_10255f08->Find("QQ2", 0);
-        DAT_1020aefc[DAT_1032d868] = DAT_10255f08->Find("QQ2Alpha", 0);
-        DAT_1032d868++;
-    }
-    // part h07: hide every version, then show the one chosen by flag 0x6d9
-    SET_NODE("h07", 0x20);
-    CLEAR_NODE("h07a", 4);
-    SET_NODE("h07b", 0x20);
-    CLEAR_NODE("h07ba", 4);
-    SET_NODE("QQ3", 0x20);
-    SET_NODE("QQ3Alpha", 0x20);
-    CLEAR_NODE("h07ca", 4);
-    CLEAR_NODE("Q3", 4);
-    if (DAT_10c62edc[0x6d9] == 0)
-    {
-        CLEAR_NODE("h07", 0x20);
-        SET_NODE("h07a", 4);
-    }
-    else if (DAT_10c62edc[0x6d9] == 1)
-    {
-        CLEAR_NODE("h07b", 0x20);
-        SET_NODE("h07ba", 4);
-    }
-    else if (DAT_10c62edc[0x6d9] == 2)
-    {
-        CLEAR_NODE("h07b", 0x20);
-        SET_NODE("h07ba", 4);
-        CLEAR_NODE("QQ3", 0x20);
-        CLEAR_NODE("QQ3Alpha", 0x20);
-        SET_NODE("h07ca", 4);
-        DAT_1049ef90[DAT_1032d868] = DAT_10255f08->Find("Q3", 0);
-        DAT_102550c0[DAT_1032d868] = DAT_10255f08->Find("QQ3", 0);
-        DAT_1020aefc[DAT_1032d868] = DAT_10255f08->Find("QQ3Alpha", 0);
-        DAT_1032d868++;
-    }
+    ShowEquipmentPart(0x6d6, "h03", "h03a", "h03b", "h03ba", "QQ0", "QQ0Alpha", "h03ca", "Q0");
+    ShowEquipmentPart(0x6d7, "h01", "h01a", "h01b", "h01ba", "QQ1", "QQ1Alpha", "h01ca", "Q1");
+    ShowEquipmentPart(0x6d8, "h06", "h06a", "h06b", "h06ba", "QQ2", "QQ2Alpha", "h06ca", "Q2");
+    ShowEquipmentPart(0x6d9, "h07", "h07a", "h07b", "h07ba", "QQ3", "QQ3Alpha", "h07ca", "Q3");
 
     SET_NODE("object", 0x20);
     CLEAR_NODE("objecta", 4);
@@ -174,16 +95,7 @@ extern "C" int FUN_100135b0(void)
     CLEAR_NODE("CA_house2", 4);
     CLEAR_NODE("houseA2yuka", 4);
     CLEAR_NODE("houseA2kabe", 4);
-    if (room == 3)
-    {
-        CLEAR_NODE("RSObject2", 0x20);
-        CLEAR_NODE("wall", 0x20);
-        CLEAR_NODE("RSObject2Alpha", 0x20);
-        SET_NODE("CA_house2", 4);
-        SET_NODE("houseA2yuka", 4);
-        SET_NODE("houseA2kabe", 4);
-    }
-    else
+    if (room != 3)
     {
         CLEAR_NODE("RSObject", 0x20);
         CLEAR_NODE("hibiwall", 0x20);
@@ -191,6 +103,15 @@ extern "C" int FUN_100135b0(void)
         SET_NODE("CA_house", 4);
         SET_NODE("houseAyuka", 4);
         SET_NODE("houseAkabe", 4);
+    }
+    else
+    {
+        CLEAR_NODE("RSObject2", 0x20);
+        CLEAR_NODE("wall", 0x20);
+        CLEAR_NODE("RSObject2Alpha", 0x20);
+        SET_NODE("CA_house2", 4);
+        SET_NODE("houseA2yuka", 4);
+        SET_NODE("houseA2kabe", 4);
     }
     if (DAT_1049ef90[0] != 0)
         DAT_1049ef90[0]->SetFlags(4);

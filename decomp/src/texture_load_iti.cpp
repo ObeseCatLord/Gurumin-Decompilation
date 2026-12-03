@@ -80,7 +80,8 @@ int FUN_10174ce0(const char *path, int flags, int reload)
     if (DAT_10f65538 != 0)
         DAT_10f65538(path, 0);
     int stage = 0;
-    if (file.Open(fullPath, "rb") == 0)
+    int opened = file.Open(fullPath, "rb");
+    if (opened == 0)
     {
         int folder = 0;
         do
@@ -106,7 +107,8 @@ int FUN_10174ce0(const char *path, int flags, int reload)
                 sprintf(fullPath, "./data/%s.itp", path);
                 stage = 2;
             }
-        } while (file.Open(fullPath, "rb") == 0);
+            opened = file.Open(fullPath, "rb");
+        } while (opened == 0);
     }
     if (stage != 0)
     {

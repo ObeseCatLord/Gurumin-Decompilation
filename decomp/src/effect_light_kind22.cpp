@@ -54,6 +54,7 @@ int EffectManager::DrawLightKind22(int index, const Matrix4 &view, const Matrix4
         Vec4 corners[4];
         int i = (DAT_118e99f8[index].frame - DAT_1101dfdc[type].lightFrames) + DAT_118e99f8[index].pointCount;
         i = i > 0 ? i : 0;
+        int first = i;
         if (m_0050 != 0)
         {
             if (!(DAT_10f668a8.min.x - TRAIL_CULL_MARGIN < DAT_118e99f8[index].points[i].x && DAT_10f668a8.min.y - TRAIL_CULL_MARGIN < DAT_118e99f8[index].points[i].y &&
@@ -61,7 +62,6 @@ int EffectManager::DrawLightKind22(int index, const Matrix4 &view, const Matrix4
                   DAT_118e99f8[index].points[i].y < DAT_10f668a8.max.y + TRAIL_CULL_MARGIN && DAT_118e99f8[index].points[i].z < DAT_10f668a8.max.z + TRAIL_CULL_MARGIN_FAR))
                 return 0;
         }
-        int first = i;
         points[0].Copy(DAT_118e99f8[index].points[i]);
         int vertexCount = 0;
         Vec4 scratch;

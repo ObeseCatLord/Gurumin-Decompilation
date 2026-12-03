@@ -67,10 +67,10 @@ int ModelBank::PrepareFrame(const Matrix4 *world, const Matrix4 *view, int a3, i
     Vec4 position;
     Vec4 origin;
     Vec4 lightPos[0x20];
-    int tileY[15] = {0, 0, 0, 0, 0, 0x80, 0x80, 0x80, 0x80, 0x80, 0x100, 0x100, 0x100, 0x100, 0x100};
-    int tileX[15] = {0, 0x80, 0x100, 0x180, 0x200, 0, 0x80, 0x100, 0x180, 0x200, 0, 0x80, 0x100, 0x180, 0x200};
     flareCount = 0;
     m_1884 = 0;
+    int tileX[15] = {0, 0x80, 0x100, 0x180, 0x200, 0, 0x80, 0x100, 0x180, 0x200, 0, 0x80, 0x100, 0x180, 0x200};
+    int tileY[15] = {0, 0, 0, 0, 0, 0x80, 0x80, 0x80, 0x80, 0x80, 0x100, 0x100, 0x100, 0x100, 0x100};
     for (int i = 0; i < 0x20; i++)
     {
         if (lights[i] != 0)
@@ -97,43 +97,43 @@ int ModelBank::PrepareFrame(const Matrix4 *world, const Matrix4 *view, int a3, i
             if (s == LIGHT_SPARE_ENTRY)
                 visible[visibleCount++] = s;
         }
-        else if (s == LIGHT_SPARE_ENTRY)
-            visible[visibleCount++] = s;
         else
         {
-            if (litModels[s]->m_2390 != MODEL_BANK_NO_TIMEOUT &&
-                FUN_101ae4d0(&litModels[s]->matrix.GetTranslation(), view, MODEL_VISIBLE_MARGIN) == 0)
-                continue;
-            if (litModels[s]->m_2390 == MODEL_BANK_NO_TIMEOUT)
+            if (s != LIGHT_SPARE_ENTRY)
             {
-                litModels[s]->m_17e8 = 0;
-                litModels[s]->matrix.SetIdentity();
-                litModels[s]->matrix.SetTranslation(*params[litModels[s]->bankIndex]);
-                if (litModels[s]->root == 0)
+                if (litModels[s]->m_2390 != MODEL_BANK_NO_TIMEOUT &&
+                    FUN_101ae4d0(&litModels[s]->matrix.GetTranslation(), view, MODEL_VISIBLE_MARGIN) == 0)
+                    continue;
+                if (litModels[s]->m_2390 == MODEL_BANK_NO_TIMEOUT)
                 {
-                    litModels[s] = 0;
-                    continue;
+                    litModels[s]->m_17e8 = 0;
+                    litModels[s]->matrix.SetIdentity();
+                    litModels[s]->matrix.SetTranslation(*params[litModels[s]->bankIndex]);
+                    if (litModels[s]->root == 0)
+                    {
+                        litModels[s] = 0;
+                        continue;
+                    }
+                    if (litModels[s]->matrix._41 < MODEL_UNPLACED_X)
+                        continue;
                 }
-                if (litModels[s]->matrix._41 < MODEL_UNPLACED_X)
-                    continue;
-            }
-            else
-            {
-                if (litModels[s]->root == 0)
+                else
                 {
-                    litModels[s] = 0;
-                    continue;
+                    if (litModels[s]->root == 0)
+                    {
+                        litModels[s] = 0;
+                        continue;
+                    }
+                    if (litModels[s]->matrix._41 < MODEL_UNPLACED_X || litModels[s]->shadowHidden != 0 ||
+                        litModels[s]->shadowOpacity == 0)
+                        continue;
                 }
-                if (litModels[s]->matrix._41 < MODEL_UNPLACED_X || litModels[s]->shadowHidden != 0 ||
-                    litModels[s]->shadowOpacity == 0)
+                position.Copy(litModels[s]->matrix.GetTranslation());
+                if (litModels[s]->loadedRoot->hasCollision == 0)
                     continue;
-            }
-            position.Copy(litModels[s]->matrix.GetTranslation());
-            if (litModels[s]->loadedRoot->hasCollision != 0)
-            {
                 DAT_10fa6bb8[s] = position.DistanceSquared(DAT_10f668e8);
-                visible[visibleCount++] = s;
             }
+            visible[visibleCount++] = s;
         }
     }
     if (visibleCount - 2 > 0)

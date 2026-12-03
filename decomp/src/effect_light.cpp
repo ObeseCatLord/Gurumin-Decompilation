@@ -54,7 +54,9 @@ int EffectManager::DrawLight(int index, const Matrix4 &view, const Matrix4 *came
     int type = DAT_118e99f8[index].type;
     if (DAT_1101dfdc[type].kind == EFFECT_KIND_LIGHT_23)
         return DrawLightKind23(index, view, camera);
-    if (DAT_1101dfdc[type].kind == EFFECT_KIND_LIGHT_7 || DAT_1101dfdc[type].kind == EFFECT_KIND_LIGHT_9)
+    if (DAT_1101dfdc[type].kind == EFFECT_KIND_LIGHT_7)
+        return DrawLightKind7(index, view, camera);
+    if (DAT_1101dfdc[type].kind == EFFECT_KIND_LIGHT_9)
         return DrawLightKind7(index, view, camera);
     if (DAT_1101dfdc[type].kind == EFFECT_KIND_LIGHT_22)
         return DrawLightKind22(index, view, camera);

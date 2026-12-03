@@ -211,40 +211,40 @@ int Script_ValueCommand(int id, int value)
             CURRENT_WINDOW.style = TEXT_WINDOW_STYLE_PICTURE_FULL;
             DAT_10c63570 = value;
         }
-        else if (value < 7)
+        else if (value > 6)
         {
-            if (value < 4)
-            {
-                CURRENT_WINDOW.style = TEXT_WINDOW_STYLE_PLAIN;
-                DAT_10c63570 = value;
-            }
-            else
-            {
-                CURRENT_WINDOW.style = 1;
-                DAT_10c63570 = value - 4;
-            }
+            CURRENT_WINDOW.style = TEXT_WINDOW_STYLE_PICTURE_RECT;
+            DAT_10c63570 = value;
+        }
+        else if (value > 3)
+        {
+            value -= 4;
+            CURRENT_WINDOW.style = 1;
+            DAT_10c63570 = value;
         }
         else
         {
-            CURRENT_WINDOW.style = TEXT_WINDOW_STYLE_PICTURE_RECT;
+            CURRENT_WINDOW.style = TEXT_WINDOW_STYLE_PLAIN;
             DAT_10c63570 = value;
         }
     }
     else if (id == VALUE_WINDOW_OPEN)
     {
-        if (CURRENT_WINDOW.style == TEXT_WINDOW_STYLE_PICTURE_RECT || CURRENT_WINDOW.style == TEXT_WINDOW_STYLE_PICTURE_FULL)
+        // The original works out the window address once at entry and uses it for the rest of the case.
+        TextWindow &window = CURRENT_WINDOW;
+        if (window.style == TEXT_WINDOW_STYLE_PICTURE_RECT || window.style == TEXT_WINDOW_STYLE_PICTURE_FULL)
         {
-            CURRENT_WINDOW.y = DAT_10c6357c;
-            CURRENT_WINDOW.x = DAT_10c63578;
-            CURRENT_WINDOW.bottom = DAT_10c63584;
-            CURRENT_WINDOW.right = DAT_10c63580;
-            CURRENT_WINDOW.tile = DAT_10c63598;
-            CURRENT_WINDOW.kind = TEXT_WINDOW_FRAMED;
-            CURRENT_WINDOW.progress = 0;
-            CURRENT_WINDOW.m_0018 = 0;
-            CURRENT_WINDOW.m_001c = value;
-            CURRENT_WINDOW.m_0020 = 1;
-            PictureRecord &record = DAT_1049efd8[CURRENT_WINDOW.picture];
+            window.y = DAT_10c6357c;
+            window.x = DAT_10c63578;
+            window.bottom = DAT_10c63584;
+            window.right = DAT_10c63580;
+            window.tile = DAT_10c63598;
+            window.kind = TEXT_WINDOW_FRAMED;
+            window.progress = 0;
+            window.m_0018 = 0;
+            window.m_001c = value;
+            window.m_0020 = 1;
+            PictureRecord &record = DAT_1049efd8[window.picture];
             record.left = DAT_10c63588;
             record.top = DAT_10c6358c;
             record.right = DAT_10c63590;
@@ -254,10 +254,12 @@ int Script_ValueCommand(int id, int value)
         }
         else
         {
+            // Lines are counted up to the last non-empty panel line (the original compiles the empty-string test to an
+            // inline compare).
             int lineCount = 0;
             for (int line = 7; line >= 0; line--)
             {
-                if (DAT_1020da50[line][0] != 0)
+                if (strcmp(DAT_1020da50[line], "") != 0)
                 {
                     lineCount = line + 1;
                     break;
@@ -268,13 +270,21 @@ int Script_ValueCommand(int id, int value)
             int width = 0;
             for (int line = 0; line < lineCount; line++)
             {
-                float scale = (line == 0 && DAT_10c6356c == 0) ? 1.1f : 0.9f;
-                int lineWidth = DAT_1020e538.TextWidth(DAT_1020da50[line], scale);
+                int lineWidth;
+                if (line == 0 && DAT_10c6356c == 0)
+                    lineWidth = DAT_1020e538.TextWidth(DAT_1020da50[line], 1.1f);
+                else
+                    lineWidth = DAT_1020e538.TextWidth(DAT_1020da50[line], 0.9f);
                 if (width < lineWidth)
                     width = lineWidth;
             }
             if (DAT_10c63570 == 1 || DAT_10c63570 == 3)
-                width += lineCount < 1 ? 0x8e : 0x98;
+            {
+                if (lineCount < 1)
+                    width += 0x8e;
+                else
+                    width += 0x98;
+            }
             else
                 width += 0x10;
             int height;
@@ -287,15 +297,15 @@ int Script_ValueCommand(int id, int value)
             height += 0x12;
             if (height < 0x90 && (DAT_10c63570 == 1 || DAT_10c63570 == 3))
                 height = 0x90;
-            CURRENT_WINDOW.x = 0x140 - (width >> 1);
-            CURRENT_WINDOW.right = (width >> 1) + 0x140;
-            CURRENT_WINDOW.bottom = DAT_10c63578 + 200 + (height >> 1);
-            CURRENT_WINDOW.kind = TEXT_WINDOW_FRAMED;
-            CURRENT_WINDOW.y = DAT_10c63578 - (height >> 1) + 200;
-            CURRENT_WINDOW.progress = 0;
-            CURRENT_WINDOW.m_0018 = 0;
-            CURRENT_WINDOW.m_001c = value;
-            CURRENT_WINDOW.m_0020 = 1;
+            window.x = 0x140 - (width >> 1);
+            window.right = (width >> 1) + 0x140;
+            window.bottom = DAT_10c63578 + 200 + (height >> 1);
+            window.kind = TEXT_WINDOW_FRAMED;
+            window.y = DAT_10c63578 - (height >> 1) + 200;
+            window.progress = 0;
+            window.m_0018 = 0;
+            window.m_001c = value;
+            window.m_0020 = 1;
             DAT_10c63574 = 1;
         }
     }

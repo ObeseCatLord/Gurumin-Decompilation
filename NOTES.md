@@ -1157,3 +1157,12 @@ Toy-checked at the project flags: `if (x != K) goto next; {block} next:` lays th
 an explicit `goto next;` after the tests keeps it in line. Used in MeshData::DrawLit (mode tests now in the original's
 order, mnemonic ratio 0.30 -> 0.66). Clamp helpers were ruled out there: both have 40 fcom/fnstsw and the same
 compare-immediate histogram; the pre-optimisation deficit is still about 240 blocks.
+
+## Vector-constructor iterator: call or inline loop (round J1)
+cl 13.00 /Ob1 decides per site whether the compiler-generated `??_H` iterator (0x10004650) for a constructed array
+is called or expanded as a loop. Toys: a site at top level or under one `if` is expanded; under two or more nested
+ifs or `&&` conjuncts it is a call; early returns before the site and function size push towards a call, one loop
+earlier in the function pushes towards inline. Plain extra ifs or calls do not change it. Practical rule: when the
+original's call/inline pattern differs, look for conjuncts or nesting missing from the conditions. UpdateWorldWithIk
+lacked a `hasCollision == 0` test in six IK conditions (visible in the asm); adding it gave the exact pattern.
+Also (J4): giving each arm its own tail and `return` (Game::MoveCursor) changes cross-jump layout and matched it.

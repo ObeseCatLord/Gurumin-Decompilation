@@ -77,12 +77,26 @@ static __forceinline void WrapAngle(float &angle)
         angle += ANGLE_TWO_PI;
 }
 
+// The larger of two values, written the way the original's max macro expands (a > b ? a : b).
+static __forceinline float MaxOf(float a, float b)
+{
+    return a > b ? a : b;
+}
+
+// Keeps an angle between lowest and highest. The original's max expression is expanded twice (it is a macro there).
 static __forceinline float ClampAngle(float angle, float lowest, float highest)
 {
-    float atLeast = lowest <= angle ? angle : lowest;
-    if (atLeast <= highest)
-        return atLeast;
-    return highest;
+    if (MaxOf(angle, lowest) > highest)
+        return highest;
+    return MaxOf(angle, lowest);
+}
+
+// Limits one chase step (an angle difference) to the node's turn rate: the plane variant turns more slowly.
+static __forceinline float ClampChaseStep(float angle, int plane)
+{
+    if (plane)
+        return ClampAngle(angle, -CHASE_STEP_LIMIT_PLANE, CHASE_STEP_LIMIT_PLANE);
+    return ClampAngle(angle, -CHASE_STEP_LIMIT, CHASE_STEP_LIMIT);
 }
 
 // The node's local matrix at a frame that is not negative, the way UpdateWorld picks it: an animated node samples its
@@ -112,7 +126,6 @@ static __forceinline void LocalMatrixAtFrame(Node *node, int frame, Matrix4 &out
 static __forceinline void AimJoint(Node *joint, Matrix4 &parentMatrix, Matrix4 &childLocal, Vec4 &goalPoint,
                                    Matrix4 &world, Vec4 (&directions)[8], Vec4 (&limited)[8], Vec4 (&rawAngles)[1])
 {
-    NodeSaved *held = joint->saved;
     directions[0].Copy((childLocal * world).GetTranslation() - world.GetTranslation());
     directions[1].Copy(goalPoint - world.GetTranslation());
     directions[2].Copy(directions[0]);
@@ -123,8 +136,8 @@ static __forceinline void AimJoint(Node *joint, Matrix4 &parentMatrix, Matrix4 &
     directions[1].Copy(TransformNormal(directions[1], toLocal));
     rawAngles[0].y = Atan2(directions[0].x, directions[0].z) - Atan2(directions[1].x, directions[1].z);
     WrapAngle(rawAngles[0].y);
-    limited[0].y = ClampAngle(rawAngles[0].y, held->limitMin.y, held->limitMax.y);
-    joint->matrix = RotationY(limited[0].y) * held->matrix;
+    limited[0].y = ClampAngle(rawAngles[0].y, joint->saved->limitMin.y, joint->saved->limitMax.y);
+    joint->matrix = RotationY(limited[0].y) * joint->saved->matrix;
     world = joint->matrix * parentMatrix;
     directions[0].Copy((childLocal * world).GetTranslation() - world.GetTranslation());
     directions[1].Copy(goalPoint - world.GetTranslation());
@@ -136,57 +149,54 @@ static __forceinline void AimJoint(Node *joint, Matrix4 &parentMatrix, Matrix4 &
     directions[1].Copy(TransformNormal(directions[1], toLocal));
     rawAngles[0].x = Atan2(-directions[0].x, directions[0].y) - Atan2(-directions[1].x, directions[1].y);
     WrapAngle(rawAngles[0].x);
-    limited[0].x = ClampAngle(rawAngles[0].x, held->limitMin.x, held->limitMax.x);
-    joint->matrix = RotationZ(limited[0].x) * RotationY(limited[0].y) * held->matrix;
+    limited[0].x = ClampAngle(rawAngles[0].x, joint->saved->limitMin.x, joint->saved->limitMax.x);
+    joint->matrix = RotationZ(limited[0].x) * RotationY(limited[0].y) * joint->saved->matrix;
 }
 
-// Eases the tracked angle held->angle.y towards `aim`: the step grows by 0.15 per frame up to 3 (counted in angle.z while
+// Eases the tracked angle saved->angle.y of the node towards `aim`: the step grows by 0.15 per frame up to 3 (counted in angle.z while
 // the angle rises, in vec0.y while it falls) and is 0.12566 times the counter.
-static __forceinline void EaseTrackedAngle(NodeSaved *held, float aim)
+static __forceinline void EaseTrackedAngle(Node *node, float aim)
 {
-    if (aim <= held->angle.y)
+    if (node->saved->angle.y < aim)
     {
-        if (held->angle.y <= aim)
-        {
-            held->angle.z = 0.0f;
-            held->vec0.y = 0.0f;
-        }
+        node->saved->vec0.y = 0.0f;
+        if (node->saved->angle.z < RAMP_LIMIT)
+            node->saved->angle.z += RAMP_GROWTH;
+        float next = node->saved->angle.z * RAMP_STEP + node->saved->angle.y;
+        if (next - aim >= 0.0f)
+            node->saved->angle.y = aim;
         else
-        {
-            held->angle.z = 0.0f;
-            if (held->vec0.y < RAMP_LIMIT)
-                held->vec0.y += RAMP_GROWTH;
-            float next = held->angle.y - held->vec0.y * RAMP_STEP;
-            if (next - aim <= 0.0f)
-                held->angle.y = aim;
-            else
-                held->angle.y = next;
-        }
+            node->saved->angle.y = next;
+    }
+    else if (node->saved->angle.y <= aim)
+    {
+        node->saved->angle.z = 0.0f;
+        node->saved->vec0.y = 0.0f;
     }
     else
     {
-        held->vec0.y = 0.0f;
-        if (held->angle.z < RAMP_LIMIT)
-            held->angle.z += RAMP_GROWTH;
-        float next = held->angle.z * RAMP_STEP + held->angle.y;
-        if (0.0f <= next - aim)
-            held->angle.y = aim;
+        node->saved->angle.z = 0.0f;
+        if (node->saved->vec0.y < RAMP_LIMIT)
+            node->saved->vec0.y += RAMP_GROWTH;
+        float next = node->saved->angle.y - node->saved->vec0.y * RAMP_STEP;
+        if (next - aim <= 0.0f)
+            node->saved->angle.y = aim;
         else
-            held->angle.y = next;
+            node->saved->angle.y = next;
     }
 }
 
-// Moves the tracked angle held->angle.x towards `aim` by at most 0.03 per frame (the distance is taken twice, as the
+// Moves the tracked angle node->saved->angle.x towards `aim` by at most 0.03 per frame (the distance is taken twice, as the
 // original does).
-static __forceinline void StepTrackedAngle(NodeSaved *held, float aim)
+static __forceinline void StepTrackedAngle(Node *node, float aim)
 {
-    if (aim <= held->angle.x)
+    if (aim <= node->saved->angle.x)
     {
-        if (aim < held->angle.x)
-            held->angle.x = held->angle.x - (fabs(aim - held->angle.x) <= STEADY_STEP ? fabs(aim - held->angle.x) : STEADY_STEP);
+        if (aim < node->saved->angle.x)
+            node->saved->angle.x = node->saved->angle.x - (fabs(aim - node->saved->angle.x) <= STEADY_STEP ? fabs(aim - node->saved->angle.x) : STEADY_STEP);
     }
     else
-        held->angle.x = held->angle.x + (fabs(aim - held->angle.x) <= STEADY_STEP ? fabs(aim - held->angle.x) : STEADY_STEP);
+        node->saved->angle.x = node->saved->angle.x + (fabs(aim - node->saved->angle.x) <= STEADY_STEP ? fabs(aim - node->saved->angle.x) : STEADY_STEP);
 }
 
 // True when the node has animation frames to read: an extra-data animation or frame matrices.
@@ -200,7 +210,14 @@ static __forceinline int HasFrameData(Node *node)
 // shorter than MIN_LENGTH, 0 when only the first frame is).
 static __forceinline float ChainRatio(Node *node, Vec4 &firstTranslation, Vec4 &bindTranslation)
 {
-    if ((node->flags & NODE_FLAG_ANIMATED_BY_EXTRA) != 0 && node->extra != 0)
+    if (node->skin->bone == 0)
+    {
+        if ((node->flags & NODE_FLAG_ANIMATED_BY_EXTRA) != 0 && node->extra != 0)
+            firstTranslation.Copy(node->extra->AnimatedMatrix(0).GetTranslation());
+        else
+            firstTranslation.Copy(node->frameMatrices->GetTranslation());
+    }
+    else if ((node->flags & NODE_FLAG_ANIMATED_BY_EXTRA) != 0 && node->extra != 0)
         firstTranslation.Copy(node->extra->AnimatedMatrix(0).GetTranslation());
     else
         firstTranslation.Copy(node->frameMatrices->GetTranslation());
@@ -305,11 +322,10 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
         {
             if (DAT_11b044ec == 0 && plugType[i] == PLUG_TRANSFORM_TYPE)
             {
-                TransformChannel *plug = (TransformChannel *)plugs[i];
                 Vec4 translation;
                 Vec4 rotation;
-                plug->position.Sample(frame, &translation.x, &translation.y, &translation.z, &translation.w, 0);
-                plug->rotation.Sample(frame, &rotation.x, &rotation.y, &rotation.z, &rotation.w, 1);
+                ((TransformChannel *)plugs[i])->position.Sample(frame, &translation.x, &translation.y, &translation.z, &translation.w, 0);
+                ((TransformChannel *)plugs[i])->rotation.Sample(frame, &rotation.x, &rotation.y, &rotation.z, &rotation.w, 1);
                 plugMatrix = RotationMatrix(rotation);
                 plugMatrix.SetTranslation(translation);
                 plugMatrix = InverseMatrix(matrix) * plugMatrix;
@@ -320,9 +336,11 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
         }
     }
     this->frame = frame;
+    // Every IK state below re-tests hasCollision (the original does, between calls that may change it); the tests decide how
+    // the compiler weighs the blocks, so they are kept.
     if (skinParent != 0)
     {
-        if ((flags & FLAG_IK_END) && saved->state == SAVED_EMPTY)
+        if (hasCollision == 0 && (flags & FLAG_IK_END) && saved->state == SAVED_EMPTY)
         {
             saved->matrix = matrix;
             saved->state = SAVED_HOLDING;
@@ -331,7 +349,7 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
             upright.SetTranslation(matrix.GetTranslation());
             matrix = upright;
         }
-        if ((flags & FLAG_IK_MIDDLE) && childCount != 0)
+        if (hasCollision == 0 && (flags & FLAG_IK_MIDDLE) && childCount != 0)
         {
             if (saved->state == SAVED_EMPTY)
             {
@@ -359,7 +377,7 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
                 AimJoint(this, parentMatrix, children[0]->matrix, goalPoint, worldHolder[0], directions, limited, rawAngles);
             }
         }
-        if ((flags & FLAG_IK_GOAL) && childCount != 0 && children[0]->childCount != 0)
+        if (hasCollision == 0 && (flags & FLAG_IK_GOAL) && childCount != 0 && children[0]->childCount != 0)
         {
             if (saved->state == SAVED_EMPTY)
             {
@@ -440,7 +458,7 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
             }
         }
     }
-    if (flags & FLAG_IK_COLLISION)
+    if (hasCollision == 0 && (flags & FLAG_IK_COLLISION))
     {
         if (saved->state == SAVED_EMPTY)
         {
@@ -463,7 +481,7 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
     }
     if (skinParent != 0)
     {
-        if ((flags & FLAG_IK_NODE) && childCount != 0)
+        if (hasCollision == 0 && (flags & FLAG_IK_NODE) && childCount != 0)
         {
             if (saved->state == SAVED_EMPTY)
             {
@@ -507,12 +525,11 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
                     toLocal = InverseMatrix(toLocal);
                     directions[0].Copy(TransformNormal(directions[0], toLocal));
                     directions[1].Copy(TransformNormal(directions[1], toLocal));
-                    float limit = (flags & FLAG_IK_PLANE) ? CHASE_STEP_LIMIT_PLANE : CHASE_STEP_LIMIT;
-                    rawAngles[0].y = ClampAngle(Atan2(directions[0].x, directions[0].z) - Atan2(directions[1].x, directions[1].z),
-                                                -limit, limit);
+                    rawAngles[0].y = ClampChaseStep(Atan2(directions[0].x, directions[0].z) - Atan2(directions[1].x, directions[1].z),
+                                                    flags & FLAG_IK_PLANE);
                     limited[0].y = ClampAngle(rawAngles[0].y + saved->angle.y, saved->limitMin.y, saved->limitMax.y);
-                    rawAngles[0].x = ClampAngle(Atan2(-directions[0].x, directions[0].y) - Atan2(-directions[1].x, directions[1].y),
-                                                -limit, limit);
+                    rawAngles[0].x = ClampChaseStep(Atan2(-directions[0].x, directions[0].y) - Atan2(-directions[1].x, directions[1].y),
+                                                    flags & FLAG_IK_PLANE);
                     limited[0].x = ClampAngle(rawAngles[0].x + saved->angle.x, saved->limitMin.x, saved->limitMax.x);
                     matrix = RotationZ(limited[0].x) * RotationY(limited[0].y) * saved->matrix;
                     if (-ANGLE_ABSURD < limited[0].x && limited[0].x < ANGLE_ABSURD)
@@ -547,7 +564,7 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
                 } while (again);
             }
         }
-        if (flags & FLAG_TRACK_TARGET)
+        if (hasCollision == 0 && (flags & FLAG_TRACK_TARGET))
         {
             if (saved == 0)
                 AllocSaved();
@@ -610,18 +627,18 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
                 directions[1].Copy(TransformNormal(directions[1], toLocal));
                 rawAngles[0].y = Atan2(directions[0].z, directions[0].y) - Atan2(directions[1].z, directions[1].y);
                 WrapAngle(rawAngles[0].y);
-                EaseTrackedAngle(saved, rawAngles[0].y);
+                EaseTrackedAngle(this, rawAngles[0].y);
                 limited[0].x = ClampAngle(saved->angle.y, saved->limitMin.x, saved->limitMax.x);
                 rawAngles[0].x = Atan2(-directions[0].x, directions[0].y) - Atan2(-directions[1].x, directions[1].y);
                 WrapAngle(rawAngles[0].x);
-                StepTrackedAngle(saved, rawAngles[0].x);
+                StepTrackedAngle(this, rawAngles[0].x);
                 limited[0].y = ClampAngle(saved->angle.x, saved->limitMin.y, saved->limitMax.y);
             }
             else if (saved->state == SAVED_RETURNING)
             {
-                EaseTrackedAngle(saved, 0.0f);
+                EaseTrackedAngle(this, 0.0f);
                 limited[0].x = ClampAngle(saved->angle.y, saved->limitMin.x, saved->limitMax.x);
-                StepTrackedAngle(saved, 0.0f);
+                StepTrackedAngle(this, 0.0f);
                 limited[0].y = ClampAngle(saved->angle.x, saved->limitMin.y, saved->limitMax.y);
             }
             matrix = matrix * (RotationX(limited[0].x) * RotationZ(limited[0].y));

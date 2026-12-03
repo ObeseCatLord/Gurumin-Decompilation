@@ -301,6 +301,10 @@ int Node::CylindersOverlap(const Vec4 *first, const Vec4 *firstOffset, const Vec
      (point).DistanceSquaredToSegment2D(u0, v1, u1, v1) >= (radiusSquared) &&                                       \
      (point).DistanceSquaredToSegment2D(u0, v0, u0, v1) >= (radiusSquared))
 
+// Extent of the box `corners` (min at NODE_BOX_MIN, max at NODE_BOX_MAX) along x and along y.
+#define BOX_WIDTH(corners) ((corners)[NODE_BOX_MAX].x - (corners)[NODE_BOX_MIN].x)
+#define BOX_DEPTH(corners) ((corners)[NODE_BOX_MAX].y - (corners)[NODE_BOX_MIN].y)
+
 // 0x10192c90 (CylinderSphere_Overlap). The upright cylinder inscribed in box `first` (moved by `firstOffset`)
 // against the sphere `sphere` moved by `sphereOffset`; the sphere's w is its size, its radius w * 0.578 (about
 // 1 / sqrt(3)). Seen from above the two circles must overlap; the cylinder's centre there takes x from the offset
@@ -311,12 +315,8 @@ int Node::CylindersOverlap(const Vec4 *first, const Vec4 *firstOffset, const Vec
 int Node::CylinderSphereOverlap(const Vec4 *first, const Vec4 *firstOffset, const Vec4 *sphere,
                                       const Vec4 *sphereOffset, Vec4 *delta, Vec4 *negatedDelta)
 {
-    float radius;
-    {
-        float dy = first[NODE_BOX_MAX].y - first[NODE_BOX_MIN].y;
-        float dx = first[NODE_BOX_MAX].x - first[NODE_BOX_MIN].x;
-        radius = (float)sqrt(dx * dx + dy * dy) * 0.5f / 1.414f;
-    }
+    // Half the box's diagonal seen from above, divided by 1.414: the radius of the inscribed cylinder.
+    float radius = (float)sqrt(BOX_WIDTH(first) * BOX_WIDTH(first) + BOX_DEPTH(first) * BOX_DEPTH(first)) * 0.5f / 1.414f;
     Vec4 point;
     point.x = sphere->x + sphereOffset->x;
     point.y = sphere->y + sphereOffset->y;

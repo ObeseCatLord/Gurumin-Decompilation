@@ -216,13 +216,14 @@ static __forceinline void StartCutBlend(const Vec4 &previousEye, const Vec4 &pre
 // Moves the second path follow's eye one step towards `sample` (the path eye): the step is `fraction` of the way,
 // its length is smoothed by DAT_1101872c (grows 15 per cent per frame, between 3 and 60, never past the distance).
 // A turn of more than a quarter circle about the target starts a cut blend.
+// `look` is the caller's scratch vector (Camera_Update reuses its toEye slot, as the original does).
 static __forceinline void StepPathEye(const Vec4 &sample, float fraction, float heading, const Vec4 &previousEye,
-                        const Vec4 &previousTarget, int cutFlagged)
+                        const Vec4 &previousTarget, int cutFlagged, Vec4 &look)
 {
     Vec4 move;
     move.Copy((sample - DAT_11af3e28) * fraction);
     float moveLength = move.Length();
-    Vec4 look = sample - DAT_118e6c78;
+    look.Copy(sample - DAT_118e6c78);
     if (fabs(Atan2(look.x, look.y) - heading) > PATH_EYE_TURN_LIMIT && DAT_1101d88c == 0)
         StartCutBlend(previousEye, previousTarget, cutFlagged);
     if (moveLength > PATH_EYE_SPEED_THRESHOLD)
@@ -610,7 +611,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                         {
                             Vec4 stepHit;
                             Vec4 trial;
-                            Vec4 trialEye;
+                            Vec4 unusedProbe;  // the original constructs a third vector here and never reads it
                             float aimAngle = Atan2(heading2.x, -heading2.y);
                             float snapped = SnapAngle(aimAngle, FOLLOW_SNAP_DEGREES);
                             int bestStep = 0;
@@ -621,11 +622,11 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                             trial.z = backOffset.z;
                             trial.RotateX(DAT_1101de18);
                             trial.RotateZ(snapped);
-                            trialEye.Copy(playerTop - trial * DAT_1020344c);
-                            FUN_1016be80(&trialEye, &playerTop);
-                            probeStart.Copy(trialEye);
+                            eyeGoal.Copy(playerTop - trial * DAT_1020344c);
+                            FUN_1016be80(&eyeGoal, &playerTop);
+                            probeStart.Copy(eyeGoal);
                             probeEnd.Copy(playerTop);
-                            firstHit.Copy(trialEye);  // the hit point starts at the eye, so a clear line leaves it far from the target
+                            firstHit.Copy(eyeGoal);  // the hit point starts at the eye, so a clear line leaves it far from the target
                             camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &probeStart, &probeEnd, &firstHit, 0);
                             if (firstHit.Distance(probeEnd) >= FOLLOW_NEAR_WALL)
                             {
@@ -670,9 +671,9 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                                     stepAngle = SnapAngle(snapped - -((float)half * searchStep), FOLLOW_SNAP_DEGREES);
                                     trial.RotateZ(stepAngle);
                                 }
-                                    trialEye.Copy(playerTop - trial * DAT_1020344c);
-                                    FUN_1016be80(&trialEye, &playerTop);
-                                    probeStart.Copy(trialEye);
+                                    eyeGoal.Copy(playerTop - trial * DAT_1020344c);
+                                    FUN_1016be80(&eyeGoal, &playerTop);
+                                    probeStart.Copy(eyeGoal);
                                     probeEnd.Copy(playerTop);
                                     if (camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &probeStart, &probeEnd, &stepHit, 0) == 0)
                                     {
@@ -784,7 +785,6 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                 return 0;
             Matrix4 pathFrame;
             Vec4 sample;
-            Vec4 sampleBack;
             Vec4 playerTop;
             FUN_1016b6c0();
             playerTop.Copy(camera->matrix.GetTranslation());
@@ -812,6 +812,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
             DAT_11af3928[DAT_1101d8a4].Sample(DAT_1101c800, &sample.x, &sample.y, &sample.z, &sample.w, 0);
             if (DAT_10fdeb10[DAT_1101d8a4] != 0)
             {
+                Vec4 sampleBack;
                 DAT_118e96f8[DAT_1101d8a4].Sample(DAT_1101c800, &sampleBack.x, &sampleBack.y, &sampleBack.z,
                                                   &sampleBack.w, 0);
                 Vec4 lookBefore = previousTarget - previousEye;
@@ -829,7 +830,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
             if (DAT_1101d8a8 < 1)
             {
                 if (DAT_11018734 == 0)
-                    StepPathEye(sample, PATH_EYE_BLEND_REST, heading, previousEye, previousTarget, cutFlagged);
+                    StepPathEye(sample, PATH_EYE_BLEND_REST, heading, previousEye, previousTarget, cutFlagged, toEye);
                 else
                     DAT_10fabe88 = 0;
             }
@@ -837,7 +838,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
             {
                 if (DAT_11018734 == 0)
                     StepPathEye(sample, PATH_EYE_BLEND_STEPS / (float)DAT_1101d8a8, heading, previousEye,
-                                previousTarget, cutFlagged);
+                                previousTarget, cutFlagged, toEye);
                 else
                     DAT_10fabe88 = 0;
                 DAT_1101d8a8--;
@@ -845,9 +846,10 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
             float shake = StepCaptionShake();
             DAT_118e6c78.z += shake;
             DAT_11af3e28.z += shake;
+            Vec4 lookDown;
             Vec4 down;
             down.Set(0, 0, -1.0f, 0);
-            Vec4 lookDown = DAT_11af3e28 - DAT_118e6c78;
+            lookDown.Copy(DAT_11af3e28 - DAT_118e6c78);
             lookDown.Normalized3();
             Vec3_Dot(&lookDown, &down);
             if (DAT_11018734 == 0)

@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 53.8759,
+  "fuzzy_match_percent": 53.9105,
   "total_code": "1835281",
-  "matched_code": "477771",
-  "matched_code_percent": 26.0326,
+  "matched_code": "478617",
+  "matched_code_percent": 26.0787,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1514,
-  "matched_functions": 1219,
-  "matched_functions_percent": 80.5152,
+  "matched_functions": 1220,
+  "matched_functions_percent": 80.5812,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 507,
-  "complete_units": 250,
-  "matched_rules_code": "477144",
-  "matched_rules_code_percent": 25.9984,
-  "matched_rules_functions": 1218,
-  "matched_rules_functions_percent": 80.4491
+  "complete_units": 251,
+  "matched_rules_code": "477990",
+  "matched_rules_code_percent": 26.0445,
+  "matched_rules_functions": 1219,
+  "matched_rules_functions_percent": 80.5152
  },
  "units": [
   {
@@ -12715,32 +12715,32 @@
   {
    "name": "app/input_poll",
    "measures": {
-    "fuzzy_match_percent": 98.3231,
+    "fuzzy_match_percent": 100.0,
     "total_code": "1009",
-    "matched_code": "163",
-    "matched_code_percent": 16.1546,
+    "matched_code": "1009",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 5,
-    "matched_functions": 4,
-    "matched_functions_percent": 80.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 5,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1009",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "163",
-    "matched_rules_code_percent": 16.1546,
-    "matched_rules_functions": 4,
-    "matched_rules_functions_percent": 80.0
+    "complete_units": 1,
+    "matched_rules_code": "1009",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 5,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "1009",
-     "fuzzy_match_percent": 98.3231
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
@@ -12771,7 +12771,7 @@
     {
      "name": "?Update@Input@@QAEHXZ",
      "size": "846",
-     "fuzzy_match_percent": 98.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "269756304"
      }
@@ -12786,7 +12786,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/input_poll.cpp"
    }
   },
@@ -13709,7 +13709,7 @@
   {
    "name": "app/listbank_vars",
    "measures": {
-    "fuzzy_match_percent": 58.6117,
+    "fuzzy_match_percent": 89.8145,
     "total_code": "1981",
     "matched_code": "984",
     "matched_code_percent": 49.6719,
@@ -13734,7 +13734,7 @@
     {
      "name": ".text",
      "size": "1981",
-     "fuzzy_match_percent": 58.6117
+     "fuzzy_match_percent": 89.8145
     }
    ],
    "functions": [
@@ -13749,7 +13749,7 @@
     {
      "name": "?RegisterBuiltin@ListBank@@QAEHPBDFP6AXHPATScriptArgument@@PAU1@@Z@Z",
      "size": "997",
-     "fuzzy_match_percent": 17.7632,
+     "fuzzy_match_percent": 79.7619,
      "metadata": {
       "virtual_address": "268659872"
      }

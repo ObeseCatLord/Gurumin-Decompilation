@@ -16,8 +16,8 @@ Open, closest first (diffs from build output; all register/slot residues unless 
 - 10005a40 EncodeJpegRgb (40: ours biases srcRow by +2; rowBuffer/stride swap ebx/ebp), 10005470 SaveJpeg (130, same loop)
 - 100060a0 ExtractBaseName: MATCH (round 30 U1), 10003490 ToRgbBytes (231)
 - 10003bb0 QuantiseBands (96 lines: original frame 0x30 vs 0x2c, band offsets spilled to dead argument slots)
-- 10004540 EncodeBand (180 lines: consumed/position on the stack, count in edx), 100019d0 QuantiseBand (frame 0x4c vs 0x48)
-- 100015c0 WriteStream (register rotation), 10004e50 EncodeStream (119 instr; band[1] is the induction pointer)
+- 10004540 EncodeBand (180 lines: consumed/position on the stack, count in edx), 100019d0 QuantiseBand (frame 0x4c vs 0x48) S6: ours also keeps count in ebx before the loop (original loads it from the stack for the call and the first test: no web); position/zeroRun slots swapped (0x3c vs 0x10); operand order of the offset expression and local declaration order change nothing.
+- 100015c0 WriteStream (register rotation), 10004e50 EncodeStream (119 instr; band[1] is the induction pointer) S6: the original computes the first quality byte index (inc [length]) before the `quality == 0x10000` branch (the register rotation starts at edi); a ternary value moves the inc but becomes branchless (sete/and), the original is a jne over xor eax,eax.
 - 10001000 BandStatistics (1488 vs 1470: ebx scratch then re-zeroed; previous in edi)
 - 10002180 TransformLevel: transcribed in the original's shape (23 named window locals, 12 column pointers), behaviour
   checked against the loop version on 400 random planes; 2576 vs ~2976 bytes, register/slot allocation differs

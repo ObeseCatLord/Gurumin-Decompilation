@@ -144,11 +144,13 @@ int ListBank::RegisterBuiltin(const char *signature, short id, BuiltinHandler ha
     strcpy(params, cursor);
     cursor = params;
     if (params[0] != '(')
-        ReportError(NO_BRACKET_TEXT);
+        ReportErrorExpanded(this, NO_BRACKET_TEXT);
     else
     {
         params[0] = ' ';
-        if (params[strlen(params) - 1] == ')')
+        if (params[strlen(params) - 1] != ')')
+            ReportError(NO_BRACKET_TEXT);
+        else
         {
             params[strlen(params) - 1] = ' ';
             int i = 0;
@@ -192,10 +194,6 @@ int ListBank::RegisterBuiltin(const char *signature, short id, BuiltinHandler ha
             builtinCount++;
             return 1;
         }
-        ReportError(NO_BRACKET_TEXT);
-        self->resultType = 0;
-        *self->result = 0;
-        return 0;
     }
     self->resultType = 0;
     *self->result = 0;

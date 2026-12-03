@@ -59,7 +59,11 @@ int Input::Update()
         if (DAT_10f65570 != 0 && DAT_10f65574 == 0)
         {
             // DI8DEVCLASS_GAMECTRL; DIEDFL_ATTACHEDONLY (| DIEDFL_FORCEFEEDBACK)
-            if (DAT_10f65564 != 0 && directInput->EnumDevices(4, FUN_101426d0, this, 0x101) == 0 && joystick != 0)
+            // S_FALSE until the force-feedback enumeration runs (anything but S_OK counts as a failure below)
+            HRESULT forceFeedbackResult = S_FALSE;
+            if (DAT_10f65564 != 0)
+                forceFeedbackResult = directInput->EnumDevices(4, FUN_101426d0, this, 0x101);
+            if (forceFeedbackResult == 0 && joystick != 0)
                 DAT_10f65568 = 1;
             else
                 directInput->EnumDevices(4, FUN_101426d0, this, 1);

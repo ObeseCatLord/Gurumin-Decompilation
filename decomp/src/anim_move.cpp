@@ -108,34 +108,38 @@ static __forceinline void FollowWithShadow(AnimModel *model)
 }
 
 // Keeps the shadow under the model: its position is the model's, but never higher than the shadow already is.
-static __forceinline void PlaceShadow(AnimModel *model, const Vec4 &position)
+// `shadowPosition` is the caller's scratch vector (the original reuses a local that is dead by then).
+static __forceinline void PlaceShadow(AnimModel *model, const Vec4 &position, Vec4 &shadowPosition)
 {
-    Vec4 shadowPosition;
     shadowPosition.Copy(model->shadowMatrix.GetTranslation());
-    if (shadowPosition.z > position.z)
-        shadowPosition.z = position.z;
     shadowPosition.x = position.x;
     shadowPosition.y = position.y;
+    if (shadowPosition.z > position.z)
+        shadowPosition.z = position.z;
     model->shadowMatrix.SetTranslation(shadowPosition);
 }
 
-// After a probe was chosen: moves the model to it and settles it on the ground under it. A landing spot is tested
+// After a probe was chosen: moves the model to it and lays out the two probes that look down from the landing spot
+// (probes[PROBE_GROUND_A/B]).
+static __forceinline void MoveToProbe(AnimModel *model, Vec4 *probes, int probeIndex, const Vec4 &position)
+{
+    model->matrix.SetTranslation(position + probes[probeIndex]);
+    probes[PROBE_GROUND_B].Fill(0.0f);
+    probes[PROBE_GROUND_A].Copy(probes[probeIndex] * GROUND_HIT_SCALE);
+}
+
+// Settles the model on the ground under the probe MoveToProbe moved it to. A landing spot is tested
 // with two probes that look down from it (probes[PROBE_GROUND_A/B]); a hit puts the model back at `position`. Marks
 // the landing in m_0d48 when it came down on something. `mode` is the collision test mode of the ground probes,
 // `dampFall` lets the model slow its fall when a ground probe finds ground while it is in the air (verticalSpeed).
 // Returns the probe index the move ended on, -1 when the ground blocks it.
 static __forceinline int SettleOnGround(AnimModel *model, Vec4 *probes, int probeIndex, const Vec4 &position, const Vec4 &move, int mode,
-                          int dampFall)
+                          int dampFall, AnimModel **groundIds, Vec4 *groundHits)
 {
-    Vec4 groundHits[HIT_COUNT];
-    AnimModel *groundIds[HIT_COUNT];
     int hitOther = 0;
     float nearest = NEAREST_START;
     int groundHit = 0;
     int result = probeIndex;
-    model->matrix.SetTranslation(position + probes[probeIndex]);
-    probes[PROBE_GROUND_B].Fill(0.0f);
-    probes[PROBE_GROUND_A].Copy(probes[probeIndex] * GROUND_HIT_SCALE);
     if (model->m_2390 != 0)
         model->m_023c = 4;
     if (model->m_2390 == 1 && model->lifted == 0)
@@ -194,7 +198,7 @@ static __forceinline int SettleOnGround(AnimModel *model, Vec4 *probes, int prob
 // VARIANT_WALK) of a player runs the ground tests in mode 1 and never slows the fall.
 static __forceinline int MoveAlongProbes(AnimModel *model, Vec4 *probes, int probeCount, int variant, const Vec4 &position,
                                          const Vec4 &move, float moveZ, float *nearest, AnimModel **hitIds, Vec4 *hits,
-                                         int *hitOther, int wantHitOther)
+                                         int *hitOther, int wantHitOther, AnimModel **groundIds, Vec4 *groundHits)
 {
     int groundedBefore = model->m_238c;
     model->m_023c = 4;
@@ -219,7 +223,18 @@ static __forceinline int MoveAlongProbes(AnimModel *model, Vec4 *probes, int pro
             settleMode = 1;
             dampFall = 0;
         }
-        probeResult = SettleOnGround(model, probes, probeResult, position, move, settleMode, dampFall);
+        MoveToProbe(model, probes, probeResult, position);
+        if (variant == VARIANT_FLY)
+        {
+            // the fly variant's ground tests keep their own result arrays
+            Vec4 flyGroundHits[HIT_COUNT];
+            AnimModel *flyGroundIds[HIT_COUNT];
+            probeResult = SettleOnGround(model, probes, probeResult, position, move, settleMode, dampFall, flyGroundIds,
+                                         flyGroundHits);
+        }
+        else
+            probeResult = SettleOnGround(model, probes, probeResult, position, move, settleMode, dampFall, groundIds,
+                                         groundHits);
     }
     else if (moveZ < LAND_SPEED_LIMIT)
         model->m_0d48 = 1;
@@ -301,6 +316,7 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
         m_237c = 0;
     }
     Vec4 groundHits[HIT_COUNT];
+    AnimModel *groundIds[HIT_COUNT];
     if (fabs(moveX) + fabs(moveY) < STILL_DISTANCE)
         m_2374 = 0;
     float nearest = NEAREST_START;
@@ -383,7 +399,6 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
             fell = true;
         else if (m_2390 == 1)
         {
-            AnimModel *groundIds[HIT_COUNT];
             int groundOther = 0;
             float groundNearest = NEAREST_START;
             matrix.SetTranslation(position + probes[probeResult]);
@@ -529,7 +544,7 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
         m_2374 = m_2374 + 1;
         FollowWithShadow(this);
         flat.Copy(matrix.GetTranslation());
-        PlaceShadow(this, flat);
+        PlaceShadow(this, flat, position);
         return 1;
     }
     bool idle = m_02a2 != 0;
@@ -568,7 +583,7 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
             probes[6].Copy(move * 0.0f);
             probeCount = 7;
             probeResult = MoveAlongProbes(this, probes, probeCount, VARIANT_HOVER, position, move, moveZ, &nearest, hitIds, hits, &hitOther,
-                                          wantHitOther);
+                                          wantHitOther, groundIds, groundHits);
         }
         else if (m_02a0 != 0)
         {
@@ -601,7 +616,7 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
                     if (probes[0].z < probes[i].z)
                         probes[i].z = probes[0].z;
             probeResult = MoveAlongProbes(this, probes, probeCount, VARIANT_FLY, position, move, moveZ, &nearest, hitIds, hits, &hitOther,
-                                          wantHitOther);
+                                          wantHitOther, groundIds, groundHits);
         }
         else if (mode == 2)
         {
@@ -646,7 +661,7 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
                     if (probes[0].z < probes[i].z)
                         probes[i].z = probes[0].z;
             probeResult = MoveAlongProbes(this, probes, probeCount, VARIANT_AIR, position, move, moveZ, &nearest, hitIds, hits, &hitOther,
-                                          wantHitOther);
+                                          wantHitOther, groundIds, groundHits);
         }
         else
         {
@@ -673,8 +688,8 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
                             {
                                 Vec4 contact = m_0000;
                                 contact.Normalized3();
-                                Vec4 sideways;
-                                sideways.Set(move.x, move.y, 0, move.w);
+                                Vec4 sideways = move;
+                                sideways.z = 0;
                                 if (fabs(sideways.x) >= WALL_SLIDE_MINIMUM || fabs(sideways.y) >= WALL_SLIDE_MINIMUM)
                                 {
                                     sideways.Normalized3();
@@ -709,14 +724,18 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
                     Vec4 stepDirection;
                     stepDirection.Copy(move);
                     Matrix4 stepMatrix = DirectionMatrix(stepDirection);
-                    static const float verticalY[] = { -0.5f, -1.0f, -1.3f };
-                    for (int i = 0; i < 3; i++)
-                    {
-                        direction.Set(0, verticalY[i], 1.0f, 0);
-                        direction.Normalized3();
-                        slideDirs[1 + i].Copy(direction);
-                        probes[1 + i].Copy(Project(direction, stepMatrix) * stepHeight);
-                    }
+                    direction.Set(0, -0.5f, 1.0f, 0);
+                    direction.Normalized3();
+                    slideDirs[1].Copy(direction);
+                    probes[1].Copy(Project(direction, stepMatrix) * stepHeight);
+                    direction.Set(0, -1.0f, 1.0f, 0);
+                    direction.Normalized3();
+                    slideDirs[2].Copy(direction);
+                    probes[2].Copy(Project(direction, stepMatrix) * stepHeight);
+                    direction.Set(0, -1.3f, 1.0f, 0);
+                    direction.Normalized3();
+                    slideDirs[3].Copy(direction);
+                    probes[3].Copy(Project(direction, stepMatrix) * stepHeight);
                     probeCount = 10;
                 }
                 else if (move.z > STEP_UP_LIMIT || m_237c > SPEED_STILL_LIMIT || m_238c == 0)
@@ -775,7 +794,7 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
                 probeCount = 6;
             }
             probeResult = MoveAlongProbes(this, probes, probeCount, VARIANT_WALK, position, move, moveZ, &nearest, hitIds, hits, &hitOther,
-                                          wantHitOther);
+                                          wantHitOther, groundIds, groundHits);
         }
         if (probeResult != -1)
         {
@@ -832,6 +851,6 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
     }
     FollowWithShadow(this);
     flat.Copy(matrix.GetTranslation());
-    PlaceShadow(this, flat);
+    PlaceShadow(this, flat, position);
     return 1;
 }

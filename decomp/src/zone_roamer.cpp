@@ -349,9 +349,10 @@ int Npc_RoamZones(int index)
 
     int blocker = 0;
     // The original default-constructs both vectors (two Vec4 constructor calls before the loop) and fills them with Copy.
-    Vec4 other;
     Vec4 position;
     position.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
+    {   // the scanned neighbour's position is only needed inside this loop
+    Vec4 other;
     for (int i = 1; i < 0x5c; i++)
     {
         if (i != index && DAT_10daaae8[i].kind == ROAM_OBSTACLE_KIND)
@@ -368,6 +369,7 @@ int Npc_RoamZones(int index)
                     blocker = 2;
             }
         }
+    }
     }
     if (DAT_1020b430[index].headingHold != 0)
     {

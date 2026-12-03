@@ -275,11 +275,12 @@ int Bs006_Update(int index)
                     if (bone != 0 && -20000.0f <= spot.x)
                     {
                         spot.Fill(0.0f);
-                        int frame = 0;
                         if (sparkSpread != 0)
-                            frame = FUN_1013f880() % sparkSpread;
-                        DAT_10daaa80.Start(BS006_EFFECT_SPARK + FUN_1013f880() % 2, spot, -1, -1, &bone->worldMatrix, 0,
-                                           frame, 0, &options, 0);
+                            DAT_10daaa80.Start(BS006_EFFECT_SPARK + FUN_1013f880() % 2, spot, -1, -1, &bone->worldMatrix, 0,
+                                           FUN_1013f880() % sparkSpread, 0, &options, 0);
+                        else
+                            DAT_10daaa80.Start(BS006_EFFECT_SPARK + FUN_1013f880() % 2, spot, -1, -1, &bone->worldMatrix, 0, 0, 0,
+                                           &options, 0);
                     }
                 }
             }
@@ -337,12 +338,12 @@ int Bs006_Update(int index)
         else if (DAT_1020b49c[index].value < 0x1c2)
         {
             float w = (float)(DAT_1020b49c[index].value - 200) / 300.0f + 0.5f;
-            if (w >= 1.0f)
-                ending.scale.x = 1.0f;
-            else if (w > 0.5f)
-                ending.scale.x = w;
-            else
+            if (w < 1.0f && w <= 0.5f)
                 ending.scale.x = 0.5f;
+            else if (w >= 1.0f)
+                ending.scale.x = 1.0f;
+            else
+                ending.scale.x = w;
         }
 
         // The pieces keep to their nodes of the model (they flash while the model plays its motion).
@@ -374,10 +375,10 @@ int Bs006_Update(int index)
                         spot.x = 0.0f;
                         if (spot.Length() >= 1.0f)
                         {
-                            if (spot.z <= 0.0f)
-                                pitch = -FUN_10001f60(spot.Length2D() / spot.Length());
-                            else
+                            if (spot.z > 0.0f)
                                 pitch = FUN_10001f60(spot.Length2D() / spot.Length());
+                            else
+                                pitch = -FUN_10001f60(spot.Length2D() / spot.Length());
                         }
                         else
                             pitch = 0.0f;
@@ -405,10 +406,10 @@ int Bs006_Update(int index)
                             spot.x = 0.0f;
                             if (spot.Length() >= 1.0f)
                             {
-                                if (spot.z <= 0.0f)
-                                    pitch = -FUN_10001f60(spot.Length2D() / spot.Length());
-                                else
+                                if (spot.z > 0.0f)
                                     pitch = FUN_10001f60(spot.Length2D() / spot.Length());
+                                else
+                                    pitch = -FUN_10001f60(spot.Length2D() / spot.Length());
                             }
                             else
                                 pitch = 0.0f;
@@ -572,10 +573,10 @@ int Bs006_Update(int index)
                         spot.x = 0.0f;
                         if (spot.Length() >= 1.0f)
                         {
-                            if (spot.z <= 0.0f)
-                                pitch = -FUN_10001f60(spot.Length2D() / spot.Length());
-                            else
+                            if (spot.z > 0.0f)
                                 pitch = FUN_10001f60(spot.Length2D() / spot.Length());
+                            else
+                                pitch = -FUN_10001f60(spot.Length2D() / spot.Length());
                         }
                         else
                             pitch = 0.0f;
@@ -603,10 +604,10 @@ int Bs006_Update(int index)
                             spot.x = 0.0f;
                             if (spot.Length() >= 1.0f)
                             {
-                                if (spot.z <= 0.0f)
-                                    pitch = -FUN_10001f60(spot.Length2D() / spot.Length());
-                                else
+                                if (spot.z > 0.0f)
                                     pitch = FUN_10001f60(spot.Length2D() / spot.Length());
+                                else
+                                    pitch = -FUN_10001f60(spot.Length2D() / spot.Length());
                             }
                             else
                                 pitch = 0.0f;
@@ -728,21 +729,21 @@ int Bs006_Update(int index)
                     switch (piece)
                     {
                     case 0:
-                        DAT_1021bdf8[pieceSlot][1] = DAT_10db6ee8[index].root->Find("R-kneepad", 0);
-                        DAT_1021bdf8[pieceSlot][2] = DAT_10db6ee8[index].root->Find("R-kneepad_null", 0);
-                        if (DAT_1021bdf8[pieceSlot][1] != 0)
+                        DAT_1021bdf8[(index + BS006_FIRST_PIECE_SLOT)][1] = DAT_10db6ee8[index].root->Find("R-kneepad", 0);
+                        DAT_1021bdf8[(index + BS006_FIRST_PIECE_SLOT)][2] = DAT_10db6ee8[index].root->Find("R-kneepad_null", 0);
+                        if (DAT_1021bdf8[(index + BS006_FIRST_PIECE_SLOT)][1] != 0)
                         {
-                            DAT_1021bdf8[pieceSlot][1]->frameSource = &DAT_1020b430[pieceSlot].bs006Piece.frame;
-                            DAT_1021bdf8[pieceSlot][1]->RestartColourPlugs("on", 0);
+                            DAT_1021bdf8[(index + BS006_FIRST_PIECE_SLOT)][1]->frameSource = &DAT_1020b430[(index + BS006_FIRST_PIECE_SLOT)].bs006Piece.frame;
+                            DAT_1021bdf8[(index + BS006_FIRST_PIECE_SLOT)][1]->RestartColourPlugs("on", 0);
                         }
                         break;
                     case 1:
-                        DAT_1021bdf8[pieceSlot][1] = DAT_10db6ee8[index].root->Find("L-kneepad", 0);
-                        DAT_1021bdf8[pieceSlot][2] = DAT_10db6ee8[index].root->Find("L-kneepad_null", 0);
-                        if (DAT_1021bdf8[pieceSlot][1] != 0)
+                        DAT_1021bdf8[(index + BS006_FIRST_PIECE_SLOT + 1)][1] = DAT_10db6ee8[index].root->Find("L-kneepad", 0);
+                        DAT_1021bdf8[(index + BS006_FIRST_PIECE_SLOT + 1)][2] = DAT_10db6ee8[index].root->Find("L-kneepad_null", 0);
+                        if (DAT_1021bdf8[(index + BS006_FIRST_PIECE_SLOT + 1)][1] != 0)
                         {
-                            DAT_1021bdf8[pieceSlot][1]->frameSource = &DAT_1020b430[pieceSlot].bs006Piece.frame;
-                            DAT_1021bdf8[pieceSlot][1]->RestartColourPlugs("on", 0);
+                            DAT_1021bdf8[(index + BS006_FIRST_PIECE_SLOT + 1)][1]->frameSource = &DAT_1020b430[(index + BS006_FIRST_PIECE_SLOT + 1)].bs006Piece.frame;
+                            DAT_1021bdf8[(index + BS006_FIRST_PIECE_SLOT + 1)][1]->RestartColourPlugs("on", 0);
                         }
                         break;
                     case 2:
@@ -1758,9 +1759,9 @@ int Bs006_Update(int index)
             }
             if (ownPos.z < DAT_10802bf8[index].step.z && ownPos.z < 10.0f && 10.0f <= DAT_10802bf8[index].step.z)
             {
-                EffectOptions options;
                 FUN_1016b230("284545");
                 FUN_10055ee0();
+                EffectOptions options;
                 options.flags |= 2;
                 FUN_1001d8b0(index, BS006_EFFECT_LANDING, ownPos, -1, -1, 0, 0, 0, 0, &options);
                 Matrix4 pose;
@@ -2011,9 +2012,9 @@ int Bs006_Update(int index)
                 }
                 if (ownPos.z < DAT_10802bf8[index].step.z && ownPos.z < 10.0f && 10.0f <= DAT_10802bf8[index].step.z)
                 {
-                    EffectOptions options;
                     FUN_1016b230("284545");
                     FUN_10055ee0();
+                    EffectOptions options;
                     options.flags |= 2;
                     FUN_1001d8b0(index, BS006_EFFECT_LANDING, ownPos, -1, -1, 0, 0, 0, 0, &options);
                     Matrix4 pose;
@@ -2962,7 +2963,28 @@ int Bs006_Update(int index)
         }
         FUN_100241e0(index, move.x, move.y, move.z);
     }
-    else if (moveMode == BS006_MOVE_ADD)
+    if (motion > -1)
+        DAT_10db6ee8[index].PlayMotion(motion, restart, blendFrames, 1.0f);
+    if (DAT_1020b430[index].bs006.impact == 1 || DAT_1020b430[index].bs006.impact == 2)
+    {
+        Matrix4 pose;
+        Vec4 where;
+        EffectOptions options;
+        options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
+        options.m_0008 = 1.0f;
+        options.flags |= 2;
+        options.m_000e = 5;
+        where.y = 100.0f;
+        where.RotateZ(-DAT_10db6ee8[index].heading);
+        where.Copy(where + ownPos);
+        pose.SetIdentity();
+        pose.SetTranslation(where);
+        where.Fill(0.0f);
+        FUN_1001d8b0(index, BS006_EFFECT_IMPACT, where, -1, -1, 0, 0, 0, &pose, &options);
+    }
+    // The original lays the add and place moves out after the impact effect (the step move comes first, then the
+    // motion and the impact), so they are written here; they only touch the model's position matrix.
+    if (moveMode == BS006_MOVE_ADD)
     {
         if ((ownPos + move).Length2D() > BS006_REACH)
         {
@@ -2993,25 +3015,6 @@ int Bs006_Update(int index)
         DAT_10db6ee8[index].matrix._41 = move.x;
         DAT_10db6ee8[index].matrix._42 = move.y;
         DAT_10db6ee8[index].matrix._43 = move.z;
-    }
-    if (motion > -1)
-        DAT_10db6ee8[index].PlayMotion(motion, restart, blendFrames, 1.0f);
-    if (DAT_1020b430[index].bs006.impact == 1 || DAT_1020b430[index].bs006.impact == 2)
-    {
-        Matrix4 pose;
-        Vec4 where;
-        EffectOptions options;
-        options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
-        options.m_0008 = 1.0f;
-        options.flags |= 2;
-        options.m_000e = 5;
-        where.y = 100.0f;
-        where.RotateZ(-DAT_10db6ee8[index].heading);
-        where.Copy(where + ownPos);
-        pose.SetIdentity();
-        pose.SetTranslation(where);
-        where.Fill(0.0f);
-        FUN_1001d8b0(index, BS006_EFFECT_IMPACT, where, -1, -1, 0, 0, 0, &pose, &options);
     }
     float *lastHeight = DAT_10255160[index + 1];
     for (int node = BS006_NODE_RIGHT_FINGER; node <= BS006_NODE_LEFT_TOE; node++, lastHeight++)

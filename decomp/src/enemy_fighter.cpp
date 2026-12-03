@@ -759,7 +759,7 @@ int Enemy_UpdateFighter(int index)
         else if (SLOT.held == 0)
         {
             DAT_10874848.TestScriptFlag(FIGHTER_VOICE_FLAG);
-            FUN_100b9bb0(index, (FUN_1013f880() & 1) + 0x3c, 0, 0);
+            FUN_100b9bb0(index, (FUN_1013f880() % 2) + 0x3c, 0, 0);
         }
     }
     if (DAT_10210b30[index] != 0 || (W(FIGHTER_WORD_HEALTH_MARK) != 0 && W(FIGHTER_WORD_HEALTH_MARK) != SLOT.stats[STAT_HEALTH]))
@@ -944,7 +944,7 @@ int Enemy_UpdateFighter(int index)
         break;
     case 1:
         if (STATE_FRAME == 0)
-            W(FIGHTER_WORD_SIDE) = FUN_1013f880() & 1;
+            W(FIGHTER_WORD_SIDE) = FUN_1013f880() % 2;
         if (W(FIGHTER_WORD_SIDE) != 0)
         {
             aim.Copy(aim * -1.0f);                      // away from the player, turned a little to one side
@@ -1707,10 +1707,10 @@ int Enemy_UpdateFighter(int index)
                         STATE_STEP = roll;
                         if (roll < 0x51)
                         {
-                            if ((FUN_1013f880() & 1) == 0)
+                            if ((FUN_1013f880() % 2) == 0)
                                 STATE_STEP = 4;
                             else
-                                STATE_STEP = (FUN_1013f880() & 1) != 0 ? 2 : 5;
+                                STATE_STEP = (FUN_1013f880() % 2) != 0 ? 2 : 5;
                         }
                         else
                             Fighter_RandomStrike(index, 0x1f);
@@ -1792,7 +1792,7 @@ int Enemy_UpdateFighter(int index)
                         }
                         else
                         {
-                            STATE_STEP = (FUN_1013f880() & 1) << 2;
+                            STATE_STEP = (FUN_1013f880() % 2) << 2;
                             mood = 4;
                         }
                         DAT_11b002c0 = 0;
@@ -1813,14 +1813,14 @@ int Enemy_UpdateFighter(int index)
                         if (distance < 300.0f)
                             goto circle_step;
                         if (distance >= 500.0f)
-                            STATE_STEP = (FUN_1013f880() & 1) + 4;
+                            STATE_STEP = (FUN_1013f880() % 2) + 4;
                         else
                         {
-                            STATE_STEP = (FUN_1013f880() & 7) + 4;
+                            STATE_STEP = (FUN_1013f880() % 8) + 4;
                             if (STATE_STEP > 5)
                                 goto after_choice;
                         }
-                        if (STATE_STEP == 5 && (FUN_1013f880() & 1) != 0)
+                        if (STATE_STEP == 5 && (FUN_1013f880() % 2) != 0)
                             STATE_STEP = 3;
                     }
                     else if (mood == 0)
@@ -1869,8 +1869,8 @@ int Enemy_UpdateFighter(int index)
                             if (distance < 500.0f || FUN_1013f880() % 5 == 0)
                                 goto circle_step;
                         }
-                        STATE_STEP = (FUN_1013f880() & 1) + 4;
-                        if (STATE_STEP == 5 && (FUN_1013f880() & 1) != 0)
+                        STATE_STEP = (FUN_1013f880() % 2) + 4;
+                        if (STATE_STEP == 5 && (FUN_1013f880() % 2) != 0)
                             STATE_STEP = 2;
                     }
                 }

@@ -17,12 +17,18 @@ project in `decomp_en/` (cl 18.00.31101, flags `/O2 /Oy- /GS- /EHsc`; read `deco
 `decomp_en/HANDOFF.md`). JP compiler habits below do not apply to it.
 
 ## Compiler (decoded Rich header)
-APP.dll / APP8.dll: bulk of objects built with product build **9466** (Visual Studio .NET 2002, cl 13.00.9466, linker 7.00):
-54 C++ (prod 0x40) + 141 C (0x1c) + 32 (0x1d, MASM/resource-ish) objects. A few objects (0x5d/0x5f/0x60) carry build 4035
-(13.10.4035, a 2003-era pre-release/DDK), and some imported libs use 9162/9178/9210 (SDK/CRT libs).
-Available here: VS .NET 2003 SP1 (cl 13.10.6030) and C++ Toolkit 2003 (13.10.3052). VC6 (12.00) is **not** the
-build compiler. The user chose: try 2003 first; a 2002 (13.00.9466) toolchain would be the exact build — ask if findable.
-Expect codegen differences between 13.00 and 13.10 (scheduling/inlining); judge each function empirically.
+APP.dll / APP8.dll (product ids per richprint's comp_id.txt, corrected 2026-12-03): 0x1c = C 13.00.9466 (141 objects),
+0x1d = C++ 13.00.9466 (32), 0x40 = MASM 7.0 (54), 0x60 = C++ 13.10.4035 (30), 0x5f = C 4035 (1), 0x5d = implib 4035 (2).
+The 4035 objects are the statically linked D3DX9 library (.rdata has the D3DX9 Shader Assembler 5.04.00.3900 banner and
+D3DX warnings; d3dx9 is not imported). So all game code is cl 13.00.9466 (Visual Studio .NET 2002); all 166 /GS
+functions in .text use the 13.00 sequence. A whole-tree rebuild with 13.10.6030 gave 0 new matches and 264 lost: the
+compiler question is closed. Any inventory function that turns out to be D3DX code (D3DX math, shader assembler,
+allocator) is library code and leaves the game count.
+Flags: a per-unit sweep on 8 near-misses (2026-12-03: /O1 /Ox /Oy- /Ob2 /GX- /G5 /G6 /G7 /Op- /Og- /GS- /Gy- /Os /Ot)
+never helped: /Ox /Ob2 /G6 /G7 /GS- /Gy- /Ot give identical code, the rest are hundreds of bytes worse. The flags stay
+`/O2 /Ob1 /Op /Gy /GS /GX` for every file.
+Only 32 C++ objects plus part of the 141 C objects hold game code (we have ~479 files), so original translation units
+were large: a callee defined earlier in the same TU changes a caller's register allocation and slot sharing.
 
 ## Layout
 - `re\` Ghidra project (`run_ghidra_export.bat` → `re\export\`), scripts copied from the TOD/TSH projects.
@@ -1096,3 +1102,21 @@ regularities below held in every run.
   0x36b8 glow arm (no change); `frames++; goto finish` written at the end of the 0x1b8 burst and of the 0x1bc rain block so the group
   is all goto (size -16, calls 687). Neo group (ring/whirls/summon): an explicit `goto finish` inside the block changes nothing
   (identical code). The survivor stays a wall.
+
+## EH states with no action (round U4)
+
+- Node::UpdateWorld original unwind map (0x1020008c): 6 states, 0 = unused Matrix4, 1-4 toState 0 with action 0, 5 = AnimatedMatrix temp. Ours: 2 states.
+- Toys (scratch lane_u4, cl 13.00 /GX, `/FAs` shows `$T... DD` unwind tables) show cl numbers states after optimisation: a state exists only when it is stored. Ruled out as sources of retained empty states: temporaries or locals of a type with an inline empty destructor (out-of-line or inline ctor, in an arm that is later unused), a user inline operator= (also changes the copy from rep movsd), const-reference temporaries, parenthesised or chained products. None adds an entry without a state store.
+- Only 3 FuncInfo tables in .rdata have action-0 entries (0x101ff988, 0x101ffba0, 0x1020008c); no matched sibling to learn from. Mechanism unknown.
+
+## Missing final return (round T3)
+FUN_100143f0 (char_attach.cpp) matched by dropping its last `return 0;`: on the head-missing path the original has no
+return and falls off the end, returning the 0 Find left in eax (cl 13.00 only warns C4715). Accepted as authentic (the
+bytes prove it). Lever: for a wall that ends in an odd epilogue or an extra `xor eax,eax` / `mov eax,...`, check whether
+the original left out the return on that path. No pragma to silence the warning (project rule: no pragmas).
+
+## Out-param block scope (round U3)
+Npc_GatedRouteCarrier (FUN_1007b870) matched once its address-taken out-params (param, value of the route follower)
+lived in ONE plain block from their zero stores to the last call that writes them: they die there and later
+temporaries reuse their slots (original frame 0x64). Scoping them per call site instead lost the zero stores' order.
+Lever for slot-sharing walls: find the span where a group of locals is really live and close a block around it.

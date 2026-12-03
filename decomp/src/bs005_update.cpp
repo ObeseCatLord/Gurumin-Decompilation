@@ -171,8 +171,8 @@ static __forceinline void StompBurst(int index, const Vec4 &target, int rollRang
     {
         FUN_10055ee0();
         pose.m[12] += (float)(FUN_1013f880() % 600 - 300);
-        pose.m[14] = 0.0f;
         pose.m[13] += (float)(FUN_1013f880() % 600 - 300);
+        pose.m[14] = 0.0f;
     }
     flame = 1;
     scale = 0.9f;

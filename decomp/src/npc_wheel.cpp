@@ -85,12 +85,11 @@ int FUN_10047440(int index)
             FUN_100241e0(index, move.x, move.y, 0);
             if (speed < 0.0f)
             {
-                float *angle = &DAT_10255160[index][0];
-                speed = speed * -0.01f + *angle;
-                *angle = speed;
+                speed = speed * -0.01f + DAT_10255160[index][0];
+                DAT_10255160[index][0] = speed;
                 if (speed > 6.283f)
-                    *angle = speed - 6.283f;
-                DAT_1021bdf8[index][0]->matrix = RotationX(-*angle);
+                    DAT_10255160[index][0] = speed - 6.283f;
+                DAT_1021bdf8[index][0]->matrix = RotationX(-DAT_10255160[index][0]);
                 DAT_1021bdf8[index][0]->matrix.SetTranslation(DAT_10868838[index][0].GetTranslation());
             }
         }

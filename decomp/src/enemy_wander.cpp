@@ -45,6 +45,9 @@ extern "C" int FUN_10026d80(int index, float minimum)
 {
     Vec4 step;
     int blocked = 0;
+    // Distances of the probed step to the home point, shared by both state arms.
+    float distance;
+    float homeDistance;
     DAT_1020b430[index].wait = 0;
     float angle = 0.0f;
     step.Fill(angle);
@@ -60,16 +63,19 @@ extern "C" int FUN_10026d80(int index, float minimum)
         DAT_10db6ee8[index].matrix.m[12] -= step.x;
         DAT_10db6ee8[index].matrix.m[13] -= step.y;
         DAT_10db6ee8[index].matrix.m[14] -= WANDER_PROBE_HEIGHT;
-        float distance = (DAT_10802bf8[index].position - step - DAT_10db6ee8[index].matrix.GetTranslation()).Length2D();
-        float homeDistance = (DAT_10802bf8[index].position - DAT_10db6ee8[index].matrix.GetTranslation()).Length2D();
+        distance = (DAT_10802bf8[index].position - step - DAT_10db6ee8[index].matrix.GetTranslation()).Length2D();
+        homeDistance = (DAT_10802bf8[index].position - DAT_10db6ee8[index].matrix.GetTranslation()).Length2D();
         if (DAT_104bfd08 == 0 && blocked == 0 && FUN_10024d00(index, distance, homeDistance, step, minimum) != 0 &&
             FUN_10024e80(index, step) == 0)
             FUN_100241e0(index, step.x, step.y, 0);
         else if (blocked != 0 || distance > minimum || FUN_1013f880() % WANDER_PAUSE_ROLL == 0)
         {
-            int roll = FUN_1013f880() % 3;
-            DAT_1020b430[index].wanderState = roll;
-            DAT_1020b430[index].wanderState = (roll >= 2) + 1;
+            // The state is written with the roll first and then narrowed to 1 or 2 (the original keeps both stores).
+            DAT_1020b430[index].wanderState = FUN_1013f880() % 3;
+            if (DAT_1020b430[index].wanderState >= 2)
+                DAT_1020b430[index].wanderState = 2;
+            else
+                DAT_1020b430[index].wanderState = 1;
         }
         DAT_10db6ee8[index].PlayMotion(WANDER_WALK_MOTION, 0, 5, 1.0f);
     }
@@ -88,11 +94,11 @@ extern "C" int FUN_10026d80(int index, float minimum)
             DAT_10db6ee8[index].matrix.m[12] -= step.x;
             DAT_10db6ee8[index].matrix.m[13] -= step.y;
             DAT_10db6ee8[index].matrix.m[14] -= WANDER_PROBE_HEIGHT;
-            float lookAhead = WANDER_LOOK_AHEAD;
-            float distance =
-                (DAT_10802bf8[index].position - step * lookAhead - DAT_10db6ee8[index].matrix.GetTranslation())
+            // The first look ahead passes the constant directly; the retry loop below keeps a named local.
+            distance =
+                (DAT_10802bf8[index].position - step * WANDER_LOOK_AHEAD - DAT_10db6ee8[index].matrix.GetTranslation())
                     .Length2D();
-            float homeDistance = (DAT_10802bf8[index].position - DAT_10db6ee8[index].matrix.GetTranslation()).Length2D();
+            homeDistance = (DAT_10802bf8[index].position - DAT_10db6ee8[index].matrix.GetTranslation()).Length2D();
             while (FUN_10024d00(index, distance, homeDistance, step, minimum) == 0 &&
                    FUN_10024e80(index, step) == 0)
             {

@@ -68,64 +68,68 @@ extern "C" int FUN_1007b870(int index)
     Vec4 aim;
     int nextPoint = 0;
     int type = 0;
-    int param = 0;
-    int value = 0;
-    if (DAT_10210d30[index] != 0)
+    // The route follower's scratch outputs (param, value) are only needed up to its last call below, so their scope ends
+    // there and later temporaries reuse their stack slots.
     {
-        if (DAT_1020b430[index].passenger != 0)
-            DAT_10daaae8[DAT_1020b430[index].passenger].stats[STAT_HEALTH] = 0;
-        return 0;
-    }
-    float height;
-    if (DAT_1020b430[index].passenger < 1 &&
-        ((height = DAT_10db6ee8[index].matrix.m[14] - DAT_10db6ee8[0].shadowMatrix.m[14]),
-         height < (float)DAT_1020b430[index].pickupHeight || height > CARRIER_MAX_HEIGHT))
-        DAT_1020b430[index].pickupBlocked = 1;
-    else
-        DAT_1020b430[index].pickupBlocked = 0;
-    if (DAT_1020b430[index].gateStarted != 2)
-    {
-        if (DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[0].code != 0)
+        int param = 0;
+        int value = 0;
+        if (DAT_10210d30[index] != 0)
         {
-            DAT_1020b430[index].gatePoint = 0;
-            DAT_1020b430[index].gatePrevious = 1;
+            if (DAT_1020b430[index].passenger != 0)
+                DAT_10daaae8[DAT_1020b430[index].passenger].stats[STAT_HEALTH] = 0;
+            return 0;
         }
+        float height;
+        if (DAT_1020b430[index].passenger < 1 &&
+            ((height = DAT_10db6ee8[index].matrix.m[14] - DAT_10db6ee8[0].shadowMatrix.m[14]),
+             height < (float)DAT_1020b430[index].pickupHeight || height > CARRIER_MAX_HEIGHT))
+            DAT_1020b430[index].pickupBlocked = 1;
         else
+            DAT_1020b430[index].pickupBlocked = 0;
+        if (DAT_1020b430[index].gateStarted != 2)
         {
-            DAT_1020b430[index].gatePoint = 1;
-            DAT_1020b430[index].gatePrevious = 0;
+            if (DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[0].code != 0)
+            {
+                DAT_1020b430[index].gatePoint = 0;
+                DAT_1020b430[index].gatePrevious = 1;
+            }
+            else
+            {
+                DAT_1020b430[index].gatePoint = 1;
+                DAT_1020b430[index].gatePrevious = 0;
+            }
+            DAT_1020b430[index].gateStarted = 2;
+            DAT_1020b430[index].passenger = 0;
+            DAT_1020b430[index].pickupBlocked = 0;
+            DAT_10255a88[index] = 0;
+            DAT_10db6ee8[index].m_0267 = 1;
+            DAT_10255160[index][2] = DAT_10db6ee8[index].matrix.m[14] * 0.01f;
+            DAT_10db6ee8[index].m_17e8 = 1;
+            DAT_1020b430[index].pickupHeight = (int)DAT_10db6ee8[index].matrix.m[13];
+            position.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
+            if (DAT_10daaae8[index].stats[STAT_HEALTH] > 0)
+                DAT_10db6ee8[index].mode = 0;
+            int route = DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[0].y;
+            FUN_1002f050(index, route, DAT_1020b430[index].gatePoint, &nextPoint, &position.x, &type, &param, &value);
+            DAT_10db6ee8[index].matrix.m[12] = position.x;
+            DAT_10db6ee8[index].matrix.m[13] = position.y;
+            DAT_10db6ee8[index].matrix.m[14] = position.z;
+            FUN_1002f050(index, route, DAT_1020b430[index].gatePoint, &nextPoint, &position.x, &type, &param, &value);
+            DAT_10db6ee8[index].heading = Atan2(position.x - DAT_10db6ee8[index].matrix.m[12],
+                                                position.y - DAT_10db6ee8[index].matrix.m[13]) +
+                                          CARRIER_HEADING_BIAS;
+            if (DAT_10db6ee8[index].root != 0)
+                DAT_10db6ee8[index].root->M_101946b0(0, 0xffffffff);
+            DAT_10daaae8[index].stats[2] = -1;
+            DAT_10255f10[index] = -1;
         }
-        DAT_1020b430[index].gateStarted = 2;
-        DAT_1020b430[index].passenger = 0;
-        DAT_1020b430[index].pickupBlocked = 0;
-        DAT_10255a88[index] = 0;
-        DAT_10db6ee8[index].m_0267 = 1;
-        DAT_10255160[index][2] = DAT_10db6ee8[index].matrix.m[14] * 0.01f;
-        DAT_10db6ee8[index].m_17e8 = 1;
-        DAT_1020b430[index].pickupHeight = (int)DAT_10db6ee8[index].matrix.m[13];
+        DAT_10db6ee8[index].m_238c = 0;
         position.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
         if (DAT_10daaae8[index].stats[STAT_HEALTH] > 0)
             DAT_10db6ee8[index].mode = 0;
-        int route = DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[0].y;
-        FUN_1002f050(index, route, DAT_1020b430[index].gatePoint, &nextPoint, &position.x, &type, &param, &value);
-        DAT_10db6ee8[index].matrix.m[12] = position.x;
-        DAT_10db6ee8[index].matrix.m[13] = position.y;
-        DAT_10db6ee8[index].matrix.m[14] = position.z;
-        FUN_1002f050(index, route, DAT_1020b430[index].gatePoint, &nextPoint, &position.x, &type, &param, &value);
-        DAT_10db6ee8[index].heading = Atan2(position.x - DAT_10db6ee8[index].matrix.m[12],
-                                            position.y - DAT_10db6ee8[index].matrix.m[13]) +
-                                      CARRIER_HEADING_BIAS;
-        if (DAT_10db6ee8[index].root != 0)
-            DAT_10db6ee8[index].root->M_101946b0(0, 0xffffffff);
-        DAT_10daaae8[index].stats[2] = -1;
-        DAT_10255f10[index] = -1;
+        FUN_1002f050(index, DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[0].y, DAT_1020b430[index].gatePoint,
+                     &nextPoint, &position.x, &type, &param, &value);
     }
-    DAT_10db6ee8[index].m_238c = 0;
-    position.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
-    if (DAT_10daaae8[index].stats[STAT_HEALTH] > 0)
-        DAT_10db6ee8[index].mode = 0;
-    FUN_1002f050(index, DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[0].y, DAT_1020b430[index].gatePoint,
-                 &nextPoint, &position.x, &type, &param, &value);
     aim.Copy(position - DAT_10db6ee8[index].matrix.GetTranslation());
     float rise = aim.z;
     float distance = aim.Length2D();
@@ -172,13 +176,11 @@ extern "C" int FUN_1007b870(int index)
     aim.x = 0.0f;
     aim.y = DAT_10255160[index][0] * -1.0f;
     aim.RotateZ(-DAT_10db6ee8[index].heading);
-    float x = aim.x + DAT_10db6ee8[index].matrix.m[12];
-    float y = aim.y + DAT_10db6ee8[index].matrix.m[13];
-    DAT_10db6ee8[index].matrix.m[12] = x;
-    DAT_10db6ee8[index].matrix.m[13] = y;
+    DAT_10db6ee8[index].matrix.m[12] = aim.x + DAT_10db6ee8[index].matrix.m[12];
+    DAT_10db6ee8[index].matrix.m[13] = aim.y + DAT_10db6ee8[index].matrix.m[13];
     float z = (rise / distance) * DAT_10255160[index][0] + DAT_10db6ee8[index].matrix.m[14];
     DAT_10db6ee8[index].matrix.m[14] = z;
-    DAT_10db6ee8[index].SetPosition(x, y, z);
+    DAT_10db6ee8[index].SetPosition(DAT_10db6ee8[index].matrix.m[12], DAT_10db6ee8[index].matrix.m[13], z);
     if (DAT_1020b430[index].passenger > 0)
         DAT_10db6ee8[DAT_1020b430[index].passenger].SetPosition(
             DAT_10db6ee8[index].headNode->worldMatrix.m[12], DAT_10db6ee8[index].headNode->worldMatrix.m[13],

@@ -227,9 +227,9 @@ extern "C" int FUN_10012780(int mode, int index)
 }
 
 // Replaces the "helmet" child of character `index`'s "Bip01 Head" with model `name` (0 = just remove it). Returns 0
-// when only removing or when the head is missing, else the result of building the new helmet (or the old helmet
-// node when one is still attached). Not byte-identical yet: the original returns the null `head` already in eax
-// through the shared epilogue (see open.tsv).
+// when only removing, else the result of building the new helmet (or the old helmet node when one is still
+// attached). When the head bone is missing the original has no return statement on that path: it falls off the end
+// and returns whatever Find left in eax (0, the missing head), so this function does the same.
 extern "C" int FUN_100143f0(int index, const char *name)
 {
     Node *old = DAT_10db6ee8[index].root->Find("helmet", 0);
@@ -250,7 +250,7 @@ extern "C" int FUN_100143f0(int index, const char *name)
         helmet->Rebuild();
         return helmet->BuildMesh(1, 0);
     }
-    return 0;
+    // The original falls off the end here (cl warns C4715); eax already holds 0, the missing head.
 }
 
 // Left-hand counterpart of FUN_10012450: with `attach` = 1 loads model `name` as a child "scop_l" of character

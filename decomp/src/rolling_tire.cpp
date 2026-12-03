@@ -143,10 +143,15 @@ int Enemy_RollingTire(int index, char hitFlag)
         to.y = TIRE_RAY_LENGTH;
         to.RotateZ(-(DAT_10db6ee8[index].heading - steer - TIRE_RAY_SIDE));
         to.Copy(to + from);
-        Vec4 hit;
-        if (DAT_10255f08 != 0 && DAT_10255f08->RayCast(0, TIRE_RAY_MASK, 0x4000000, &to, &from, &hit, 0) != 0)
+        int blocked;
+        {   // the ray's hit point is dead once copied to `end`
+            Vec4 hit;
+            blocked = DAT_10255f08 != 0 && DAT_10255f08->RayCast(0, TIRE_RAY_MASK, 0x4000000, &to, &from, &hit, 0) != 0;
+            if (blocked)
+                end.Copy(hit);
+        }
+        if (blocked)
         {
-            end.Copy(hit);
             DAT_1020b430[index].rayPlayerGap0 = (int)player.DistanceSquaredToSegment(from, end);
             DAT_1020b430[index].rayLength0 = (int)(from - end).Length();
         }
@@ -166,10 +171,15 @@ int Enemy_RollingTire(int index, char hitFlag)
         to.y = TIRE_RAY_LENGTH;
         to.RotateZ(-(DAT_10db6ee8[index].heading - steer - TIRE_RAY_STEP));
         to.Copy(to + from);
-        Vec4 hit;
-        if (DAT_10255f08 != 0 && DAT_10255f08->RayCast(0, TIRE_RAY_MASK, 0x4000000, &to, &from, &hit, 0) != 0)
+        int blocked;
+        {   // the ray's hit point is dead once copied to `end`
+            Vec4 hit;
+            blocked = DAT_10255f08 != 0 && DAT_10255f08->RayCast(0, TIRE_RAY_MASK, 0x4000000, &to, &from, &hit, 0) != 0;
+            if (blocked)
+                end.Copy(hit);
+        }
+        if (blocked)
         {
-            end.Copy(hit);
             DAT_1020b430[index].rayPlayerGap1 = (int)player.DistanceSquaredToSegment(from, end);
             DAT_1020b430[index].rayLength1 = (int)(from - end).Length();
         }
@@ -189,10 +199,15 @@ int Enemy_RollingTire(int index, char hitFlag)
         to.y = TIRE_RAY_LENGTH;
         to.RotateZ(-(DAT_10db6ee8[index].heading - steer));
         to.Copy(to + from);
-        Vec4 hit;
-        if (DAT_10255f08 != 0 && DAT_10255f08->RayCast(0, TIRE_RAY_MASK, 0x4000000, &to, &from, &hit, 0) != 0)
+        int blocked;
+        {   // the ray's hit point is dead once copied to `end`
+            Vec4 hit;
+            blocked = DAT_10255f08 != 0 && DAT_10255f08->RayCast(0, TIRE_RAY_MASK, 0x4000000, &to, &from, &hit, 0) != 0;
+            if (blocked)
+                end.Copy(hit);
+        }
+        if (blocked)
         {
-            end.Copy(hit);
             DAT_1020b430[index].rayPlayerGap2 = (int)player.DistanceSquaredToSegment(from, end);
             DAT_1020b430[index].rayLength2 = (int)(from - end).Length();
         }

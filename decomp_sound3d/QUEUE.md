@@ -8,7 +8,7 @@
 - 10001630 ?LoadSource@Mp3Stream@@QAEXXZ, 222 bytes, 79%
 - 10008790 ?InitTrackedAllocator@@YAXXZ, 254 bytes, 65%
 - 10008890 _MixOpen, 1663 bytes, 54%
-- 10002e70 ?CheckKey@WaveStream@@QAEHPAEHI@Z, 553 bytes, 50% S2b: 1505-evaluation move search over the 31 key assignments from the current order found nothing under 42 diffs.
+- 10002e70 ?CheckKey@WaveStream@@QAEHPAEHI@Z, 553 bytes, 50% S2b: 1505-evaluation move search over the 31 key assignments from the current order found nothing under 42 diffs. N1: all 435 two-statement swaps of the key order: best 40 diffs (first diff at byte 63 in every near variant: the name[6] and name[3] byte temporaries swap stack slots 0x17/0x18; the tail stores are scheduled differently whatever the source order).
 - 10001ec0 ?RewindDecoder@OggStream@@QAEHXZ, 421 bytes, 48%
 - 10006250 ?FindOrLoadSound@@YAHPBD@Z, 1193 bytes, 41%
 - 10001710 ?Read@Mp3Stream@@QAEIPAEI@Z, 1226 bytes, 38%

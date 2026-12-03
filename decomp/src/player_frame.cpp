@@ -433,8 +433,9 @@ fly:
         Vec4 origin;
         Vec4 toward;
         toward.Copy(DAT_118e6cb8 * 0.5f + DAT_10803b08 * 0.5f - DAT_10803b08);
-        float blend = (float)DAT_10c63590 / GUIDE_BEAM_SPEED_SCALE;
-        DAT_10803b38.Copy(DAT_10803b38 * blend + toward * (1.0f - blend));
+        // The blend factor is written out at both uses; a local float costs one more stack slot than the original.
+        DAT_10803b38.Copy(toward * (1.0f - (float)DAT_10c63590 / GUIDE_BEAM_SPEED_SCALE) +
+                          DAT_10803b38 * ((float)DAT_10c63590 / GUIDE_BEAM_SPEED_SCALE));
         DAT_10803b08.Copy(DAT_10803b08 + DAT_10803b38);
         toward.Copy(DAT_10803b38);
         float pitch;

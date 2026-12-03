@@ -365,12 +365,8 @@ int FUN_100fda40(int map)
     memset(DAT_1020d5c8, 0, sizeof(DAT_1020d5c8));
     DAT_10c635ec = 0;
     memset(DAT_10255040, 0, sizeof(DAT_10255040));
-    ActionEvent *event = DAT_10254110;
-    do
-    {
-        event->key = -1;
-        event++;
-    } while (event < DAT_10254110 + ACTION_EVENT_COUNT);
+    for (int e = 0; e < ACTION_EVENT_COUNT; e++)
+        DAT_10254110[e].key = -1;
     memset(DAT_1020d660, 0, sizeof(DAT_1020d660));
     memset(DAT_1020b1e0, 0, sizeof(DAT_1020b1e0));
     memset(DAT_10219f78, 0, sizeof(DAT_10219f78));

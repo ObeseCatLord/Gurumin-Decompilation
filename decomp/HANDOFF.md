@@ -20,16 +20,17 @@ reading it, then `AGENTS.md`.
 - **Order of work (user, 2026-12-02):** smallest unmatched functions first (app, packs, sound3d by code size), cheap
   Sonnet lanes, a few compiles per function, note and move on.
 
-## Paused (2026-11-28, after batch 427)
-The user paused the run (weekly token budget). Round 31 lanes (V1 small-clear sweep, V2 sound3d near-misses, V3 Bs004,
-V4 Bs005) were stopped before editing anything; the tree is clean at 6981cb4. Resume with the continuation prompt.
+## Smallest-first sweep (2026-12-02, batches 429-434)
+Every unmatched function up to 9 KB in app, packs and sound3d has had a cheap Sonnet pass (about 230 functions,
+smallest first; notes in each open.tsv / QUEUE.md row). Yield: 4 matches, none in the last 32 (4.5-9 KB). What is left
+unattempted by the sweep: 27 non-boss functions of 10-107 KB (fuzzy 10-61%) and the boss/large drafts listed below.
 
-## Progress (batch 427, `progress/jp/report.json`)
+## Progress (batch 434, `progress/jp/report.json`)
 | Measure | Value |
 |---|---|
-| Matched | 25.97% of code, 1216 of 1514 functions (APP + Packs + SoundArc + sound3d) |
-| Matched under the rules | 25.93% of code, 1215 of the 1216 matched functions |
-| Fuzzy match | 53.85% |
+| Matched | 26.27% of code, 1221 of 1514 functions (APP + Packs + SoundArc + sound3d) |
+| Matched under the rules | 26.24% of code, 1220 of the 1221 matched functions |
+| Fuzzy match | 54.08% |
 | Packs / SoundArc / sound3d | 38 of 51 / 11 of 11 / 148 of 159 |
 
 "Matched under the rules": a matched function counts only when its file declares no struct/class/union and no
@@ -61,11 +62,10 @@ still break rule 2.
   pointer kept in edx across a known callee (InverseMatrix, LookAt), stack-slot order near ties.
 
 ## Next steps
-1. Round 31 as planned: V1 sweep near-misses (>= 85%) for small inlined memsets/clears and /GS cookie differences
-   (U1 lever); V2 sound3d BuildWavHeader, InitTrackedAllocator, PlaySEExtended, SoundChannel::Init; V3 Bs004 block
-   by block (missing Vec4 temporaries and dtors); V4 Bs005 size (out-of-line vs inlined helpers).
+1. The cheap smallest-first sweep is exhausted below 10 KB. Remaining options (ask the user which, since yield per
+   token is now low): the 27 functions of 10-107 KB, the large drafts (residue per open.tsv row), or near-misses with a
+   genuinely new idea (FieldHud_Draw 98%, enemy_stalk_strike 98%, enemy_hover_strike 91%).
 2. Large drafts: close the residue in each open.tsv row, measured by size and call sequence (fuzzy is positional).
-3. Near-misses only with a genuinely new idea (read the open.tsv/QUEUE row first).
 
 ## How the merges were run (reuse)
 - Types: `python tools/type_move_driver.py apply <files>` then `python tools/prune_header_includes.py <new headers>`;

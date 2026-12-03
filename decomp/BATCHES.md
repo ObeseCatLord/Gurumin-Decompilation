@@ -491,3 +491,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 427 | 38 | match | round 30 (Sonnet): sound3d GetBaseFileName and Packs ExtractBaseName (8-byte clear as one 64-bit store, initialiser order); SetScriptFlag body written once (game_set_script_flag.h); Bs004 0.856, fighter 24304/24296; cross-jump survivor study (NOTES); 1216 of 1514 |
 | 428 | 38 | notes | round 31 small (Sonnet V2 sound3d, V5 Packs): no new matches; tried forms recorded in both QUEUE.md files; 1216 of 1514 |
 | 429 | 38 | match | wide near-miss sweep (8 Sonnet lanes, 80 targets): Block_Update 1002a490 (nested mode==2 test), bubble sort 10165020 (while(swapped) loop); DAT_1101de64 is unsigned char; notes on the rest; 1218 of 1514 |
+| 430 | 38 | match | smallest-first batch 1 (4 Sonnet lanes, 60 functions 49-656 bytes): Path_GetBaseName 10161120 (64-bit name clear, U1 lever); DrawBalloon 145 -> 26 diffs; plan-limit rule in HANDOFF; 1219 of 1514 |

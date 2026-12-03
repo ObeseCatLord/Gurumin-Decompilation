@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 53.862,
+  "fuzzy_match_percent": 53.8759,
   "total_code": "1835281",
-  "matched_code": "477558",
-  "matched_code_percent": 26.021,
+  "matched_code": "477771",
+  "matched_code_percent": 26.0326,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1514,
-  "matched_functions": 1218,
-  "matched_functions_percent": 80.4491,
+  "matched_functions": 1219,
+  "matched_functions_percent": 80.5152,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 507,
-  "complete_units": 249,
-  "matched_rules_code": "476931",
-  "matched_rules_code_percent": 25.9868,
-  "matched_rules_functions": 1217,
-  "matched_rules_functions_percent": 80.3831
+  "complete_units": 250,
+  "matched_rules_code": "477144",
+  "matched_rules_code_percent": 25.9984,
+  "matched_rules_functions": 1218,
+  "matched_rules_functions_percent": 80.4491
  },
  "units": [
   {
@@ -11319,7 +11319,7 @@
   {
    "name": "app/game_panels",
    "measures": {
-    "fuzzy_match_percent": 88.9562,
+    "fuzzy_match_percent": 92.4482,
     "total_code": "3254",
     "matched_code": "2069",
     "matched_code_percent": 63.5833,
@@ -11344,7 +11344,7 @@
     {
      "name": ".text",
      "size": "3254",
-     "fuzzy_match_percent": 88.9562
+     "fuzzy_match_percent": 92.4482
     }
    ],
    "functions": [
@@ -11375,7 +11375,7 @@
     {
      "name": "?DrawBalloon@Game@@QAEHHHHHHHM@Z",
      "size": "275",
-     "fuzzy_match_percent": 49.6528,
+     "fuzzy_match_percent": 90.9722,
      "metadata": {
       "virtual_address": "268470544"
      }
@@ -20121,32 +20121,32 @@
   {
    "name": "app/path_util",
    "measures": {
-    "fuzzy_match_percent": 89.4224,
+    "fuzzy_match_percent": 100.0,
     "total_code": "1336",
-    "matched_code": "1123",
-    "matched_code_percent": 84.0569,
+    "matched_code": "1336",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 6,
-    "matched_functions": 5,
-    "matched_functions_percent": 83.3333,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 6,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1336",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "1123",
-    "matched_rules_code_percent": 84.0569,
-    "matched_rules_functions": 5,
-    "matched_rules_functions_percent": 83.3333
+    "complete_units": 1,
+    "matched_rules_code": "1336",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 6,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "1336",
-     "fuzzy_match_percent": 89.4224
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
@@ -20193,14 +20193,14 @@
     {
      "name": "_FUN_10161120",
      "size": "213",
-     "fuzzy_match_percent": 33.6538,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "269881632"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/path_util.cpp"
    }
   },

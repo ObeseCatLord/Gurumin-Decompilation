@@ -111,16 +111,22 @@ extern "C" int FUN_10169ab0(const char *folder, const char *name, int *freeSlot)
     return -1;
 }
 
-// Path_GetBaseName: copies the file name of `path` without folder and extension into `out` (8 bytes are
-// cleared first). Not byte-identical yet (see open.tsv).
+// Path_GetBaseName: copies the file name of `path` without folder and extension into `out`. The first 8 bytes of
+// `out` are cleared with one 64 bit store (the original writes two dword stores, not a memset call). Always
+// returns 0.
 extern "C" int FUN_10161120(char *out, const char *path)
 {
     char buffer[256];
+    int start;  // index of the first character after the last backslash
+    int dot;    // index of the last dot (0 = none)
+    int i;
+
     strcpy(buffer, path);
-    int start = 0;
-    int dot = 0;
-    memset(out, 0, 8);
-    for (int i = 0; buffer[i] != 0; i++)
+    start = 0;
+    dot = 0;
+    i = 0;
+    *(__int64 *)out = 0;
+    for (; buffer[i] != 0; i++)
     {
         if (buffer[i] == '\\')
             start = i + 1;

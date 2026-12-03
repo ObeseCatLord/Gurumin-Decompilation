@@ -1150,3 +1150,10 @@ block local, array and temporary gets its own slot. Below it, sibling blocks sha
 (shared call tails), not missing code, so the gap is still unexplained; candidates are per-channel clamp/saturate
 helpers that fold away (a dummy branch ladder confirmed the flip; not kept). Hoisting locals to function scope is NOT the fix (moves
 the ctors to entry). Small-function rule: locals at function scope get their own slots; sibling-block locals share.
+
+## Block layout of guarded blocks (round H1)
+Toy-checked at the project flags: `if (x != K) goto next; {block} next:` lays the block out of line, while
+`if (x == K) { ...; goto done; }` keeps it in line in source order. A terminal `if (a || b) {block}` also goes last;
+an explicit `goto next;` after the tests keeps it in line. Used in MeshData::DrawLit (mode tests now in the original's
+order, mnemonic ratio 0.30 -> 0.66). Clamp helpers were ruled out there: both have 40 fcom/fnstsw and the same
+compare-immediate histogram; the pre-optimisation deficit is still about 240 blocks.

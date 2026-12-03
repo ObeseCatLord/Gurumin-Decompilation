@@ -68,14 +68,13 @@ static __forceinline float Atan2(float y, float x)
     return (float)atan2(y, x);
 }
 
-// Brings an angle into -pi..pi.
-static __forceinline float WrapAngle(float angle)
+// Brings an angle into -pi..pi, in place.
+static __forceinline void WrapAngle(float &angle)
 {
-    while (ANGLE_PI < angle)
+    while (angle > ANGLE_PI)
         angle -= ANGLE_TWO_PI;
     while (angle < -ANGLE_PI)
         angle += ANGLE_TWO_PI;
-    return angle;
 }
 
 static __forceinline float ClampAngle(float angle, float lowest, float highest)
@@ -86,23 +85,11 @@ static __forceinline float ClampAngle(float angle, float lowest, float highest)
     return highest;
 }
 
-// The node's local matrix at `frame` the way UpdateWorld picks it: a negative frame takes a stored pose, an animated
-// node samples its extra data, a node with frame matrices takes the one for the frame (clamped to the last).
+// The node's local matrix at a frame that is not negative, the way UpdateWorld picks it: an animated node samples its
+// extra data, a node with frame matrices takes the one for the frame (clamped to the last), others use their matrix.
 static __forceinline void LocalMatrixAtFrame(Node *node, int frame, Matrix4 &out)
 {
-    if (frame < 0)
-    {
-        if (node->frameMatrices != 0)
-        {
-            int back = -1 - frame;
-            if (back > POSE_COUNT_LAST)
-                back = POSE_COUNT_LAST;
-            out = node->poses[back];
-        }
-        else
-            out = node->matrix;
-    }
-    else if ((node->flags & NODE_FLAG_ANIMATED_BY_EXTRA) != 0 && node->extra != 0)
+    if ((node->flags & NODE_FLAG_ANIMATED_BY_EXTRA) != 0 && node->extra != 0)
         out = node->extra->AnimatedMatrix(frame);
     else if (node->frameMatrices != 0)
     {
@@ -115,31 +102,42 @@ static __forceinline void LocalMatrixAtFrame(Node *node, int frame, Matrix4 &out
         out = node->matrix;
 }
 
+// The scratch objects the original constructs at the top of each aiming block (aim joint, goal node, chase node, target
+// tracking): two Matrix4 arrays (the first is never read; the second holds the joint's world matrix in [0]), two Vec4[8]
+// arrays (`directions`: [0] toward the child, [1] toward the goal, [2] and [3] copies of both; `limited`: [0].x roll and
+// [0].y yaw after the saved limits) and one Vec4[1] (`rawAngles`: [0].x roll and [0].y yaw before the limits).
 // Turns `joint` (whose rest matrix is held in its saved block) so that the point its child sits at, `childLocal` in the
-// joint's space, swings towards `goal`: first about y, then about z, each angle wrapped and kept inside the saved limits.
-static __forceinline void AimJoint(Node *joint, Matrix4 &parentMatrix, Matrix4 &childLocal, const Vec4 &goal)
+// joint's space, swings towards `goalPoint`: first about y, then about z, each angle wrapped and kept inside the saved
+// limits. `world` must hold the joint's world matrix on entry (saved matrix times parent matrix).
+static __forceinline void AimJoint(Node *joint, Matrix4 &parentMatrix, Matrix4 &childLocal, Vec4 &goalPoint,
+                                   Matrix4 &world, Vec4 (&directions)[8], Vec4 (&limited)[8], Vec4 (&rawAngles)[1])
 {
     NodeSaved *held = joint->saved;
-    Vec4 goalPoint;
-    goalPoint.Copy(goal);
-    Matrix4 world = held->matrix * parentMatrix;
-    Vec4 toChild = (childLocal * world).GetTranslation() - world.GetTranslation();
-    Vec4 toGoal = goalPoint - world.GetTranslation();
-    Matrix4 toLocal = InverseMatrix(world);
-    toChild.Copy(TransformNormal(toChild, toLocal));
-    toGoal.Copy(TransformNormal(toGoal, toLocal));
-    float yaw = WrapAngle(Atan2(toChild.x, toChild.z) - Atan2(toGoal.x, toGoal.z));
-    yaw = ClampAngle(yaw, held->limitMin.y, held->limitMax.y);
-    joint->matrix = RotationY(yaw) * held->matrix;
-    world = joint->matrix * parentMatrix;
-    toChild = (childLocal * world).GetTranslation() - world.GetTranslation();
-    toGoal = goalPoint - world.GetTranslation();
+    directions[0].Copy((childLocal * world).GetTranslation() - world.GetTranslation());
+    directions[1].Copy(goalPoint - world.GetTranslation());
+    directions[2].Copy(directions[0]);
+    directions[3].Copy(directions[1]);
+    Matrix4 toLocal;
     toLocal = InverseMatrix(world);
-    toChild.Copy(TransformNormal(toChild, toLocal));
-    toGoal.Copy(TransformNormal(toGoal, toLocal));
-    float roll = WrapAngle(Atan2(-toChild.x, toChild.y) - Atan2(-toGoal.x, toGoal.y));
-    roll = ClampAngle(roll, held->limitMin.x, held->limitMax.x);
-    joint->matrix = RotationZ(roll) * RotationY(yaw) * held->matrix;
+    directions[0].Copy(TransformNormal(directions[0], toLocal));
+    directions[1].Copy(TransformNormal(directions[1], toLocal));
+    rawAngles[0].y = Atan2(directions[0].x, directions[0].z) - Atan2(directions[1].x, directions[1].z);
+    WrapAngle(rawAngles[0].y);
+    limited[0].y = ClampAngle(rawAngles[0].y, held->limitMin.y, held->limitMax.y);
+    joint->matrix = RotationY(limited[0].y) * held->matrix;
+    world = joint->matrix * parentMatrix;
+    directions[0].Copy((childLocal * world).GetTranslation() - world.GetTranslation());
+    directions[1].Copy(goalPoint - world.GetTranslation());
+    directions[2].Copy(directions[0]);
+    directions[3].Copy(directions[1]);
+    toLocal = world;
+    toLocal = InverseMatrix(toLocal);
+    directions[0].Copy(TransformNormal(directions[0], toLocal));
+    directions[1].Copy(TransformNormal(directions[1], toLocal));
+    rawAngles[0].x = Atan2(-directions[0].x, directions[0].y) - Atan2(-directions[1].x, directions[1].y);
+    WrapAngle(rawAngles[0].x);
+    limited[0].x = ClampAngle(rawAngles[0].x, held->limitMin.x, held->limitMax.x);
+    joint->matrix = RotationZ(limited[0].x) * RotationY(limited[0].y) * held->matrix;
 }
 
 // Eases the tracked angle held->angle.y towards `aim`: the step grows by 0.15 per frame up to 3 (counted in angle.z while
@@ -178,23 +176,65 @@ static __forceinline void EaseTrackedAngle(NodeSaved *held, float aim)
     }
 }
 
-// Moves the tracked angle held->angle.x towards `aim` by at most 0.03 per frame.
+// Moves the tracked angle held->angle.x towards `aim` by at most 0.03 per frame (the distance is taken twice, as the
+// original does).
 static __forceinline void StepTrackedAngle(NodeSaved *held, float aim)
 {
     if (aim <= held->angle.x)
     {
         if (aim < held->angle.x)
-        {
-            double distance = fabs(aim - held->angle.x);
-            double step = distance <= STEADY_STEP ? distance : STEADY_STEP;
-            held->angle.x = held->angle.x - (float)step;
-        }
+            held->angle.x = held->angle.x - (fabs(aim - held->angle.x) <= STEADY_STEP ? fabs(aim - held->angle.x) : STEADY_STEP);
+    }
+    else
+        held->angle.x = held->angle.x + (fabs(aim - held->angle.x) <= STEADY_STEP ? fabs(aim - held->angle.x) : STEADY_STEP);
+}
+
+// True when the node has animation frames to read: an extra-data animation or frame matrices.
+static __forceinline int HasFrameData(Node *node)
+{
+    return ((node->flags & NODE_FLAG_ANIMATED_BY_EXTRA) != 0 && node->extra != 0) || node->frameMatrices != 0;
+}
+
+// Reads the translation of the node's first frame into `firstTranslation` and the one of its bind pose into
+// `bindTranslation`, and returns bind length / first length, the scale the chain translation gets (1 when both are
+// shorter than MIN_LENGTH, 0 when only the first frame is).
+static __forceinline float ChainRatio(Node *node, Vec4 &firstTranslation, Vec4 &bindTranslation)
+{
+    if ((node->flags & NODE_FLAG_ANIMATED_BY_EXTRA) != 0 && node->extra != 0)
+        firstTranslation.Copy(node->extra->AnimatedMatrix(0).GetTranslation());
+    else
+        firstTranslation.Copy(node->frameMatrices->GetTranslation());
+    bindTranslation.Copy(node->skin->bindPoses[0].GetTranslation());
+    float bindLength = bindTranslation.Length();
+    float firstLength = firstTranslation.Length();
+    float ratio;
+    if (MIN_LENGTH <= firstLength || MIN_LENGTH <= bindLength)
+    {
+        if (MIN_LENGTH <= firstLength)
+            ratio = bindLength / firstLength;
+        else
+            ratio = 0.0f;
+    }
+    else
+        ratio = 1.0f;
+    return ratio;
+}
+
+// Sets the chain matrix's translation to `translation`, then sets the world matrix and carries the chain matrix on, both
+// through the plug matrix when there is one.
+static __forceinline void PlaceChain(Node *node, Vec4 &translation, int hasPlugMatrix, Matrix4 &plugMatrix,
+                                     Matrix4 &parentMatrix, Matrix4 &skinBase)
+{
+    node->skin->chainMatrix.SetTranslation(translation);
+    if (hasPlugMatrix != 0)
+    {
+        node->worldMatrix = node->skin->chainMatrix * plugMatrix * parentMatrix;
+        node->skin->chainMatrix = node->skin->chainMatrix * plugMatrix * skinBase;
     }
     else
     {
-        double distance = fabs(aim - held->angle.x);
-        double step = distance <= STEADY_STEP ? distance : STEADY_STEP;
-        held->angle.x = held->angle.x + (float)step;
+        node->worldMatrix = node->skin->chainMatrix * parentMatrix;
+        node->skin->chainMatrix = node->skin->chainMatrix * skinBase;
     }
 }
 
@@ -243,12 +283,7 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
                 DAT_11b044ec(this, plugType[i], plugs[i], parentWorld, view, billboard, &plugMatrix, &frame);
         }
     }
-    if (extra == 0)
-    {
-        tint.Fill(1.0f);
-        m_02bc.Fill(0.0f);
-    }
-    else
+    if (extra != 0)
     {
         if (extra->m_0070[0] != 0)
             extra->tracks[NODE_TRACK_COLOUR].Sample(frame, &tint.x, &tint.y, &tint.z, &tint.w, 0);
@@ -258,6 +293,11 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
             extra->tracks[NODE_TRACK_EXTRA].Sample(frame, &m_02bc.x, &m_02bc.y, &m_02bc.z, &m_02bc.w, 0);
         else
             m_02bc.Fill(0.0f);
+    }
+    else
+    {
+        tint.Fill(1.0f);
+        m_02bc.Fill(0.0f);
     }
     for (int i = TRANSFORM_PLUG_FIRST; i < TRANSFORM_PLUG_END; i++)
     {
@@ -306,7 +346,18 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
                 children[0]->AllocSaved();
             }
             else
-                AimJoint(this, parentMatrix, children[0]->matrix, parent->saved->vec0);
+            {
+                Vec4 goalPoint;
+                Vec4 rawAngles[1];
+                goalPoint.Copy(parent->saved->vec0);
+                // Scratch objects as the original constructs them (see the comment above AimJoint); spareMatrix is never read.
+                Matrix4 spareMatrix[1];
+                Matrix4 worldHolder[1];
+                Vec4 directions[8];
+                Vec4 limited[8];
+                worldHolder[0] = saved->matrix * parentMatrix;
+                AimJoint(this, parentMatrix, children[0]->matrix, goalPoint, worldHolder[0], directions, limited, rawAngles);
+            }
         }
         if ((flags & FLAG_IK_GOAL) && childCount != 0 && children[0]->childCount != 0)
         {
@@ -330,11 +381,16 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
             }
             else
             {
-                Matrix4 hipWorld = saved->matrix * parentMatrix;
+                // Scratch objects as the original constructs them (see the comment above AimJoint); spareMatrix is never read.
+                Matrix4 spareMatrix[1];
+                Matrix4 hipWorldHolder[1];
+                Vec4 directions[8];
+                Vec4 limited[8];
                 Vec4 kneeTarget;
-                if (saved->angle.y + saved->angle.x <= hipWorld.GetTranslation().Distance(saved->vec0))
-                    kneeTarget.Copy(saved->vec0);
-                else
+                Vec4 rawAngles[1];
+                Matrix4 &hipWorld = hipWorldHolder[0];
+                hipWorld = saved->matrix * parentMatrix;
+                if (hipWorld.GetTranslation().Distance(saved->vec0) < saved->angle.y + saved->angle.x)
                 {
                     Vec4 hip = hipWorld.GetTranslation();
                     double hipCircle[3];
@@ -376,30 +432,34 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
                     kneeTarget.y = first.y;
                     kneeTarget.z = first.z;
                 }
+                else
+                    kneeTarget.Copy(saved->vec0);
                 if (children[0]->saved == 0)
                     children[0]->AllocSaved();
-                AimJoint(this, parentMatrix, children[0]->saved->matrix, kneeTarget);
+                AimJoint(this, parentMatrix, children[0]->saved->matrix, kneeTarget, hipWorld, directions, limited, rawAngles);
             }
         }
     }
     if (flags & FLAG_IK_COLLISION)
     {
-        Matrix4 world;
         if (saved->state == SAVED_EMPTY)
         {
             saved->state = SAVED_HOLDING;
             saved->matrix = matrix;
             saved->angle.Set(0.0f, 0.0f, 0.0f, 0.0f);
+            Matrix4 world;
             world = matrix * parentMatrix;
             saved->vec10.Copy(world.GetTranslation());
+            saved->vec0.Copy(world.GetTranslation());
         }
         else
         {
+            Matrix4 world;
             world = matrix * parentMatrix;
             saved->angle.Copy(world.GetTranslation() - saved->vec10);
             saved->vec10.Copy(world.GetTranslation());
+            saved->vec0.Copy(world.GetTranslation());
         }
-        saved->vec0.Copy(world.GetTranslation());
     }
     if (skinParent != 0)
     {
@@ -421,46 +481,59 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
             }
             else
             {
+                // Scratch objects as the original constructs them (see the comment above AimJoint); spareMatrix is never read.
+                Matrix4 spareMatrix[1];
+                Matrix4 worldHolder[1];
+                Vec4 directions[8];
                 Vec4 still;
+                Vec4 limited[8];
+                Vec4 rawAngles[1];
                 still.Fill(0.0f);
+                Matrix4 toLocal;
                 saved->angle.Copy(saved->angle * 0.8f);
                 saved->vec10.Copy(saved->vec10 + still * 2.0f);
-                Matrix4 world = matrix * parentMatrix;
+                Matrix4 &world = worldHolder[0];
+                world = matrix * parentMatrix;
                 int retries = 0;
                 bool again;
                 do
                 {
                     again = false;
-                    Vec4 toChild = (children[0]->matrix * world).GetTranslation() - world.GetTranslation();
-                    Vec4 toGoal = saved->vec10 - world.GetTranslation();
-                    Matrix4 toLocal = saved->matrix * parentMatrix;
+                    directions[0].Copy((children[0]->matrix * world).GetTranslation() - world.GetTranslation());
+                    directions[1].Copy(saved->vec10 - world.GetTranslation());
+                    directions[2].Copy(directions[0]);
+                    directions[3].Copy(directions[1]);
+                    toLocal = saved->matrix * parentMatrix;
                     toLocal = InverseMatrix(toLocal);
-                    toChild.Copy(TransformNormal(toChild, toLocal));
-                    toGoal.Copy(TransformNormal(toGoal, toLocal));
+                    directions[0].Copy(TransformNormal(directions[0], toLocal));
+                    directions[1].Copy(TransformNormal(directions[1], toLocal));
                     float limit = (flags & FLAG_IK_PLANE) ? CHASE_STEP_LIMIT_PLANE : CHASE_STEP_LIMIT;
-                    float yawStep = ClampAngle(Atan2(toChild.x, toChild.z) - Atan2(toGoal.x, toGoal.z), -limit, limit);
-                    float yaw = ClampAngle(yawStep + saved->angle.y, saved->limitMin.y, saved->limitMax.y);
-                    float rollStep = ClampAngle(Atan2(-toChild.x, toChild.y) - Atan2(-toGoal.x, toGoal.y), -limit, limit);
-                    float roll = ClampAngle(rollStep + saved->angle.x, saved->limitMin.x, saved->limitMax.x);
-                    matrix = RotationZ(roll) * RotationY(yaw) * saved->matrix;
-                    if (-ANGLE_ABSURD < roll && roll < ANGLE_ABSURD)
-                        saved->angle.x = roll;
-                    if (-ANGLE_ABSURD < yaw && yaw < ANGLE_ABSURD)
-                        saved->angle.y = yaw;
+                    rawAngles[0].y = ClampAngle(Atan2(directions[0].x, directions[0].z) - Atan2(directions[1].x, directions[1].z),
+                                                -limit, limit);
+                    limited[0].y = ClampAngle(rawAngles[0].y + saved->angle.y, saved->limitMin.y, saved->limitMax.y);
+                    rawAngles[0].x = ClampAngle(Atan2(-directions[0].x, directions[0].y) - Atan2(-directions[1].x, directions[1].y),
+                                                -limit, limit);
+                    limited[0].x = ClampAngle(rawAngles[0].x + saved->angle.x, saved->limitMin.x, saved->limitMax.x);
+                    matrix = RotationZ(limited[0].x) * RotationY(limited[0].y) * saved->matrix;
+                    if (-ANGLE_ABSURD < limited[0].x && limited[0].x < ANGLE_ABSURD)
+                        saved->angle.x = limited[0].x;
+                    if (-ANGLE_ABSURD < limited[0].y && limited[0].y < ANGLE_ABSURD)
+                        saved->angle.y = limited[0].y;
                     if (saved->m_00b8 != 0)
                     {
                         world = matrix * parentMatrix;
-                        Vec4 tip = (children[0]->matrix * world).GetTranslation();
+                        directions[0].Copy((children[0]->matrix * world).GetTranslation());
                         for (int i = 0; i < saved->m_00b8; i++)
                         {
                             Node *sphere = saved->linkedNodes[i];
                             if (sphere->saved != 0 && sphere->saved->state != SAVED_EMPTY &&
-                                tip.Distance(sphere->saved->vec0) < sphere->bounds.w * 0.5f)
+                                directions[0].Distance(sphere->saved->vec0) < sphere->bounds.w * 0.5f)
                             {
                                 Vec4 away;
-                                away.Copy(tip - sphere->saved->vec0);
+                                Vec4 awaySpare;  // constructed and never read in the original
+                                away.Copy(directions[0] - sphere->saved->vec0);
                                 away.Normalized3();
-                                saved->vec10.Copy(tip + away * 2.0f + saved->angle * 0.5f);
+                                saved->vec10.Copy(directions[0] + away * 2.0f + saved->angle * 0.5f);
                                 retries++;
                                 ikLimited = 1;
                                 if (retries < CHASE_MAX_RETRIES)
@@ -510,57 +583,87 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
             }
             else
                 matrix = extra->AnimatedMatrix(frame);
-            float pitch = 0.0f;
-            float turn = 0.0f;
+            // Scratch objects as the original constructs them (see the comment above AimJoint); spareMatrix is never read.
+            Matrix4 spareMatrix[1];
+            Matrix4 worldHolder[1];
+            Vec4 directions[8];
+            Vec4 still;  // zero-filled and never read here, as in the original
+            Vec4 limited[8];
+            Vec4 rawAngles[1];
+            still.Fill(0.0f);
             if (saved->state == SAVED_HOLDING)
             {
-                Matrix4 world = matrix * parentMatrix;
+                Matrix4 &world = worldHolder[0];
+                world = matrix * parentMatrix;
                 Vec4 target;
                 target.Copy(*(Vec4 *)m_0098);
                 float distance = target.Distance(world.GetTranslation());
-                Matrix4 ahead = TranslationMatrix(0.0f, distance, 0.0f) * world;
-                Vec4 forward = ahead.GetTranslation() - world.GetTranslation();
-                Vec4 toTarget = target - world.GetTranslation();
-                forward.Normalized3();
-                toTarget.Normalized3();
-                Matrix4 toLocal = world;
+                Matrix4 ahead = TranslationMatrix(0.0f, distance, 0.0f);
+                directions[0].Copy((ahead * world).GetTranslation() - world.GetTranslation());
+                directions[1].Copy(target - world.GetTranslation());
+                directions[0].Normalized3();
+                directions[1].Normalized3();
+                Matrix4 toLocal;
+                toLocal = world;
                 toLocal = InverseMatrix(toLocal);
-                forward = TransformNormal(forward, toLocal);
-                toTarget = TransformNormal(toTarget, toLocal);
-                EaseTrackedAngle(saved, WrapAngle(Atan2(forward.z, forward.y) - Atan2(toTarget.z, toTarget.y)));
-                pitch = ClampAngle(saved->angle.y, saved->limitMin.x, saved->limitMax.x);
-                StepTrackedAngle(saved, WrapAngle(Atan2(-forward.x, forward.y) - Atan2(-toTarget.x, toTarget.y)));
-                turn = ClampAngle(saved->angle.x, saved->limitMin.y, saved->limitMax.y);
+                directions[0].Copy(TransformNormal(directions[0], toLocal));
+                directions[1].Copy(TransformNormal(directions[1], toLocal));
+                rawAngles[0].y = Atan2(directions[0].z, directions[0].y) - Atan2(directions[1].z, directions[1].y);
+                WrapAngle(rawAngles[0].y);
+                EaseTrackedAngle(saved, rawAngles[0].y);
+                limited[0].x = ClampAngle(saved->angle.y, saved->limitMin.x, saved->limitMax.x);
+                rawAngles[0].x = Atan2(-directions[0].x, directions[0].y) - Atan2(-directions[1].x, directions[1].y);
+                WrapAngle(rawAngles[0].x);
+                StepTrackedAngle(saved, rawAngles[0].x);
+                limited[0].y = ClampAngle(saved->angle.x, saved->limitMin.y, saved->limitMax.y);
             }
             else if (saved->state == SAVED_RETURNING)
             {
                 EaseTrackedAngle(saved, 0.0f);
-                pitch = ClampAngle(saved->angle.y, saved->limitMin.x, saved->limitMax.x);
+                limited[0].x = ClampAngle(saved->angle.y, saved->limitMin.x, saved->limitMax.x);
                 StepTrackedAngle(saved, 0.0f);
-                turn = ClampAngle(saved->angle.x, saved->limitMin.y, saved->limitMax.y);
+                limited[0].y = ClampAngle(saved->angle.x, saved->limitMin.y, saved->limitMax.y);
             }
-            matrix = matrix * (RotationX(pitch) * RotationZ(turn));
+            matrix = matrix * (RotationX(limited[0].x) * RotationZ(limited[0].y));
         }
     }
     if (skinned == 0 || skinParent == 0)
     {
-        Matrix4 local;
-        if (hasPlugMatrix == 0)
+        if (hasPlugMatrix != 0)
         {
             if (frame < 0)
             {
-                if (frameMatrices != 0)
-                {
-                    int back = -1 - frame;
-                    if (back > POSE_COUNT_LAST)
-                        back = POSE_COUNT_LAST;
-                    local = poses[back];
-                }
-                else
-                    local = matrix;
+                int back = -1 - frame;
+                if (back > POSE_COUNT_LAST)
+                    back = POSE_COUNT_LAST;
+                Matrix4 local = frameMatrices[back];
+                local.translation.x += m_0298.x;
+                local.translation.y += m_0298.y;
+                local.translation.z += m_0298.z;
+                worldMatrix = local * plugMatrix * parentMatrix;
             }
             else
+            {
+                Matrix4 local;
                 LocalMatrixAtFrame(this, frame, local);
+                local.translation.x += m_0298.x;
+                local.translation.y += m_0298.y;
+                local.translation.z += m_0298.z;
+                worldMatrix = local * plugMatrix * parentMatrix;
+            }
+        }
+        else if (frame < 0)
+        {
+            Matrix4 local;
+            if (frameMatrices != 0)
+            {
+                int back = -1 - frame;
+                if (back > POSE_COUNT_LAST)
+                    back = POSE_COUNT_LAST;
+                local = poses[back];
+            }
+            else
+                local = matrix;
             local.translation.x += m_0298.x;
             local.translation.y += m_0298.y;
             local.translation.z += m_0298.z;
@@ -568,19 +671,12 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
         }
         else
         {
-            if (frame < 0)
-            {
-                int back = -1 - frame;
-                if (back > POSE_COUNT_LAST)
-                    back = POSE_COUNT_LAST;
-                local = frameMatrices[back];
-            }
-            else
-                LocalMatrixAtFrame(this, frame, local);
+            Matrix4 local;
+            LocalMatrixAtFrame(this, frame, local);
             local.translation.x += m_0298.x;
             local.translation.y += m_0298.y;
             local.translation.z += m_0298.z;
-            worldMatrix = local * plugMatrix * parentMatrix;
+            worldMatrix = local * parentMatrix;
         }
         hasCollision = 1;
         if (skin != 0 && skin->boneCount != 0 && DAT_10203474 != 0)
@@ -609,88 +705,70 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
     else
     {
         Matrix4 *skinBase = (Matrix4 *)skinParent;
-        int hasFrameData = ((flags & NODE_FLAG_ANIMATED_BY_EXTRA) != 0 && extra != 0) || frameMatrices != 0;
-        if (hasFrameData)
+        if (HasFrameData(this) && (flags & IK_STATE_FLAGS) != 0)
         {
-            Vec4 firstTranslation;
+            // An IK node: its matrix (set above) is the chain matrix.
+            Vec4 translation;
             Vec4 bindTranslation;
-            if ((flags & NODE_FLAG_ANIMATED_BY_EXTRA) != 0 && extra != 0)
-                firstTranslation.Copy(extra->AnimatedMatrix(0).GetTranslation());
-            else
-                firstTranslation.Copy(frameMatrices->GetTranslation());
-            bindTranslation.Copy(skin->bindPoses[0].GetTranslation());
-            float bindLength = bindTranslation.Length();
-            float firstLength = firstTranslation.Length();
-            float ratio;
-            if (MIN_LENGTH <= firstLength || MIN_LENGTH <= bindLength)
-            {
-                if (MIN_LENGTH <= firstLength)
-                    ratio = bindLength / firstLength;
-                else
-                    ratio = 0.0f;
-            }
-            else
-                ratio = 1.0f;
-            if ((flags & IK_STATE_FLAGS) != 0)
-                skin->chainMatrix = matrix;
-            else
-            {
-                if (frame < 0)
-                {
-                    int back = -1 - frame;
-                    if (back > POSE_COUNT_LAST)
-                        back = POSE_COUNT_LAST;
-                    skin->chainMatrix = poses[back];
-                }
-                else if ((flags & NODE_FLAG_ANIMATED_BY_EXTRA) == 0 || extra == 0)
-                {
-                    int index = frame;
-                    if (frameMatrixCount <= frame)
-                        index = frameMatrixCount - 1;
-                    skin->chainMatrix = frameMatrices[index];
-                }
-                else
-                    skin->chainMatrix = extra->AnimatedMatrix(frame);
-                skin->chainMatrix.translation.x += m_0298.x;
-                skin->chainMatrix.translation.y += m_0298.y;
-                skin->chainMatrix.translation.z += m_0298.z;
-            }
-            Vec4 shifted;
-            shifted.Copy(skin->chainMatrix.GetTranslation());
+            float ratio = ChainRatio(this, translation, bindTranslation);
+            skin->chainMatrix = matrix;
+            translation.Copy(skin->chainMatrix.GetTranslation());
             if (0.0f < ratio && ratio != 1.0f)
             {
-                shifted.x = shifted.x * ratio;
-                shifted.y = shifted.y * ratio;
-                shifted.z = shifted.z * ratio;
+                translation.x = translation.x * ratio;
+                translation.y = translation.y * ratio;
+                translation.z = translation.z * ratio;
             }
-            skin->chainMatrix.SetTranslation(shifted);
-            if (hasPlugMatrix != 0)
+            PlaceChain(this, translation, hasPlugMatrix, plugMatrix, parentMatrix, *skinBase);
+        }
+        else if (HasFrameData(this))
+        {
+            Vec4 translation;
+            Vec4 bindTranslation;
+            float ratio = ChainRatio(this, translation, bindTranslation);
+            if (frame < 0)
             {
-                worldMatrix = skin->chainMatrix * plugMatrix * parentMatrix;
-                skin->chainMatrix = skin->chainMatrix * plugMatrix * *skinBase;
+                int back = -1 - frame;
+                if (back > POSE_COUNT_LAST)
+                    back = POSE_COUNT_LAST;
+                skin->chainMatrix = poses[back];
+            }
+            else if ((flags & NODE_FLAG_ANIMATED_BY_EXTRA) == 0 || extra == 0)
+            {
+                int index = frame;
+                if (frameMatrixCount <= frame)
+                    index = frameMatrixCount - 1;
+                skin->chainMatrix = frameMatrices[index];
             }
             else
-            {
-                worldMatrix = skin->chainMatrix * parentMatrix;
-                skin->chainMatrix = skin->chainMatrix * *skinBase;
-            }
+                skin->chainMatrix = extra->AnimatedMatrix(frame);
+            skin->chainMatrix.translation.x += m_0298.x;
+            skin->chainMatrix.translation.y += m_0298.y;
+            skin->chainMatrix.translation.z += m_0298.z;
+            translation.Copy(skin->chainMatrix.GetTranslation());
+            if (0.0f < ratio && ratio != 1.0f)
+                translation.Copy(translation * ratio);
+            PlaceChain(this, translation, hasPlugMatrix, plugMatrix, parentMatrix, *skinBase);
         }
-        else
+        else if (hasPlugMatrix != 0)
         {
-            Matrix4 local = matrix;
+            Matrix4 local;
+            local = matrix;
             local.translation.x += m_0298.x;
             local.translation.y += m_0298.y;
             local.translation.z += m_0298.z;
-            if (hasPlugMatrix != 0)
-            {
-                worldMatrix = local * plugMatrix * parentMatrix;
-                skin->chainMatrix = matrix * plugMatrix * *skinBase;
-            }
-            else
-            {
-                worldMatrix = local * parentMatrix;
-                skin->chainMatrix = matrix * *skinBase;
-            }
+            worldMatrix = local * plugMatrix * parentMatrix;
+            skin->chainMatrix = matrix * plugMatrix * *skinBase;
+        }
+        else
+        {
+            Matrix4 local;
+            local = matrix;
+            local.translation.x += m_0298.x;
+            local.translation.y += m_0298.y;
+            local.translation.z += m_0298.z;
+            worldMatrix = local * parentMatrix;
+            skin->chainMatrix = matrix * *skinBase;
         }
         if (skin->isLink != 0)
         {

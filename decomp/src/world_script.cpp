@@ -73,15 +73,6 @@ static inline float DegreesToRadians(double degrees)
     return (float)(degrees * DEGREES_TO_RADIANS_NUMERATOR / 180.0);
 }
 
-static inline int ClampLevel(long value)
-{
-    if (value > LEVEL_COUNT - 1)
-        return LEVEL_COUNT - 1;
-    if (value < 0)
-        return 0;
-    return value;
-}
-
 // The model that stands for slot `slot` (its alias, when it has one).
 static inline int ModelOf(WorldRenderer *world, int slot)
 {
@@ -152,6 +143,21 @@ static __forceinline void StartPicturePosition(WorldRenderer *world, int line, c
         world->picturePositionStep[n].z = (target.z - world->picturePositions[n].z) / count;
     }
     world->pictureInWorld[n] = inWorld;
+}
+
+// CS2 / CS3 / CSE: sends a voice line to the host as a voice id (event[0]), or as the text of field `textField` when
+// the id is 0 or the field starts with '0'. Nothing is sent while events are muted or the script is being skipped.
+static __forceinline void SendVoice(WorldRenderer *world, int line, char *field, int *event, int skipping, int textField)
+{
+    if (event[0] == 0 || field[0] == '0')
+    {
+        world->GetMessageField(line, textField, field);
+        event[0] = (int)field;
+        if (world->eventsMuted == 0 && !skipping)
+            world->callback(WORLD_EVENT_VOICE_TEXT, (int)event);
+    }
+    else if (world->eventsMuted == 0 && !skipping)
+        world->callback(WORLD_EVENT_VOICE, (int)event);
 }
 
 static int SameName(const char *a, const char *b)
@@ -237,17 +243,17 @@ int WorldRenderer::RunScriptFrames(int silent)
                 float strength = (float)FIELD_FLOAT(2);
                 long frames = FIELD_INT(3);
                 DAT_10f654f8 = mode;
-                if (frames < 2)
+                if (frames > 1)
+                {
+                    postFrames = frames;
+                    postStep = (strength - postStrength) / (float)frames;
+                }
+                else
                 {
                     postStrength = strength;
                     DAT_10f654fc = strength;
                     postStep = 0;
                     postFrames = 0;
-                }
-                else
-                {
-                    postFrames = frames;
-                    postStep = (strength - postStrength) / (float)frames;
                 }
             }
             else if (IS_COMMAND('O', 'R', 'Z'))
@@ -617,11 +623,11 @@ int WorldRenderer::RunScriptFrames(int silent)
             else if (IS_COMMAND('S', 'E', 'F'))
             {
                 int event[5];
-                event[1] = FIELD_INT(1);
-                event[2] = FIELD_INT(2);
-                event[3] = FIELD_INT(3);
-                event[4] = FIELD_INT(4);
-                event[0] = (int)FIELD_TEXT(5);
+                event[1] = FIELD_INT(2);
+                event[2] = FIELD_INT(3);
+                event[3] = FIELD_INT(4);
+                event[4] = FIELD_INT(5);
+                event[0] = (int)FIELD_TEXT(1);
                 if (eventsMuted == 0 && !skipping)
                     callback(WORLD_EVENT_SOUND_EFFECT, (int)event);
             }
@@ -645,50 +651,46 @@ int WorldRenderer::RunScriptFrames(int silent)
             {
                 int event[3];
                 event[2] = FIELD_INT(1);
-                event[0] = FIELD_INT(2);
-                event[1] = FIELD_INT(3);
+                event[0] = FIELD_INT(3);
+                event[1] = FIELD_INT(2);
                 if (DAT_1101d870 == 0)
                 {
-                    if (event[1] >= 0 && modelAlias[event[1]] >= 0)
-                        event[1] = modelAlias[event[1]];
-                    if (event[0] == 0 || field[0] == '0')
+                    if (event[1] < 0)
+                        SendVoice(this, line, field, event, skipping, 3);
+                    else
                     {
-                        event[0] = (int)FIELD_TEXT(4);
-                        if (eventsMuted == 0 && !skipping)
-                            callback(WORLD_EVENT_VOICE_TEXT, (int)event);
+                        if (modelAlias[event[1]] >= 0)
+                            event[1] = modelAlias[event[1]];
+                        SendVoice(this, line, field, event, skipping, 3);
                     }
-                    else if (eventsMuted == 0 && !skipping)
-                        callback(WORLD_EVENT_VOICE, (int)event);
                 }
             }
             else if (IS_COMMAND('C', 'S', '3'))
             {
                 int event[3];
                 event[2] = FIELD_INT(1);
-                event[0] = FIELD_INT(2);
-                event[1] = FIELD_INT(3);
-                if (event[1] >= 0 && modelAlias[event[1]] >= 0)
-                    event[1] = modelAlias[event[1]];
-                if (event[0] == 0 || field[0] == '0')
+                event[0] = FIELD_INT(3);
+                event[1] = FIELD_INT(2);
+                if (event[1] < 0)
+                    SendVoice(this, line, field, event, skipping, 3);
+                else
                 {
-                    event[0] = (int)FIELD_TEXT(4);
-                    if (eventsMuted == 0 && !skipping)
-                        callback(WORLD_EVENT_VOICE_TEXT, (int)event);
+                    if (modelAlias[event[1]] >= 0)
+                        event[1] = modelAlias[event[1]];
+                    SendVoice(this, line, field, event, skipping, 3);
                 }
-                else if (eventsMuted == 0 && !skipping)
-                    callback(WORLD_EVENT_VOICE, (int)event);
             }
             else if (IS_COMMAND('C', 'S', '4'))
             {
                 int event[6];
                 event[2] = FIELD_INT(1);
-                event[0] = FIELD_INT(2);
-                event[3] = FIELD_INT(3);
-                event[4] = FIELD_INT(4);
-                event[5] = FIELD_INT(5);
+                event[0] = FIELD_INT(5);
+                event[3] = FIELD_INT(2);
+                event[4] = FIELD_INT(3);
+                event[5] = FIELD_INT(4);
                 if (event[0] == 0 || field[0] == '0')
                 {
-                    event[0] = (int)FIELD_TEXT(6);
+                    event[0] = (int)FIELD_TEXT(5);
                     if (eventsMuted == 0 && !skipping)
                         callback(WORLD_EVENT_VOICE_ALT_TEXT, (int)event);
                 }
@@ -698,41 +700,34 @@ int WorldRenderer::RunScriptFrames(int silent)
             else if (IS_COMMAND('C', 'S', 'E'))
             {
                 int event[3];
-                event[0] = FIELD_INT(1);
-                event[1] = FIELD_INT(2);
+                event[0] = FIELD_INT(2);
+                event[1] = FIELD_INT(1);
                 event[2] = 0x32;
                 if (event[1] < 0)
                 {
-                    long voice = FIELD_INT(3);
+                    long voice = FIELD_INT(2);
                     if (voice == 0 || field[0] == '0')
                     {
                         if (eventsMuted == 0 && !skipping)
-                            callback(WORLD_EVENT_VOICE_STOP, (int)event);
+                            callback(WORLD_EVENT_VOICE_STOP, (int)field);
                     }
                     else if (eventsMuted == 0 && !skipping)
-                        callback(WORLD_EVENT_VOICE_STOP_MODEL, (int)event);
+                        callback(WORLD_EVENT_VOICE_STOP_MODEL, (int)&voice);
                 }
                 else
                 {
                     if (modelAlias[event[1]] >= 0)
                         event[1] = modelAlias[event[1]];
-                    if (event[0] == 0 || field[0] == '0')
-                    {
-                        event[0] = (int)FIELD_TEXT(3);
-                        if (eventsMuted == 0 && !skipping)
-                            callback(WORLD_EVENT_VOICE_TEXT, (int)event);
-                    }
-                    else if (eventsMuted == 0 && !skipping)
-                        callback(WORLD_EVENT_VOICE, (int)event);
+                    SendVoice(this, line, field, event, skipping, 2);
                 }
             }
             else if (IS_COMMAND('T', 'R', 'E'))
             {
                 int event[3];
-                event[1] = FIELD_INT(1);
+                event[1] = FIELD_INT(2);
                 if (modelAlias[event[1]] >= 0)
                     event[1] = modelAlias[event[1]];
-                event[0] = FIELD_INT(2);
+                event[0] = FIELD_INT(1);
                 event[2] = (int)FIELD_TEXT(3);
                 callback(WORLD_EVENT_TRIGGER_PREPARE, (int)event);
                 if (eventsMuted == 0 && !skipping)
@@ -741,10 +736,10 @@ int WorldRenderer::RunScriptFrames(int silent)
             else if (IS_COMMAND('R', 'E', 'F'))
             {
                 int event[6];
-                event[1] = FIELD_INT(1);
-                event[2] = FIELD_INT(2);
-                event[3] = FIELD_INT(3);
-                event[0] = FIELD_INT(4);
+                event[1] = FIELD_INT(2);
+                event[2] = FIELD_INT(3);
+                event[3] = FIELD_INT(4);
+                event[0] = FIELD_INT(1);
                 event[4] = 0;
                 event[5] = 0;
                 callback(WORLD_EVENT_REF_PREPARE, (int)event);
@@ -754,10 +749,10 @@ int WorldRenderer::RunScriptFrames(int silent)
             else if (IS_COMMAND('R', 'E', '2'))
             {
                 int event[6];
-                event[1] = FIELD_INT(1);
-                event[2] = FIELD_INT(2);
-                event[3] = FIELD_INT(3);
-                event[0] = FIELD_INT(4);
+                event[1] = FIELD_INT(2);
+                event[2] = FIELD_INT(3);
+                event[3] = FIELD_INT(4);
+                event[0] = FIELD_INT(1);
                 event[5] = FIELD_INT(5);
                 event[4] = 1;
                 callback(WORLD_EVENT_REF_PREPARE, (int)event);
@@ -784,9 +779,10 @@ int WorldRenderer::RunScriptFrames(int silent)
             }
             else if (IS_COMMAND('M', 'P', 'A'))
             {
-                FIELD_SKIP(1);
-                FIELD_TEXT(2);
-                callback(WORLD_EVENT_MAP_ARGS, (int)field);
+                MapArgsEvent event;
+                FIELD_INTO(1, event.nodeName);
+                FIELD_INTO(2, event.motionName);
+                callback(WORLD_EVENT_MAP_ARGS, (int)&event);
             }
             else if (IS_COMMAND('C', 'F', 'D'))
             {
@@ -798,8 +794,8 @@ int WorldRenderer::RunScriptFrames(int silent)
             {
                 long character = FIELD_INT(1);
                 long entry = FIELD_INT(2);
-                long weight = FIELD_INT(3);
-                lipWeights[character][entry] = weight < 2 ? 1 : (char)weight;
+                FIELD_SKIP(3);
+                lipWeights[character][entry] = MAX(atol(field), 1);  // the original parses the weight twice
                 FIELD_TEXT(4);
                 if (character == 0 && m_00974 != 0)
                 {
@@ -1324,12 +1320,7 @@ int WorldRenderer::RunScriptFrames(int silent)
                     if (keyFrame == 0)
                         pathStart[model] = current;
                     if (modelPartner[n] >= 0)
-                    {
                         models[modelPartner[n]].M_10161a90(keyFrame, (float)b, a, (float)c, (char)flag);
-                        models[modelPartner[n]].M_10161b40(1, 0);
-                        if (keyFrame == 0)
-                            pathStart[modelPartner[n]] = current;
-                    }
                 }
             }
             else if (IS_COMMAND('R', 'C', 'M'))
@@ -1372,14 +1363,6 @@ int WorldRenderer::RunScriptFrames(int silent)
                 DAT_118e6ce8[0].Clear();
                 CameraScriptExponent(0) = (float)FIELD_FLOAT(1);
             }
-            else if (IS_COMMAND('R', 'A', '2'))
-            {
-                DAT_1101ddf4 = 1;
-                DAT_1101ddf8[0] = 2;
-                CameraScriptFrame(0) = 0;
-                DAT_111322b8[0].Clear();
-                DAT_10203464[0] = (float)FIELD_FLOAT(1);
-            }
             else if (IS_COMMAND('R', 'M', 'T'))
             {
                 long slot = FIELD_INT(1);
@@ -1392,6 +1375,14 @@ int WorldRenderer::RunScriptFrames(int silent)
                 CameraScriptFrame(slot) = 0;
                 DAT_118e6ce8[slot].Clear();
                 CameraScriptExponent(slot) = (float)FIELD_FLOAT(2);
+            }
+            else if (IS_COMMAND('R', 'A', '2'))
+            {
+                DAT_1101ddf4 = 1;
+                DAT_1101ddf8[0] = 2;
+                CameraScriptFrame(0) = 0;
+                DAT_111322b8[0].Clear();
+                DAT_10203464[0] = (float)FIELD_FLOAT(1);
             }
             else if (IS_COMMAND('R', 'A', 'T'))
             {
@@ -1413,7 +1404,7 @@ int WorldRenderer::RunScriptFrames(int silent)
                 int model = ModelOf(this, n);
                 scaleStep[model] = 0;
                 scaleFrames[model] = 0;
-                if (strncmp(field, "PATH", 4) == 0)
+                if (*(int *)field == *(int *)"PATH")  // compares the four characters as one dword
                 {
                     scaleMode[model] = -1;
                 }
@@ -1489,7 +1480,8 @@ int WorldRenderer::RunScriptFrames(int silent)
             {
                 if (DAT_1101ddf4 == 0)
                     DAT_1101ddf4 = 1;
-                int slot = ClampLevel(FIELD_INT(1));
+                FIELD_SKIP(1);
+                int slot = MIN(LEVEL_COUNT - 1, MAX(atol(field), 0));
                 long value = FIELD_INT(2);
                 long frames = FIELD_INT(3);
                 if (frames < 1)
@@ -1561,11 +1553,13 @@ int WorldRenderer::RunScriptFrames(int silent)
             Matrix4 identity;
             identity.SetIdentity();
             nodePositionKeys[c].Sample(current - nodePositionStart[c], &position.x, &position.y, &position.z, &position.w, 0);
-            Matrix4 rotationZ = RotationZ(nodeAngleZ[c]);
-            Matrix4 rotationY = RotationY(nodeAngleY[c]);
-            Matrix4 rotationX = RotationX(nodeAngleX[c]);
-            Matrix4 scaling = Scaling(nodeScale[c], nodeScale[c], nodeScale[c]);
-            nodes[c].matrix = ((scaling * rotationX) * rotationY) * rotationZ;
+            {
+                Matrix4 rotationZ = RotationZ(nodeAngleZ[c]);
+                Matrix4 rotationY = RotationY(nodeAngleY[c]);
+                Matrix4 rotationX = RotationX(nodeAngleX[c]);
+                Matrix4 scaling = Scaling(nodeScale[c], nodeScale[c], nodeScale[c]);
+                nodes[c].matrix = ((scaling * rotationX) * rotationY) * rotationZ;
+            }
             nodes[c].matrix.SetTranslation(position);
             if (position.x > NODE_PROXIMITY_FLOOR)
                 nodes[c].StartProximityPass(identity.m, &identity, &m_00000, (int)nodeA[c], 0);
@@ -1737,8 +1731,8 @@ int WorldRenderer::RunScriptFrames(int silent)
                 }
                 else
                 {
-                    Vec4 moved;
-                    moved.Copy(models[model].matrix.GetTranslation() - previousPosition[model]);
+                    Vec4 moved = models[model].matrix.GetTranslation();
+                    moved.Copy(moved - previousPosition[model]);
                     models[model].heading = Atan2(moved.x, moved.y) + DEGREES_TO_RADIANS_NUMERATOR;
                     models[model].targetHeading = models[model].heading;
                     if (partner >= 0)

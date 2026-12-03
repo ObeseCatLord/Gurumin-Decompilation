@@ -26,6 +26,12 @@ extern "C" int FUN_1016b1e0(int index, const char *text);
 #define WORLD_EVENT_REF_PREPARE 0x1614
 #define WORLD_EVENT_REF 0x28c
 #define WORLD_EVENT_MAP_ARGS 0x320        // MPA
+// Payload of WORLD_EVENT_MAP_ARGS: the node whose colour plugs restart and the motion name to restart them with.
+struct MapArgsEvent
+{
+    char nodeName[0xfa];
+    char motionName[0xfa];
+};
 #define WORLD_EVENT_MOVIE_AVI 0x5dc       // SPL: mmv
 #define WORLD_EVENT_MOVIE_MV3 0x5de
 #define WORLD_EVENT_MOVIE_MPEG 0x5e1

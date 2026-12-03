@@ -380,8 +380,10 @@
 // 0x10151ba0 (MeshData::DrawLit). Draws the mesh with the world matrix `world` and the view `view` in drawing mode
 // `mode`, lit by the light set `lights` (a block of vertex shader constants: 6 vectors from register 0x5a, more for
 // the rainbow and cel modes), tinted by `colour` and `addColour` (either may be null). The first half sets the
-// vertex shader, its constants and the texture stage states of the mode (a goto chain over the modes, as in the
-// original); the second binds the buffers and draws the packs of the range from m_003c, merging neighbours that
+// vertex shader, its constants and the texture stage states of the mode (a chain of mode blocks in the original's
+// order; each block is written as `if (mode == K) { ... goto drawPacks; }` because cl lays those out in source order
+// like the original, while the jump-over form `if (mode != K) goto next;` moved the blocks out of line, and a
+// terminal `a || b` needs an explicit `goto next` after the tests to keep its block in line); the second binds the buffers and draws the packs of the range from m_003c, merging neighbours that
 // share a texture and edge flags and leaving out the ranges that face away from the camera or lie outside the
 // overhead area (counted in DAT_10f623bc). Some modes then draw the mesh again (outline 0x26/0x28 and overlay 5 with
 // the plain modes 4 and 6, the rainbow bases 0x22/0x24 with their copies 0x23/0x25). Returns 0.
@@ -405,7 +407,7 @@ int MeshData::DrawLit(Matrix4 *world, const Matrix4 *view, int mode, const void 
     FUN_1013ef90(1, 1, 1);
     FUN_1013ef90(1, 4, 1);
     DAT_10f1fcf0->SetPixelShader(0);
-    if (mode != 0x1f4) goto L51e72;
+    if (mode == 0x1f4)
     {
         Matrix4 transform;
         noMerge = 1;
@@ -423,8 +425,7 @@ int MeshData::DrawLit(Matrix4 *world, const Matrix4 *view, int mode, const void 
         FUN_1013ef90(0, 3, 0);
         goto drawPacks;
     }
-L51e72:
-    if (mode != 0x2b) goto L5206d;
+    if (mode == 0x2b)
     {
         Matrix4 transform;
         noMerge = 1;
@@ -443,7 +444,6 @@ L51e72:
         FUN_1013ef90(0, 3, 0);
         goto drawPacks;
     }
-L5206d:
     if (mode == 0x2d) goto L520bc;
     if (mode == 0x12) goto L520bc;
     if (mode == 0x36) goto L520bc;
@@ -458,9 +458,10 @@ L5206d:
     if (mode == 0x2c) goto L520bc;
     if (mode == 1) goto L520bc;
     if (mode == 2) goto L520bc;
-    if (mode != 5) goto L522cb;
+    if (mode == 5) goto L520bc;
+    goto L522cb;
 L520bc:
-    if (DAT_10f65580 == 0) goto L52517;
+    if (DAT_10f65580 != 0)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));
@@ -478,8 +479,9 @@ L520bc:
         SET_VECTOR(0x5c, 0, 0, 0, 1.0f);
         goto drawPacks;
     }
+    goto L52517;
 L522cb:
-    if (DAT_10f65580 == 0) goto L52517;
+    if (DAT_10f65580 != 0)
     {
         Matrix4 transform;
         SET_VECTOR(4, 0, 0.1f, 0.5f, 0.8f);
@@ -498,7 +500,7 @@ L522cb:
         goto drawPacks;
     }
 L52517:
-    if (mode != 0xf) goto L526eb;
+    if (mode == 0xf)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*world * *view));
@@ -511,8 +513,7 @@ L52517:
         FUN_1013ef90(0, 1, 4);
         goto drawPacks;
     }
-L526eb:
-    if (mode != 3) goto L528dc;
+    if (mode == 3)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));
@@ -526,8 +527,7 @@ L526eb:
         FUN_1013ef90(0, 1, 4);
         goto drawPacks;
     }
-L528dc:
-    if (mode != 0x2e) goto L52b65;
+    if (mode == 0x2e)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));
@@ -544,8 +544,7 @@ L528dc:
         FUN_1013ef90(0, 1, 4);
         goto drawPacks;
     }
-L52b65:
-    if (mode != 0x1c) goto L52cdd;
+    if (mode == 0x1c)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));
@@ -559,12 +558,7 @@ L52b65:
         FUN_1013ef90(0, 1, 4);
         goto drawPacks;
     }
-L52cdd:
-    if (mode == 0x20) goto L52cf8;
-    if (DAT_10203414 != 0) goto L52f82;
-    if (mode != 2) goto L52f82;
-L52cf8:
-    if (lights == 0) goto L52f82;
+    if ((mode == 0x20 || (DAT_10203414 == 0 && mode == 2)) && lights != 0)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));
@@ -583,14 +577,7 @@ L52cf8:
         FUN_1013ef90(0, 6, 0);
         goto drawPacks;
     }
-L52f82:
-    if (mode == 0x22) goto L52fa3;
-    if (mode == 0x24) goto L52fa3;
-    if (DAT_10203414 != 0) goto L5320a;
-    if (mode != 2) goto L5320a;
-L52fa3:
-    if (lights == 0) goto L5320a;
-    if (DAT_10f65520 == 0) goto L5320a;
+    if ((mode == 0x22 || mode == 0x24 || (DAT_10203414 == 0 && mode == 2)) && lights != 0 && DAT_10f65520 != 0)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));
@@ -614,14 +601,7 @@ L52fa3:
         FUN_1013ef90(1, 6, 1);
         goto drawPacks;
     }
-L5320a:
-    if (mode == 0x21) goto L53225;
-    if (mode == 0x3c) goto L53225;
-    if (DAT_10203414 != 0) goto L5348d;
-    if (mode != 2) goto L5348d;
-L53225:
-    if (lights == 0) goto L5348d;
-    if (DAT_10f65520 == 0) goto L5348d;
+    if ((mode == 0x21 || mode == 0x3c || (DAT_10203414 == 0 && mode == 2)) && lights != 0 && DAT_10f65520 != 0)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));
@@ -645,7 +625,6 @@ L53225:
         FUN_1013ef90(1, 6, 1);
         goto drawPacks;
     }
-L5348d:
     if (mode == 0x3c) goto L534bc;
     if (mode == 0x24) goto L534bc;
     if (mode == 0x22) goto L534bc;
@@ -655,7 +634,7 @@ L5348d:
     if (DAT_10203414 != 0) goto L53899;
     if (mode != 2) goto L53899;
 L534bc:
-    if (lights == 0) goto L53893;
+    if (lights != 0)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));
@@ -695,13 +674,8 @@ L534bc:
         FUN_1013ef90(1, 6, 1);
         goto drawPacks;
     }
-L53893:
 L53899:
-    if (mode == 1) goto L538af;
-    if (DAT_10203414 != 0) goto L53a64;
-    if (mode != 2) goto L53a64;
-L538af:
-    if (lights == 0) goto L53a6b;
+    if ((mode == 1 || (DAT_10203414 == 0 && mode == 2)) && lights != 0)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));
@@ -718,84 +692,82 @@ L538af:
         FUN_1013ef90(0, 6, 0);
         goto drawPacks;
     }
-L53a64:
-L53a6b:
-    if (mode != 6) goto L53e0d;
-    if (lights == 0) goto L55757;
+    if (mode == 6)
     {
-        Matrix4 transform;
-        SET_BOUNDS_CONSTANTS(DAT_10f657e8, DAT_10f628d4);
-        SET_MATRIX(0, 4, Transpose(*view));
-        SET_MATRIX(8, 3, Transpose(*world));
-        SET_VECTOR(4, 0, 0.1f, 0.5f, 0.8f);
-        SET_VECTOR(5, 0.075f, 0.075f, 0.075f, 0.5f);
-        SET_VECTOR(7, 0.54f, 0.40499997f, 0.27f, 0);
-        lightSet[0].w = 1.0f;
-        SET_VECTORS(0x5a, lightSet, 6);
-        SET_VECTORS(6, lightSet + 6, 1);
-        shaderId = 0xf;
-        FUN_1013ef90(0, 4, 4);
-        FUN_1013ef90(0, 1, 4);
-        FUN_1013ef90(0, 5, 2);
-        FUN_1013ef90(0, 6, 0);
-        goto drawPacks;
-    }
-L53e0d:
-    if (mode != 5) goto L5417f;
     if (lights == 0) goto L55757;
-    {
-        Matrix4 transform;
         {
-            Vec4 position = world->GetTranslation();
-            FUN_10147620(&position, DAT_10f657e8, (int *)DAT_10f628d4);
+            Matrix4 transform;
+            SET_BOUNDS_CONSTANTS(DAT_10f657e8, DAT_10f628d4);
+            SET_MATRIX(0, 4, Transpose(*view));
+            SET_MATRIX(8, 3, Transpose(*world));
+            SET_VECTOR(4, 0, 0.1f, 0.5f, 0.8f);
+            SET_VECTOR(5, 0.075f, 0.075f, 0.075f, 0.5f);
+            SET_VECTOR(7, 0.54f, 0.40499997f, 0.27f, 0);
+            lightSet[0].w = 1.0f;
+            SET_VECTORS(0x5a, lightSet, 6);
+            SET_VECTORS(6, lightSet + 6, 1);
+            shaderId = 0xf;
+            FUN_1013ef90(0, 4, 4);
+            FUN_1013ef90(0, 1, 4);
+            FUN_1013ef90(0, 5, 2);
+            FUN_1013ef90(0, 6, 0);
+            goto drawPacks;
         }
-        SET_BOUNDS_CONSTANTS(DAT_10f657e8, DAT_10f628d4);
-        SET_MATRIX(0, 4, Transpose(*view));
-        SET_MATRIX(8, 3, Transpose(*world));
-        SET_VECTOR(4, 0, 0.1f, 0.5f, 0.8f);
-        SET_VECTOR(7, 0.54f, 0.40499997f, 0.27f, 0);
-        lightSet[0].w = 1.0f;
-        SET_VECTORS(0x5a, lightSet, 6);
-        SET_VECTORS(6, lightSet + 6, 1);
-        shaderId = 0xe;
-        FUN_1013ef90(0, 4, 3);
-        FUN_1013ef90(0, 5, 2);
-        FUN_1013ef90(0, 6, 0);
-        FUN_1013ef90(0, 1, 4);
-        FUN_1013ef90(0, 2, 2);
-        FUN_1013ef90(0, 3, 0);
-        goto drawPacks;
     }
-L5417f:
-    if (mode != 0x1b) goto L54592;
-    if (lights == 0) goto L55757;
+    if (mode == 5)
     {
-        Matrix4 transform;
+    if (lights == 0) goto L55757;
         {
-            Vec4 bounds[4];
-            float counts[4];
-            Vec4 position = world->GetTranslation();
-            FUN_10147620(&position, (Bounds *)bounds, (int *)counts);
-            SET_BOUNDS_CONSTANTS(bounds, counts);
+            Matrix4 transform;
+            {
+                Vec4 position = world->GetTranslation();
+                FUN_10147620(&position, DAT_10f657e8, (int *)DAT_10f628d4);
+            }
+            SET_BOUNDS_CONSTANTS(DAT_10f657e8, DAT_10f628d4);
+            SET_MATRIX(0, 4, Transpose(*view));
+            SET_MATRIX(8, 3, Transpose(*world));
+            SET_VECTOR(4, 0, 0.1f, 0.5f, 0.8f);
+            SET_VECTOR(7, 0.54f, 0.40499997f, 0.27f, 0);
+            lightSet[0].w = 1.0f;
+            SET_VECTORS(0x5a, lightSet, 6);
+            SET_VECTORS(6, lightSet + 6, 1);
+            shaderId = 0xe;
+            FUN_1013ef90(0, 4, 3);
+            FUN_1013ef90(0, 5, 2);
+            FUN_1013ef90(0, 6, 0);
+            FUN_1013ef90(0, 1, 4);
+            FUN_1013ef90(0, 2, 2);
+            FUN_1013ef90(0, 3, 0);
+            goto drawPacks;
         }
-        SET_VECTOR_IF(0x54, colour, 1.0f, 1.0f, 1.0f, 0, colour->x, colour->y, colour->z, colour->w);
-        SET_MATRIX(0, 4, Transpose(*view));
-        SET_MATRIX(8, 3, Transpose(*world));
-        SET_VECTOR(4, 0, 0.1f, 0.5f, 0.8f);
-        SET_VECTOR(7, 0.54f, 0.40499997f, 0.27f, 0);
-        lightSet[0].w = 1.0f;
-        SET_VECTORS(0x5a, lightSet, 6);
-        SET_VECTORS(6, lightSet + 6, 1);
-        shaderId = 0xe;
-        FUN_1013ef90(0, 4, 2);
-        FUN_1013ef90(0, 1, 4);
-        goto drawPacks;
     }
-L54592:
-    if (mode == 2) goto L545a0;
-    if (mode != 0x26) goto L5498a;
-L545a0:
-    if (lights == 0) goto L5498a;
+    if (mode == 0x1b)
+    {
+    if (lights == 0) goto L55757;
+        {
+            Matrix4 transform;
+            {
+                Vec4 bounds[4];
+                float counts[4];
+                Vec4 position = world->GetTranslation();
+                FUN_10147620(&position, (Bounds *)bounds, (int *)counts);
+                SET_BOUNDS_CONSTANTS(bounds, counts);
+            }
+            SET_VECTOR_IF(0x54, colour, 1.0f, 1.0f, 1.0f, 0, colour->x, colour->y, colour->z, colour->w);
+            SET_MATRIX(0, 4, Transpose(*view));
+            SET_MATRIX(8, 3, Transpose(*world));
+            SET_VECTOR(4, 0, 0.1f, 0.5f, 0.8f);
+            SET_VECTOR(7, 0.54f, 0.40499997f, 0.27f, 0);
+            lightSet[0].w = 1.0f;
+            SET_VECTORS(0x5a, lightSet, 6);
+            SET_VECTORS(6, lightSet + 6, 1);
+            shaderId = 0xe;
+            FUN_1013ef90(0, 4, 2);
+            FUN_1013ef90(0, 1, 4);
+            goto drawPacks;
+        }
+    }
+    if ((mode == 2 || mode == 0x26) && lights != 0)
     {
         Matrix4 transform;
         {
@@ -820,11 +792,7 @@ L545a0:
         FUN_1013ef90(0, 6, 0);
         goto drawPacks;
     }
-L5498a:
-    if (mode == 0x27) goto L54998;
-    if (mode != 0x28) goto L54d82;
-L54998:
-    if (lights == 0) goto L54d82;
+    if ((mode == 0x27 || mode == 0x28) && lights != 0)
     {
         Matrix4 transform;
         {
@@ -849,8 +817,7 @@ L54998:
         FUN_1013ef90(0, 6, 0);
         goto drawPacks;
     }
-L54d82:
-    if (mode != 4) goto L54f56;
+    if (mode == 4)
     {
         Matrix4 transform;
         shaderId = mode;
@@ -864,8 +831,7 @@ L54d82:
         FUN_1013ef90(0, 1, 4);
         goto drawPacks;
     }
-L54f56:
-    if (mode != 0x35) goto L5530f;
+    if (mode == 0x35)
     {
         Matrix4 transform;
         if (DAT_10202b10 != 0)
@@ -886,8 +852,7 @@ L54f56:
         FUN_1013ef90(0, 1, 4);
         goto drawPacks;
     }
-L5530f:
-    if (mode != 0x16) goto L5556e;
+    if (mode == 0x16)
     {
         Matrix4 transform;
         SET_VECTOR(4, 0, 0.1f, 0.5f, 0.8f);
@@ -903,9 +868,7 @@ L5530f:
         FUN_1013ef90(0, 1, 4);
         goto drawPacks;
     }
-L5556e:
-    if (mode != 0x1a) goto L55757;
-    if (lights == 0) goto L55757;
+    if (mode == 0x1a && lights != 0)
     {
         Matrix4 transform;
         SET_VECTOR(4, 0, 0.1f, 0.5f, 0.8f);
@@ -926,7 +889,7 @@ L5556e:
     }
 L55757:
     if (DAT_10f65520 == 0) goto L55e45;
-    if (mode != 0x37) goto L559c7;
+    if (mode == 0x37)
     {
         Matrix4 transform;
         SET_VECTOR(9, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -940,9 +903,9 @@ L55757:
         shaderId = 0x36;
         goto drawPacks;
     }
-L559c7:
     if (mode == 8) goto L559d5;
-    if (mode != 0xd) goto L55bdd;
+    if (mode == 0xd) goto L559d5;
+    goto L55bdd;
 L559d5:
     {
         Matrix4 transform;
@@ -959,7 +922,7 @@ L559d5:
         goto drawPacks;
     }
 L55bdd:
-    if (mode != 0x33) goto L55e45;
+    if (mode == 0x33)
     {
         Matrix4 transform;
         SET_VECTOR(9, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -974,9 +937,8 @@ L55bdd:
         goto drawPacks;
     }
 L55e45:
-    if (mode == 8) goto L5aa74;
-    if (mode == 0xd) goto L5aa74;
-    if (mode != 0x37) goto L5603b;
+    if (mode == 8 || mode == 0xd) goto L5aa74;
+    if (mode == 0x37)
     {
         Matrix4 transform;
         SET_VECTOR(4, 0, 0.1f, 0.5f, 0.8f);
@@ -988,8 +950,7 @@ L55e45:
         shaderId = 0x35;
         goto drawPacks;
     }
-L5603b:
-    if (mode != 0x33) goto L5621f;
+    if (mode == 0x33)
     {
         Matrix4 transform;
         SET_VECTOR(4, 0, 0.1f, 0.5f, 0.8f);
@@ -1001,26 +962,25 @@ L5603b:
         shaderId = 0x2d;
         goto drawPacks;
     }
-L5621f:
-    if (mode != 0x1f) goto L56459;
-    if (DAT_10f65520 == 0) goto L5a7ca;
+    if (mode == 0x1f)
     {
-        Matrix4 transform;
-        SET_VECTOR(8, 1.0f, 1.0f, 1.0f, DAT_10f65594);
-        SET_MATRIX(4, 4, Transpose(*world));
-        SET_MATRIX(0, 4, Transpose(*view));
-        SET_VECTOR(0x5e, 0, 0, -0.8f, 0);
-        SET_VECTOR_OR(0x5f, colour, 1.0f, 1.0f, 1.0f, 1.0f);
-        SET_VECTORS(0x58, &DAT_10f66948, 1);
-        SET_VECTOR(0x57, 90000.0f, 0, (float)(AREA_COLOUR_VALUE * 0.00055), 1.0f);
-        FUN_1013ef90(0, 4, 4);
-        FUN_1013ef90(0, 1, 4);
-        shaderId = 0x21;
-        goto drawPacks;
+    if (DAT_10f65520 == 0) goto L5a7ca;
+        {
+            Matrix4 transform;
+            SET_VECTOR(8, 1.0f, 1.0f, 1.0f, DAT_10f65594);
+            SET_MATRIX(4, 4, Transpose(*world));
+            SET_MATRIX(0, 4, Transpose(*view));
+            SET_VECTOR(0x5e, 0, 0, -0.8f, 0);
+            SET_VECTOR_OR(0x5f, colour, 1.0f, 1.0f, 1.0f, 1.0f);
+            SET_VECTORS(0x58, &DAT_10f66948, 1);
+            SET_VECTOR(0x57, 90000.0f, 0, (float)(AREA_COLOUR_VALUE * 0.00055), 1.0f);
+            FUN_1013ef90(0, 4, 4);
+            FUN_1013ef90(0, 1, 4);
+            shaderId = 0x21;
+            goto drawPacks;
+        }
     }
-L56459:
-    if (mode == 0x30) goto L5a7ca;
-    if (mode == 0x32) goto L5a7ca;
+    if (mode == 0x30 || mode == 0x32) goto L5a7ca;
     if (DAT_10f65520 == 0) goto L567c2;
     if (mode != 0x1d) goto L56a99;
     if (lights == 0) goto L56a99;
@@ -1050,7 +1010,7 @@ L56459:
     }
 L567c2:
     if (mode != 0x1d) goto L57027;
-    if (lights == 0) goto L5a4e7;
+    if (lights != 0)
     {
         Matrix4 transform;
         if (DAT_10202b10 != 0)
@@ -1073,8 +1033,9 @@ L567c2:
         FUN_1013ef90(0, 1, 4);
         goto drawPacks;
     }
+    goto L5a4e7;
 L56a99:
-    if (mode != 0x1e) goto L56db1;
+    if (mode == 0x1e)
     {
         Matrix4 transform;
         if (DAT_10202b10 != 0)
@@ -1093,7 +1054,6 @@ L56a99:
         shaderId = 0x25;
         goto drawPacks;
     }
-L56db1:
     if (mode != 0x38) goto L57225;
     {
         Matrix4 transform;
@@ -1113,7 +1073,7 @@ L56db1:
         goto drawPacks;
     }
 L57027:
-    if (mode != 0x38) goto L57225;
+    if (mode == 0x38)
     {
         Matrix4 transform;
         SET_VECTOR(4, 0, 0.1f, 0.5f, 0.8f);
@@ -1130,7 +1090,7 @@ L57027:
         goto drawPacks;
     }
 L57225:
-    if (mode != 0x1e) goto L574c5;
+    if (mode == 0x1e)
     {
         Matrix4 transform;
         if (DAT_10202b10 != 0)
@@ -1147,7 +1107,6 @@ L57225:
         shaderId = 0x1a;
         goto drawPacks;
     }
-L574c5:
     if (DAT_10f65520 == 0) goto L5784d;
     if (mode != 0x34) goto L57b55;
     {
@@ -1170,7 +1129,7 @@ L574c5:
         goto drawPacks;
     }
 L5784d:
-    if (mode != 0x34) goto L57b55;
+    if (mode == 0x34)
     {
         Matrix4 transform;
         if (DAT_10202b10 != 0)
@@ -1189,9 +1148,8 @@ L5784d:
         goto drawPacks;
     }
 L57b55:
-    if (mode == 9) goto L5a683;
-    if (mode == 0xe) goto L5a683;
-    if (mode != 0xa) goto L57d46;
+    if (mode == 9 || mode == 0xe) goto L5a683;
+    if (mode == 0xa)
     {
         Matrix4 transform;
         if (DAT_10202b10 != 0)
@@ -1204,8 +1162,7 @@ L57b55:
         FUN_1013ef90(0, 1, 4);
         goto drawPacks;
     }
-L57d46:
-    if (mode != 0xb) goto L57e4e;
+    if (mode == 0xb)
     {
         Matrix4 transform;
         SET_VECTOR(4, 0, 0.1f, 0.5f, 0.8f);
@@ -1215,8 +1172,7 @@ L57d46:
         FUN_1013ef90(0, 1, 4);
         goto drawPacks;
     }
-L57e4e:
-    if (mode != 0xc) goto L57fc2;
+    if (mode == 0xc)
     {
         Matrix4 transform;
         SET_VECTOR(4, 0.5f, -0.5f, 1.0f, 1.0f);
@@ -1235,8 +1191,7 @@ L57e4e:
         FUN_1013f000(0, 2, 2);
         goto drawPacks;
     }
-L57fc2:
-    if (mode != 0x3a) goto L581be;
+    if (mode == 0x3a)
     {
         Matrix4 transform;
         SET_VECTOR(4, 0.5f, -0.5f, 1.0f, 1.0f);
@@ -1252,8 +1207,7 @@ L57fc2:
         FUN_1013f000(0, 2, 2);
         goto drawPacks;
     }
-L581be:
-    if (mode != 0x2c) goto L583da;
+    if (mode == 0x2c)
     {
         Matrix4 transform;
         SET_VECTOR(4, 0.5f, -0.5f, 1.0f, 1.0f);
@@ -1269,8 +1223,7 @@ L581be:
         FUN_1013f000(0, 2, 2);
         goto drawPacks;
     }
-L583da:
-    if (mode != 0x2a) goto L585d9;
+    if (mode == 0x2a)
     {
         Matrix4 transform;
         SET_VECTOR(4, 0.5f, -0.5f, 1.0f, 1.0f);
@@ -1285,8 +1238,7 @@ L583da:
         FUN_1013f000(0, 2, 2);
         goto drawPacks;
     }
-L585d9:
-    if (mode != 0x10) goto L58753;
+    if (mode == 0x10)
     {
         Matrix4 transform;
         FUN_1013ef90(0, 4, 3);
@@ -1297,7 +1249,6 @@ L585d9:
         shaderId = 0;
         goto drawPacks;
     }
-L58753:
     if (DAT_10f65520 == 0) goto L58a11;
     if (mode != 0x18) goto L58c4f;
     {
@@ -1362,7 +1313,7 @@ L58c4f:
         goto drawPacks;
     }
 L58f77:
-    if (mode != 0x3d) goto L59227;
+    if (mode == 0x3d)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));
@@ -1383,7 +1334,7 @@ L58f77:
         goto drawPacks;
     }
 L59227:
-    if (mode != 0x17) goto L59465;
+    if (mode == 0x17)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));
@@ -1401,8 +1352,7 @@ L59227:
         FUN_1013ef90(1, 3, 2);
         goto drawPacks;
     }
-L59465:
-    if (mode != 0x2d) goto L59710;
+    if (mode == 0x2d)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));
@@ -1418,8 +1368,7 @@ L59465:
         FUN_1013ef90(0, 1, 4);
         goto drawPacks;
     }
-L59710:
-    if (mode != 0x12) goto L5991f;
+    if (mode == 0x12)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));
@@ -1433,8 +1382,7 @@ L59710:
         FUN_1013ef90(0, 1, 4);
         goto drawPacks;
     }
-L5991f:
-    if (mode != 0x25) goto L59be9;
+    if (mode == 0x25)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));
@@ -1458,7 +1406,6 @@ L5991f:
         FUN_1013ef90(0, 1, 4);
         goto drawPacks;
     }
-L59be9:
     if (DAT_10f65520 == 0) goto L59ee4;
     if (mode != 0x36) goto L5a15f;
     {
@@ -1479,7 +1426,7 @@ L59be9:
         goto drawPacks;
     }
 L59ee4:
-    if (mode != 0x36) goto L5a15f;
+    if (mode == 0x36)
     {
         Matrix4 transform;
         if (DAT_10202b10 != 0)
@@ -1496,7 +1443,7 @@ L59ee4:
         goto drawPacks;
     }
 L5a15f:
-    if (mode != 0x23) goto L5a35e;
+    if (mode == 0x23)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));
@@ -1510,8 +1457,7 @@ L5a15f:
         FUN_1013ef90(0, 1, 4);
         goto drawPacks;
     }
-L5a35e:
-    if (mode != 0x3b) goto L5a4e7;
+    if (mode == 0x3b)
     {
         Matrix4 transform;
         SET_MATRIX(0, 4, Transpose(*view));

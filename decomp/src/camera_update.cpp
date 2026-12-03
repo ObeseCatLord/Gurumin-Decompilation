@@ -469,17 +469,17 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                     float searchStep = FOLLOW_SEARCH_STEP;
                     if (DAT_11af3f58.x < 0)
                         searchStep = -FOLLOW_SEARCH_STEP;
+                    else if (DAT_11af3f58.x > 0)
+                        searchStep = FOLLOW_SEARCH_STEP;
                     if (DAT_11af3f58.x < 0)
                     {
-                        DAT_11af3f58.x = DAT_11af3f58.x + FOLLOW_PUSH_DECAY;
-                        if (DAT_11af3f58.x > 0)
-                            DAT_11af3f58.x = 0;
+                        float decayed = DAT_11af3f58.x + FOLLOW_PUSH_DECAY;
+                        DAT_11af3f58.x = (decayed > 0) ? 0 : decayed;
                     }
                     else if (DAT_11af3f58.x > 0)
                     {
-                        DAT_11af3f58.x = DAT_11af3f58.x - FOLLOW_PUSH_DECAY;
-                        if (DAT_11af3f58.x < 0)
-                            DAT_11af3f58.x = 0;
+                        float decayed = DAT_11af3f58.x - FOLLOW_PUSH_DECAY;
+                        DAT_11af3f58.x = (decayed < 0) ? 0 : decayed;
                     }
                     float angle;
                     if (DAT_11af3f58.x != 0)
@@ -496,46 +496,53 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                     }
                     DAT_118e6cd8.RotateZ(angle);
                     float distance = (playerTop - previousEye).Length2D();
-                    Vec4 ideal = playerTop - DAT_118e6cd8 * DAT_1020344c;
-                    Vec4 eyeGoal;
+                    // The wanted eye (player top minus the back offset scaled by DAT_1020344c) is written out at each use.
+                    Vec4 &eyeGoal = lookBack;  // the path block's scratch vector, reused
                     if (DAT_11018734 != 0)
-                        eyeGoal.Copy(ideal);
+                        eyeGoal.Copy(playerTop - DAT_118e6cd8 * DAT_1020344c);
                     else
                     {
-                        float heightGap = (float)fabs(ideal.z - previousEye.z);
+                        float heightGap = (float)fabs((playerTop - DAT_118e6cd8 * DAT_1020344c).z - previousEye.z);
                         if (heightGap > FOLLOW_HEIGHT_GAP || distance < FOLLOW_MIN_DISTANCE ||
                             distance > FOLLOW_MAX_DISTANCE)
                         {
                             DAT_1101de38 = 1;
-                            eyeGoal.Copy(ideal * 0.3f + previousEye * 0.7f);
+                            eyeGoal.Copy((playerTop - DAT_118e6cd8 * DAT_1020344c) * 0.3f + previousEye * 0.7f);
                         }
-                        else if (DAT_1101de38 == 0)
-                            eyeGoal.Copy(ideal * 0.05f + previousEye * 0.95f);
-                        else
+                        else if (DAT_1101de38 != 0)
                         {
-                            eyeGoal.Copy(ideal * 0.4f + previousEye * 0.6f);
-                            if (eyeGoal.Distance(ideal) < 10.0f)
+                            eyeGoal.Copy((playerTop - DAT_118e6cd8 * DAT_1020344c) * 0.4f + previousEye * 0.6f);
+                            if (eyeGoal.Distance(playerTop - DAT_118e6cd8 * DAT_1020344c) < 10.0f)
                                 DAT_1101de38 = 0;
                         }
+                        else
+                            eyeGoal.Copy((playerTop - DAT_118e6cd8 * DAT_1020344c) * 0.05f + previousEye * 0.95f);
                     }
                     DAT_1101d894 = 0;
                     DAT_11af3e28.Copy(eyeGoal);
                     DAT_118e6c78.Copy(playerTop);
+                    // The three probe vectors (segment start, end and hit) of the lift test and the wall search.
+                    int searching = 0;
+                    Vec4 probeStart;
+                    Vec4 probeEnd;
+                    Vec4 probeHit;
                     FUN_1016be80(&DAT_11af3e28, &DAT_118e6c78);
                     if (DAT_1101de18 != 0)
                     {
                         float lift = DAT_1101de18 * FOLLOW_LIFT_FACTOR;
                         Vec4 offset;
+                        Vec4 eyeLifted;
                         offset.Fill(0);
                         offset.y = FOLLOW_BACK;
                         offset.z = DAT_1101dddc - FOLLOW_HEIGHT_BASE;
                         offset.RotateX(lift);
                         offset.RotateZ(Atan2(heading2.x, -heading2.y));
-                        Vec4 eyeLifted = playerTop - offset * DAT_1020344c;
+                        eyeLifted.Copy(playerTop - offset * DAT_1020344c);
                         FUN_1016be80(&eyeLifted, &playerTop);
-                        Vec4 hitLift;
-                        if (camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &eyeLifted, &playerTop, &hitLift, 0) == 0 ||
-                            hitLift.Distance(playerTop) > FOLLOW_CLEAR_RADIUS)
+                        probeStart.Copy(eyeLifted);
+                        probeEnd.Copy(playerTop);
+                        if (camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &probeStart, &probeEnd, &probeHit, 0) == 0 ||
+                            probeHit.Distance(playerTop) > FOLLOW_CLEAR_RADIUS)
                         {
                             DAT_1101de18 = lift;
                             if (lift < FOLLOW_LIFT_MIN)
@@ -554,7 +561,6 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                     if (collision == 0)
                         break;
 
-                    Vec4 hit;
                     int blocked = collision->CastSegment("CA", FOLLOW_RAY_MASK, &DAT_11af3e28, &DAT_118e6c78, &hit, 0);
                     if (blocked == 0)
                     {
@@ -570,8 +576,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                         break;
                     }
 
-                    wallEye.Copy(hit);
-                    int searching = 0;
+                    wallEye = hit;
                     if (DAT_1101de30 == 0)
                     {
                         float wallDistance = hit.Distance(DAT_118e6c78);
@@ -606,7 +611,8 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                             hit.Copy(DAT_11af3e28);
                         }
                     }
-                    // Two pairs of clear eye and target slots the original builds for the wall search and never reads.
+                    // Two pairs of clear eye and target slots the original builds for the wall search and never reads (it builds
+                    // them with inline loops of Vec4 constructor calls; here cl emits the vector constructor iterator instead).
                     Vec4 clearEyes[2];
                     Vec4 clearTargets[2];
                     int found = 0;
@@ -617,7 +623,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                         int tries = searching * 2 + 4;
                         int foundStep = 0;
                         Vec4 trial;
-                        Vec4 trialHit;
+                        Vec4 trialEye;
                         for (int step = 0; step < tries; step++)
                         {
                             int half = step / 2;
@@ -632,9 +638,11 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                             trial.z = DAT_1101dddc - FOLLOW_HEIGHT_BASE;
                             trial.RotateX(DAT_1101de18);
                             trial.RotateZ(stepAngle);
-                            Vec4 trialEye = playerTop - trial * DAT_1020344c;
+                            trialEye.Copy(playerTop - trial * DAT_1020344c);
                             FUN_1016be80(&trialEye, &playerTop);
-                            if (camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &trialEye, &playerTop, &trialHit, 0) == 0)
+                            probeStart.Copy(trialEye);
+                            probeEnd.Copy(playerTop);
+                            if (camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &probeStart, &probeEnd, &wallEye, 0) == 0)
                             {
                                 DAT_1101de2c = 1;
                                 DAT_11af3e28.Copy(trialEye);

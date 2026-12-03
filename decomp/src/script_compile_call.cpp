@@ -529,82 +529,90 @@ int ListBank::CompileCall(const char *text, int asReference)
             }
             return 0;
         }
-        int keyword;
-        if (M_100048f0(word, &keyword) != 0)
         {
+            int keyword;
+            if (M_100048f0(word, &keyword) != 0)
+            {
+                int element;
+                FirstIndexValue(word, &element);
+                char type = m_367b4[keyword];
+                if (type == 0)
+                    self->resultType = type;
+                else if (type == 1)
+                    self->resultType = type;
+                else
+                    return 0;
+                *self->result = m_36734[keyword][element];
+                return 0;
+            }
+        }
+        {
+            int index;
+            int group;
             int element;
-            FirstIndexValue(word, &element);
-            char type = m_367b4[keyword];
-            if (type == 0)
-                self->resultType = type;
-            else if (type == 1)
-                self->resultType = type;
-            else
+            if (FindVariable(word, &index, &group, &element) != 0)
+            {
+                if (asReference != 0)
+                {
+                    self->result[REFERENCE_INDEX] = index;
+                    self->result[REFERENCE_GROUP] = group;
+                    self->result[REFERENCE_ELEMENT] = element;
+                    return 0;
+                }
+                char type = variableTypes[group][index];
+                if (type == 0)
+                {
+                    self->resultType = 0;
+                    *self->result = values[group][index].ints[element];
+                }
+                else if (type == 1)
+                {
+                    self->resultType = 1;
+                    *self->result = *(int *)(values[group][index].floats + element);
+                }
+                else if (type == 2)
+                {
+                    self->resultType = 2;
+                    strcpy((char *)self->result, values[group][index].texts[element]);
+                }
                 return 0;
-            *self->result = m_36734[keyword][element];
-            return 0;
+            }
         }
-        int index;
-        int group;
-        int element;
-        if (FindVariable(word, &index, &group, &element) != 0)
         {
-            if (asReference != 0)
+            int intValue;
+            if (M_10004a30(word, &intValue) != 0)
             {
-                self->result[REFERENCE_INDEX] = index;
-                self->result[REFERENCE_GROUP] = group;
-                self->result[REFERENCE_ELEMENT] = element;
+                if (asReference != 0)
+                {
+                    ReportError(REFERENCE_NO_CONSTANT_TEXT);
+                    self->resultType = 0;
+                    *self->result = 0;
+                    return 0;
+                }
+                if (failed != 0)
+                    return 0;
+                self->resultType = 0;
+                *self->result = intValue;
                 return 0;
             }
-            char type = variableTypes[group][index];
-            if (type == 0)
+        }
+        {
+            float floatValue;
+            if (M_10004aa0(word, &floatValue) != 0)
             {
-                self->resultType = 0;
-                *self->result = values[group][index].ints[element];
-            }
-            else if (type == 1)
-            {
+                if (asReference != 0)
+                {
+                    ReportError(REFERENCE_NO_CONSTANT_TEXT);
+                    self->resultType = 0;
+                    *self->result = 0;
+                    return 0;
+                }
+                if (failed != 0)
+                    return 0;
                 self->resultType = 1;
-                *self->result = *(int *)(values[group][index].floats + element);
-            }
-            else if (type == 2)
-            {
-                self->resultType = 2;
-                strcpy((char *)self->result, values[group][index].texts[element]);
-            }
-            return 0;
-        }
-        int intValue;
-        float floatValue;
-        if (M_10004a30(word, &intValue) != 0)
-        {
-            if (asReference != 0)
-            {
-                ReportError(REFERENCE_NO_CONSTANT_TEXT);
-                self->resultType = 0;
-                *self->result = 0;
+                *(float *)self->result = floatValue;
                 return 0;
             }
-            if (failed != 0)
-                return 0;
-            self->resultType = 0;
-            *self->result = intValue;
-            return 0;
-        }
-        if (M_10004aa0(word, &floatValue) != 0)
-        {
-            if (asReference != 0)
-            {
-                ReportError(REFERENCE_NO_CONSTANT_TEXT);
-                self->resultType = 0;
-                *self->result = 0;
-                return 0;
-            }
-            if (failed != 0)
-                return 0;
-            self->resultType = 1;
-            *(float *)self->result = floatValue;
-            return 0;
         }
         if (word[0] == '"' && word[strlen(word) - 1] == '"')
         {

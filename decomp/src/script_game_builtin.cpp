@@ -464,7 +464,6 @@ void Script_GameBuiltin(int id, ScriptArgument *args, ListBank *bank)
         DAT_104bfe6c = 1;
         DAT_104bfeb4 = *args[1].i;
         DAT_104bfe20 = 0;
-        DAT_104c0309 = 0;
         DAT_104c02c5 = 0;
         DAT_10f654f8 = 0;
         DAT_10f654fc = 0;

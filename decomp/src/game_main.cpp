@@ -274,6 +274,8 @@ static __forceinline void StartDemoMap()
 // Returns 0, or 0x1f5 when DAT_104c033d is 1.
 int Game_Main(HINSTANCE instance, const char *commandLine, HINSTANCE moduleInstance)
 {
+    char userPathText[0x100];
+    userPathText[0] = 0;
     DAT_104c0180 = 0;
     int debugMode = 0;
     if (strstr(commandLine, "/DEBUG") != 0)
@@ -283,8 +285,6 @@ int Game_Main(HINSTANCE instance, const char *commandLine, HINSTANCE moduleInsta
     }
 
     {
-    char userPathText[0x100];
-    userPathText[0] = 0;
     char executableFolder[0x100];
     GetModuleFileNameA(0, executableFolder, 0x100);
     char *end = executableFolder + strlen(executableFolder) - 1;
@@ -608,9 +608,9 @@ int Game_Main(HINSTANCE instance, const char *commandLine, HINSTANCE moduleInsta
                     "\x83G\x83\x89\x81[", MB_ICONERROR);
         return 0;
     }
-    RECT windowRect;
-    GetWindowRect(DAT_10f6569c, &windowRect);
-    SetCursorPos(windowRect.left + CURSOR_OFFSET, windowRect.top + CURSOR_OFFSET);
+    RECT rect;
+    GetWindowRect(DAT_10f6569c, &rect);
+    SetCursorPos(rect.left + CURSOR_OFFSET, rect.top + CURSOR_OFFSET);
     SetWindowTextA(DAT_10f6569c, "\x82\xae\x82\xe9\x82\xdd\x82\xf1 Ver.1.2a.D9");
     ShowWindow(DAT_10f6569c, SW_SHOW);
     FUN_1013eeb0();
@@ -635,7 +635,6 @@ int Game_Main(HINSTANCE instance, const char *commandLine, HINSTANCE moduleInsta
     DAT_10202b08 = 0;
     DAT_10f654cc = 1;
 
-    RECT presentRect;
     if (DAT_10f65484 != 0)
     {
         if (DAT_10836c70.PumpAndRecover() != 0)
@@ -654,22 +653,22 @@ int Game_Main(HINSTANCE instance, const char *commandLine, HINSTANCE moduleInsta
         {
             ClearTarget();
             DAT_10836c70.PaceFrame();
-            presentRect.left = 0;
-            presentRect.top = 0;
-            presentRect.right = DAT_10202b24;
-            presentRect.bottom = DAT_10202b28;
-            DAT_10836c70.Present(&presentRect);
+            rect.left = 0;
+            rect.top = 0;
+            rect.right = DAT_10202b24;
+            rect.bottom = DAT_10202b28;
+            DAT_10836c70.Present(&rect);
         }
         if (DAT_10836c70.PumpAndRecover() != 0)
         {
             DAT_10836c70.PumpAndRecover();
             ClearTarget();
             DAT_10836c70.PaceFrame();
-            presentRect.left = 0;
-            presentRect.top = 0;
-            presentRect.right = DAT_10202b24;
-            presentRect.bottom = DAT_10202b28;
-            DAT_10836c70.Present(&presentRect);
+            rect.left = 0;
+            rect.top = 0;
+            rect.right = DAT_10202b24;
+            rect.bottom = DAT_10202b28;
+            DAT_10836c70.Present(&rect);
         }
     }
     else
@@ -779,10 +778,11 @@ int Game_Main(HINSTANCE instance, const char *commandLine, HINSTANCE moduleInsta
             DAT_1065cb98 = 1;
             DAT_1065cb90 = 0;
             {
-                sprintf(demoName, "%s.dat", DAT_102026d8);
-                DAT_1065cb28.Load(FUN_1013f8a0(demoName, 0));
-                sprintf(demoName, "%s.sav", DAT_102026d8);
-                FUN_1003b2c0(FUN_1013f8a0(demoName, 0), 0);
+                char startupDemoName[0x100];
+                sprintf(startupDemoName, "%s.dat", DAT_102026d8);
+                DAT_1065cb28.Load(FUN_1013f8a0(startupDemoName, 0));
+                sprintf(startupDemoName, "%s.sav", DAT_102026d8);
+                FUN_1003b2c0(FUN_1013f8a0(startupDemoName, 0), 0);
             }
             StartDemoMap();
         }

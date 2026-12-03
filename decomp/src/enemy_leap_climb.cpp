@@ -228,29 +228,28 @@ int Enemy_LeapAndClimb(int index, int variant)
             {
                 ground.x = from.x;
                 ground.y = from.y;
+                DAT_10db6ee8[index].shadowMatrix.SetTranslation(ground);
             }
             else
             {
                 ground.x = from.x;
                 ground.y = from.y;
                 ground.z = LEAP_NO_GROUND;
+                DAT_10db6ee8[index].shadowMatrix.SetTranslation(ground);
             }
-            DAT_10db6ee8[index].shadowMatrix.SetTranslation(ground);
         }
         DAT_11b002c0 = 0;
     }
-    int awake = DAT_104483e8[index];
     DAT_10218fc0[index] = 0;
     DAT_10db6ee8[index].mode = 2;
-    if (awake == 0)
+    if (DAT_104483e8[index] == 0)
         return 0;
     int y = (int)DAT_10db6ee8[index].matrix._42;
     int x = (int)DAT_10db6ee8[index].matrix._41;
     if (x >= (int)DAT_104d29e8.x && y >= (int)DAT_104d29e8.y && x <= (int)DAT_104d29f8.x &&
         y <= (int)DAT_104d29f8.y && DAT_104bfe28 != 0)
         overPit = 1;
-    amount = (float)DAT_1020b430[index].floorHeight;
-    if (DAT_1020b430[index].floorKnown == 0 || amount > DAT_104bfe24)
+    if (DAT_1020b430[index].floorKnown == 0 || (float)DAT_1020b430[index].floorHeight > DAT_104bfe24)
     {
         Vec4 ground;
         Vec4 offset;

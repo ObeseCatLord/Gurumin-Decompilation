@@ -139,6 +139,7 @@ int Node::ParseChunks(GameFile *file, int a, int b, int keySum, unsigned int key
     int packedPlugSize;
     int plainPlugs;
     int plainPlugSize;
+    char keyFlag;
     int vpacSlot;
     int vpa2Slot;
     int nodeIndex = 0;
@@ -317,7 +318,6 @@ int Node::ParseChunks(GameFile *file, int a, int b, int keySum, unsigned int key
             Vec4 key;
             int keyCount;
             int frame;
-            char keyFlag;
             file->Read(&keyCount, 1, 4);
             for (int i = 0; i < keyCount; i++)
             {
@@ -376,7 +376,6 @@ int Node::ParseChunks(GameFile *file, int a, int b, int keySum, unsigned int key
             Vec4 key;
             int keyCount;
             int frame;
-            char keyFlag;
             file->Read(&keyCount, 1, 4);
             for (int i = 0; i < keyCount; i++)
             {
@@ -426,7 +425,6 @@ int Node::ParseChunks(GameFile *file, int a, int b, int keySum, unsigned int key
             Vec4 key;
             int keyCount;
             int frame;
-            char keyFlag;
             file->Read(&keyCount, 1, 4);
             for (int i = 0; i < keyCount; i++)
             {

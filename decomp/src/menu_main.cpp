@@ -333,9 +333,9 @@ extern "C" int FUN_10112140(void)
     if (DAT_1030c818 != 0)
     {
         DAT_104c01b8 = DAT_1030c804;
-        DAT_104c0332 = DAT_1030c808 == 0;
         DAT_1030c818 = 0;
         DAT_1030c50c = 1;
+        DAT_104c0332 = DAT_1030c808 == 0;
     }
     if (DAT_1030c58c != 0)
     {
@@ -379,11 +379,10 @@ extern "C" int FUN_10112140(void)
         DAT_104b7200.CloseWindow(WINDOW_MAIN_MENU);
         DAT_104bfd18 = 1;
         FUN_100154c0(DAT_10daabb4);
-        GameNamedEntry *entry = &DAT_10874848.m_95e14[entryIndex];
-        DAT_10db6ee8[0].SetPosition((float)entry->m_0094[0], (float)entry->m_0094[1], (float)entry->m_0094[2]);
+        DAT_10db6ee8[0].SetPosition((float)DAT_10874848.m_95e14[entryIndex].m_0094[0], (float)DAT_10874848.m_95e14[entryIndex].m_0094[1], (float)DAT_10874848.m_95e14[entryIndex].m_0094[2]);
         DAT_1021cff8 = 2;
         DAT_1042de20 = entryIndex;
-        DAT_10db6ee8[0].Teleport((float)entry->m_0094[0], (float)entry->m_0094[1], (float)entry->m_0094[2]);
+        DAT_10db6ee8[0].Teleport((float)DAT_10874848.m_95e14[entryIndex].m_0094[0], (float)DAT_10874848.m_95e14[entryIndex].m_0094[1], (float)DAT_10874848.m_95e14[entryIndex].m_0094[2]);
         DAT_104bfd50 = 1;
         DAT_104bf8c0 = 1;
         DAT_104bf8bc = 0;
@@ -500,7 +499,8 @@ extern "C" int FUN_10112140(void)
     {
         FUN_1000cb30(TEXT_DIFFICULTY);
         FUN_1000cb90(TEXT_PICK_DIFFICULTY);
-        if ((DAT_104c0230 & 0x10) != 0)
+        unsigned int unlocked = DAT_104c0230;
+        if ((unlocked & 0x10) != 0)
         {
             DAT_104b7200.OpenWindow(WINDOW_LIST_PANEL, 0x20, 0x50, 0xb4, 0xa0);
             DAT_104b7200.SetWindowResult(WINDOW_LIST_PANEL, &DAT_1030c524);
@@ -513,7 +513,7 @@ extern "C" int FUN_10112140(void)
         }
         else
         {
-            unsigned short costumes = (unsigned short)DAT_104c0230 & 7;
+            unsigned short costumes = unlocked & 7;
             if (costumes == 6 || costumes == 7)
             {
                 DAT_104b7200.OpenWindow(WINDOW_LIST_PANEL, 0x20, 0x50, 0xb4, 0x88);
@@ -524,7 +524,7 @@ extern "C" int FUN_10112140(void)
                 DAT_104b7200.AddFlagEntry(WINDOW_LIST_PANEL, NAME_HARD, &DAT_1030c528);
                 DAT_104b7200.AddFlagEntry(WINDOW_LIST_PANEL, NAME_PLEASURE, &DAT_1030c5a0);
             }
-            else if (((unsigned short)DAT_104c0230 & COSTUME_MASK_BONUS) != 0)
+            else if (((unsigned short)unlocked & COSTUME_MASK_BONUS) != 0)
             {
                 DAT_104b7200.OpenWindow(WINDOW_LIST_PANEL, 0x20, 0x50, 0xb4, 0x70);
                 DAT_104b7200.SetWindowResult(WINDOW_LIST_PANEL, &DAT_1030c524);

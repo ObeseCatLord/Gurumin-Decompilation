@@ -82,8 +82,8 @@ int TextureManager::OnResetDevice()
 {
     int i;
 
-    DAT_10f0ff80 = DAT_10202b24 * DAT_10202b24 * 4;
     DAT_10f1a86c = 0;
+    DAT_10f0ff80 = DAT_10202b24 * DAT_10202b24 * 4;
     _control87(FPU_CONTROL_VALUE, FPU_CONTROL_MASK);
     for (i = 0; i < RESET_TABLE_SIZE; i += 4)
     {

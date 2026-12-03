@@ -424,31 +424,42 @@ int Scene_RunCommand(int command, int arg, const char *name)
     }
     else if (command == SCENE_CMD_READ_NODE_POSITION)
     {
-        Node *node = 0;
-        if (DAT_10255f08 != 0)
-            node = DAT_10255f08->Find(name, 0);
-        if (node == 0)
+        // No scene, or no node of that name: the position registers are cleared.
+        if (DAT_10255f08 == 0)
         {
             DAT_10c6356c = 0;
             DAT_10c63570 = 0;
             DAT_10c63574 = 0;
         }
-        else if (arg != 0)
-        {
-            Vec4 from;
-            from.x = (float)DAT_10c6356c;
-            from.y = (float)DAT_10c63570;
-            from.z = (float)DAT_10c63574;
-            if ((from - node->worldMatrix.GetTranslation()).Length() < SCENE_NEAR_DISTANCE)
-                DAT_10c6356c = 1;
-            else
-                DAT_10c6356c = 0;
-        }
         else
         {
-            DAT_10c6356c = (int)node->worldMatrix.m[12];
-            DAT_10c63570 = (int)node->worldMatrix.m[13];
-            DAT_10c63574 = (int)node->worldMatrix.m[14];
+            Node *node = DAT_10255f08->Find(name, 0);
+            if (node != 0)
+            {
+                if (arg != 0)
+                {
+                    Vec4 from;
+                    from.x = (float)DAT_10c6356c;
+                    from.y = (float)DAT_10c63570;
+                    from.z = (float)DAT_10c63574;
+                    if ((from - node->worldMatrix.GetTranslation()).Length() < SCENE_NEAR_DISTANCE)
+                        DAT_10c6356c = 1;
+                    else
+                        DAT_10c6356c = 0;
+                }
+                else
+                {
+                    DAT_10c6356c = (int)node->worldMatrix.m[12];
+                    DAT_10c63570 = (int)node->worldMatrix.m[13];
+                    DAT_10c63574 = (int)node->worldMatrix.m[14];
+                }
+            }
+            else
+            {
+                DAT_10c6356c = 0;
+                DAT_10c63570 = 0;
+                DAT_10c63574 = 0;
+            }
         }
     }
     else if (command == SCENE_CMD_START_EFFECT_BEHIND_MODEL)

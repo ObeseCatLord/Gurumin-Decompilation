@@ -517,3 +517,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 453 | 38 | band | 40-70% band (N1-N4) + per-arm-tail sweep (O1-O2): +3 (Camera_Shift, Save_Write, Enemy_ChasePlayer); FUN_100b9150 969->27, TextWindows_Draw 1245->1109, CastSegment2 closer, DrawTextA 587->554; 1238 of 1514, 27.58% |
 | 454 | 38 | levers | closest near-misses (P1) + typed-float sweep and moved functions (P2): +1 (TextWindows_Draw: shared alpha slot, per-arm tails); region_light raw-bit compares now typed; 1239 of 1514, 27.72% |
 | 455 | 38 | levers | high-fuzzy 2.6-5 KB band (Q1-Q3, 12 functions) + named-vs-temporary slot toys (R1, 6 slot-order walls): no new matches; slot-order rule in NOTES; 1239 of 1514, 27.72% |
+| 456 | 38 | band | 2.6-5 KB at 40-86% (S1-S3, 16 functions): no new matches; Scene_RunCommand 2007->1979 (READ_NODE_POSITION block exact), FUN_10079470 frame equal, Player_WalkAlongPath 1088->963; 1239 of 1514, fuzzy 55.50% |

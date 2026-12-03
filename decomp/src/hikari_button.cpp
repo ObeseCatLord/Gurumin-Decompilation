@@ -34,6 +34,7 @@
 #pragma inline_depth(0)
 #define PLACE_ON_ROUTE(slot, record) \
     { \
+    int group; \
     int row = HIKARI_ROUTE_ROWS; \
     if (DAT_10210fc0[record].points[0].code != 0 && DAT_10874848.TestScriptFlag(DAT_10210fc0[record].points[0].code)) \
     { \
@@ -124,7 +125,6 @@ extern "C" int FUN_10079470(int slot, int halfSpeed)
     int action;
     int lift;
     int next;
-    int group;
     float zero;
     Node *box;
     target.Copy(matrix->GetTranslation());
@@ -204,6 +204,7 @@ extern "C" int FUN_10079470(int slot, int halfSpeed)
                     DAT_1021bdf8[slot][1]->RestartColourPlugs(BUTTON_MOTION_ARMED, DAT_104bf8a4);
             }
             DAT_1020b430[slot].hikariStopped = 0;
+            int group;  // block-local like the macro's copy: the original shares its slot with the macro's conversion temps
             if (FUN_100286d0(slot, &DAT_1020b430[slot].hikariPoint, DAT_1020b430[slot].targetPoint, &next, &target,
                              &group, &value, &action) == 1 &&
                 DAT_1020b430[slot].behaviour != 0)

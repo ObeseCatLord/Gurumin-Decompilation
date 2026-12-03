@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 55.4877,
+  "fuzzy_match_percent": 55.4963,
   "total_code": "1835281",
   "matched_code": "508696",
   "matched_code_percent": 27.7176,
@@ -11899,7 +11899,7 @@
   {
    "name": "app/hikari_button",
    "measures": {
-    "fuzzy_match_percent": 45.8159,
+    "fuzzy_match_percent": 45.8944,
     "total_code": "3839",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -11924,14 +11924,14 @@
     {
      "name": ".text",
      "size": "3839",
-     "fuzzy_match_percent": 45.8159
+     "fuzzy_match_percent": 45.8944
     }
    ],
    "functions": [
     {
      "name": "_FUN_10079470",
      "size": "3839",
-     "fuzzy_match_percent": 45.8159,
+     "fuzzy_match_percent": 45.8944,
      "metadata": {
       "virtual_address": "268932208"
      }
@@ -20437,7 +20437,7 @@
   {
    "name": "app/player_path_walk",
    "measures": {
-    "fuzzy_match_percent": 61.1429,
+    "fuzzy_match_percent": 65.6071,
     "total_code": "2846",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -20462,14 +20462,14 @@
     {
      "name": ".text",
      "size": "2846",
-     "fuzzy_match_percent": 61.1429
+     "fuzzy_match_percent": 65.6071
     }
    ],
    "functions": [
     {
      "name": "?Player_WalkAlongPath@@YAHHH@Z",
      "size": "2846",
-     "fuzzy_match_percent": 61.1429,
+     "fuzzy_match_percent": 65.6071,
      "metadata": {
       "virtual_address": "268563664"
      }
@@ -22021,7 +22021,7 @@
   {
    "name": "app/scene_command",
    "measures": {
-    "fuzzy_match_percent": 50.2232,
+    "fuzzy_match_percent": 50.9177,
     "total_code": "4044",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -22046,14 +22046,14 @@
     {
      "name": ".text",
      "size": "4044",
-     "fuzzy_match_percent": 50.2232
+     "fuzzy_match_percent": 50.9177
     }
    ],
    "functions": [
     {
      "name": "?Scene_RunCommand@@YAHHHPBD@Z",
      "size": "4044",
-     "fuzzy_match_percent": 50.2232,
+     "fuzzy_match_percent": 50.9177,
      "metadata": {
       "virtual_address": "268975792"
      }

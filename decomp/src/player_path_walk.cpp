@@ -207,8 +207,8 @@ done:
     DAT_1020c30c = (int)((Atan2(start.x, start.y) + PI_UPPER) * HEADING_SCALE);
     if (start.Length() < STANDING_STEP)
     {
-        target.y = -(float)stickY;
         target.x = (float)stickX;
+        target.y = -(float)stickY;
         DAT_1020c30c = (int)((Atan2(target.x, target.y) + PI_UPPER) * HEADING_SCALE);
         DAT_10e3dec0 = Atan2(target.x, target.y) + PI_UPPER;
     }

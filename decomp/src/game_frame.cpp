@@ -1584,15 +1584,15 @@ int FUN_1011d810(void)
         // The alpha-pass nodes of the listed parts are hidden while the camera sees the player through their mesh.
         for (i = 0; i < DAT_1032d868; i++)
         {
-            if (DAT_1049ef90[i]->SegmentHitsMesh(&DAT_118e69e8, &DAT_118e6cb8) == 0)
-            {
-                DAT_102550c0[i]->ClearFlags(NODE_FLAG_HIDDEN);
-                DAT_1020aefc[i]->ClearFlags(NODE_FLAG_HIDDEN);
-            }
-            else
+            if (DAT_1049ef90[i]->SegmentHitsMesh(&DAT_118e69e8, &DAT_118e6cb8) != 0)
             {
                 DAT_102550c0[i]->SetFlags(NODE_FLAG_HIDDEN);
                 DAT_1020aefc[i]->SetFlags(NODE_FLAG_HIDDEN);
+            }
+            else
+            {
+                DAT_102550c0[i]->ClearFlags(NODE_FLAG_HIDDEN);
+                DAT_1020aefc[i]->ClearFlags(NODE_FLAG_HIDDEN);
             }
         }
         DAT_10f65548 = 0;
@@ -2611,19 +2611,7 @@ sceneStateDone:
                 DAT_1020d660[marker] = 0;
             Vec4 markerAt;
             int markerY;
-            if (DAT_1021f640[marker] == 3)
-            {
-                if (DAT_104463f8[marker] < 2)
-                {
-                    markerAt.Copy(DAT_10db6ee8[0].headNode->worldMatrix.GetTranslation());
-                    markerAt.z += MARKER_HEAD_LIFT;
-                    markerAt.Copy(Project(markerAt, DAT_108392d8));
-                    DAT_10253c58[marker] = (int)((markerAt.x + 1.0f) * SCREEN_HALF_WIDTH);
-                    DAT_10256218[marker] = (int)(SCREEN_HEIGHT - (markerAt.y + 1.0f) * SCREEN_HALF_HEIGHT);
-                }
-                markerY = DAT_10256218[marker] - 2;
-            }
-            else
+            if (DAT_1021f640[marker] != 3)
             {
                 int target = DAT_10447fd8[marker];
                 if (DAT_1021f3c0[target] == 3)
@@ -2640,22 +2628,34 @@ sceneStateDone:
                 DAT_10253c58[marker] = (int)((markerAt.x + 1.0f) * SCREEN_HALF_WIDTH);
                 markerY = (int)(SCREEN_HEIGHT - (markerAt.y + 1.0f) * SCREEN_HALF_HEIGHT);
             }
+            else
+            {
+                if (DAT_104463f8[marker] < 2)
+                {
+                    markerAt.Copy(DAT_10db6ee8[0].headNode->worldMatrix.GetTranslation());
+                    markerAt.z += MARKER_HEAD_LIFT;
+                    markerAt.Copy(Project(markerAt, DAT_108392d8));
+                    DAT_10253c58[marker] = (int)((markerAt.x + 1.0f) * SCREEN_HALF_WIDTH);
+                    DAT_10256218[marker] = (int)(SCREEN_HEIGHT - (markerAt.y + 1.0f) * SCREEN_HALF_HEIGHT);
+                }
+                markerY = DAT_10256218[marker] - 2;
+            }
             DAT_10256218[marker] = markerY;
         }
 
         // Movies: DAT_104bfe6c 3 = DirectShow movie, 2 = movie library frames; DAT_104bfe70 = the game over movie.
         if (DAT_104bfe6c == 3)
         {
-            if (DAT_10836e98.M_10148930() == 0)
-            {
-                DAT_10836e98.M_10148960();
-                DAT_10836e98.M_1015c6a0(&DAT_118d0ba8[DAT_10202478]);
-            }
-            else
+            if (DAT_10836e98.M_10148930() != 0)
             {
                 DAT_10836e98.M_10148920();
                 DAT_10836e98.Close();
                 DAT_104bfe6c = 0;
+            }
+            else
+            {
+                DAT_10836e98.M_10148960();
+                DAT_10836e98.M_1015c6a0(&DAT_118d0ba8[DAT_10202478]);
             }
         }
         if (DAT_104bfe6c == 2 && (DAT_104bf890 & 1) != 0)
@@ -3200,97 +3200,94 @@ afterMouseControls:
                         Matrix4 turn = RotationZ(cameraTurn * 0.01f);
                         DAT_11af3e28.Copy(Project(DAT_11af3e28, turn) + DAT_118e6c78);
                     }
-                    if (DAT_1065cb32 == 0)
+                    if (DAT_1065cb32 != 0)
                     {
-                        if (DAT_1065cb40 != 0 && FUN_1016c300() == 0)
-                            DAT_1101de20 = 1;
+                        if (FUN_1016c300() == 0)
+                        {
+                            DAT_1101de30 = 2;
+                            FUN_1016bdf0(-DAT_10db6ee8[0].targetHeading);
+                        }
                     }
-                    else if (FUN_1016c300() == 0)
-                    {
-                        DAT_1101de30 = 2;
-                        FUN_1016bdf0(-DAT_10db6ee8[0].targetHeading);
-                    }
+                    else if (DAT_1065cb40 != 0 && FUN_1016c300() == 0)
+                        DAT_1101de20 = 1;
                     if (DAT_1065cb41 != 0 && FUN_1016c300() == 0)
                     {
                         Vec4 toTarget;
                         float angle;
                         toTarget.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
-                        if (DAT_1065cb33 == 0)
+                        if (DAT_1065cb33 != 0)
                         {
-                            if (DAT_10db6ee8[DAT_102027f8].matrix.m[MATRIX_TRANSLATION_X] >= TARGET_GONE_X)
-                            {
-                                if (DAT_102027f8 > 0)
-                                {
-                                    toTarget.Copy(toTarget - DAT_10db6ee8[DAT_102027f8].matrix.GetTranslation());
-                                    DAT_1101de30 = 2;
-                                    angle = atan2(toTarget.x, toTarget.y);
-                                    goto turnCameraToTarget;
-                                }
-                            }
-                            else
-                                DAT_102027f8 = -1;
-                        }
-                        else
-                        {
-                            if (DAT_102024ac < 1)
-                            {
-                                int nearest = -1;
-                                float nearestDistance = TARGET_SEARCH_START;
-                                for (i = LOCK_FIRST_MODEL; i < DOOR_FIRST_MODEL; i++)
-                                {
-                                    if (DAT_104bfe30 == 0 && (DAT_1021f3c0[i] == 'c' || DAT_1021f3c0[i] == 3)
-                                        && DAT_10daaae8[i].stats[STAT_BUSY] == 0 && DAT_10daaae8[i].stats[STAT_HEALTH] > 0
-                                        && DAT_10daaae8[i].m_0141 == 0)
-                                    {
-                                        float distance = DAT_1020e338[i]->GetTranslation().DistanceSquared(toTarget);
-                                        if (distance < nearestDistance)
-                                        {
-                                            nearest = i;
-                                            nearestDistance = distance;
-                                        }
-                                    }
-                                }
-                                if (nearest < 1)
-                                {
-                                    nearest = -1;
-                                    for (i = LOCK_FIRST_MODEL; i < DOOR_FIRST_MODEL; i++)
-                                    {
-                                        if (DAT_104bfe30 == 0 && (DAT_1021f3c0[i] == 'c' || DAT_1021f3c0[i] == 3)
-                                            && DAT_10daaae8[i].stats[STAT_HEALTH] > 0 && DAT_10daaae8[i].m_0141 == 0)
-                                        {
-                                            float distance = DAT_1020e338[i]->GetTranslation().DistanceSquared(toTarget);
-                                            if (distance < nearestDistance)
-                                            {
-                                                nearest = i;
-                                                nearestDistance = distance;
-                                            }
-                                        }
-                                    }
-                                    if (nearest > 0)
-                                    {
-                                        toTarget.Copy(toTarget - DAT_10db6ee8[nearest].matrix.GetTranslation());
-                                        DAT_1101de30 = 2;
-                                        angle = atan2(toTarget.x, toTarget.y);
-                                        FUN_1016bdf0(-angle);
-                                    }
-                                    DAT_102027f8 = nearest;
-                                    goto lockOnDone;
-                                }
-                                DAT_102027f8 = nearest;
-                                toTarget.Copy(toTarget - DAT_10db6ee8[nearest].matrix.GetTranslation());
-                                DAT_1101de30 = 2;
-                                angle = atan2(toTarget.x, toTarget.y);
-                            }
-                            else
+                            if (DAT_102024ac >= 1)
                             {
                                 toTarget.Copy(toTarget - DAT_10db6ee8[DAT_102024ac].matrix.GetTranslation());
                                 DAT_102027f8 = DAT_102024ac;
                                 DAT_1101de30 = 2;
                                 angle = atan2(toTarget.x, toTarget.y);
+                                goto turnCameraToTarget;
                             }
-turnCameraToTarget:
-                            FUN_1016bdf0(-angle);
+                            int nearest = -1;
+                            float nearestDistance = TARGET_SEARCH_START;
+                            for (i = LOCK_FIRST_MODEL; i < DOOR_FIRST_MODEL; i++)
+                            {
+                                if (DAT_104bfe30 == 0 && (DAT_1021f3c0[i] == 'c' || DAT_1021f3c0[i] == 3)
+                                    && DAT_10daaae8[i].stats[STAT_BUSY] == 0 && DAT_10daaae8[i].stats[STAT_HEALTH] > 0
+                                    && DAT_10daaae8[i].m_0141 == 0)
+                                {
+                                    float distance = DAT_1020e338[i]->GetTranslation().DistanceSquared(toTarget);
+                                    if (distance < nearestDistance)
+                                    {
+                                        nearest = i;
+                                        nearestDistance = distance;
+                                    }
+                                }
+                            }
+                            if (nearest >= 1)
+                            {
+                                DAT_102027f8 = nearest;
+                                toTarget.Copy(toTarget - DAT_10db6ee8[nearest].matrix.GetTranslation());
+                                DAT_1101de30 = 2;
+                                angle = atan2(toTarget.x, toTarget.y);
+                                goto turnCameraToTarget;
+                            }
+                            nearest = -1;
+                            for (i = LOCK_FIRST_MODEL; i < DOOR_FIRST_MODEL; i++)
+                            {
+                                if (DAT_104bfe30 == 0 && (DAT_1021f3c0[i] == 'c' || DAT_1021f3c0[i] == 3)
+                                    && DAT_10daaae8[i].stats[STAT_HEALTH] > 0 && DAT_10daaae8[i].m_0141 == 0)
+                                {
+                                    float distance = DAT_1020e338[i]->GetTranslation().DistanceSquared(toTarget);
+                                    if (distance < nearestDistance)
+                                    {
+                                        nearest = i;
+                                        nearestDistance = distance;
+                                    }
+                                }
+                            }
+                            if (nearest > 0)
+                            {
+                                toTarget.Copy(toTarget - DAT_10db6ee8[nearest].matrix.GetTranslation());
+                                DAT_1101de30 = 2;
+                                angle = atan2(toTarget.x, toTarget.y);
+                                FUN_1016bdf0(-angle);
+                            }
+                            DAT_102027f8 = nearest;
+                            goto lockOnDone;
                         }
+                        if (DAT_10db6ee8[DAT_102027f8].matrix.m[MATRIX_TRANSLATION_X] >= TARGET_GONE_X)
+                        {
+                            if (DAT_102027f8 > 0)
+                            {
+                                toTarget.Copy(toTarget - DAT_10db6ee8[DAT_102027f8].matrix.GetTranslation());
+                                DAT_1101de30 = 2;
+                                angle = atan2(toTarget.x, toTarget.y);
+                                goto turnCameraToTarget;
+                            }
+                        }
+                        else
+                            DAT_102027f8 = -1;
+                        goto lockOnDone;
+turnCameraToTarget:
+                        FUN_1016bdf0(-angle);
                     }
 lockOnDone:
                     // Middle and Q keys: item list shortcuts; the menu key opens and closes the item list.
@@ -3569,17 +3566,7 @@ playPadIdleMotion:
                         {
                             if (DAT_1032d69c != 0)
                             {
-                                if (DAT_1065cb30 == 0)
-                                {
-                                    if (DAT_1065cb31 != 0)
-                                    {
-                                        DAT_1065cb31 = 0;
-                                        FUN_1003ad20(SOUND_ITEM_LIST_CLOSE, 0, 1.0f);
-                                        if (DAT_104bfe1c != 0)
-                                            CloseItemList();
-                                    }
-                                }
-                                else
+                                if (DAT_1065cb30 != 0)
                                 {
                                     int entry = DAT_104485e8[DAT_104bfe90];
                                     if (entry != 0)
@@ -3631,6 +3618,16 @@ playPadIdleMotion:
                                             DAT_10202464[0] = entry;
                                             modelIdx = entry;
                                         }
+                                    }
+                                }
+                                else
+                                {
+                                    if (DAT_1065cb31 != 0)
+                                    {
+                                        DAT_1065cb31 = 0;
+                                        FUN_1003ad20(SOUND_ITEM_LIST_CLOSE, 0, 1.0f);
+                                        if (DAT_104bfe1c != 0)
+                                            CloseItemList();
                                     }
                                 }
                             }
@@ -3768,14 +3765,9 @@ walkBlendDone:;
                     DAT_104687b0 = 1;
                 DAT_1021a360 = 0;
                 DAT_104c009c = 0;
-                if (moveInput == 0)
+                if (moveInput == 0 && !riding)
                 {
-                    if (riding)
-                        DAT_10db6ee8[0].PlayMotion(0x1e, 0, 5, 1.0f);
-                    else
-                    {
-                        DAT_10db6ee8[0].PlayMotion(9, 0, 2, 1.0f);
-                    }
+                    DAT_10db6ee8[0].PlayMotion(9, 0, 2, 1.0f);
                     DAT_10468128 = 8;
                 }
                 else
@@ -3994,18 +3986,19 @@ settleTargetDone:
                     for (i = LOCK_FIRST_MODEL; i < DOOR_FIRST_MODEL; i++)
                     {
                         float distance;
-                        if (i == DAT_104c02b8)
+                        if (i != DAT_104c02b8)
                         {
                             if (DAT_104bfe30 == 0 && (DAT_1021f3c0[i] == 'c' || DAT_1021f3c0[i] == 3)
                                 && DAT_10daaae8[i].stats[STAT_BUSY] == 0
                                 && (DAT_102239d0[i] != 0 || DAT_10daaae8[i].stats[STAT_HEALTH] > 0)
                                 && DAT_10daaae8[i].m_0141 == 0)
                             {
-                                distance = (DAT_1020e338[i]->GetTranslation() - ahead).Length2D();
+                                distance = DAT_1020e338[i]->GetTranslation().Distance(ahead);
                                 if (distance < nearestLock)
                                 {
                                     nearestLock = distance;
-                                    goto lockCandidateFound;
+lockCandidateFound:
+                                    lockTarget = i;
                                 }
                             }
                         }
@@ -4014,12 +4007,11 @@ settleTargetDone:
                                  && (DAT_102239d0[i] != 0 || DAT_10daaae8[i].stats[STAT_HEALTH] > 0)
                                  && DAT_10daaae8[i].m_0141 == 0)
                         {
-                            distance = DAT_1020e338[i]->GetTranslation().Distance(ahead);
+                            distance = (DAT_1020e338[i]->GetTranslation() - ahead).Length2D();
                             if (distance < nearestLock)
                             {
                                 nearestLock = distance;
-lockCandidateFound:
-                                lockTarget = i;
+                                goto lockCandidateFound;
                             }
                         }
                     }
@@ -4247,10 +4239,10 @@ lockTargetStored:
                                     int radius = FUN_1013f880();
                                     DAT_10daa600[extra] = DAT_10db6ee8[0].matrix;
                                     float reach = (float)(radius % SWORD_EXTRA_RADIUS_SPREAD + SWORD_EXTRA_RADIUS_MIN);
-                                    DAT_10daa600[extra].m[MATRIX_TRANSLATION_X] =
-                                        (float)cos(angle) * reach + DAT_10daa600[extra].m[MATRIX_TRANSLATION_X];
                                     DAT_10daa600[extra].m[MATRIX_TRANSLATION_Y] =
                                         (float)sin(angle) * reach + DAT_10daa600[extra].m[MATRIX_TRANSLATION_Y];
+                                    DAT_10daa600[extra].m[MATRIX_TRANSLATION_X] =
+                                        (float)cos(angle) * reach + DAT_10daa600[extra].m[MATRIX_TRANSLATION_X];
                                     DAT_10daa600[extra].m[MATRIX_TRANSLATION_Z] =
                                         DAT_10daa600[extra].m[MATRIX_TRANSLATION_Z] + SWORD_EXTRA_RAISE;
                                     strikeAt.Copy(DAT_10daa600[extra].GetTranslation());
@@ -5616,8 +5608,7 @@ trailDone:
                                         if (surfaceAt.z < DAT_104bfe24 + PIT_CONTACT_HEIGHT - SPLASH_DROP && DAT_104686b0[0] == 0
                                             && DAT_10253e98[0] == 0 && DAT_104bfe1c == 0)
                                         {
-                                            if (DAT_10c655f0 == PIT_COSTUME_SAFE
-                                                || ((DAT_104c02c8 & 3) != 3 && (DAT_104c02c8 & 2) != 0))
+                                            if (DAT_10c655f0 == PIT_COSTUME_SAFE)
                                             {
                                                 FUN_10011aa0(0, 1);
                                                 DAT_10253e98[0] = PIT_PROTECT_FRAMES;
@@ -5633,6 +5624,11 @@ trailDone:
                                                     DAT_104c011d = PIT_HEAL_FLASH;
                                                 DAT_10daaae8[0].stats[STAT_HEALTH] = health;
                                                 FUN_1000e750();
+                                            }
+                                            else if ((DAT_104c02c8 & 2) != 0)
+                                            {
+                                                FUN_10011aa0(0, 1);
+                                                DAT_10253e98[0] = PIT_PROTECT_FRAMES;
                                             }
                                             else
                                                 FUN_1005dbf0((DAT_104c02c8 & 1) == 0 ? 4 : 2);
@@ -6156,8 +6152,8 @@ trailDone:
                             for (i = 0; i < 2; i++)
                             {
                                 Vec4 noOffset;
-                                Vec4 liftOffset;
                                 noOffset.Fill(0.0f);
+                                Vec4 liftOffset;
                                 liftOffset.Set(0.0f, 0.0f, CARRY_LIFT, 0.0f);
                                 mover = pushOrder[i];
                                 Vec4 moverAt = DAT_10db6ee8[mover].matrix.GetTranslation();
@@ -6185,12 +6181,7 @@ trailDone:
                             }
                             DAT_10db9210.SetTranslation(playerStart);
                             DAT_10db6ee8[DAT_104bfdd8].matrix.SetTranslation(carriedStart);
-                            if (clearCount == 2)
-                            {
-                                Vec4 soundAt = DAT_10db9210.GetTranslation();
-                                FUN_1003ad20(SOUND_CARRY_PUSH, &soundAt, 1.0f);
-                            }
-                            else
+                            if (clearCount != 2)
                             {
                                 DAT_10db6ee8[DAT_104bfdd8].m_0075 = 0;
                                 DAT_10db6ee8[0].m_0075 = 0;
@@ -6198,6 +6189,11 @@ trailDone:
                                 DAT_104bfdcc = 0;
                                 DAT_10db6ee8[0].PlayMotion(MOTION_STAND, 0, 5, 1.0f);
                                 DAT_10db6ee8[DAT_104bfdd8].m_02a0 = 0;
+                            }
+                            else
+                            {
+                                Vec4 soundAt = DAT_10db9210.GetTranslation();
+                                FUN_1003ad20(SOUND_CARRY_PUSH, &soundAt, 1.0f);
                             }
                             DAT_10db6ee8[pushOrder[0]].root->UpdateWorld(DAT_10db6ee8[pushOrder[0]].matrix,
                                                                          DAT_10db6ee8[pushOrder[0]].motionFrame);
@@ -6207,22 +6203,17 @@ trailDone:
                         DAT_104bfdcc = DAT_104bfdcc - 1;
                         if (DAT_104bfdcc == CARRY_RESET_FRAME)
                             goto carryFinish;
-                        if (DAT_104bfdcc > CARRY_DRAG_FRAME)
+                        if (DAT_104bfdcc > CARRY_DRAG_FRAME && DAT_104bfdcc < CARRY_SNAP_FRAME + 1)
                         {
-                            if (DAT_104bfdcc < CARRY_SNAP_FRAME + 1)
-                            {
-                                // Frames 14..11: the object settles onto its grid cell.
-                                Vec4 before = DAT_10db6ee8[DAT_104bfdd8].matrix.GetTranslation();
-                                DAT_10db6ee8[DAT_104bfdd8].SnapPosition(CARRY_GRID, 0.0f);
-                                Vec4 after = DAT_10db6ee8[DAT_104bfdd8].matrix.GetTranslation();
-                                DAT_10db6ee8[DAT_104bfdd8].SetMoveStep((after.x - before.x) * CARRY_SNAP_SCALE,
-                                                                       (after.y - before.y) * CARRY_SNAP_SCALE, 0.0f);
-                                DAT_10db6ee8[DAT_104bfdd8].matrix.SetTranslation(before);
-                            }
-                            else if (DAT_104bfdcc < CARRY_SETTLE_FRAME)
-                                goto carryFinish;
+                            // Frames 14..11: the object settles onto its grid cell.
+                            Vec4 before = DAT_10db6ee8[DAT_104bfdd8].matrix.GetTranslation();
+                            DAT_10db6ee8[DAT_104bfdd8].SnapPosition(CARRY_GRID, 0.0f);
+                            Vec4 after = DAT_10db6ee8[DAT_104bfdd8].matrix.GetTranslation();
+                            DAT_10db6ee8[DAT_104bfdd8].SetMoveStep((after.x - before.x) * CARRY_SNAP_SCALE,
+                                                                   (after.y - before.y) * CARRY_SNAP_SCALE, 0.0f);
+                            DAT_10db6ee8[DAT_104bfdd8].matrix.SetTranslation(before);
                         }
-                        else
+                        else if (DAT_104bfdcc <= CARRY_DRAG_FRAME)
                         {
                             if (DAT_104bfdcc < CARRY_SETTLE_FRAME)
                                 goto carryFinish;
@@ -6235,6 +6226,8 @@ trailDone:
                             DAT_10db6ee8[DAT_104bf8b4].SetMoveStep(playerToObject.x * CARRY_DRAG_SCALE,
                                                                    playerToObject.y * CARRY_DRAG_SCALE, 0.0f);
                         }
+                        else if (DAT_104bfdcc < CARRY_SETTLE_FRAME)
+                            goto carryFinish;
                         goto carryEasing;
                     carryFinish:
                         DAT_10db6ee8[DAT_104bfdd8].m_0075 = 0;
@@ -7010,7 +7003,185 @@ movementDone:;
                                     DAT_10315350[modelIdx] = 0;
                                 }
                             }
-                            if (DAT_10210d30[modelIdx] != ENEMY_DEFEATED)
+                            if (DAT_10210d30[modelIdx] == ENEMY_DEFEATED)
+                            {
+                                if (DAT_1021f9c0[modelIdx] != 0)
+                                {
+                                    // the enemy is defeated: it is thrown at the nearest other enemy in front of the player
+                                    DAT_10874848.MarkKilled(DAT_10daaae8[modelIdx].routeRecord);
+                                    DAT_10210d30[modelIdx] = ENEMY_TOSSED;
+                                    DAT_10210b30[modelIdx] = 1;
+                                    DAT_10db6ee8[modelIdx].root->M_10194730(0, -1);
+                                    Vec4 here;
+                                    Vec4 retreatPieceDirection;
+                                    here.Copy(DAT_10db6ee8[modelIdx].matrix.GetTranslation());
+                                    Vec4 playerPos;
+                                    playerPos.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
+                                    int bestDistance = TOSS_TARGET_RANGE;
+                                    int bestTarget = 0;
+                                    Vec4 toTarget;
+                                    Vec4 targetDirection;
+                                    Vec4 aim;
+                                    aim.Copy(DAT_10db6ee8[modelIdx].matrix.GetTranslation() - playerPos);
+                                    aim.Normalized3();
+                                    for (int target = FIRST_ENEMY_SLOT; target < TOSS_LAST_TARGET_SLOT; target++)
+                                    {
+                                        if (DAT_104bfe30 == 0 && (DAT_1021f3c0[target] == TOSS_TARGET_KIND_A || DAT_1021f3c0[target] == 3)
+                                            && DAT_10daaae8[target].stats[STAT_BUSY] == 0 && DAT_10daaae8[target].stats[STAT_HEALTH] > 0)
+                                        {
+                                            toTarget.Copy(DAT_1020e338[target]->GetTranslation() - playerPos);
+                                            int targetDistance = (int)toTarget.Length();
+                                            targetDirection.Copy(toTarget);
+                                            targetDirection.Normalized3();
+                                            if (DAT_10daaae8[target].m_0141 == 0 && targetDistance < bestDistance
+                                                && Vec3_Dot(&aim, &targetDirection) > TOSS_TARGET_ALIGNMENT)
+                                            {
+                                                bestDistance = targetDistance;
+                                                bestTarget = target;
+                                            }
+                                        }
+                                    }
+                                    Vec4 &tossDirection = DAT_10836470[modelIdx];
+                                    if (bestTarget == 0)
+                                    {
+                                        tossDirection.Copy(here - DAT_10db6ee8[0].matrix.GetTranslation());
+                                        tossDirection.Normalized3();
+                                        if (tossDirection.x == 0 && tossDirection.y == 0)
+                                            tossDirection.x = TOSS_NUDGE;
+                                        tossDirection.Normalized3();
+                                    }
+                                    else
+                                    {
+                                        tossDirection.Copy(DAT_10db6ee8[bestTarget].matrix.GetTranslation() - here);
+                                        tossDirection.Normalized3();
+                                    }
+                                    char carrier = DAT_10467ba0[modelIdx];
+                                    if (carrier == DEFEATED_FROM_ABOVE)
+                                    {
+                                        DAT_10467ba0[modelIdx] = 0;
+                                        tossDirection.Set(0, 0, -1.0f, 0);
+                                        DAT_10db6ee8[modelIdx].HoldAtSpine(1, TOSS_HOLD_WEIGHT);
+                                        DAT_10db6ee8[modelIdx].FaceAwayFrom(&DAT_10db6ee8[0]);
+                                        DAT_10467510[modelIdx] = 1;
+                                        DAT_1030c480[modelIdx] = 1;
+                                    }
+                                    else if (carrier == DEFEATED_BURST)
+                                    {
+                                        DAT_10467ba0[modelIdx] = 0;
+                                        DAT_10db6ee8[modelIdx].HoldAtSpine(0, 0);
+                                        here.Copy(DAT_10db6ee8[modelIdx].matrix.GetTranslation());
+                                        Vec4 pieceDirection;
+                                        pieceDirection.Copy(here);
+                                        pieceDirection.z = pieceDirection.z + TOSS_PIECE_LIFT;
+                                        pieceDirection.Copy(pieceDirection - DAT_10836fc8[modelIdx]);
+                                        BurstIntoPieces(here, &pieceDirection, modelIdx);
+                                        // two more passes of the last five pieces
+                                        FUN_1000df10(here.x - 5.0f, here.y + 10.0f, here.z + 55.0f, &pieceDirection, 100, modelIdx);
+                                        FUN_1000df10(here.x + 10.0f, here.y - 5.0f, here.z + 55.0f, &pieceDirection, 100, modelIdx);
+                                        FUN_1000df10(here.x - 5.0f, here.y - 10.0f, here.z + 40.0f, &pieceDirection, 100, modelIdx);
+                                        FUN_1000df10(here.x + 4.0f, here.y + 7.0f, here.z + 55.0f, &pieceDirection, 100, modelIdx);
+                                        FUN_1000df10(here.x + 10.0f, here.y - 10.0f, here.z + 65.0f, &pieceDirection, 100, modelIdx);
+                                        FUN_1000df10(here.x - 5.0f, here.y + 10.0f, here.z + 55.0f, &pieceDirection, 100, modelIdx);
+                                        FUN_1000df10(here.x + 10.0f, here.y - 5.0f, here.z + 55.0f, &pieceDirection, 100, modelIdx);
+                                        FUN_1000df10(here.x - 5.0f, here.y - 10.0f, here.z + 40.0f, &pieceDirection, 100, modelIdx);
+                                        FUN_1000df10(here.x + 4.0f, here.y + 7.0f, here.z + 55.0f, &pieceDirection, 100, modelIdx);
+                                        FUN_1000df10(here.x + 10.0f, here.y - 10.0f, here.z + 65.0f, &pieceDirection, 100, modelIdx);
+                                        DAT_10210d30[modelIdx] = ENEMY_DYING;
+                                    }
+                                    else if (carrier < 1 || carrier >= TOSS_CARRIER_LIMIT)
+                                    {
+                                        if (carrier == 0)
+                                        {
+                                            DAT_10db6ee8[modelIdx].HoldAtSpine(1, TOSS_HOLD_WEIGHT);
+                                            DAT_10db6ee8[modelIdx].FaceAwayFrom(&DAT_10db6ee8[0]);
+                                            DAT_10467510[modelIdx] = 1;
+                                            DAT_1030c480[modelIdx] = 1;
+                                        }
+                                        else
+                                        {
+                                            DAT_10467ba0[modelIdx] = 0;
+                                            DAT_10db6ee8[modelIdx].HoldAtSpine(0, 0);
+                                            here.Copy(DAT_10db6ee8[modelIdx].matrix.GetTranslation());
+                                            retreatPieceDirection.Copy(here);
+                                            retreatPieceDirection.z = retreatPieceDirection.z + TOSS_PIECE_LIFT;
+                                            retreatPieceDirection.Copy(retreatPieceDirection - DAT_10836fc8[modelIdx]);
+                                            BurstIntoPieces(here, &retreatPieceDirection, modelIdx);
+                                            DAT_10210d30[modelIdx] = ENEMY_DYING;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        // a model of slot `carrier` holds it: it rides along and counts a hit for the carrier
+                                        DAT_10db6ee8[modelIdx].Hold(1, TOSS_HOLD_WEIGHT, &DAT_10db6ee8[carrier]);
+                                        DAT_10db6ee8[modelIdx].FaceAwayFrom(&DAT_10db6ee8[0]);
+                                        DAT_10467510[modelIdx] = 1;
+                                        DAT_1030c480[carrier]++;
+                                        DAT_108387c8[modelIdx].Copy(DAT_10db6ee8[carrier].matrix.GetTranslation()
+                                                                    - DAT_10db6ee8[modelIdx].matrix.GetTranslation());
+                                        DAT_104c0114 = DAT_104c0114 + 1;
+                                        if (DAT_104c0114 > COMBO_MAX)
+                                            DAT_104c0114 = COMBO_MAX;
+                                        DAT_104c011a = COMBO_SHOW_A;
+                                        DAT_104c011b = COMBO_SHOW_B;
+                                    }
+                                    FUN_1003ad20(SOUND_ENEMY_DEFEATED, &DAT_10836fc8[modelIdx], 1.0f);
+                                    FUN_100615f0(modelIdx, 1, 0);
+                                    FUN_100615f0(modelIdx, 1, 0);
+                                    FUN_100615f0(modelIdx, 1, 0);
+                                    // the coins it drops: scaled by the bonuses and the game overs so far
+                                    int coins = DAT_10daaae8[modelIdx].coins;
+                                    if (DAT_10daaae8[modelIdx].stats[STAT_COIN_BONUS] != 0)
+                                        coins = (int)(coins * COIN_BONUS_FACTOR);
+                                    if ((DAT_104c02c8 & COIN_FLAGS_BOTH) == COIN_FLAGS_BOTH)
+                                        coins = (int)(coins * COIN_FACTOR_BOTH);
+                                    else if ((DAT_104c02c8 & COIN_FLAG_DOUBLE) != 0)
+                                        coins = (int)(coins * 2.0f);
+                                    else if ((DAT_104c02c8 & COIN_FLAG_BONUS) != 0)
+                                        coins = (int)(coins * COIN_BONUS_FACTOR);
+                                    int dropped = ((COIN_GAME_OVER_LIMIT - DAT_10c64000 > 0 ? COIN_GAME_OVER_LIMIT - DAT_10c64000 : 0) * coins) / COIN_GAME_OVER_LIMIT;
+                                    if (dropped < 1)
+                                        dropped = 1;
+                                    while (dropped != 0)
+                                    {
+                                        if (dropped >= 500)
+                                        {
+                                            FUN_1000dd90(here.x, here.y, here.z + 50.0f, 0x56);
+                                            dropped -= 500;
+                                        }
+                                        else if (dropped >= 100)
+                                        {
+                                            FUN_1000dd90(here.x, here.y, here.z + 50.0f, 0x55);
+                                            dropped -= 100;
+                                        }
+                                        else if (dropped >= 0x32)
+                                        {
+                                            FUN_1000dd90(here.x, here.y, here.z + 50.0f, 0x54);
+                                            dropped -= 0x32;
+                                        }
+                                        else if (dropped >= 10)
+                                        {
+                                            FUN_1000dd90(here.x, here.y, here.z + 50.0f, 0x53);
+                                            dropped -= 10;
+                                        }
+                                        else if (dropped >= 5)
+                                        {
+                                            FUN_1000dd90(here.x, here.y, here.z + 50.0f, 0x52);
+                                            dropped -= 5;
+                                        }
+                                        else if (dropped > 0)
+                                        {
+                                            FUN_1000dd90(here.x, here.y, here.z + 50.0f, 0x51);
+                                            dropped--;
+                                        }
+                                    }
+                                    FUN_1013f880();
+                                    if (DAT_10315350[modelIdx] != 0)
+                                        goto modelTail;
+                                }
+                                else if (DAT_10315350[modelIdx] != 0)
+                                    goto modelTail;
+                            }
+                            else
                             {
                                 if (DAT_104bfe1c == 0 && DAT_10210d30[modelIdx] == 0)
                                 {
@@ -7056,184 +7227,6 @@ movementDone:;
                                         goto dispatchByKind;
                                 }
                                 goto modelTail;
-                            }
-                            if (DAT_1021f9c0[modelIdx] == 0)
-                            {
-                                if (DAT_10315350[modelIdx] == 0)
-                                    goto dispatchByKind;
-                                goto modelTail;
-                            }
-                            {
-                                // the enemy is defeated: it is thrown at the nearest other enemy in front of the player
-                                DAT_10874848.MarkKilled(DAT_10daaae8[modelIdx].routeRecord);
-                                DAT_10210d30[modelIdx] = ENEMY_TOSSED;
-                                DAT_10210b30[modelIdx] = 1;
-                                DAT_10db6ee8[modelIdx].root->M_10194730(0, -1);
-                                Vec4 here;
-                                Vec4 retreatPieceDirection;
-                                here.Copy(DAT_10db6ee8[modelIdx].matrix.GetTranslation());
-                                Vec4 playerPos;
-                                playerPos.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
-                                int bestDistance = TOSS_TARGET_RANGE;
-                                int bestTarget = 0;
-                                Vec4 toTarget;
-                                Vec4 targetDirection;
-                                Vec4 aim;
-                                aim.Copy(DAT_10db6ee8[modelIdx].matrix.GetTranslation() - playerPos);
-                                aim.Normalized3();
-                                for (int target = FIRST_ENEMY_SLOT; target < TOSS_LAST_TARGET_SLOT; target++)
-                                {
-                                    if (DAT_104bfe30 == 0 && (DAT_1021f3c0[target] == TOSS_TARGET_KIND_A || DAT_1021f3c0[target] == 3)
-                                        && DAT_10daaae8[target].stats[STAT_BUSY] == 0 && DAT_10daaae8[target].stats[STAT_HEALTH] > 0)
-                                    {
-                                        toTarget.Copy(DAT_1020e338[target]->GetTranslation() - playerPos);
-                                        int targetDistance = (int)toTarget.Length();
-                                        targetDirection.Copy(toTarget);
-                                        targetDirection.Normalized3();
-                                        if (DAT_10daaae8[target].m_0141 == 0 && targetDistance < bestDistance
-                                            && Vec3_Dot(&aim, &targetDirection) > TOSS_TARGET_ALIGNMENT)
-                                        {
-                                            bestDistance = targetDistance;
-                                            bestTarget = target;
-                                        }
-                                    }
-                                }
-                                Vec4 &tossDirection = DAT_10836470[modelIdx];
-                                if (bestTarget == 0)
-                                {
-                                    tossDirection.Copy(here - DAT_10db6ee8[0].matrix.GetTranslation());
-                                    tossDirection.Normalized3();
-                                    if (tossDirection.x == 0 && tossDirection.y == 0)
-                                        tossDirection.x = TOSS_NUDGE;
-                                    tossDirection.Normalized3();
-                                }
-                                else
-                                {
-                                    tossDirection.Copy(DAT_10db6ee8[bestTarget].matrix.GetTranslation() - here);
-                                    tossDirection.Normalized3();
-                                }
-                                char carrier = DAT_10467ba0[modelIdx];
-                                if (carrier == DEFEATED_FROM_ABOVE)
-                                {
-                                    DAT_10467ba0[modelIdx] = 0;
-                                    tossDirection.Set(0, 0, -1.0f, 0);
-                                    DAT_10db6ee8[modelIdx].HoldAtSpine(1, TOSS_HOLD_WEIGHT);
-                                    DAT_10db6ee8[modelIdx].FaceAwayFrom(&DAT_10db6ee8[0]);
-                                    DAT_10467510[modelIdx] = 1;
-                                    DAT_1030c480[modelIdx] = 1;
-                                }
-                                else if (carrier == DEFEATED_BURST)
-                                {
-                                    DAT_10467ba0[modelIdx] = 0;
-                                    DAT_10db6ee8[modelIdx].HoldAtSpine(0, 0);
-                                    here.Copy(DAT_10db6ee8[modelIdx].matrix.GetTranslation());
-                                    Vec4 pieceDirection;
-                                    pieceDirection.Copy(here);
-                                    pieceDirection.z = pieceDirection.z + TOSS_PIECE_LIFT;
-                                    pieceDirection.Copy(pieceDirection - DAT_10836fc8[modelIdx]);
-                                    BurstIntoPieces(here, &pieceDirection, modelIdx);
-                                    // two more passes of the last five pieces
-                                    FUN_1000df10(here.x - 5.0f, here.y + 10.0f, here.z + 55.0f, &pieceDirection, 100, modelIdx);
-                                    FUN_1000df10(here.x + 10.0f, here.y - 5.0f, here.z + 55.0f, &pieceDirection, 100, modelIdx);
-                                    FUN_1000df10(here.x - 5.0f, here.y - 10.0f, here.z + 40.0f, &pieceDirection, 100, modelIdx);
-                                    FUN_1000df10(here.x + 4.0f, here.y + 7.0f, here.z + 55.0f, &pieceDirection, 100, modelIdx);
-                                    FUN_1000df10(here.x + 10.0f, here.y - 10.0f, here.z + 65.0f, &pieceDirection, 100, modelIdx);
-                                    FUN_1000df10(here.x - 5.0f, here.y + 10.0f, here.z + 55.0f, &pieceDirection, 100, modelIdx);
-                                    FUN_1000df10(here.x + 10.0f, here.y - 5.0f, here.z + 55.0f, &pieceDirection, 100, modelIdx);
-                                    FUN_1000df10(here.x - 5.0f, here.y - 10.0f, here.z + 40.0f, &pieceDirection, 100, modelIdx);
-                                    FUN_1000df10(here.x + 4.0f, here.y + 7.0f, here.z + 55.0f, &pieceDirection, 100, modelIdx);
-                                    FUN_1000df10(here.x + 10.0f, here.y - 10.0f, here.z + 65.0f, &pieceDirection, 100, modelIdx);
-                                    DAT_10210d30[modelIdx] = ENEMY_DYING;
-                                }
-                                else if (carrier < 1 || carrier >= TOSS_CARRIER_LIMIT)
-                                {
-                                    if (carrier == 0)
-                                    {
-                                        DAT_10db6ee8[modelIdx].HoldAtSpine(1, TOSS_HOLD_WEIGHT);
-                                        DAT_10db6ee8[modelIdx].FaceAwayFrom(&DAT_10db6ee8[0]);
-                                        DAT_10467510[modelIdx] = 1;
-                                        DAT_1030c480[modelIdx] = 1;
-                                    }
-                                    else
-                                    {
-                                        DAT_10467ba0[modelIdx] = 0;
-                                        DAT_10db6ee8[modelIdx].HoldAtSpine(0, 0);
-                                        here.Copy(DAT_10db6ee8[modelIdx].matrix.GetTranslation());
-                                        retreatPieceDirection.Copy(here);
-                                        retreatPieceDirection.z = retreatPieceDirection.z + TOSS_PIECE_LIFT;
-                                        retreatPieceDirection.Copy(retreatPieceDirection - DAT_10836fc8[modelIdx]);
-                                        BurstIntoPieces(here, &retreatPieceDirection, modelIdx);
-                                        DAT_10210d30[modelIdx] = ENEMY_DYING;
-                                    }
-                                }
-                                else
-                                {
-                                    // a model of slot `carrier` holds it: it rides along and counts a hit for the carrier
-                                    DAT_10db6ee8[modelIdx].Hold(1, TOSS_HOLD_WEIGHT, &DAT_10db6ee8[carrier]);
-                                    DAT_10db6ee8[modelIdx].FaceAwayFrom(&DAT_10db6ee8[0]);
-                                    DAT_10467510[modelIdx] = 1;
-                                    DAT_1030c480[carrier]++;
-                                    DAT_108387c8[modelIdx].Copy(DAT_10db6ee8[carrier].matrix.GetTranslation()
-                                                                - DAT_10db6ee8[modelIdx].matrix.GetTranslation());
-                                    DAT_104c0114 = DAT_104c0114 + 1;
-                                    if (DAT_104c0114 > COMBO_MAX)
-                                        DAT_104c0114 = COMBO_MAX;
-                                    DAT_104c011a = COMBO_SHOW_A;
-                                    DAT_104c011b = COMBO_SHOW_B;
-                                }
-                                FUN_1003ad20(SOUND_ENEMY_DEFEATED, &DAT_10836fc8[modelIdx], 1.0f);
-                                FUN_100615f0(modelIdx, 1, 0);
-                                FUN_100615f0(modelIdx, 1, 0);
-                                FUN_100615f0(modelIdx, 1, 0);
-                                // the coins it drops: scaled by the bonuses and the game overs so far
-                                int coins = DAT_10daaae8[modelIdx].coins;
-                                if (DAT_10daaae8[modelIdx].stats[STAT_COIN_BONUS] != 0)
-                                    coins = (int)(coins * COIN_BONUS_FACTOR);
-                                if ((DAT_104c02c8 & COIN_FLAGS_BOTH) == COIN_FLAGS_BOTH)
-                                    coins = (int)(coins * COIN_FACTOR_BOTH);
-                                else if ((DAT_104c02c8 & COIN_FLAG_DOUBLE) != 0)
-                                    coins = (int)(coins * 2.0f);
-                                else if ((DAT_104c02c8 & COIN_FLAG_BONUS) != 0)
-                                    coins = (int)(coins * COIN_BONUS_FACTOR);
-                                int dropped = ((COIN_GAME_OVER_LIMIT - DAT_10c64000 > 0 ? COIN_GAME_OVER_LIMIT - DAT_10c64000 : 0) * coins) / COIN_GAME_OVER_LIMIT;
-                                if (dropped < 1)
-                                    dropped = 1;
-                                while (dropped != 0)
-                                {
-                                    if (dropped >= 500)
-                                    {
-                                        FUN_1000dd90(here.x, here.y, here.z + 50.0f, 0x56);
-                                        dropped -= 500;
-                                    }
-                                    else if (dropped >= 100)
-                                    {
-                                        FUN_1000dd90(here.x, here.y, here.z + 50.0f, 0x55);
-                                        dropped -= 100;
-                                    }
-                                    else if (dropped >= 0x32)
-                                    {
-                                        FUN_1000dd90(here.x, here.y, here.z + 50.0f, 0x54);
-                                        dropped -= 0x32;
-                                    }
-                                    else if (dropped >= 10)
-                                    {
-                                        FUN_1000dd90(here.x, here.y, here.z + 50.0f, 0x53);
-                                        dropped -= 10;
-                                    }
-                                    else if (dropped >= 5)
-                                    {
-                                        FUN_1000dd90(here.x, here.y, here.z + 50.0f, 0x52);
-                                        dropped -= 5;
-                                    }
-                                    else if (dropped > 0)
-                                    {
-                                        FUN_1000dd90(here.x, here.y, here.z + 50.0f, 0x51);
-                                        dropped--;
-                                    }
-                                }
-                                FUN_1013f880();
-                                if (DAT_10315350[modelIdx] != 0)
-                                    goto modelTail;
                             }
                         }
                         else

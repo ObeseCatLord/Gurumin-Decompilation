@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 54.2998,
+  "fuzzy_match_percent": 54.2931,
   "total_code": "1835281",
   "matched_code": "482217",
   "matched_code_percent": 26.2748,
@@ -2833,7 +2833,7 @@
   {
    "name": "app/bs003_update",
    "measures": {
-    "fuzzy_match_percent": 30.2681,
+    "fuzzy_match_percent": 30.0091,
     "total_code": "19589",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -2858,14 +2858,14 @@
     {
      "name": ".text",
      "size": "19589",
-     "fuzzy_match_percent": 30.2681
+     "fuzzy_match_percent": 30.0091
     }
    ],
    "functions": [
     {
      "name": "?Bs003_Update@@YAHH@Z",
      "size": "19589",
-     "fuzzy_match_percent": 30.2681,
+     "fuzzy_match_percent": 30.0091,
      "metadata": {
       "virtual_address": "269362672"
      }
@@ -3017,7 +3017,7 @@
   {
    "name": "app/bs006_update",
    "measures": {
-    "fuzzy_match_percent": 24.6798,
+    "fuzzy_match_percent": 24.5255,
     "total_code": "55376",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -3042,14 +3042,14 @@
     {
      "name": ".text",
      "size": "55376",
-     "fuzzy_match_percent": 24.6798
+     "fuzzy_match_percent": 24.5255
     }
    ],
    "functions": [
     {
      "name": "?Bs006_Update@@YAHH@Z",
      "size": "55376",
-     "fuzzy_match_percent": 24.6798,
+     "fuzzy_match_percent": 24.5255,
      "metadata": {
       "virtual_address": "269296800"
      }
@@ -11119,7 +11119,7 @@
   {
    "name": "app/game_frame",
    "measures": {
-    "fuzzy_match_percent": 32.5184,
+    "fuzzy_match_percent": 32.5281,
     "total_code": "107262",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -11144,14 +11144,14 @@
     {
      "name": ".text",
      "size": "107262",
-     "fuzzy_match_percent": 32.5184
+     "fuzzy_match_percent": 32.5281
     }
    ],
    "functions": [
     {
      "name": "?FUN_1011d810@@YAHXZ",
      "size": "107262",
-     "fuzzy_match_percent": 32.5184,
+     "fuzzy_match_percent": 32.5281,
      "metadata": {
       "virtual_address": "269604880"
      }
@@ -15327,7 +15327,7 @@
   {
    "name": "app/mesh_draw_lit",
    "measures": {
-    "fuzzy_match_percent": 20.3365,
+    "fuzzy_match_percent": 20.3465,
     "total_code": "43163",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -15352,14 +15352,14 @@
     {
      "name": ".text",
      "size": "43163",
-     "fuzzy_match_percent": 20.3365
+     "fuzzy_match_percent": 20.3465
     }
    ],
    "functions": [
     {
      "name": "?DrawLit@MeshData@@QAEHPAUMatrix4@@PBU2@HPBXPAUVec4@@3@Z",
      "size": "43163",
-     "fuzzy_match_percent": 20.3365,
+     "fuzzy_match_percent": 20.3465,
      "metadata": {
       "virtual_address": "269818784"
      }

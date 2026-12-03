@@ -16,6 +16,7 @@
 #include "effect_manager.h"
 #include "texture_manager.h"
 #include "bs003.h"
+#include "bs003_variant.h"
 #include "football_state.h"
 #include "hop_spit_enemy.h"
 #include "partner_follow.h"
@@ -131,12 +132,17 @@ static __forceinline int HasKey(int index, int node, int frame)
     return DAT_1021bdf8[index][node]->extra->tracks[NODE_TRACK_TRANSLATION].HasFrame(frame);
 }
 
-// Starts the BS_003 form `variant` on the boss's model and gives it its look (the texture sets of the three forms).
-static __forceinline void ChangeForm(int index, int variant)
+// Ends the cut-scene text: restarts the frame timer (FUN_1015c9e0(0xf), then the texture manager's timer).
+static __forceinline void RestartFrameTimer()
 {
-    FUN_10034920(index, variant);
     FUN_1015c9e0(0xf);
     DAT_10836c70.ResetFrameTimer();
+}
+
+// Starts one dust effect of the arena shake at `where` after `delay` frames.
+static __forceinline void StartShakeDust(int index, int effect, const Vec4 &where, int delay, Matrix4 &pose)
+{
+    FUN_1001d8b0(index, effect, where, -1, -1, 0, 0, delay, &pose, 0);
 }
 
 // Keeps the boss where it is but turns it upright again (the cut-scene hands over to the next state).
@@ -251,8 +257,8 @@ int Bs003_Update(int index)
         DAT_10db6ee8[index].root->matrix = scratchPose;
         DAT_10daaae8[index].stats[STAT_HEALTH] = DAT_10daaae8[index].stats[STAT_MAX_HEALTH];
         DAT_10daaae8[index - 1].stats[STAT_HEALTH] = DAT_10daaae8[index - 1].stats[STAT_MAX_HEALTH];
-        FUN_10034920(index, 2);
-        DAT_10db6ee8[index].PlayMotion(0, 0, 0, 1.0f);
+        Bs003ApplyVariant(index, 2);
+        DAT_10db6ee8[index].m_022c.Fill(0.0f);
     }
     else if (state.state == BS003_STATE_WAIT_FOR_LOOKOUT)
     {
@@ -325,7 +331,8 @@ int Bs003_Update(int index)
     {
         if (state.bossFrame == 0x8fc)
         {
-            ChangeForm(index, 1);
+            RestartFrameTimer();
+            FUN_10034920(index, 1);
             FUN_1000da40(0, 0, 0x1e);
             playerPos.x = (float)DAT_10c6356c;
             playerPos.y = (float)DAT_10c63570;
@@ -373,7 +380,8 @@ int Bs003_Update(int index)
     {
         if (state.bossFrame == 0xf3c)
         {
-            ChangeForm(index, 4);
+            RestartFrameTimer();
+            Bs003ApplyVariant(index, 4);
             FUN_1000da40(0, 0, 0x1e);
             playerPos.x = (float)DAT_10c6356c;
             playerPos.y = (float)DAT_10c63570;
@@ -425,7 +433,8 @@ int Bs003_Update(int index)
     }
     else if (state.state == BS003_STATE_THIRD_FORM && DAT_104c00d0 == 0)
     {
-        ChangeForm(index, 3);
+        Bs003ApplyVariant(index, 3);
+        RestartFrameTimer();
         DAT_10daaae8[index].stats[STAT_HEALTH] += DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 3;
         state.bossFrame = 0;
     }
@@ -595,10 +604,15 @@ int Bs003_Update(int index)
         {
             Vec4 none;
             none.Fill(0.0f);
-            const int shake[3] = {0x44c, 0x44d, 0x44f};
-            for (int delay = 0; delay <= 10; delay += 5)
-                for (int effect = 0; effect < 3; effect++)
-                    FUN_1001d8b0(index, shake[effect], cinder, -1, -1, 0, 0, delay, &at, 0);
+            StartShakeDust(index, 0x44c, cinder, 0, at);
+            StartShakeDust(index, 0x44d, cinder, 0, at);
+            StartShakeDust(index, 0x44f, cinder, 0, at);
+            StartShakeDust(index, 0x44c, cinder, 5, at);
+            StartShakeDust(index, 0x44d, cinder, 5, at);
+            StartShakeDust(index, 0x44f, cinder, 5, at);
+            StartShakeDust(index, 0x44c, cinder, 10, at);
+            StartShakeDust(index, 0x44d, cinder, 10, at);
+            StartShakeDust(index, 0x44f, cinder, 10, at);
         }
     }
 

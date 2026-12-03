@@ -348,6 +348,7 @@ int Bs006_Update(int index)
         // The pieces keep to their nodes of the model (they flash while the model plays its motion).
         Vec4 spot;
         Matrix4 pose;
+        Vec4 pieceScratch;                      // constructed here by the original build and never read
         for (int piece = 0; piece < BS006_PIECE_COUNT; piece++)
         {
             int pieceSlot = index + BS006_FIRST_PIECE_SLOT + piece;
@@ -363,14 +364,12 @@ int Bs006_Update(int index)
                 spot.Fill(0.0f);
                 if (pieceState.phase == 2)
                 {
-                    if (node->parent == 0)
-                        spot.Copy(last.position);
-                    else
+                    if (node->parent != 0)
                     {
                         float pitch;
                         float yaw;
                         spot.Copy(node->parent->worldMatrix.GetTranslation() - node->worldMatrix.GetTranslation());
-                        yaw = FUN_10001f80(spot.x, spot.y) + BS006_PI;
+                        yaw = (float)atan2(spot.x, spot.y) + BS006_PI;
                         spot.y = spot.Length2D();
                         spot.x = 0.0f;
                         if (spot.Length() >= 1.0f)
@@ -389,17 +388,14 @@ int Bs006_Update(int index)
                         pose = pose * RotationX(pitch) * RotationZ(yaw);
                         spot.Copy(pose.GetTranslation());
                     }
+                    else
+                        spot.Copy(last.position);
                 }
                 else if (DAT_10db6ee8[index].motion->layer == 2)
                 {
                     if (pieceState.phase == 1)
                     {
-                        if (node->parent == 0)
-                        {
-                            spot.Fill(0.0f);
-                            last.step.Fill(0.0f);
-                        }
-                        else
+                        if (node->parent != 0)
                         {
                             float pitch;
                             float yaw;
@@ -418,6 +414,11 @@ int Bs006_Update(int index)
                                 pitch = 0.0f;
                             last.step.x = -pitch;
                             last.step.z = -yaw;
+                        }
+                        else
+                        {
+                            spot.Fill(0.0f);
+                            last.step.Fill(0.0f);
                         }
                         spot.Copy(last.position);
                     }
@@ -545,6 +546,7 @@ int Bs006_Update(int index)
         // The pieces keep to their nodes of the DAT_10db6ee8[index].
         Vec4 spot;
         Matrix4 pose;
+        Vec4 pieceScratch;                      // constructed here by the original build and never read
         for (int piece = 0; piece < BS006_PIECE_COUNT; piece++)
         {
             int pieceSlot = index + BS006_FIRST_PIECE_SLOT + piece;
@@ -560,9 +562,7 @@ int Bs006_Update(int index)
                 spot.Fill(0.0f);
                 if (pieceState.phase == 2)
                 {
-                    if (node->parent == 0)
-                        spot.Copy(last.position);
-                    else
+                    if (node->parent != 0)
                     {
                         float pitch;
                         float yaw;
@@ -586,17 +586,14 @@ int Bs006_Update(int index)
                         pose = pose * RotationX(pitch) * RotationZ(yaw);
                         spot.Copy(pose.GetTranslation());
                     }
+                    else
+                        spot.Copy(last.position);
                 }
                 else if (DAT_10db6ee8[index].motion->layer == 2)
                 {
                     if (pieceState.phase == 1)
                     {
-                        if (node->parent == 0)
-                        {
-                            spot.Fill(0.0f);
-                            last.step.Fill(0.0f);
-                        }
-                        else
+                        if (node->parent != 0)
                         {
                             float pitch;
                             float yaw;
@@ -615,6 +612,11 @@ int Bs006_Update(int index)
                                 pitch = 0.0f;
                             last.step.x = -pitch;
                             last.step.z = -yaw;
+                        }
+                        else
+                        {
+                            spot.Fill(0.0f);
+                            last.step.Fill(0.0f);
                         }
                         spot.Copy(last.position);
                     }
@@ -705,7 +707,13 @@ int Bs006_Update(int index)
             DAT_10255a88[pieceSlot] = 0;
             DAT_1021f9c0[pieceSlot] = 0;
             pieceChar.stats[STAT_VALUE_4] = DAT_10daaae8[index].stats[STAT_VALUE_4];
-            if (piece <= 3)
+            if (piece > 3)
+            {
+                pieceChar.m_0141 = 1;
+                DAT_1020b430[pieceSlot].bs006Piece.active = 0;
+                part.root->M_10194730(0x4f, 0x400);
+            }
+            else
             {
                 DAT_1020b430[pieceSlot].bs006Piece.active = 1;
                 if (piece == 3)
@@ -717,8 +725,9 @@ int Bs006_Update(int index)
                 {
                     DAT_10219e40[pieceSlot] = (char)0xff;
                     pieceChar.held = 1;
-                    if (piece == 0)
+                    switch (piece)
                     {
+                    case 0:
                         DAT_1021bdf8[pieceSlot][1] = DAT_10db6ee8[index].root->Find("R-kneepad", 0);
                         DAT_1021bdf8[pieceSlot][2] = DAT_10db6ee8[index].root->Find("R-kneepad_null", 0);
                         if (DAT_1021bdf8[pieceSlot][1] != 0)
@@ -726,9 +735,8 @@ int Bs006_Update(int index)
                             DAT_1021bdf8[pieceSlot][1]->frameSource = &DAT_1020b430[pieceSlot].bs006Piece.frame;
                             DAT_1021bdf8[pieceSlot][1]->RestartColourPlugs("on", 0);
                         }
-                    }
-                    else if (piece == 1)
-                    {
+                        break;
+                    case 1:
                         DAT_1021bdf8[pieceSlot][1] = DAT_10db6ee8[index].root->Find("L-kneepad", 0);
                         DAT_1021bdf8[pieceSlot][2] = DAT_10db6ee8[index].root->Find("L-kneepad_null", 0);
                         if (DAT_1021bdf8[pieceSlot][1] != 0)
@@ -736,23 +744,17 @@ int Bs006_Update(int index)
                             DAT_1021bdf8[pieceSlot][1]->frameSource = &DAT_1020b430[pieceSlot].bs006Piece.frame;
                             DAT_1021bdf8[pieceSlot][1]->RestartColourPlugs("on", 0);
                         }
-                    }
-                    else if (piece == 2)
-                    {
+                        break;
+                    case 2:
                         DAT_1021bdf8[pieceSlot][1] = DAT_10db6ee8[index].root->Find("muneate", 0);
                         if (DAT_1021bdf8[pieceSlot][1] != 0)
                         {
                             DAT_1021bdf8[pieceSlot][1]->frameSource = &DAT_1020b430[pieceSlot].bs006Piece.frame;
                             DAT_1021bdf8[pieceSlot][1]->RestartColourPlugs("on", 0);
                         }
+                        break;
                     }
                 }
-            }
-            else
-            {
-                pieceChar.m_0141 = 1;
-                DAT_1020b430[pieceSlot].bs006Piece.active = 0;
-                part.root->M_10194730(0x4f, 0x400);
             }
             DAT_1021bdf8[pieceSlot][0] = DAT_10db6ee8[index].root->Find(names[piece], 0);
             if (DAT_1021bdf8[pieceSlot][0] == 0)
@@ -3008,6 +3010,7 @@ int Bs006_Update(int index)
         where.Copy(where + ownPos);
         pose.SetIdentity();
         pose.SetTranslation(where);
+        where.Fill(0.0f);
         FUN_1001d8b0(index, BS006_EFFECT_IMPACT, where, -1, -1, 0, 0, 0, &pose, &options);
     }
     float *lastHeight = DAT_10255160[index + 1];

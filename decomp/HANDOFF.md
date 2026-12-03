@@ -22,23 +22,26 @@ reading it, then `AGENTS.md`.
 - **Order of work (user, 2026-12-02):** smallest unmatched functions first (app, packs, sound3d by code size), cheap
   Sonnet lanes, a few compiles per function, note and move on.
 
-## Lever rounds (2026-12-03, batches 441-443, +9)
+## Lever rounds (2026-12-03, batches 441-453, +17)
 - **Standing order (user via orchestrator, 2026-12-03):** "Focus all tokens on JP. Work nonstop." Pick the next
   strategy yourself, report each batch to the orchestrator in 1-2 lines, keep the usage rule.
 - Compiler question closed (NOTES "Compiler"): all game code is 13.00.9466; no flag change helps any near-miss.
-- New levers (each a NOTES section): missing final return (T3); out-param block scope (U3); float cast blocks the
-  x*-K+y rewrite, and `(float)(-x)` keeps fchs (W4/X1); /Od frame order follows a hash of local names (Y2; /O2 does
-  not, toy-checked); countdown do-while / word loop instead of memset; shared tail for a store every arm ends with.
-- Ruled out: original TU grouping (U1: callees are far away; padding gaps are only alignment); EH "empty states"
-  from deleted code (U4: cl numbers states after optimisation).
-- Done: wall triage of the top 34 near-misses, pass 2 on every function under 5 KB, block-scope sweep (16).
+- Levers that MATCHED (each a NOTES section), try these first on any near-miss:
+  - per-arm tails after an if/else join (MoveCursor, Camera_Shift, Enemy_ChasePlayer);
+  - index the array instead of stepping a cursor (ComputeBounds, UpdateVisibleCells);
+  - typed float locals instead of raw-bit int casts (Save_Write);
+  - missing conjuncts visible in the asm (UpdateWorldWithIk `hasCollision == 0`; vector-ctor call vs inline rule);
+  - missing final return, out-param block scope, float cast blocks x*-K+y, /Od names, countdown loops.
+- Other findings: guarded-block layout (H1), biased induction pointer = second non-zero displacement (L1), slot sharing
+  stops past ~2200 blocks (F1; DrawLit still ~240 blocks short, clamp helpers ruled out).
+- Ruled out: original TU grouping, EH empty states, EN twins for big drafts, cl inline budget (it was missing source).
 
-## Progress (batch 443, `progress/jp/report.json`)
+## Progress (batch 453, `progress/jp/report.json`)
 | Measure | Value |
 |---|---|
-| Matched | 26.96% of code, 1230 of 1514 functions (APP + Packs + SoundArc + sound3d) |
-| Matched under the rules | 26.93% of code, 1229 of the 1230 matched functions |
-| Fuzzy match | 54.92% |
+| Matched | 27.58% of code, 1238 of 1514 functions (APP + Packs + SoundArc + sound3d) |
+| Matched under the rules | 27.54% of code, 1237 of the 1238 matched functions |
+| Fuzzy match | 55.43% |
 | Packs / SoundArc / sound3d | 38 of 51 / 11 of 11 / 148 of 159 |
 
 "Matched under the rules": a matched function counts only when its file declares no struct/class/union and no
@@ -70,15 +73,15 @@ still break rule 2.
   pointer kept in edx across a known callee (InverseMatrix, LookAt), stack-slot order near ties.
 
 ## Next steps
-State at batch 446: 1233 of 1514, 27.36% of code, fuzzy 55.17%. Pass 3 below 2.5 KB and pass 2 on everything are done;
-cheap levers are exhausted on small functions. The EN-twin round gave no helpers.
-1. MeshData::DrawLit: complete the ~27 missing calls (23 FUN_1013ef90, 4 FUN_10004650, ~20 [edx+0x178]); past ~2200
-   blocks cl stops sharing slots (NOTES "Slot sharing switches off in very large functions") and the frame should flip.
-2. Frame-size list (open.tsv P3F notes, F1 scan): missing locals in RunScriptFrames, UpdateWorldWithIk, Camera_Update,
-   Script_ValueCommand; Char_HikariWarp landing-block overlay; FUN_10093cc0 and Script_GameBuiltin (ours larger).
-3. Large drafts closest in size and calls: SceneCommand (605/603 calls), Bs004 (30160/30154 bytes), Bs001 (521/525),
-   Bs006 (1385/1385), MoveWithCollisions (529/529), Bs005 (534/534).
-4. Offsets-only drafts: LiftProbes 28 (slots follow reference counts), Enemy_StalkAndDashSlash 12, WanderNearHome 43.
+State at batch 453: 1238 of 1514, 27.58% of code, fuzzy 55.43%. Rounds G-O covered the big drafts, the 90-99.9%,
+70-90% and 40-70% bands under 2.6 KB and the per-arm-tail sweep (open.tsv notes G1..O2 per row).
+1. Near-misses at 1-27 diffs with the matched levers: FUN_100b9150 (27, slots), CylinderSphereOverlap (19),
+   LiftProbes (24), FUN_10050510 (2), Node::UpdateWorld (1), DrawQuad (1), Enemy_AimedShots/FUN_100157b0/
+   FUN_1015fbf0/FUN_10049650 (4 each).
+2. Typed-float sweep: remaining `*(int *)&` raw-bit copies (region_light, model_params, game_frame).
+3. Large drafts: RunScriptFrames (720/720 calls, frame 0xbc0/0xc70), UpdateWorldWithIk (frame 8 over),
+   Camera_Update (375/377), Script_ValueCommand (270/271), DrawLit (~240 blocks short).
+4. Then cycle: per-arm tails + index lever over every open.tsv row not yet tried with them.
 
 ## How the merges were run (reuse)
 - Types: `python tools/type_move_driver.py apply <files>` then `python tools/prune_header_includes.py <new headers>`;

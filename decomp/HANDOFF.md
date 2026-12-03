@@ -20,17 +20,20 @@ reading it, then `AGENTS.md`.
 - **Order of work (user, 2026-12-02):** smallest unmatched functions first (app, packs, sound3d by code size), cheap
   Sonnet lanes, a few compiles per function, note and move on.
 
-## Smallest-first sweep (2026-12-02, batches 429-434)
-Every unmatched function up to 9 KB in app, packs and sound3d has had a cheap Sonnet pass (about 230 functions,
-smallest first; notes in each open.tsv / QUEUE.md row). Yield: 4 matches, none in the last 32 (4.5-9 KB). What is left
-unattempted by the sweep: 27 non-boss functions of 10-107 KB (fuzzy 10-61%) and the boss/large drafts listed below.
+## Full sweep done (2026-12-03, batches 429-440)
+Every unmatched function in app, packs and sound3d has had at least one cheap Sonnet pass, smallest first: the
+small sweep (batches 429-434, 4 matches), a near-miss round on the 43 closest functions (batch 435, none; closest:
+DrawQuad 1 diff, Node::UpdateWorld 1 (EH state 1 vs 5), Npc_PushCart 3 (fsubr)) and all 35 functions of 10 KB and up
+(batches 436-440, none; drafts much closer in size and call sequence, residue in each open.tsv row). Levers that
+worked on large drafts: `__forceinline` for helpers the original expands; write each if/else with the arm the
+original emits first as the if-body; compare call-target sequences (scratchpad tools `cs.py`, `calls.py`).
 
-## Progress (batch 434, `progress/jp/report.json`)
+## Progress (batch 440, `progress/jp/report.json`)
 | Measure | Value |
 |---|---|
 | Matched | 26.27% of code, 1221 of 1514 functions (APP + Packs + SoundArc + sound3d) |
 | Matched under the rules | 26.24% of code, 1220 of the 1221 matched functions |
-| Fuzzy match | 54.08% |
+| Fuzzy match | 54.29% |
 | Packs / SoundArc / sound3d | 38 of 51 / 11 of 11 / 148 of 159 |
 
 "Matched under the rules": a matched function counts only when its file declares no struct/class/union and no
@@ -62,9 +65,9 @@ still break rule 2.
   pointer kept in edx across a known callee (InverseMatrix, LookAt), stack-slot order near ties.
 
 ## Next steps
-1. The cheap smallest-first sweep is exhausted below 10 KB. Remaining options (ask the user which, since yield per
-   token is now low): the 27 functions of 10-107 KB, the large drafts (residue per open.tsv row), or near-misses with a
-   genuinely new idea (FieldHud_Draw 98%, enemy_stalk_strike 98%, enemy_hover_strike 91%).
+1. Every function has been tried at least once; cheap passes now yield about nothing. Options (the user decides):
+   a second pass on the converging large drafts (game frame 2239/2246 calls, Bs006 1384/1385, Bs005 534/534,
+   MoveWithCollisions 526/529, SceneCommand, fighter), Opus deep-dives on the 1-4 diff near-misses, or pausing JP.
 2. Large drafts: close the residue in each open.tsv row, measured by size and call sequence (fuzzy is positional).
 
 ## How the merges were run (reuse)

@@ -515,7 +515,8 @@ int FUN_100fc4a0(int map, const char *startMarker, int heightOffset)
         if (DAT_104c0264 == 0)
             DAT_104c0268 = 0;
     }
-    if (DAT_10255f08->Find("sakana01", 0) != 0)
+    Node *fishRoot = DAT_10255f08->Find("sakana01", 0);
+    if (fishRoot != 0)
     {
         for (i = 0; i < FISH_MAX; i++)
         {

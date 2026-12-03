@@ -75,7 +75,9 @@ int Enemy_ChaseLungeAndSpit(int index, int variant)
     EffectOptions spitOptions;
     int restart = 0;
     int motion = CHASER_NO_MOTION;
-    for (int pass = 0; pass < 1; pass++)
+    // A single pass: `break` and `continue` both leave the update early.
+    int pass = 0;
+    do
     {
         if (DAT_1020b430[index].hiddenFrames > 0)
         {
@@ -530,7 +532,7 @@ int Enemy_ChaseLungeAndSpit(int index, int variant)
                 DAT_1020b430[index].volleyTimer++;
             }
         }
-    }
+    } while (++pass < 1);
     if (DAT_10db6ee8[index].mode == 2)
     {
         Vec4 probe;

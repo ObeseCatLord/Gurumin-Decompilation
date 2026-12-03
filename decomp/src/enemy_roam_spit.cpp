@@ -252,7 +252,7 @@ int Enemy_RoamAndSpit(int index)
             dir.RotateZ(ROAM_SIDE_TURN);
         Vec4 pos;
         int crowd = 0;
-        bool found = false;
+        int found = 0;
         float facing = atan2f(dir.x, dir.y) + ROAM_PI;
         int slot;
         for (slot = ROAM_FIRST_FRIEND; slot < ROAM_FRIEND_END; slot++)
@@ -286,10 +286,13 @@ int Enemy_RoamAndSpit(int index)
                         dir.z = 0.0f;
                         dir.Normalized3();
                         dir.Copy(dir * ROAM_PATH_SPEED);
-                        dir.RotateZ(turn < 0.0f ? -ROAM_QUARTER_TURN : ROAM_QUARTER_TURN);
+                        if (turn < 0.0f)
+                            dir.RotateZ(-ROAM_QUARTER_TURN);
+                        else
+                            dir.RotateZ(ROAM_QUARTER_TURN);
                         facing = FUN_10001f80(dir.x, dir.y) + ROAM_PI;
                         dir.z = pos.z;
-                        found = true;
+                        found = 1;
                     }
                 }
             }
@@ -335,7 +338,10 @@ int Enemy_RoamAndSpit(int index)
                         dir.z = 0.0f;
                         dir.Normalized3();
                         dir.Copy(dir * ROAM_PATH_SPEED);
-                        dir.RotateZ(diff < 0.0f ? -ROAM_QUARTER_TURN : ROAM_QUARTER_TURN);
+                        if (diff < 0.0f)
+                            dir.RotateZ(-ROAM_QUARTER_TURN);
+                        else
+                            dir.RotateZ(ROAM_QUARTER_TURN);
                         turn = (float)atan2((double)dir.x, (double)dir.y);
                         facing = turn + ROAM_PI;
                         dir.z = pos.z;

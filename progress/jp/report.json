@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 55.4963,
+  "fuzzy_match_percent": 55.5536,
   "total_code": "1835281",
   "matched_code": "508696",
   "matched_code_percent": 27.7176,
@@ -8183,7 +8183,7 @@
   {
    "name": "app/enemy_chase_lunge",
    "measures": {
-    "fuzzy_match_percent": 33.5797,
+    "fuzzy_match_percent": 46.5367,
     "total_code": "6351",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -8208,14 +8208,14 @@
     {
      "name": ".text",
      "size": "6351",
-     "fuzzy_match_percent": 33.5797
+     "fuzzy_match_percent": 46.5367
     }
    ],
    "functions": [
     {
      "name": "?Enemy_ChaseLungeAndSpit@@YAHHH@Z",
      "size": "6351",
-     "fuzzy_match_percent": 33.5797,
+     "fuzzy_match_percent": 46.5367,
      "metadata": {
       "virtual_address": "268920720"
      }
@@ -9105,7 +9105,7 @@
   {
    "name": "app/enemy_roam_spit",
    "measures": {
-    "fuzzy_match_percent": 43.0091,
+    "fuzzy_match_percent": 47.5,
     "total_code": "5374",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -9130,14 +9130,14 @@
     {
      "name": ".text",
      "size": "5374",
-     "fuzzy_match_percent": 43.0091
+     "fuzzy_match_percent": 47.5
     }
    ],
    "functions": [
     {
      "name": "?Enemy_RoamAndSpit@@YAHH@Z",
      "size": "5374",
-     "fuzzy_match_percent": 43.0091,
+     "fuzzy_match_percent": 47.5,
      "metadata": {
       "virtual_address": "268979840"
      }
@@ -21475,7 +21475,7 @@
   {
    "name": "app/rolling_tire",
    "measures": {
-    "fuzzy_match_percent": 56.9506,
+    "fuzzy_match_percent": 56.7136,
     "total_code": "5404",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -21500,14 +21500,14 @@
     {
      "name": ".text",
      "size": "5404",
-     "fuzzy_match_percent": 56.9506
+     "fuzzy_match_percent": 56.7136
     }
    ],
    "functions": [
     {
      "name": "?Enemy_RollingTire@@YAHHD@Z",
      "size": "5404",
-     "fuzzy_match_percent": 56.9506,
+     "fuzzy_match_percent": 56.7136,
      "metadata": {
       "virtual_address": "269108288"
      }

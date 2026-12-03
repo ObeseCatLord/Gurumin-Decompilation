@@ -313,15 +313,13 @@ int Enemy_RollingTire(int index, char hitFlag)
         {
             do
             {
-                float veered;
                 if (DAT_1020b430[index].turnDirection == 1)
-                    veered = DAT_10db6ee8[index].targetHeading + TIRE_VEER_STEP;
+                    DAT_10db6ee8[index].targetHeading = DAT_10db6ee8[index].targetHeading + TIRE_VEER_STEP;
                 else if (DAT_1020b430[index].turnDirection == 2)
-                    veered = DAT_10db6ee8[index].targetHeading - TIRE_VEER_STEP;
+                    DAT_10db6ee8[index].targetHeading = DAT_10db6ee8[index].targetHeading - TIRE_VEER_STEP;
                 else
                     break;
                 int frames = DAT_1020b430[index].driveFrames;
-                DAT_10db6ee8[index].targetHeading = veered;
                 if ((frames > TIRE_VEER_MIN_FRAMES && FUN_1013f880() % TIRE_TURN_ROLL_RANGE < TIRE_TURN_ROLL) ||
                     (DAT_1020b430[index].bumpCooldown == 0 && DAT_1020b430[index].driveFrames < 0))
                 {
@@ -351,13 +349,12 @@ int Enemy_RollingTire(int index, char hitFlag)
         {
             if (DAT_1020b430[index].bumpCooldown == 0 && DAT_1020b430[index].driveFrames < 0)
                 DAT_1020b430[index].turnDirection = FUN_1013f880() % 2 + 1;
-            int frames = DAT_1020b430[index].driveFrames;
-            float heading = DAT_10db6ee8[index].heading;
-            DAT_1020b430[index].driveFrames = frames + 1;
+            int frames = DAT_1020b430[index].driveFrames + 1;
+            DAT_1020b430[index].driveFrames = frames;
             if (DAT_1020b430[index].turnDirection == 1)
             {
-                DAT_10db6ee8[index].targetHeading = heading - TIRE_VEER_STEP;
-                if (frames + 1 > TIRE_VEER_FRAMES)
+                DAT_10db6ee8[index].targetHeading = DAT_10db6ee8[index].heading - TIRE_VEER_STEP;
+                if (frames > TIRE_VEER_FRAMES)
                 {
                     DAT_1020b430[index].turnDirection = 0;
                     DAT_1020b430[index].driveFrames = 0;
@@ -365,15 +362,15 @@ int Enemy_RollingTire(int index, char hitFlag)
             }
             else if (DAT_1020b430[index].turnDirection == 2)
             {
-                DAT_10db6ee8[index].targetHeading = heading + TIRE_VEER_STEP;
-                if (frames + 1 > TIRE_VEER_FRAMES)
+                DAT_10db6ee8[index].targetHeading = DAT_10db6ee8[index].heading + TIRE_VEER_STEP;
+                if (frames > TIRE_VEER_FRAMES)
                 {
                     DAT_1020b430[index].turnDirection = 0;
                     DAT_1020b430[index].driveFrames = 0;
                 }
             }
             else
-                DAT_10db6ee8[index].targetHeading = heading - steer;
+                DAT_10db6ee8[index].targetHeading = DAT_10db6ee8[index].heading - steer;
             if (++DAT_1020b430[index].wait > TIRE_WANDER_AFTER_FRAMES &&
                 FUN_1013f880() % TIRE_DUST_ROLL_RANGE < TIRE_DUST_ROLL)
                 DAT_1020b430[index].wait = TIRE_DUST_START;

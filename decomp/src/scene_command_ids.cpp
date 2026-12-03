@@ -93,6 +93,14 @@ static __forceinline void MarkInPlay(int index)
     }
 }
 
+// The damage a scripted hit does: what is left above the player's health, at least 1 point (the original expands
+// this in each arm of the damage-protection ladder).
+static __forceinline int DamageToPlayer(int value)
+{
+    float damage = (float)(value - DAT_10daaae8[0].stats[4]);
+    return (int)(1.0f < damage ? damage : 1.0f);
+}
+
 // 0x1009e380 (Script_SceneCommand). Runs scene command `id` (30000..30129) with `value`; the extra arguments are
 // the script flags 0x1a4.., the results go to the registers DAT_10c6356c... Returns 0.
 int Script_SceneCommand(int id, int value)
@@ -124,20 +132,17 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_TOGGLE_LEVER)
     {
-        Vec4 &where = scratchA;
-        if (DAT_10874848.TestScriptFlag(DAT_1032d4b8[value]) == 0)
+        if (DAT_10874848.TestScriptFlag(DAT_1032d4b8[value]) != 0)
         {
-            where = DAT_10db6ee8[value].matrix.GetTranslation();
-            FUN_1003ad20(SOUND_LEVER, &where, 1.0f);
-            DAT_10874848.SetScriptFlag(DAT_1032d4b8[value], 1);
-            DAT_10db6ee8[value].root->RestartColourPlugs("CLOSE0", DAT_104bf8a4);
+            FUN_1003ad20(SOUND_LEVER, &DAT_10db6ee8[value].matrix.GetTranslation(), 1.0f);
+            DAT_10874848.SetScriptFlag(DAT_1032d4b8[value], 0);
+            DAT_10db6ee8[value].root->RestartColourPlugs("OPEN0", DAT_104bf8a4);
         }
         else
         {
-            where = DAT_10db6ee8[value].matrix.GetTranslation();
-            FUN_1003ad20(SOUND_LEVER, &where, 1.0f);
-            DAT_10874848.SetScriptFlag(DAT_1032d4b8[value], 0);
-            DAT_10db6ee8[value].root->RestartColourPlugs("OPEN0", DAT_104bf8a4);
+            FUN_1003ad20(SOUND_LEVER, &DAT_10db6ee8[value].matrix.GetTranslation(), 1.0f);
+            DAT_10874848.SetScriptFlag(DAT_1032d4b8[value], 1);
+            DAT_10db6ee8[value].root->RestartColourPlugs("CLOSE0", DAT_104bf8a4);
         }
         return 0;
     }
@@ -611,19 +616,16 @@ int Script_SceneCommand(int id, int value)
     if (id == SCENE_ID_PLAYER_TAKE_DAMAGE)
     {
         DAT_104c00cc = 0;
-        float health = (float)(value - DAT_10daaae8[0].stats[4]);
-        if (health <= 1.0f)
-            health = 1.0f;
         if ((DAT_104c02c8 & 0x40) != 0)
-            FUN_1005dbf0((int)health / 4);
+            FUN_1005dbf0(DamageToPlayer(value) / 4);
         else if ((DAT_104c02c8 & 0x30) == 0x30)
-            FUN_1005dbf0((int)health / 3);
+            FUN_1005dbf0(DamageToPlayer(value) / 3);
         else if ((DAT_104c02c8 & 0x20) != 0)
-            FUN_1005dbf0((int)health / 2);
-        else if ((DAT_104c02c8 & 0x10) == 0)
-            FUN_1005dbf0((int)health);
+            FUN_1005dbf0(DamageToPlayer(value) / 2);
+        else if ((DAT_104c02c8 & 0x10) != 0)
+            FUN_1005dbf0(DamageToPlayer(value) * 3 / 4);
         else
-            FUN_1005dbf0((int)health * 3 / 4);
+            FUN_1005dbf0(DamageToPlayer(value));
         return 0;
     }
     if (id == SCENE_ID_SHOW_KEY_PROMPT)
@@ -1001,40 +1003,49 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_FOLLOW_PLAYER_STEP)
     {
+        // DAT_104c4438[0] is where the walk started, [1] the point it heads for (set on the first step).
         if (DAT_10453008[0] == 1)
         {
-            scratchA = DAT_10db6ee8[value].matrix.GetTranslation();
+            DAT_104c4438[0].Copy(DAT_10db6ee8[value].matrix.GetTranslation());
             DAT_104c4438[1].x = (float)DAT_10874848.TestScriptFlag(FLAG_ARG_E);
             DAT_104c4438[1].y = (float)DAT_10874848.TestScriptFlag(FLAG_ARG_F);
             DAT_10453008[0] = 2;
         }
         else
         {
-            Vec4 fromGoal = DAT_10db6ee8[value].matrix.GetTranslation() - DAT_104c4438[0];
-            Vec4 fromHome = DAT_10db6ee8[value].matrix.GetTranslation() - DAT_104c4438[1];
-            if (fromHome.Length2D() <= fromGoal.Length2D())
+            float span = (DAT_104c4438[1] - DAT_104c4438[0]).Length2D();
+            if ((DAT_10db6ee8[value].matrix.GetTranslation() - DAT_104c4438[1]).Length2D() > span)
+            {
+                REGISTER_X = 0;
+                DAT_10453008[0] = 1;
+                REGISTER_Y = 0;
+                REGISTER_Z = 0;
+                DAT_10c63578 = 0;
                 return 0;
-            REGISTER_X = 0;
-            DAT_10453008[0] = 1;
-            REGISTER_Y = 0;
-            REGISTER_Z = 0;
-            DAT_10c63578 = 0;
-            return 0;
+            }
         }
-        Vec4 &toPlayer = scratchA;
-        toPlayer.Copy(DAT_10db6ee8[0].matrix.GetTranslation() - DAT_10db6ee8[value].matrix.GetTranslation());
-        toPlayer.z = 0.0f;
-        DAT_10db6ee8[value].targetHeading = Atan2(toPlayer.x, toPlayer.y) + HEADING_OFFSET_SHORT;
-        float distance = toPlayer.Length2D();
-        int ticks = (int)(distance / (float)DAT_10874848.TestScriptFlag(FLAG_ARG_G));
+        Vec4 &toGoal = scratchA;
+        toGoal.Copy(DAT_104c4438[1] - DAT_10db6ee8[value].matrix.GetTranslation());
+        toGoal.z = 0.0f;
+        DAT_10db6ee8[value].targetHeading = Atan2(toGoal.x, toGoal.y) + HEADING_OFFSET_SHORT;
+        float distance = toGoal.Length2D();
+        (DAT_104c4438[3] - DAT_10db6ee8[value].matrix.GetTranslation()).Length2D();
+        int speed = DAT_10874848.TestScriptFlag(FLAG_ARG_G);
+        int ticks;
+        if (value == 0)
+            ticks = (int)(distance / ((float)speed * 1.5f) + 0.5f);
+        else
+            ticks = (int)(distance / (float)speed + 0.5f);
+        if (distance >= 17.0f && ticks >= 2)
         {
             REGISTER_X = 1;
-            Vec4 step = toPlayer.Normalized3() * (float)DAT_10874848.TestScriptFlag(FLAG_ARG_G);
-            REGISTER_Y = (int)(step.x + (step.x <= 0.0f ? -0.5f : 0.5f));
-            REGISTER_Z = (int)(step.y + (step.y <= 0.0f ? -0.5f : 0.5f));
+            toGoal.Normalized3();
+            toGoal.Copy(toGoal * (float)DAT_10874848.TestScriptFlag(FLAG_ARG_G));
+            REGISTER_Y = (int)(toGoal.x + (toGoal.x <= 0.0f ? -0.5f : 0.5f));
+            REGISTER_Z = (int)(toGoal.y + (toGoal.y <= 0.0f ? -0.5f : 0.5f));
             DAT_10c63578 = ticks;
             if (value == 0)
-                step = step * 0.5f;
+                DAT_10db6ee8[0].velocity.Copy(toGoal * 0.5f);
             return 0;
         }
         REGISTER_X = 0;
@@ -1186,8 +1197,13 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_FIND_SAFE_SPOT)
     {
+        if (DAT_10c62ed0 == 0x262 || DAT_10c62ed0 == 0x133 || DAT_10874848.TestScriptFlag(0x860) != 0)
+        {
+            REGISTER_X = 0;
+            return 0;
+        }
         REGISTER_X = 0;
-        int slot = 0;
+        int slot;
         for (slot = SLOT_FIRST_OBJECT; slot < SLOT_END_OBJECT; slot++)
         {
             if (DAT_1021f3c0[slot] == 'z' || DAT_1021f3c0[slot] == (char)-0x7a)
@@ -1196,93 +1212,90 @@ int Script_SceneCommand(int id, int value)
                 break;
             }
         }
-        if (DAT_10c62ed0 == 0x262 || DAT_10c62ed0 == 0x133 || DAT_10874848.TestScriptFlag(0x860) != 0 ||
-            slot == SLOT_END_OBJECT || DAT_10874848.TestScriptFlag(0x602) != 0)
+        if (slot == SLOT_END_OBJECT)
+            return 0;
+        if (DAT_10874848.TestScriptFlag(0x602) != 0)
         {
-            if (DAT_10874848.TestScriptFlag(0x602) != 0 || DAT_10c62ed0 == 0x262 || DAT_10c62ed0 == 0x133 ||
-                DAT_10874848.TestScriptFlag(0x860) != 0)
-                REGISTER_X = 0;
+            REGISTER_X = 0;
+            return 0;
         }
-        else
+        Vec4 spot;
+        Vec4 offset;
+        Vec4 reach;
+        spot.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
+        offset.y = -50.0f;
+        offset.RotateZ(-DAT_10db6ee8[0].heading);
+        REGISTER_X = 1;
+        int tries = 0;
+        int nearKind = FUN_1001ba40(slot, &(offset + DAT_10db6ee8[0].matrix.GetTranslation()));
+        while (true)
         {
-            Vec4 offset;
-            Vec4 probe;
-            offset.z = -50.0f;
-            offset.RotateZ(-DAT_10db6ee8[0].heading);
-            REGISTER_X = 1;
-            int tries = 0;
-            probe = DAT_10db6ee8[0].matrix.GetTranslation() + offset;
-            int nearKind = FUN_1001ba40(slot, &probe);
-            while (true)
+            if (DAT_10db6ee8[0].IsClearOfMapLimited(&offset) != 0 && DAT_10db6ee8[0].IsClearAny(&offset) != 0 &&
+                DAT_10db6ee8[0].IsClearOfMapLimited(&(offset * 2.0f)) != 0 &&
+                DAT_10db6ee8[0].IsClearAny(&(offset * 2.0f)) != 0 && nearKind == 0)
+                break;
+            offset.RotateZ(0.5236f);
+            tries++;
+            if (tries > 11)
             {
-                Vec4 twice = offset * 2.0f;
-                if (DAT_10db6ee8[slot].IsClearOfMapLimited(&offset) != 0 && DAT_10db6ee8[slot].IsClearAny(&offset) != 0 &&
-                    DAT_10db6ee8[slot].IsClearOfMapLimited(&twice) != 0 && DAT_10db6ee8[slot].IsClearAny(&twice) != 0 &&
-                    nearKind == 0)
-                    break;
-                offset.RotateZ(0.5236f);
-                tries++;
-                if (tries > 11)
-                {
-                    REGISTER_X = 0;
-                    break;
-                }
-                probe = DAT_10db6ee8[0].matrix.GetTranslation() + offset;
-                nearKind = FUN_1001ba40(slot, &probe);
+                REGISTER_X = 0;
+                break;
             }
-            if (DAT_10874848.TestScriptFlag(FLAG_ARG_A) != 0 && DAT_10874848.TestScriptFlag(FLAG_ARG_B) == 0)
+            nearKind = FUN_1001ba40(slot, &(offset + DAT_10db6ee8[0].matrix.GetTranslation()));
+        }
+        if (DAT_10874848.TestScriptFlag(FLAG_ARG_A) != 0 && DAT_10874848.TestScriptFlag(FLAG_ARG_B) == 0)
+        {
+            int step = 0;
+            reach.Copy(offset);
+            do
             {
-                Vec4 spot;
-                int step = 0;
-                spot.Fill(0.0f);
-                do
-                {
-                    spot = DAT_10db6ee8[0].matrix.GetTranslation() + offset * 2.0f;
-                    DAT_10db6ee8[slot].SetPosition(spot.x, spot.y, spot.z);
-                    if (DAT_10db6ee8[slot].IsClearAny(0) != 0 && DAT_10db6ee8[slot].IsClearOfMapLimited(0) != 0)
-                        break;
-                    step++;
-                    offset = offset * 1.1f;
-                } while (step < 5);
-                if (step == 5)
-                {
-                    REGISTER_X = 0;
-                    DAT_10db6ee8[slot].SetPosition(OFF_SCREEN, 0.0f, 0.0f);
-                }
-                else
-                {
-                    DAT_10db6ee8[slot].targetHeading = Atan2(spot.x - probe.x, spot.y - probe.y) + HEADING_OFFSET_SHORT;
-                    DAT_10c66cdc[0] = (int)spot.x;
-                    DAT_10c66cdc[1] = (int)spot.y;
-                    DAT_10c66cdc[2] = (int)spot.z;
-                    switch (value)
-                    {
-                    case 1:
-                        DAT_10db6ee8[slot].scale.Set(0.5f, 0.7f, 1.0f, 0.0f);
-                        DAT_10c635e0 = 1;
-                        break;
-                    case 2:
-                        DAT_10db6ee8[slot].scale.Set(1.0f, 1.0f, 0.4f, 0.0f);
-                        DAT_10c635e0 = 2;
-                        break;
-                    case 3:
-                        DAT_10db6ee8[slot].scale.Set(0.5f, 1.0f, 0.7f, 0.0f);
-                        DAT_10c635e0 = 3;
-                        break;
-                    default:
-                        DAT_10db6ee8[slot].scale.Set(1.0f, 0.5f, 1.0f, 0.0f);
-                        DAT_10c635e0 = 4;
-                        break;
-                    case 5:
-                        DAT_10db6ee8[slot].scale.Set(0.25f, 0.25f, 0.25f, 0.0f);
-                        DAT_10c635e0 = 5;
-                        break;
-                    case 6:
-                        DAT_10db6ee8[slot].scale.Set(1.0f, 1.0f, 1.0f, 0.0f);
-                        DAT_10c635e0 = 6;
-                        break;
-                    }
-                }
+                // `offset` carries the step for this try, then the player's position for the heading below.
+                offset.Copy(reach);
+                spot.Copy(spot + offset * 2.0f);
+                offset.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
+                DAT_10db6ee8[slot].SetPosition(spot.x, spot.y, spot.z);
+                if (DAT_10db6ee8[slot].IsClearAny(0) != 0 && DAT_10db6ee8[slot].IsClearOfMapLimited(0) != 0)
+                    break;
+                step++;
+                reach.Copy(reach * 1.1f);
+                spot.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
+            } while (step < 5);
+            if (step == 5)
+            {
+                REGISTER_X = 0;
+                DAT_10db6ee8[slot].SetPosition(OFF_SCREEN, 0.0f, 0.0f);
+                return 0;
+            }
+            DAT_10db6ee8[slot].targetHeading = Atan2(spot.x - offset.x, spot.y - offset.y) + HEADING_OFFSET_SHORT;
+            DAT_10c66cdc[0] = (int)spot.x;
+            DAT_10c66cdc[1] = (int)spot.y;
+            DAT_10c66cdc[2] = (int)spot.z;
+            switch (value)
+            {
+            case 1:
+                DAT_10db6ee8[slot].scale.Set(0.5f, 0.7f, 1.0f, 0.0f);
+                DAT_10c635e0 = 1;
+                break;
+            case 2:
+                DAT_10db6ee8[slot].scale.Set(1.0f, 1.0f, 0.4f, 0.0f);
+                DAT_10c635e0 = 2;
+                break;
+            case 3:
+                DAT_10db6ee8[slot].scale.Set(0.5f, 1.0f, 0.7f, 0.0f);
+                DAT_10c635e0 = 3;
+                break;
+            default:
+                DAT_10db6ee8[slot].scale.Set(1.0f, 0.5f, 1.0f, 0.0f);
+                DAT_10c635e0 = 4;
+                break;
+            case 5:
+                DAT_10db6ee8[slot].scale.Set(0.25f, 0.25f, 0.25f, 0.0f);
+                DAT_10c635e0 = 5;
+                break;
+            case 6:
+                DAT_10db6ee8[slot].scale.Set(1.0f, 1.0f, 1.0f, 0.0f);
+                DAT_10c635e0 = 6;
+                break;
             }
         }
         return 0;

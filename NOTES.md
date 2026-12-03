@@ -1141,3 +1141,11 @@ caps, result) needed names that hash in that order; 4 renames were not enough, a
 on the real unit. Names found: createdDeviceCaps, flags, adapterMode, clientArea, gameWindow, adapterId, hwProbe, outcome.
 /O2 frames do not do this (toy: equal-count slots follow declaration order, names irrelevant), so stack-slot walls in /O2 code
 are not a naming problem. Use it for any other /Od unit (names_od.cpp, helper src_od trees) whose frame offsets differ.
+
+## Slot sharing switches off in very large functions (round F1)
+Toy compiles (project flags): once a function's pre-optimisation flow graph passes roughly 2200 basic blocks (branchy
+__forceinline helpers that fold away still count), cl 13.00 stops sharing stack slots for the WHOLE function: every
+block local, array and temporary gets its own slot. Below it, sibling blocks share. MeshData::DrawLit (original frame
+0x3c98, ours 0x278) is about 200-300 blocks short: its draft lacks ~27 calls; completing the code should flip the frame
+by itself (a dummy branch ladder confirmed the flip; not kept). Hoisting locals to function scope is NOT the fix (moves
+the ctors to entry). Small-function rule: locals at function scope get their own slots; sibling-block locals share.

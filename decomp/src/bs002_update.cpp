@@ -285,25 +285,28 @@ static __forceinline void FireShotFan(int index, AnimModel &model, CharSlot &slo
     int count = difficulty == 2 ? 7 : 5;
     for (int shot = 0; shot < count; shot++)
     {
-        Matrix4 pose;
-        EffectOptions options;
+        Vec4 origin;
         Vec4 where;
-        float spread;
-        if (difficulty == 2)
-            spread = (float)(shot - 3) * 0.31415f;
-        else if (difficulty >= 0)
-            spread = (float)(shot - 2) * 0.6754225f;
-        else
-            spread = (float)(shot - 2) * 0.18849f;
+        EffectOptions options;
+        Matrix4 pose;
         pose.SetIdentity();
-        pose = RotationZ(spread + model.targetHeading);
+        origin.Fill(0.0f);
+        int roll = DAT_10874848.TestScriptFlag(BS002_DIFFICULTY_FLAG) + 1;
+        if (roll < 1)
+            pose = RotationZ((float)(shot - 2) * 0.18849f + model.targetHeading);
+        else if (roll < 3)
+            pose = RotationZ((float)(shot - 2) * 0.6754225f + model.targetHeading);
+        else if (roll != 3)
+            pose = RotationZ((float)(shot - 2) * 0.18849f + model.targetHeading);
+        else
+            pose = RotationZ((float)(shot - 3) * 0.31415f + model.targetHeading);
         where.Copy(model.matrix.GetTranslation());
         where.z -= 50.0f;
         pose.SetTranslation(where);
         options.m_0000 = 0;
         options.m_0004 = slot.stats[STAT_EFFECT_PARAM];
         options.m_0008 = 0.8f;
-        StartEffect(index, shot == 0 ? 0x451 : 0x700, where, 0, 0, shot == 0 ? 0 : 0xf, &pose, &options);
+        StartEffect(index, shot == 0 ? 0x451 : 0x700, origin, 0, 0, shot == 0 ? 0 : 0xf, &pose, &options);
         FUN_10065b10(index, 0x28b, 1, 0);
     }
     ex.variant = FUN_1013f880() % 4 + 1;
@@ -458,10 +461,11 @@ static __forceinline void RespawnBystander(int slot)
 // while the defeat scene runs).
 int Bs002_Update(int index)
 {
-    AnimModel &model = DAT_10db6ee8[index];
-    int prev = index - 1;
-    CharSlot &slot = DAT_10daaae8[index];
-    Vec4 scratch;
+#define model DAT_10db6ee8[index]
+#define slot DAT_10daaae8[index]
+    if (DAT_104c0135 != 0 || DAT_104bfe1c != 0 || DAT_104bfdf0 != 0)
+        return 0;
+
     int motion = -1;
     int restart = 0;
     int blendFrames = 5;
@@ -469,9 +473,7 @@ int Bs002_Update(int index)
     int reaction = 0;
     int armed = 0;
     int checkTargets = 0;
-
-    if (DAT_104c0135 != 0 || DAT_104bfe1c != 0 || DAT_104bfdf0 != 0)
-        return 0;
+    Vec4 scratch;
 
     scratch.Fill(0.0f);
     DAT_104c0110 = index;
@@ -483,6 +485,7 @@ int Bs002_Update(int index)
         FUN_1000ec70(0xf, 1.0f, 1.0f, 1.0f, 1.0f);
         DAT_1020b3f0[index].tinted = 0;
     }
+    int prev = index - 1;
     DAT_10db6ee8[prev].locked = 1;
     model.locked = 1;
 
@@ -2273,3 +2276,6 @@ int Bs002_Update(int index)
     }
     return 0;
 }
+
+#undef model
+#undef slot

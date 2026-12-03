@@ -341,9 +341,11 @@ int Bs001_Update(int index)
     int hardMode = 0;
     if (DAT_10c635f8 == 2)
         hardMode = 1;
-    AnimModel &model = DAT_10db6ee8[index];
-    AnimModel &partnerModel = DAT_10db6ee8[DAT_10daaae8[index].m_00a4];
-    int &fadeTrigger = DAT_10daaae8[index].stats[STAT_PICKUPS];
+// The boss's records are written as table expressions (macros, undefined after the function): the original indexes
+// the tables at every use instead of keeping references, which changes the frame and register layout.
+#define model DAT_10db6ee8[index]
+#define partnerModel DAT_10db6ee8[DAT_10daaae8[index].m_00a4]
+#define fadeTrigger DAT_10daaae8[index].stats[STAT_PICKUPS]
 
     if (model.matrix._43 < BS001_LOST_HEIGHT && model.matrix._41 > BS001_LOST_LIMIT)
         fadeTrigger = 100;
@@ -927,9 +929,9 @@ int Bs001_Update(int index)
     }
 
     int hit = DAT_102550e0[index];
-    Bs001State &self = DAT_1020b430[index].bs001;
-    Bs001Aux &aux = DAT_1020b430[index + 1].bs001Aux;
-    LastPosition &lastMove = DAT_10802bf8[index];
+#define self DAT_1020b430[index].bs001
+#define aux DAT_1020b430[index + 1].bs001Aux
+#define lastMove DAT_10802bf8[index]
     if (hit != 0)
     {
         if (DAT_10daaae8[index].m_00a8 != 0 && DAT_1042d9e8[index] != 0)
@@ -1849,3 +1851,10 @@ int Bs001_Update(int index)
         DAT_10daaae8[index].m_0141 = 1;
     return 0;
 }
+
+#undef model
+#undef partnerModel
+#undef fadeTrigger
+#undef self
+#undef aux
+#undef lastMove

@@ -136,6 +136,13 @@ static __forceinline void BlendMove(int index, Vec4 &move, const Vec4 &step, flo
     move.Copy(DAT_10802bf8[index].position * keep + step * give);
 }
 
+// The movement of the hover, path and drift states: the current movement plus the step weighted by `give`, plus
+// the movement of the last frame weighted by `keep` (the movement vector is still empty when these states run).
+static __forceinline void AccumulateMove(int index, Vec4 &move, const Vec4 &step, float keep, float give)
+{
+    move.Copy(move + step * give + DAT_10802bf8[index].position * keep);
+}
+
 // Starts effect `effect` for the creature at `where`; `owner` is the node matrix the effect follows (0 = none).
 static __forceinline void StartEffect(int index, int effect, const Vec4 &where, const Matrix4 *owner, const Matrix4 *pose,
                         const EffectOptions *options)
@@ -262,7 +269,7 @@ static __forceinline void ActivateMinionState(int slot, int fan)
         {
             Node *armour = minion.root->Find("@EN_016ar.lwo", 0);
             if (armour != 0)
-                armour->ClearFlags(BS004_NODE_FLAGS_HIDE);
+                armour->SetFlags(BS004_NODE_FLAGS_HIDE);
         }
     }
     else
@@ -893,8 +900,9 @@ int Bs004_Update(int index)
         case BS004_STATE_HOVER:
             step.Fill(0.0f);
             step.z = BS004_HOVER_HEIGHT - ownPos.z;
-            step.Copy(step.Normalized3() * 5.0f);
-            BlendMove(index, move, step, 0.9f, 0.1f);
+            step.Normalized3();
+            step.Copy(step * 5.0f);
+            AccumulateMove(index, move, step, 0.9f, 0.1f);
             moveMode = BS004_MOVE_WALK;
             BOSS.motion = 2;
             if (BOSS.frames == 0)
@@ -923,8 +931,9 @@ int Bs004_Update(int index)
                 moveMode = BS004_MOVE_WALK;
             else
                 BOSS.state = BS004_STATE_PICK;
-            step.Copy(step.Normalized3() * 10.0f);
-            BlendMove(index, move, step, 0.8f, 0.2f);
+            step.Normalized3();
+            step.Copy(step * 10.0f);
+            AccumulateMove(index, move, step, 0.8f, 0.2f);
             BOSS.motion = 0;
             DAT_10db6ee8[index].targetHeading = Atan2(move.x, move.y) + BS004_PI;
             break;
@@ -932,8 +941,9 @@ int Bs004_Update(int index)
         case BS004_STATE_DRIFT:
             step.Fill(0.0f);
             step.z = BS004_HOVER_HEIGHT - ownPos.z;
-            step.Copy(step.Normalized3() * 5.0f);
-            BlendMove(index, move, step, 0.9f, 0.1f);
+            step.Normalized3();
+            step.Copy(step * 5.0f);
+            AccumulateMove(index, move, step, 0.9f, 0.1f);
             moveMode = BS004_MOVE_WALK;
             BOSS.motion = 4;
             BOSS.frames++;
@@ -1425,7 +1435,7 @@ int Bs004_Update(int index)
                 if (pitch > 0.7854f)
                     pitch = 0.7854f;
                 pitch = pitch * -1.0f;
-                pose = RotationX(pitch) * RotationZ(Atan2(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI);
+                pose = pose * RotationX(pitch) * RotationZ(Atan2(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI);
                 pose.m[12] += ownPos.x;
                 pose.m[13] += ownPos.y - 100.0f;
                 pose.m[14] = ownPos.z + 100.0f;
@@ -1707,19 +1717,21 @@ int Bs004_Update(int index)
             }
             else if (BOSS.frames > 0x18 && BOSS.frames % 7 == 0 && FUN_1013f880() % 0x1e < 0x14)
             {
-                EffectOptions options;
-                Matrix4 pose = RotationZ(DAT_10db6ee8[index].heading);
+                Matrix4 pose;
                 Vec4 probe;
-                SetUpOptions(index, options, 0.75f);
+                EffectOptions options;
                 probe.y = -150.0f;
-                probe.x = (float)(FUN_1013f880() % 600 - 300);
-                probe.z = (float)(FUN_1013f880() % 600 - 300);
-                probe.RotateX((float)(FUN_1013f880() % 60 - 30) / 180.0f * BS004_PI);
-                probe.RotateZ(((float)(FUN_1013f880() % 60 - 30) / 180.0f) * BS004_PI + DAT_10db6ee8[index].heading);
-                probe.Copy(probe + ownPos);
-                pose.SetTranslation(probe);
+                probe.x = (float)(500 - FUN_1013f880() % 1000);
+                probe.z = (float)(FUN_1013f880() % 300);
+                probe.RotateX(-0.5236f);
+                probe.RotateZ(-DAT_10db6ee8[index].heading);
+                pose = RotationX((float)(-120 - FUN_1013f880() % 40) / 180.0f * BS004_PI) *
+                       RotationZ((float)(15 - FUN_1013f880() % 30) / 180.0f * BS004_PI + DAT_10db6ee8[index].heading);
+                pose.SetTranslation(probe + ownPos);
+                probe.Fill(0.0f);
+                SetUpOptions(index, options, 0.75f);
                 StartEffect(index, 0x6fc, probe, 0, &pose, &options);
-                FUN_1003ad20(0x2e3, &ownPos, 1.0f);
+                FUN_1003ad20(0x2e3, &pose.GetTranslation(), 1.0f);
             }
             if (BOSS.frames > 0x96 && (BOSS.frames >> 1) < FUN_1013f880() % BOSS.frames)
                 BOSS.state = BS004_STATE_PICK;

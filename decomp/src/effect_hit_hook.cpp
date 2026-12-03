@@ -1325,7 +1325,7 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                             Vec4 where = DAT_1020af20[prop]->matrix.GetTranslation();
                             // The broken model turns to the prop's own heading (the y axis of its matrix) plus a quarter turn.
                             float yaw = HeadingOfYAxis(&DAT_1020af20[prop]->matrix) + 1.57075f;
-                            char name[0x100];
+                            char name[0x40];
                             sprintf(name, "ksk%02d.it3", DAT_1021d0b8[prop]);
                             Vec4 tint;
                             tint.Fill(1.0f);

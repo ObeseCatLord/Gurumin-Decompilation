@@ -258,8 +258,13 @@
               (int)DAT_10f6550c >= FIRST_TEXTURE_OBJECT_VALUE && DAT_10f6550c->hasOwnAlpha == 0))         \
             FUN_10161070(materials[pack]);                                                                \
         FUN_101610b0(secondaryTextures[pack]);                                                            \
-        if (mode == MODE_OVERLAY)                                                                         \
-            FUN_1013ef90(0, STAGE_ALPHA_OP, secondaryTextures[pack] >= 0 ? 4 : (unboundAlphaOp));         \
+        if (mode == MODE_OVERLAY)                                                                    \
+        {                                                                                            \
+            if (secondaryTextures[pack] >= 0)                                                        \
+                FUN_1013ef90(0, STAGE_ALPHA_OP, 4);                                                  \
+            else                                                                                     \
+                FUN_1013ef90(0, STAGE_ALPHA_OP, unboundAlphaOp);                                     \
+        }                                                                                            \
         if (materials[pack] < 0)                                                                          \
         {                                                                                                 \
             FUN_10143b50();                                                                               \
@@ -309,20 +314,19 @@
         {                                                                                                 \
             int blend = 0;                                                                                \
             int edges = doubleSide[pack];                                                                 \
-            int bitA = edges & EDGE_BLEND_BIT_A;                                                          \
             if ((edges & EDGE_ADDITIVE) && DAT_10202b14 != 5)                                             \
                 blend = 1;                                                                                \
             else if ((edges & EDGE_MULTIPLY) && DAT_10202b14 != 5)                                        \
                 blend = 2;                                                                                \
-            else if (bitA != 0 && (edges & (EDGE_BLEND_BIT_B | EDGE_BLEND_BIT_C)) == 0 && DAT_10202b14 != 5) \
+            else if ((edges & EDGE_BLEND_BIT_A) != 0 && (edges & (EDGE_BLEND_BIT_B | EDGE_BLEND_BIT_C)) == 0 && DAT_10202b14 != 5) \
                 blend = 10;                                                                               \
-            else if (bitA == 0 && (edges & EDGE_BLEND_BIT_B) != 0 && (edges & EDGE_BLEND_BIT_C) == 0 &&   \
+            else if ((edges & EDGE_BLEND_BIT_A) == 0 && (edges & EDGE_BLEND_BIT_B) != 0 && (edges & EDGE_BLEND_BIT_C) == 0 && \
                      DAT_10202b14 != 5)                                                                   \
                 blend = 11;                                                                               \
-            else if (bitA == 0 && (edges & EDGE_BLEND_BIT_B) == 0 && (edges & EDGE_BLEND_BIT_C) != 0 &&   \
+            else if ((edges & EDGE_BLEND_BIT_A) == 0 && (edges & EDGE_BLEND_BIT_B) == 0 && (edges & EDGE_BLEND_BIT_C) != 0 && \
                      DAT_10202b14 != 5)                                                                   \
                 blend = 12;                                                                               \
-            else if (bitA != 0 && (edges & EDGE_BLEND_BIT_B) == 0 && (edges & EDGE_BLEND_BIT_C) != 0 &&   \
+            else if ((edges & EDGE_BLEND_BIT_A) != 0 && (edges & EDGE_BLEND_BIT_B) == 0 && (edges & EDGE_BLEND_BIT_C) != 0 && \
                      DAT_10202b14 != 5)                                                                   \
                 blend = 13;                                                                               \
             if (blend != 0)                                                                               \
@@ -333,8 +337,18 @@
         }                                                                                                 \
         if ((doubleSide[pack] & EDGE_CULL_NONE) != 0 || (!(merged) && noMerge != 0))                      \
             FUN_1013f070(RENDER_CULL_MODE, 1, 0);                                                         \
-        FUN_1013f000(0, 1, (doubleSide[pack] & 0x80) ? 2 : ((doubleSide[pack] & 0x40) ? 3 : 1));          \
-        FUN_1013f000(0, 2, (doubleSide[pack] & 0x20) ? 2 : ((doubleSide[pack] & 0x10) ? 3 : 1));          \
+        if ((doubleSide[pack] & 0x80) != 0)                                                          \
+            FUN_1013f000(0, 1, 2);                                                                   \
+        else if ((doubleSide[pack] & 0x40) != 0)                                                     \
+            FUN_1013f000(0, 1, 3);                                                                   \
+        else                                                                                         \
+            FUN_1013f000(0, 1, 1);                                                                   \
+        if ((doubleSide[pack] & 0x20) != 0)                                                          \
+            FUN_1013f000(0, 2, 2);                                                                   \
+        else if ((doubleSide[pack] & 0x10) != 0)                                                     \
+            FUN_1013f000(0, 2, 3);                                                                   \
+        else                                                                                         \
+            FUN_1013f000(0, 2, 1);                                                                   \
         if ((doubleSide[pack] & EDGE_ALPHA_TEST_OFF) != 0)                                                \
             FUN_1013f070(RENDER_ALPHA_TEST_OFF, 1, 0);                                                    \
         if ((doubleSide[pack] & EDGE_ALPHA_REFERENCE_HIGH) != 0)                                          \
@@ -930,11 +944,10 @@ L559c7:
     if (mode == 8) goto L559d5;
     if (mode != 0xd) goto L55bdd;
 L559d5:
-    if (mode != 0xd) goto L559fd;
-    FUN_1013ef30(8, 2);
-L559fd:
     {
         Matrix4 transform;
+        if (mode == 0xd)
+            FUN_1013ef30(8, 2);
         SET_VECTOR(9, 1.0f, 1.0f, 1.0f, 1.0f);
         SET_VECTOR(8, 1.0f, 1.0f, (DAT_10f65594 - 20.0f), 1.0f);
         SET_MATRIX(0, 4, Transpose(*world * *view));
@@ -1526,11 +1539,10 @@ L5a4e7:
         goto drawPacks;
     }
 L5a683:
-    if (mode != 0xe) goto L5a6ab;
-    FUN_1013ef30(8, 2);
-L5a6ab:
     {
         Matrix4 transform;
+        if (mode == 0xe)
+            FUN_1013ef30(8, 2);
         SET_VECTOR(4, 0, 0.1f, 0.5f, 0.8f);
         SET_VECTOR(6, 0.5f, 0.5f, 0.5f, 1.0f);
         SET_MATRIX(0, 4, Transpose(*world * *view));
@@ -1551,23 +1563,23 @@ L5a7ca:
         FUN_1013ef90(0, 4, 4);
         FUN_1013ef90(0, 1, 4);
         shaderId = 0x1c;
-        if (mode != 0x32) goto L5aa19;
-        SET_VECTOR(8, 1.0f, 1.0f, 1.0f, (DAT_10f65598 - 20.0f));
-        shaderId = 0x21;
+        if (mode == 0x32)
+        {
+            SET_VECTOR(8, 1.0f, 1.0f, 1.0f, (DAT_10f65598 - 20.0f));
+            shaderId = 0x21;
+        }
+        else if (mode == 0x30)
+        {
+            SET_VECTOR(8, 1.0f, 1.0f, 1.0f, (DAT_10f65598 + 20.0f));
+            shaderId = 0x2c;
+        }
         goto drawPacks;
     }
-L5aa19:
-    if (mode != 0x30) goto L5aa68;
-    SET_VECTOR(8, 1.0f, 1.0f, 1.0f, (DAT_10f65598 + 20.0f));
-    shaderId = 0x2c;
-L5aa68:
-    goto drawPacks;
 L5aa74:
-    if (mode != 0xd) goto L5aa9c;
-    FUN_1013ef30(8, 2);
-L5aa9c:
     {
         Matrix4 transform;
+        if (mode == 0xd)
+            FUN_1013ef30(8, 2);
         SET_VECTOR(4, 0, 0.1f, 0.5f, 0.8f);
         SET_MATRIX(0, 4, Transpose(*world * *view));
         SET_VECTOR_IF(0x5f, !(doubleSide[0] & 4) && colour, 1.0f, 1.0f, 1.0f, 1.0f, colour->x, colour->y, colour->z, colour->w);
@@ -1589,10 +1601,10 @@ L5abf3:drawPacks:
         if (DAT_10f65544 >= 1)
             DAT_10f65544 = 0;
 
-        Matrix4 transform;
         Vec4 worldPosition;
         if (DAT_10f655a4 != 0)
             FUN_1013ef30(DEVICE_STATE_OVERHEAD_VARIANT, 2);
+        Matrix4 transform;
         transform = *world * *view;
         worldPosition.Copy(world->GetTranslation());
         Vec4 viewDirection;
@@ -1701,7 +1713,16 @@ L5abf3:drawPacks:
 
     if (DAT_10f65580 == 0)
     {
-        if (mode == MODE_OUTLINE_PASS || mode == MODE_OUTLINE_PASS_ALT)
+        if (mode == MODE_OUTLINE_PASS)
+        {
+            if (lights != 0)
+            {
+                FUN_1013f070(RENDER_BLEND_MODE, 1, 0);
+                DrawLit(world, view, 4, lights, colour, addColour);
+                goto blendRestored;
+            }
+        }
+        else if (mode == MODE_OUTLINE_PASS_ALT)
         {
             if (lights != 0)
             {

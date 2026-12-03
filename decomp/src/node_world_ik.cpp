@@ -120,21 +120,23 @@ static __forceinline void LocalMatrixAtFrame(Node *node, int frame, Matrix4 &out
 static __forceinline void AimJoint(Node *joint, Matrix4 &parentMatrix, Matrix4 &childLocal, const Vec4 &goal)
 {
     NodeSaved *held = joint->saved;
+    Vec4 goalPoint;
+    goalPoint.Copy(goal);
     Matrix4 world = held->matrix * parentMatrix;
     Vec4 toChild = (childLocal * world).GetTranslation() - world.GetTranslation();
-    Vec4 toGoal = goal - world.GetTranslation();
+    Vec4 toGoal = goalPoint - world.GetTranslation();
     Matrix4 toLocal = InverseMatrix(world);
-    toChild = TransformNormal(toChild, toLocal);
-    toGoal = TransformNormal(toGoal, toLocal);
+    toChild.Copy(TransformNormal(toChild, toLocal));
+    toGoal.Copy(TransformNormal(toGoal, toLocal));
     float yaw = WrapAngle(Atan2(toChild.x, toChild.z) - Atan2(toGoal.x, toGoal.z));
     yaw = ClampAngle(yaw, held->limitMin.y, held->limitMax.y);
     joint->matrix = RotationY(yaw) * held->matrix;
     world = joint->matrix * parentMatrix;
     toChild = (childLocal * world).GetTranslation() - world.GetTranslation();
-    toGoal = goal - world.GetTranslation();
+    toGoal = goalPoint - world.GetTranslation();
     toLocal = InverseMatrix(world);
-    toChild = TransformNormal(toChild, toLocal);
-    toGoal = TransformNormal(toGoal, toLocal);
+    toChild.Copy(TransformNormal(toChild, toLocal));
+    toGoal.Copy(TransformNormal(toGoal, toLocal));
     float roll = WrapAngle(Atan2(-toChild.x, toChild.y) - Atan2(-toGoal.x, toGoal.y));
     roll = ClampAngle(roll, held->limitMin.x, held->limitMax.x);
     joint->matrix = RotationZ(roll) * RotationY(yaw) * held->matrix;
@@ -433,8 +435,8 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
                     Vec4 toGoal = saved->vec10 - world.GetTranslation();
                     Matrix4 toLocal = saved->matrix * parentMatrix;
                     toLocal = InverseMatrix(toLocal);
-                    toChild = TransformNormal(toChild, toLocal);
-                    toGoal = TransformNormal(toGoal, toLocal);
+                    toChild.Copy(TransformNormal(toChild, toLocal));
+                    toGoal.Copy(TransformNormal(toGoal, toLocal));
                     float limit = (flags & FLAG_IK_PLANE) ? CHASE_STEP_LIMIT_PLANE : CHASE_STEP_LIMIT;
                     float yawStep = ClampAngle(Atan2(toChild.x, toChild.z) - Atan2(toGoal.x, toGoal.z), -limit, limit);
                     float yaw = ClampAngle(yawStep + saved->angle.y, saved->limitMin.y, saved->limitMax.y);

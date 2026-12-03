@@ -59,6 +59,7 @@ float SnapAngle(float radians, int step);                  // 0x1016c340
 #define FOLLOW_RETRY_PUSH_FRAMES 5
 #define EVENT_FRAME_MARGIN 10
 #define EVENT_EYE_LEFT_LIMIT -150.0f
+#define EVENT_HEAD_HEIGHT 20.0f
 #define PATH_EYE_SPEED_MIN 3.0f
 #define PATH_EYE_SPEED_MAX 60.0f
 #define PATH_EYE_SPEED_GROW 1.15f
@@ -402,6 +403,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
             {
                 Vec4 hit;
                 Vec4 candidate;
+                Vec4 wallEye;
                 if (DAT_1101de30 == 0)
                 {
                     candidate.Copy(DAT_11af3e28 - DAT_118e6c78);
@@ -448,10 +450,13 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                     }
                     DAT_118e6cc8.Copy(DAT_11af3e28);
                     DAT_11af3e68.Copy(DAT_118e6c78);
+                    Vec4 backOffset;
+                    backOffset.y = FOLLOW_BACK;
+                    backOffset.z = -(550.0f - DAT_1101dddc - 50.0f - 200.0f);
                     DAT_118e6cd8.Fill(0);
-                    DAT_118e6cd8.y = FOLLOW_BACK;
-                    DAT_118e6cd8.z = DAT_1101dddc - FOLLOW_HEIGHT_BASE;
-                    Vec4 heading2;
+                    DAT_118e6cd8.y = backOffset.y;
+                    DAT_118e6cd8.z = backOffset.z;
+                    Vec4 &heading2 = lookBefore;  // the path block's scratch vector, reused
                     heading2.Copy(DAT_11af3e28 - DAT_118e6c78);
                     if (DAT_10fabe8c != 0 && DAT_11af3f58.x > 0)
                         DAT_11af3f58.x = 0;
@@ -477,15 +482,18 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                             DAT_11af3f58.x = 0;
                     }
                     float angle;
-                    DAT_118e6cd8.RotateX(DAT_1101de18);
                     if (DAT_11af3f58.x != 0)
                     {
                         float length = (float)sqrt(DAT_11af3f58.x * DAT_11af3f58.x + DAT_11af3f58.y * DAT_11af3f58.y);
                         float ratio = DAT_11af3f58.x / length;
+                        DAT_118e6cd8.RotateX(DAT_1101de18);
                         angle = Atan2(heading2.x, -heading2.y) - ratio * FOLLOW_PUSH_TURN;
                     }
                     else
+                    {
+                        DAT_118e6cd8.RotateX(DAT_1101de18);
                         angle = Atan2(heading2.x, -heading2.y);
+                    }
                     DAT_118e6cd8.RotateZ(angle);
                     float distance = (playerTop - previousEye).Length2D();
                     Vec4 ideal = playerTop - DAT_118e6cd8 * DAT_1020344c;
@@ -562,7 +570,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                         break;
                     }
 
-                    Vec4 wallEye = hit;
+                    wallEye.Copy(hit);
                     int searching = 0;
                     if (DAT_1101de30 == 0)
                     {
@@ -598,6 +606,9 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                             hit.Copy(DAT_11af3e28);
                         }
                     }
+                    // Two pairs of clear eye and target slots the original builds for the wall search and never reads.
+                    Vec4 clearEyes[2];
+                    Vec4 clearTargets[2];
                     int found = 0;
                     int moved = 0;
                     if (DAT_1101de30 == 0 && searching != 0)
@@ -781,6 +792,15 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
 
     // the event camera
     DAT_10fabe88 = 0;
+    // The original builds a head-height point for the first character here and never reads it again.
+    Matrix4 headFrame;
+    Vec4 upAxis;
+    Vec4 headPoint;
+    upAxis.y = 0;
+    upAxis.z = 1.0f;
+    upAxis.w = 0;
+    headPoint.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
+    headPoint.z += EVENT_HEAD_HEIGHT;
     float spare;
     if (DAT_1101ddd4 == 0 || DAT_11018728 != DAT_10ff2ff4)
     {
@@ -793,11 +813,12 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
         if (actor.targetNode->frameMatrixCount != 0)
         {
             Node *node = actor.targetNode;
+            Matrix4 frameMatrix;
+            Vec4 offset;
             int frame = actor.trackA.frame;
             if (node->frameMatrixCount - EVENT_FRAME_MARGIN <= frame)
                 frame = node->frameMatrixCount - EVENT_FRAME_MARGIN;
-            Matrix4 frameMatrix = node->frameMatrices[frame];
-            Vec4 offset;
+            frameMatrix = node->frameMatrices[frame];
             offset.Copy(frameMatrix.GetTranslation());
             offset.RotateZ(-actor.heading);
             DAT_118e6cb8.Copy(offset + actor.matrix.GetTranslation());
@@ -806,11 +827,12 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
         if (actor.eyeNode->frameMatrixCount != 0)
         {
             Node *node = actor.eyeNode;
+            Matrix4 frameMatrix;
+            Vec4 offset;
             int frame = actor.trackA.frame;
             if (node->frameMatrixCount - EVENT_FRAME_MARGIN <= frame)
                 frame = node->frameMatrixCount - EVENT_FRAME_MARGIN;
-            Matrix4 frameMatrix = node->frameMatrices[frame];
-            Vec4 offset;
+            frameMatrix = node->frameMatrices[frame];
             offset.Copy(frameMatrix.GetTranslation());
             offset.RotateZ(-actor.heading);
             DAT_118e69e8.Copy(offset + actor.matrix.GetTranslation());

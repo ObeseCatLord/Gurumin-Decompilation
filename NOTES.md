@@ -1146,6 +1146,7 @@ are not a naming problem. Use it for any other /Od unit (names_od.cpp, helper sr
 Toy compiles (project flags): once a function's pre-optimisation flow graph passes roughly 2200 basic blocks (branchy
 __forceinline helpers that fold away still count), cl 13.00 stops sharing stack slots for the WHOLE function: every
 block local, array and temporary gets its own slot. Below it, sibling blocks share. MeshData::DrawLit (original frame
-0x3c98, ours 0x278) is about 200-300 blocks short: its draft lacks ~27 calls; completing the code should flip the frame
-by itself (a dummy branch ladder confirmed the flip; not kept). Hoisting locals to function scope is NOT the fix (moves
+0x3c98, ours 0x278) is about 165 blocks short. Round G1 showed the ~27 "missing calls" are cross-jump artifacts
+(shared call tails), not missing code, so the gap is still unexplained; candidates are per-channel clamp/saturate
+helpers that fold away (a dummy branch ladder confirmed the flip; not kept). Hoisting locals to function scope is NOT the fix (moves
 the ctors to entry). Small-function rule: locals at function scope get their own slots; sibling-block locals share.

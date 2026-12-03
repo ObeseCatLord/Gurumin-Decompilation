@@ -450,7 +450,9 @@ int WorldRenderer::RunScriptFrames(int silent)
             else if (IS_COMMAND('S', 'P', 'M'))
             {
                 long n = FIELD_INT(1);
-                pictureBlend[n] = (char)FIELD_INT(2);
+                FIELD_TEXT(2);
+                Vec4 leftoverTarget;  // copied from the neighbouring arms; the original constructs it and never reads it
+                pictureBlend[n] = (char)atol(field);
             }
             else if (IS_COMMAND('S', 'U', 'V'))
             {

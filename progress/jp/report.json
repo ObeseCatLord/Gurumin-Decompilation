@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 55.1725,
+  "fuzzy_match_percent": 55.1915,
   "total_code": "1835281",
   "matched_code": "502207",
   "matched_code_percent": 27.364,
@@ -3869,7 +3869,7 @@
   {
    "name": "app/camera_update",
    "measures": {
-    "fuzzy_match_percent": 34.3531,
+    "fuzzy_match_percent": 34.601,
     "total_code": "13586",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -3894,14 +3894,14 @@
     {
      "name": ".text",
      "size": "13586",
-     "fuzzy_match_percent": 34.3531
+     "fuzzy_match_percent": 34.601
     }
    ],
    "functions": [
     {
      "name": "?Camera_Update@@YAHPAUVec4@@0@Z",
      "size": "13586",
-     "fuzzy_match_percent": 34.3531,
+     "fuzzy_match_percent": 34.601,
      "metadata": {
       "virtual_address": "269927392"
      }
@@ -7327,7 +7327,7 @@
   {
    "name": "app/effect_hit_hook",
    "measures": {
-    "fuzzy_match_percent": 26.8725,
+    "fuzzy_match_percent": 26.8775,
     "total_code": "20243",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -7352,14 +7352,14 @@
     {
      "name": ".text",
      "size": "20243",
-     "fuzzy_match_percent": 26.8725
+     "fuzzy_match_percent": 26.8775
     }
    ],
    "functions": [
     {
      "name": "?FUN_10093cc0@@YAHMMMMPAUEffectOptions@@@Z",
      "size": "20243",
-     "fuzzy_match_percent": 26.8725,
+     "fuzzy_match_percent": 26.8775,
      "metadata": {
       "virtual_address": "269040832"
      }
@@ -10431,7 +10431,7 @@
   {
    "name": "app/field_item_menu_draw",
    "measures": {
-    "fuzzy_match_percent": 36.8631,
+    "fuzzy_match_percent": 36.7255,
     "total_code": "8408",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -10456,14 +10456,14 @@
     {
      "name": ".text",
      "size": "8408",
-     "fuzzy_match_percent": 36.8631
+     "fuzzy_match_percent": 36.7255
     }
    ],
    "functions": [
     {
      "name": "?FieldItemMenu_Draw@@YAHXZ",
      "size": "8408",
-     "fuzzy_match_percent": 36.8631,
+     "fuzzy_match_percent": 36.7255,
      "metadata": {
       "virtual_address": "268682608"
      }
@@ -15327,7 +15327,7 @@
   {
    "name": "app/mesh_draw_lit",
    "measures": {
-    "fuzzy_match_percent": 20.3465,
+    "fuzzy_match_percent": 20.5611,
     "total_code": "43163",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -15352,14 +15352,14 @@
     {
      "name": ".text",
      "size": "43163",
-     "fuzzy_match_percent": 20.3465
+     "fuzzy_match_percent": 20.5611
     }
    ],
    "functions": [
     {
      "name": "?DrawLit@MeshData@@QAEHPAUMatrix4@@PBU2@HPBXPAUVec4@@3@Z",
      "size": "43163",
-     "fuzzy_match_percent": 20.3465,
+     "fuzzy_match_percent": 20.5611,
      "metadata": {
       "virtual_address": "269818784"
      }
@@ -18687,7 +18687,7 @@
   {
    "name": "app/node_world_ik",
    "measures": {
-    "fuzzy_match_percent": 16.5642,
+    "fuzzy_match_percent": 17.0769,
     "total_code": "17325",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -18712,14 +18712,14 @@
     {
      "name": ".text",
      "size": "17325",
-     "fuzzy_match_percent": 16.5642
+     "fuzzy_match_percent": 17.0769
     }
    ],
    "functions": [
     {
      "name": "?UpdateWorldWithIk@Node@@QAEHPAMPAUMatrix4@@1HHH@Z",
      "size": "17325",
-     "fuzzy_match_percent": 16.5642,
+     "fuzzy_match_percent": 17.0769,
      "metadata": {
       "virtual_address": "270094144"
      }
@@ -26679,7 +26679,7 @@
   {
    "name": "app/value_command",
    "measures": {
-    "fuzzy_match_percent": 32.4534,
+    "fuzzy_match_percent": 33.4946,
     "total_code": "13452",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -26704,14 +26704,14 @@
     {
      "name": ".text",
      "size": "13452",
-     "fuzzy_match_percent": 32.4534
+     "fuzzy_match_percent": 33.4946
     }
    ],
    "functions": [
     {
      "name": "?Script_ValueCommand@@YAHHH@Z",
      "size": "13452",
-     "fuzzy_match_percent": 32.4534,
+     "fuzzy_match_percent": 33.4946,
      "metadata": {
       "virtual_address": "269488560"
      }
@@ -28379,7 +28379,7 @@
   {
    "name": "app/world_script",
    "measures": {
-    "fuzzy_match_percent": 14.4075,
+    "fuzzy_match_percent": 14.42,
     "total_code": "29897",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -28404,14 +28404,14 @@
     {
      "name": ".text",
      "size": "29897",
-     "fuzzy_match_percent": 14.4075
+     "fuzzy_match_percent": 14.42
     }
    ],
    "functions": [
     {
      "name": "?RunScriptFrames@WorldRenderer@@QAEHH@Z",
      "size": "29897",
-     "fuzzy_match_percent": 14.4075,
+     "fuzzy_match_percent": 14.42,
      "metadata": {
       "virtual_address": "269995152"
      }

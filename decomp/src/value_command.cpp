@@ -161,6 +161,9 @@ int Script_ValueCommand(int id, int value)
     }
     Vec4 pointA;
     Vec4 pointB;
+    // The original constructs one more vector and a matrix at entry (and destroys the matrix at exit); no case reads them.
+    Vec4 spareVector;
+    Matrix4 spareMatrix;
     if (id == -1)
     {
         SET_WINDOW_FADE(value);
@@ -447,8 +450,15 @@ int Script_ValueCommand(int id, int value)
         FUN_10016580(DAT_10875e48[stage]);
         DAT_104bfe70 = 0;
         strcpy(DAT_1020da50[0], DAT_10874e48[stage]);
-        strcpy(DAT_1020da50[1], "\x93|\x82\xb5\x82\xbd\x93G\x82\xcc\x90\x94");
-        strcpy(DAT_1020da50[2], "\x95\xf3\x94\xa0\x82\xe2\x92\xd9\x82\xcc\x90\x94");
+        {
+            // The original copies these two 13-byte labels through a stack array.
+            char defeatedLabel[13] = "\x93|\x82\xb5\x82\xbd\x93G\x82\xcc\x90\x94";
+            strcpy(DAT_1020da50[1], defeatedLabel);
+        }
+        {
+            char treasureLabel[13] = "\x95\xf3\x94\xa0\x82\xe2\x92\xd9\x82\xcc\x90\x94";
+            strcpy(DAT_1020da50[2], treasureLabel);
+        }
         strcpy(DAT_1020da50[4], "\x82\x66\x82\x81\x82\x8d\x82\x85\x82\x6e\x82\x96\x82\x85\x82\x92");
         strcpy(DAT_1020da50[5], "\x8e\x9e\x8a\xd4");
         strcpy(DAT_1020da50[6], "\x91\x8d\x8d\x87\x95\x5d\x89\xbf");

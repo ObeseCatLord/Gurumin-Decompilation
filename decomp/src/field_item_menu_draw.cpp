@@ -461,7 +461,8 @@ int FieldItemMenu_Draw()
                                 }
                                 if (DAT_103150c0[item] > 1)
                                 {
-                                    char text[0x100];
+                                    // Room for the fullwidth multiplication sign and a stack count (at most 3 digits).
+                                    char text[16];
                                     sprintf(text, FORMAT_STACK, (int)DAT_103150c0[item]);
                                     DAT_1020e538.DrawText(ITEM_COUNT_X, y + 8, text, COLOUR_LABEL, 0, fade,
                                                           ITEM_COUNT_SCALE);

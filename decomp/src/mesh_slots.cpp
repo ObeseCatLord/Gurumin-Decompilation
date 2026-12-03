@@ -76,7 +76,8 @@ int EffectModel::DrawKeyed(Matrix4 &view, Matrix4 &camera)
             if (changed != 0)
             {
                 Vec4 position;
-                keys.Sample(frame - start, &position.x, &position.y, &position.z, &position.w, 0);
+                int elapsed = frame - start; // frames since the key track started
+                keys.Sample(elapsed, &position.x, &position.y, &position.z, &position.w, 0);
                 matrix = RotationX(rotation.x * KEYED_PI / KEYED_HALF_TURN_DEGREES) *
                          RotationY(rotation.y * KEYED_PI / KEYED_HALF_TURN_DEGREES) *
                          RotationZ(rotation.z * KEYED_PI / KEYED_HALF_TURN_DEGREES);

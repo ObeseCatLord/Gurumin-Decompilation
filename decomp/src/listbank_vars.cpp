@@ -134,68 +134,80 @@ int ListBank::RegisterBuiltin(const char *signature, short id, BuiltinHandler ha
 {
     char params[0x100];
     char word[0x100];
-    builtinHandlers[builtinCount].handler = handler;
-    char *cursor = (char *)signature;
-    builtinIds[builtinCount] = id;
-    builtinReturnTypes[builtinCount] = ReadType(&cursor);
-    ReadWord(&cursor, builtinNames[builtinCount]);
-    for (int j = 0; j < 0x10; j++)
-        builtinParamTypes[builtinCount][j] = (char)0xff;
-    strcpy(params, cursor);
-    cursor = params;
-    if (params[0] != '(')
-        ReportErrorExpanded(this, NO_BRACKET_TEXT);
-    else
+    // The scope of the signature parsing: the read cursor dies before the duplicate scan, whose pointers reuse its
+    // stack slot (frame 0x210 like the original).
     {
+        char *cursor = (char *)signature;
+        builtinHandlers[builtinCount].handler = handler;
+        builtinIds[builtinCount] = id;
+        builtinReturnTypes[builtinCount] = ReadType(&cursor);
+        ReadWord(&cursor, builtinNames[builtinCount]);
+        for (int j = 0; j < 0x10; j++)
+            builtinParamTypes[builtinCount][j] = (char)0xff;
+        strcpy(params, cursor);
+        cursor = params;
+        // The missing-bracket errors also clear the last result (each exit carries its own reset).
+        if (params[0] != '(')
+        {
+            ReportErrorExpanded(this, NO_BRACKET_TEXT);
+            self->resultType = 0;
+            *self->result = 0;
+            return 0;
+        }
         params[0] = ' ';
         if (params[strlen(params) - 1] != ')')
-            ReportError(NO_BRACKET_TEXT);
-        else
         {
-            params[strlen(params) - 1] = ' ';
-            int i = 0;
-            builtinParamTypes[builtinCount][0] = (char)0xff;
-            do
+            ReportError(NO_BRACKET_TEXT);
+            self->resultType = 0;
+            *self->result = 0;
+            return 0;
+        }
+        params[strlen(params) - 1] = ' ';
+        int i = 0;
+        builtinParamTypes[builtinCount][0] = (char)0xff;
+        do
+        {
+            if (failed != 0)
+                return 0;
+            ReadTerm(&cursor, word);
+            builtinParamTypes[builtinCount][i] = 0;
+            if (word[0] == '&')
             {
-                if (failed != 0)
-                    return 0;
+                builtinParamTypes[builtinCount][i - 1] += 10;
                 ReadTerm(&cursor, word);
-                builtinParamTypes[builtinCount][i] = 0;
-                if (word[0] == '&')
-                {
-                    builtinParamTypes[builtinCount][i - 1] += 10;
-                    ReadTerm(&cursor, word);
-                }
-                builtinParamCounts[builtinCount] = (char)i;
-                if (word[0] == 0)
-                    break;
-                if (strcmp(word, "int") != 0)
-                {
-                    if (strcmp(word, "float") == 0)
-                        builtinParamTypes[builtinCount][i] += 1;
-                    else if (strcmp(word, "string") == 0)
-                        builtinParamTypes[builtinCount][i] += 2;
-                    else
-                    {
-                        builtinParamTypes[builtinCount][i] = 0;
-                        ReportError(BAD_TYPE_TEXT);
-                    }
-                }
-                i++;
-                builtinParamCounts[builtinCount] = (char)i;
-                builtinParamTypes[builtinCount][i] = (char)0xff;
-            } while (i < 0x10);
-            for (int k = 0; k < builtinCount; k++)
-            {
-                if (strcmp(builtinNames[k], builtinNames[builtinCount]) == 0 &&
-                    memcmp(builtinParamTypes[builtinCount], builtinParamTypes[k], 0x10) == 0)
-                    return ReportError(DUPLICATE_NAME_TEXT);
             }
-            builtinCount++;
-            return 1;
+            if (word[0] == 0)
+            {
+                builtinParamCounts[builtinCount] = (char)i;
+                break;
+            }
+            builtinParamCounts[builtinCount] = (char)i;
+            if (strcmp(word, "int") != 0)
+            {
+                if (strcmp(word, "float") == 0)
+                    builtinParamTypes[builtinCount][i] += 1;
+                else if (strcmp(word, "string") == 0)
+                    builtinParamTypes[builtinCount][i] += 2;
+                else
+                {
+                    builtinParamTypes[builtinCount][i] = 0;
+                    ReportError(BAD_TYPE_TEXT);
+                }
+            }
+            i++;
+            builtinParamCounts[builtinCount] = (char)i;
+            builtinParamTypes[builtinCount][i] = (char)0xff;
+        } while (i < 0x10);
+    }
+    for (int k = 0; k < builtinCount; k++)
+    {
+        if (strcmp(builtinNames[k], builtinNames[builtinCount]) == 0 &&
+            memcmp(builtinParamTypes[builtinCount], builtinParamTypes[k], 0x10) == 0)
+        {
+            ReportError(DUPLICATE_NAME_TEXT);
+            return 0;
         }
     }
-    self->resultType = 0;
-    *self->result = 0;
-    return 0;
+    builtinCount++;
+    return 1;
 }

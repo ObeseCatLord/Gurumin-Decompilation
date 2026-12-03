@@ -88,9 +88,16 @@ int FUN_100b7360(int index)
     toPlayer.Copy(playerPosition - selfPosition);
     if (DAT_10c6351c == index)
     {
-        DAT_10db6ee8[index].targetHeading = (DAT_1020b430[index].talkMotionStarted == 0
-                        ? (DAT_10db6ee8[index].PlayMotion(GREET_TALK_MOTION, 0, 5, 1.0f), Atan2(toPlayer.x, toPlayer.y))
-                        : (DAT_1020b430[index].talkMotionStarted = 0, Atan2(toPlayer.x, toPlayer.y))) + GREET_TURN_OFFSET;
+        if (DAT_1020b430[index].talkMotionStarted == 0)
+        {
+            DAT_10db6ee8[index].PlayMotion(GREET_TALK_MOTION, 0, 5, 1.0f);
+            DAT_10db6ee8[index].targetHeading = Atan2(toPlayer.x, toPlayer.y) + GREET_TURN_OFFSET;
+        }
+        else
+        {
+            DAT_1020b430[index].talkMotionStarted = 0;
+            DAT_10db6ee8[index].targetHeading = Atan2(toPlayer.x, toPlayer.y) + GREET_TURN_OFFSET;
+        }
         DAT_1020b430[index].state = 0;
         DAT_1020b430[index].gazeTimer = GREET_TALK_HOLD;
         return 0;

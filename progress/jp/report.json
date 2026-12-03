@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 55.2476,
+  "fuzzy_match_percent": 55.2856,
   "total_code": "1835281",
   "matched_code": "502815",
   "matched_code_percent": 27.3972,
@@ -13709,7 +13709,7 @@
   {
    "name": "app/listbank_vars",
    "measures": {
-    "fuzzy_match_percent": 89.8145,
+    "fuzzy_match_percent": 98.2525,
     "total_code": "1981",
     "matched_code": "984",
     "matched_code_percent": 49.6719,
@@ -13734,7 +13734,7 @@
     {
      "name": ".text",
      "size": "1981",
-     "fuzzy_match_percent": 89.8145
+     "fuzzy_match_percent": 98.2525
     }
    ],
    "functions": [
@@ -13749,7 +13749,7 @@
     {
      "name": "?RegisterBuiltin@ListBank@@QAEHPBDFP6AXHPATScriptArgument@@PAU1@@Z@Z",
      "size": "997",
-     "fuzzy_match_percent": 79.7619,
+     "fuzzy_match_percent": 96.5278,
      "metadata": {
       "virtual_address": "268659872"
      }
@@ -15427,7 +15427,7 @@
   {
    "name": "app/mesh_slots",
    "measures": {
-    "fuzzy_match_percent": 91.7268,
+    "fuzzy_match_percent": 95.2725,
     "total_code": "2239",
     "matched_code": "918",
     "matched_code_percent": 41.0004,
@@ -15452,7 +15452,7 @@
     {
      "name": ".text",
      "size": "2239",
-     "fuzzy_match_percent": 91.7268
+     "fuzzy_match_percent": 95.2725
     }
    ],
    "functions": [
@@ -15467,7 +15467,7 @@
     {
      "name": "?DrawKeyed@EffectModel@@QAEHAAUMatrix4@@0@Z",
      "size": "1321",
-     "fuzzy_match_percent": 85.9776,
+     "fuzzy_match_percent": 91.9872,
      "metadata": {
       "virtual_address": "268663616"
      }
@@ -18825,7 +18825,7 @@
   {
    "name": "app/npc_face_greet",
    "measures": {
-    "fuzzy_match_percent": 74.4919,
+    "fuzzy_match_percent": 97.4085,
     "total_code": "1963",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -18850,14 +18850,14 @@
     {
      "name": ".text",
      "size": "1963",
-     "fuzzy_match_percent": 74.4919
+     "fuzzy_match_percent": 97.4085
     }
    ],
    "functions": [
     {
      "name": "?FUN_100b7360@@YAHH@Z",
      "size": "1963",
-     "fuzzy_match_percent": 74.4919,
+     "fuzzy_match_percent": 97.4085,
      "metadata": {
       "virtual_address": "269185888"
      }

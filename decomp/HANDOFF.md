@@ -70,10 +70,15 @@ still break rule 2.
   pointer kept in edx across a known callee (InverseMatrix, LookAt), stack-slot order near ties.
 
 ## Next steps
-1. Pass 2 on functions of 5 KB and up with the new levers; /Od name search on names_od FUN_1013e790 (95.5%).
-2. Block scope / slot levers on the offsets-only drafts: AnimModel::LiftProbes (28), Enemy_WanderNearHome (43),
-   Enemy_StalkAndDashSlash (12), AppendQuad (77).
-3. Then cycle: pass 3 smallest-first with whatever the latest round taught.
+State at batch 446: 1233 of 1514, 27.36% of code, fuzzy 55.17%. Pass 3 below 2.5 KB and pass 2 on everything are done;
+cheap levers are exhausted on small functions. The EN-twin round gave no helpers.
+1. MeshData::DrawLit: complete the ~27 missing calls (23 FUN_1013ef90, 4 FUN_10004650, ~20 [edx+0x178]); past ~2200
+   blocks cl stops sharing slots (NOTES "Slot sharing switches off in very large functions") and the frame should flip.
+2. Frame-size list (open.tsv P3F notes, F1 scan): missing locals in RunScriptFrames, UpdateWorldWithIk, Camera_Update,
+   Script_ValueCommand; Char_HikariWarp landing-block overlay; FUN_10093cc0 and Script_GameBuiltin (ours larger).
+3. Large drafts closest in size and calls: SceneCommand (605/603 calls), Bs004 (30160/30154 bytes), Bs001 (521/525),
+   Bs006 (1385/1385), MoveWithCollisions (529/529), Bs005 (534/534).
+4. Offsets-only drafts: LiftProbes 28 (slots follow reference counts), Enemy_StalkAndDashSlash 12, WanderNearHome 43.
 
 ## How the merges were run (reuse)
 - Types: `python tools/type_move_driver.py apply <files>` then `python tools/prune_header_includes.py <new headers>`;

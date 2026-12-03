@@ -51,6 +51,7 @@ int AnimModel::LiftProbes(float *nearest, Vec4 *probes, int probeCount, AnimMode
     float nearestHit;
     int restarts;
     int lastResult;
+    int otherOwner;
     if (m_2390 == 0)
         step = 2;
     if (m_2390 == 1)
@@ -87,7 +88,7 @@ int AnimModel::LiftProbes(float *nearest, Vec4 *probes, int probeCount, AnimMode
                 continue;
             if (m_2474 == 0 && liftCount != 0 && DAT_10faaa88[i]->model->m_2418 == this)
             {
-                int otherOwner = *hitOther;
+                otherOwner = *hitOther;
                 hitData = probeIndex;
                 int count = root->CollideModel(&matrix, DAT_10faaa88[i], DAT_10ff19e8[i], probes, probeCount, &hitData, hitIds,
                                          hits, &otherOwner, 1, &hit, extra, 0, 0);

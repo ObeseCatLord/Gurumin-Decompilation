@@ -1166,3 +1166,11 @@ earlier in the function pushes towards inline. Plain extra ifs or calls do not c
 original's call/inline pattern differs, look for conjuncts or nesting missing from the conditions. UpdateWorldWithIk
 lacked a `hasCollision == 0` test in six IK conditions (visible in the asm); adding it gave the exact pattern.
 Also (J4): giving each arm its own tail and `return` (Game::MoveCursor) changes cross-jump layout and matched it.
+
+## Index the array instead of stepping a cursor (rounds K1/L1)
+Where the draft steps a hand-written cursor pointer alongside a counter, indexing the array with the counter
+(`boxes[i]`) lets cl build the induction pointer itself and fixes register roles and the loop tail; it matched
+Node::ComputeBounds and Node::UpdateVisibleCells. Keep the pointer walk where the original's code really steps one
+(e.g. FontRenderer::DrawGlyph `add ebx,2`). Biased induction pointers (toy rule, L1): cl biases the pointer by the
+second non-zero displacement referenced in IR order (a first reference at +0 is skipped), so the bias tells which
+member the loop reads second.

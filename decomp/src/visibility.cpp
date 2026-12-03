@@ -22,22 +22,21 @@
 
 
 // Finds the cell boxes that contain the eye position and marks them and all cells listed as visible from them.
-// Not byte-identical yet (see open.tsv).
 int Node::UpdateVisibleCells()
 {
     if (visibilityCells != 0)
     {
         Vec4 eye;
-        Box2 *firstBox = visibilityCells->boxes;
+        // Box array read once up front; the loop indexes it (the compiler turns that into a stepping pointer).
+        Box2 *boxes = visibilityCells->boxes;
         if (DAT_10f65520 != 0)
             eye.Copy(DAT_10f66908);
         else
             eye.Copy(DAT_10f668e8);
         memset(DAT_11afffe8, 0, sizeof(DAT_11afffe8));
-        Box2 *box = firstBox;
-        for (int i = 0; i < 0x40; i++, box++)
+        for (int i = 0; i < 0x40; i++)
         {
-            if (visibilityCells->cells[i].count != 0 && eye.InBox(box))
+            if (visibilityCells->cells[i].count != 0 && eye.InBox(&boxes[i]))
             {
                 DAT_11afffe8[i] = 1;
                 for (int j = 0; j < visibilityCells->cells[i].count; j++)

@@ -18,34 +18,26 @@ extern "C" int FUN_10161770(void *rgb, int width, int height)
     if (height > 0)
     {
         int rowBytes = halfWidth * RGB_BYTES;
-        unsigned char *out = result + 1;
-        unsigned char *row0 = (unsigned char *)rgb + 1;
-        unsigned char *row1 = (unsigned char *)rgb + width * RGB_BYTES;
-        int rowsLeft = height;
+        unsigned char *src = (unsigned char *)rgb;
+        int y = 0;
         do
         {
             int x = 0;
             if (rowBytes > 0)
             {
-                unsigned char *b = row1 + 4;
-                unsigned char *a = row0;
-                unsigned char *c = row1;
                 do
                 {
-                    out[x - 1] = (unsigned char)((b[-1] + a[2] + a[-1] + *c) / 4);
-                    out[x] = (unsigned char)((b[-3] + a[3] + *b + *a) / 4);
-                    out[x + 1] = (unsigned char)((b[-2] + b[1] + a[4] + a[1]) / 4);
+                    unsigned char *top = src + y * width * 6 + x * 2;
+                    unsigned char *bottom = src + (y * 2 + 1) * width * RGB_BYTES + x * 2;
+                    unsigned char *out = result + y * rowBytes + x;
+                    out[0] = (unsigned char)((top[0] + top[3] + bottom[0] + bottom[3]) / 4);
+                    out[1] = (unsigned char)((top[1] + top[4] + bottom[1] + bottom[4]) / 4);
+                    out[2] = (unsigned char)((top[2] + top[5] + bottom[2] + bottom[5]) / 4);
                     x += RGB_BYTES;
-                    b += 6;
-                    c += 6;
-                    a += 6;
                 } while (x < rowBytes);
             }
-            row0 += width * 6;
-            row1 += width * 6;
-            out += rowBytes;
-            rowsLeft--;
-        } while (rowsLeft != 0);
+            y++;
+        } while (y < height);
     }
     DAT_11b07530(rgb, result, height * halfWidth * RGB_BYTES);
     DAT_11b1ba40(result);

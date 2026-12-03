@@ -162,8 +162,8 @@ int ItemDictionary_Update()
         DAT_1020d9e0.M_10001110(pos, &left, 0, &right, 0, 0);
         DAT_1020d9e0.M_10001550();
         DAT_1065cb28.SetButtons(DAT_10210f30);
-        DAT_104bf890++;
         DAT_104bf8b8 = DAT_10f65504;
+        DAT_104bf890++;
         DAT_104b7200.UpdateWindows();
         DAT_104b7200.MoveCursor();
         FUN_1003a9d0();

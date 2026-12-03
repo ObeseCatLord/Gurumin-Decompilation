@@ -88,14 +88,10 @@ extern "C" void FUN_1003bc60(int x, int y, int mode, int radius)
     int dugColumn[DIG_LIST_SIZE];
     int dugRow[DIG_LIST_SIZE];
     int cellCount = 0;
-    float *from = &DAT_1049f200[DAT_104bfdb4][3][2];
-    float *to = &heightCopy[1][0];
     for (int column = 0; column < DIG_COPY_COLUMNS; column++)
     {
         for (int row = -1; row < DIG_COPY_ROWS - 1; row++)
-            to[row * DIG_COPY_STRIDE] = from[row * 16];
-        from++;
-        to++;
+            heightCopy[1 + row][column] = DAT_1049f200[DAT_104bfdb4][3 + row][2 + column];
     }
 
     Vec4 offset;

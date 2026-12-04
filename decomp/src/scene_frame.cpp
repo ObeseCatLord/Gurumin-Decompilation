@@ -74,7 +74,7 @@
 #define PARTNER_PARK_X (-100000.0f)
 #define PI_UPPER 3.1415f
 #define TWO_PI_SHORT 6.283f
-#define HALF_PI_SHORT 1.5707f
+#define HALF_PI_SHORT 1.5708f
 #define CAMERA_NEAR_DISTANCE 10.0f      // the camera counts as arrived within this distance of its goals
 #define CAMERA_FOLLOW_GOAL 0.2f         // share of the way to the goal moved each frame
 #define CAMERA_FOLLOW_KEEP 0.8f         // share of the previous camera vector kept each frame
@@ -352,7 +352,7 @@ int Scene_Frame()
         DAT_10db6ee8[walker].targetHeading = atan2f(move.x, move.y) + PI_UPPER;
         float arrival = (float)DAT_10c63578 / 7.0f * 10.0f;
         double arrivalDistance = arrival > 10.0 ? arrival : 10.0;
-        if ((goal - anchor).Length2D() <= arrivalDistance)
+        if ((goal - anchor).Length2D() < arrivalDistance)
         {
             DAT_10db6ee8[walker].PlayMotion(2, 0, 5, 1.0f);
             DAT_104c0360 = 0;
@@ -623,7 +623,7 @@ int Scene_Frame()
                         for (int partner = PEOPLE_SLOT_FIRST; partner < index && DAT_10db6ee8[partner].root != 0; partner++)
                         {
                             if (DAT_10daaae8[partner].routeRecord == -DAT_10daaae8[index].routeRecord &&
-                                DAT_104c4438[partner].x >= -20000.0f && FUN_1013f880() % 2 == 0)
+                                !(DAT_104c4438[partner].x < -20000.0f) && FUN_1013f880() % 2 == 0)
                             {
                                 DAT_10254090[index] = DAT_10254090[partner];
                                 DAT_10453008[partner] = index + PARTNER_LINK_BASE;
@@ -649,14 +649,16 @@ int Scene_Frame()
             }
             if (DAT_10254090[index] == 1 && DAT_1021f3c0[index] == 3)
             {
-                if (DAT_10db6ee8[index].matrix.translation.x >= -20000.0f)
-                    DAT_10453008[index] = -1;
-                else
+                if (DAT_10db6ee8[index].matrix.translation.x < -20000.0f)
                 {
                     DAT_10453008[index] = PARTNER_PARKED_WAIT;
                     DAT_10254090[index] = 2;
                 }
-                DAT_10254090[index] = 2;
+                else
+                {
+                    DAT_10453008[index] = -1;
+                    DAT_10254090[index] = 2;
+                }
             }
         }
         if (DAT_10210d30[index] == 5)
@@ -786,7 +788,7 @@ int Scene_Frame()
                                 DAT_102548c0[index] = 0;
                                 DAT_10219e40[index] = 0;
                                 DAT_1042d9e8[index] = 0;
-                                if (look < 1000 && ((DAT_10daaae8[index].kind != 0x31 && DAT_1030b668[index] != 0x31) || look % 100 == 0))
+                                if (look <= 999 && ((DAT_10daaae8[index].kind != 0x31 && DAT_1030b668[index] != 0x31) || look % 100 == 0))
                                 {
                                     if (DAT_10daaae8[index].kind == 0x10 || DAT_1030b668[index] == 0x10)
                                     {
@@ -1164,6 +1166,7 @@ int Scene_Frame()
                 turn = FoldAngle(aimHeading - atan2f(model.matrix.translation.x - DAT_118e69e8.x,
                                                     model.matrix.translation.y - DAT_118e69e8.y));
                 offset = aim - model.matrix.GetTranslation();
+                offset.z = offset.z * LOOK_HEIGHT_SCALE;
             }
             else
             {
@@ -1195,8 +1198,8 @@ int Scene_Frame()
                 turn = FoldAngle(aimHeading - atan2f(DAT_10867e18[index].x - DAT_118e69e8.x,
                                                     DAT_10867e18[index].y - DAT_118e69e8.y));
                 offset = aim - DAT_10867e18[index];
+                offset.z = offset.z * LOOK_HEIGHT_SCALE;
             }
-            offset.z = offset.z * LOOK_HEIGHT_SCALE;
             StoreLookDistance(index, offset, turn);
         }
         else if (DAT_10210d30[index] == 2 && DAT_10daaae8[index].kind == 0xf && DAT_1020b430[index].podRipeness != 0)

@@ -245,10 +245,10 @@ int Script_SceneCommand(int id, int value)
         end.Copy(step);
         float first = FLOAT_SIGN_CLEARED(start.x);
         float steps;
-        if (FLOAT_SIGN_CLEARED(start.y) > first)
-            steps = start.y / end.y;
-        else
+        if (FLOAT_SIGN_CLEARED(start.y) < first)
             steps = start.x / end.x;
+        else
+            steps = start.y / end.y;
         int stepCount = (int)steps;
         REGISTER_X = (int)end.x;
         REGISTER_Y = (int)end.y;
@@ -779,7 +779,7 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_WAKE_HIDDEN_OBJECT)
     {
-        if (value > 0x5b && value < SLOT_END_OBJECT && DAT_1021f3c0[value] == (char)0xfb)
+        if (value >= SLOT_FIRST_OBJECT && value < SLOT_END_OBJECT && DAT_1021f3c0[value] == (char)0xfb)
         {
             DAT_10db6ee8[value].m_028c = 4;
             DAT_1021f3c0[value] = 5;
@@ -812,7 +812,8 @@ int Script_SceneCommand(int id, int value)
             direction.y = (float)spotY;
             ring++;
         }
-        if (FLOAT_SIGN_CLEARED(offset.y) < FLOAT_SIGN_CLEARED(offset.x))
+        float absX = FLOAT_SIGN_CLEARED(offset.x);
+        if (FLOAT_SIGN_CLEARED(offset.y) < absX)
             REGISTER_Z = (int)(offset.x / direction.x);
         else
             REGISTER_Z = (int)(offset.y / direction.y);
@@ -888,7 +889,7 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_ADD_JUMP_NODE)
     {
-        if (DAT_104bfdc4 < 0x20 && DAT_10255f08 != 0)
+        if (DAT_104bfdc4 <= 0x1f && DAT_10255f08 != 0)
         {
             DAT_10467e20[DAT_104bfdc4] = DAT_10255f08;
             Node *jump = DAT_10255f08->AddChild(0, 0x40);
@@ -899,7 +900,7 @@ int Script_SceneCommand(int id, int value)
                                              (float)DAT_10874848.TestScriptFlag(FLAG_ARG_C));
             DAT_1021b548[DAT_104bfdc4] = jump;
             DAT_104bfdc4++;
-            if (DAT_1049f0f0 < 0x30)
+            if (DAT_1049f0f0 <= 0x2f)
             {
                 DAT_1032d5b8[DAT_1049f0f0] = &jump->matrix.translation;
                 DAT_1021bbc0[DAT_1049f0f0] = (char)value;
@@ -974,7 +975,7 @@ int Script_SceneCommand(int id, int value)
         scratchA.Copy(DAT_104c4438[0] - DAT_10db6ee8[0].matrix.GetTranslation());
         scratchA.z = 0.0f;
         float distance = scratchA.Length2D();
-        int ticks = (int)(distance / 9.0f + 0.5f);
+        int ticks = (int)(distance / 8.0f + 0.5f);
         if (distance < 16.0f || ticks < 2)
         {
             REGISTER_X = 0;
@@ -1031,13 +1032,13 @@ int Script_SceneCommand(int id, int value)
             ticks = (int)(distance / ((float)speed * 1.5f) + 0.5f);
         else
             ticks = (int)(distance / (float)speed + 0.5f);
-        if (distance >= 17.0f && ticks >= 2)
+        if (!(distance < 17.0f) && ticks >= 2)
         {
             REGISTER_X = 1;
             toGoal.Normalized3();
             toGoal.Copy(toGoal * (float)DAT_10874848.TestScriptFlag(FLAG_ARG_G));
-            REGISTER_Y = (int)(toGoal.x + (toGoal.x <= 0.0f ? -0.5f : 0.5f));
-            REGISTER_Z = (int)(toGoal.y + (toGoal.y <= 0.0f ? -0.5f : 0.5f));
+            REGISTER_Y = (int)(toGoal.x + (toGoal.x > 0.0f ? 0.5f : -0.5f));
+            REGISTER_Z = (int)(toGoal.y + (toGoal.y > 0.0f ? 0.5f : -0.5f));
             DAT_10c63578 = ticks;
             if (value == 0)
                 DAT_10db6ee8[0].velocity.Copy(toGoal * 0.5f);
@@ -1178,6 +1179,8 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_NOP_7579)
     {
+        // Despite the header's name this command stores its value in register X (the Y twin follows).
+        REGISTER_X = value;
         return 0;
     }
     if (id == SCENE_ID_SET_REGISTER_Y)
@@ -1229,7 +1232,7 @@ int Script_SceneCommand(int id, int value)
                 DAT_10db6ee8[0].IsClearOfMapLimited(&(offset * 2.0f)) != 0 &&
                 DAT_10db6ee8[0].IsClearAny(&(offset * 2.0f)) != 0 && nearKind == 0)
                 break;
-            offset.RotateZ(0.5236f);
+            offset.RotateZ(HEADING_OFFSET_SHORT / 6.0f);
             tries++;
             if (tries > 11)
             {
@@ -1345,7 +1348,7 @@ int Script_SceneCommand(int id, int value)
         Vec4 along = offset * 750.0f;
         offset.Copy(along);
         offset.z = height * 750.0f / length;
-        if (370.0f < offset.z)
+        if (offset.z > 370.0f)
             offset.z = 370.0f;
         offset.x = (float)DAT_10874848.TestScriptFlag(FLAG_ARG_D) + offset.x;
         offset.y = (float)DAT_10874848.TestScriptFlag(FLAG_ARG_E) + offset.y;
@@ -1458,9 +1461,8 @@ int Script_SceneCommand(int id, int value)
         while (difference < -3.1415f)
             difference += 6.283f;
         float limit = (float)value * 3.1415f / 180.0f;
-        if (FLOAT_SIGN_CLEARED(difference) <= limit)
-            DAT_10c63574 = 0;
-        else
+        DAT_10c63574 = 0;
+        if (FLOAT_SIGN_CLEARED(difference) > limit)
             DAT_10c63574 = 1;
         return 0;
     }
@@ -1472,9 +1474,9 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_PREPARE_CHARACTER)
     {
-        if (value < 0x3b)
-            value = 0x3a;
-        else if (value > 0x5a)
+        if (value <= SLOT_FIRST_PEOPLE)
+            value = SLOT_FIRST_PEOPLE;
+        else if (value >= 0x5b)
             value = 0x5b;
         if (DAT_10874848.TestScriptFlag(FLAG_ARG_A) != 0)
             DAT_10db6ee8[value].alpha = 1.0f;
@@ -1651,10 +1653,10 @@ int Script_SceneCommand(int id, int value)
     if (id == SCENE_ID_READ_BEHIND_MODEL)
     {
         Vec4 offset;
-        offset.z = -(float)DAT_10874848.TestScriptFlag(FLAG_ARG_C);
+        offset.y = -(float)DAT_10874848.TestScriptFlag(FLAG_ARG_C);
         offset.RotateZ(-DAT_10db6ee8[value].heading);
-        REGISTER_X = (int)offset.x;
-        REGISTER_Y = (int)offset.y;
+        REGISTER_X = (int)(offset.x + 0.5f);
+        REGISTER_Y = (int)(offset.y + 0.5f);
         return 0;
     }
     if (id == SCENE_ID_WAKE_ENEMIES_NEAR)
@@ -1802,15 +1804,12 @@ int Script_SceneCommand(int id, int value)
                 target.Copy(playerPosition);
                 target.z = target.z + THROW_REACH;
                 toTarget.Copy(target - effectNode->worldMatrix.GetTranslation());
-                if (toTarget.Length() > 1.0f)
-                {
-                    if (toTarget.z > 0.0f)
-                        tilt = acosf(toTarget.Length2D() / toTarget.Length());
-                    else
-                        tilt = -acosf(toTarget.Length2D() / toTarget.Length());
-                }
-                else
+                if (toTarget.Length() < 1.0f)
                     tilt = 0.0f;
+                else if (toTarget.z > 0.0f)
+                    tilt = acosf(toTarget.Length2D() / toTarget.Length());
+                else
+                    tilt = -acosf(toTarget.Length2D() / toTarget.Length());
             }
             FUN_1001d8b0(value, 0x3ec, noOffset, -1, -1, &effectNode->worldMatrix, 0, 0x14, &placement, &options);
             placement = RotationX(tilt - QUARTER_TURN_HALF_PI) * RotationZ(DAT_10db6ee8[value].heading + HEADING_OFFSET_THROW);
@@ -1823,13 +1822,10 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_SET_HEALTH)
     {
-        if (value < 0x5b)
-        {
-            if (value < 0x3b)
-                value = 0x3a;
-        }
-        else
+        if (value >= 0x5b)
             value = 0x5b;
+        else if (value <= SLOT_FIRST_PEOPLE)
+            value = SLOT_FIRST_PEOPLE;
         DAT_10daaae8[value].stats[STAT_HEALTH] = DAT_10874848.TestScriptFlag(FLAG_ARG_A);
         return 0;
     }
@@ -1866,8 +1862,8 @@ int Script_SceneCommand(int id, int value)
     }
     if (id == SCENE_ID_WAIT_FOR_GAME_STATE)
     {
-        while (DAT_1020b430[SLOT_FIRST_PEOPLE].words[0] == 0xb && DAT_1020b430[SLOT_FIRST_PEOPLE].words[1] < 3001 &&
-               DAT_1020b430[SLOT_FIRST_PEOPLE].words[1] > 1999)
+        while (DAT_1020b430[SLOT_FIRST_PEOPLE].words[0] == 0xb && DAT_1020b430[SLOT_FIRST_PEOPLE].words[1] <= 3000 &&
+               DAT_1020b430[SLOT_FIRST_PEOPLE].words[1] >= 2000)
         {
             if (DAT_10daaae8[SLOT_FIRST_PEOPLE].kind != 0x6b || FUN_10137b10() == 0)
                 break;

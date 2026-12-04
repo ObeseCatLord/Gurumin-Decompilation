@@ -111,10 +111,10 @@ int Hud_DrawFrame(void)
             int stamina = DAT_10c64ad8;
             if (rows == 2)
             {
-                if (stamina >= GAUGE_SMALL_CAPACITY)
+                if (stamina > GAUGE_SMALL_CAPACITY - 1)
                     stamina = GAUGE_SMALL_CAPACITY;
             }
-            else if (rows == 3 && stamina >= GAUGE_LARGE_CAPACITY)
+            else if (rows == 3 && stamina > GAUGE_LARGE_CAPACITY - 1)
                 stamina = GAUGE_LARGE_CAPACITY;
             int frameX = (rows == 3) ? -349 : -329;
             HUD_TEXTURE(texWaku03).DrawTinted(frameX + 0x1fe, 1, frameX + 0x216, 0x17, 0.625f, 0.0625f, 0.75f,

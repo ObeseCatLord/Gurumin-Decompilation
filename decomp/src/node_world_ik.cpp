@@ -75,7 +75,7 @@ static __forceinline void WrapAngle(float &angle)
 // The larger of two values, written the way the original's max macro expands (a > b ? a : b).
 static __forceinline float MaxOf(float a, float b)
 {
-    return a > b ? a : b;
+    return a < b ? b : a;
 }
 
 // Keeps an angle between lowest and highest. The original's max expression is expanded twice (it is a macro there).
@@ -435,7 +435,7 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
                     second.z = (float)sqrt(otherSpread) + hip.z;
                     if (spread < 0.0f)
                         first.Copy(second);
-                    else if (0.0f <= otherSpread)
+                    else if (otherSpread >= 0.0f)
                     {
                         float firstDistance = kneeNow.Distance(first);
                         if (kneeNow.Distance(second) < firstDistance)
@@ -527,9 +527,9 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
                                                     flags & FLAG_IK_PLANE);
                     limited[0].x = ClampAngle(rawAngles[0].x + saved->angle.x, saved->limitMin.x, saved->limitMax.x);
                     matrix = RotationZ(limited[0].x) * RotationY(limited[0].y) * saved->matrix;
-                    if (-ANGLE_ABSURD < limited[0].x && limited[0].x < ANGLE_ABSURD)
+                    if (limited[0].x > -ANGLE_ABSURD && limited[0].x < ANGLE_ABSURD)
                         saved->angle.x = limited[0].x;
-                    if (-ANGLE_ABSURD < limited[0].y && limited[0].y < ANGLE_ABSURD)
+                    if (limited[0].y > -ANGLE_ABSURD && limited[0].y < ANGLE_ABSURD)
                         saved->angle.y = limited[0].y;
                     if (saved->m_00b8 != 0)
                     {
@@ -725,7 +725,7 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
             float ratio = ChainRatio(this, translation, bindTranslation);
             skin->chainMatrix = matrix;
             translation.Copy(skin->chainMatrix.GetTranslation());
-            if (0.0f < ratio && ratio != 1.0f)
+            if (ratio > 0.0f && ratio != 1.0f)
             {
                 translation.x = translation.x * ratio;
                 translation.y = translation.y * ratio;
@@ -758,7 +758,7 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
             skin->chainMatrix.translation.y += m_0298.y;
             skin->chainMatrix.translation.z += m_0298.z;
             translation.Copy(skin->chainMatrix.GetTranslation());
-            if (0.0f < ratio && ratio != 1.0f)
+            if (ratio > 0.0f && ratio != 1.0f)
                 translation.Copy(translation * ratio);
             PlaceChain(this, translation, hasPlugMatrix, plugMatrix, parentMatrix, *skinBase);
         }
@@ -806,7 +806,7 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
     {
         Vec4 tip;
         tip.Copy(children[0]->worldMatrix.GetTranslation());
-        if (0.0f < saved->vec10.DistanceSquared(tip))
+        if (saved->vec10.DistanceSquared(tip) > 0.0f)
         {
             if (flags & FLAG_IK_PLANE)
             {

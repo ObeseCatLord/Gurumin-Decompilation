@@ -248,7 +248,7 @@ int ModelBank::PrepareFrame(const Matrix4 *world, const Matrix4 *view, int a3, i
                     m_0484[casterCount].Copy(position);
                     m_0c84[casterCount].Copy(lightPos[light]);
                     casters[casterCount] = entry;
-                    casterSize[casterCount] = distances[j] * 2 * DEFAULT_CASTER_SIZE / ranges[j];
+                    casterSize[casterCount] = (distances[j] * 2) * DEFAULT_CASTER_SIZE / ranges[j];
                     entryLights[j * 2].Copy(m_0c84[casterCount]);
                     entryLights[j * 2 + 1].Copy(lights[light]->fogColour);
                     entryLights[LIGHT_VECTOR_FADE + j * 2].w = lights[light]->fogDensity * ranges[j] / LIGHT_FADE_DIVISOR;

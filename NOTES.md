@@ -1417,3 +1417,17 @@ from the compiler. Seven scratch matches applied:
 - FUN_1000fd50: the sprite/arrow/pointer arms share a 21-byte run (push edx, mov, imul, add, call) and merge; the
   original's sprite arm would share exactly 20 (no merge). No spelling found that cuts one byte without moving
   registers.
+
+## Round AO: Fill(0.0f), temporaries per expression, constant audit (batch 477, +3)
+- Char_DropEquipment 0x100615f0 and FUN_10026d80 matched with `v.Fill(0.0f)` instead of passing a float local that
+  holds 0: the local was an extra address-taken slot that shifted the packer's list (and, in Char_DropEquipment, the
+  tie that whatslot.py named).
+- Npc_PerchOnNeighbour matched: each spit block's pitch as one expression
+  `RotationX(+-acosf((from - target).Length2D() / (from - target).Length()))` (two temporaries in one full expression
+  get separate slots), `mouth.Fill(0.0f)`, and one shared seat placement after the if/else.
+- Constant audit continued: content fixes in FUN_100308e0 (second score shift / 4), ModelBank::PrepareFrame
+  ((d * 2) * 600), Scene_Frame, Script_SceneCommand (a missing register X store), Field_Update, Enemy_WispCaster,
+  MoveWithCollisions, UpdateWorldWithIk, Hud_DrawFrame (stamina bounds > capacity - 1).
+- Still open with named walls: Npc_GreetWhenFaced FUN_100b7360 (esi/edi roles, a spill slot, `add eax,0x5a` placement
+  after the register move), Game_FrameStep (1 vs 100 colouring decided by the final noise-table loop; stamp-loop
+  induction base 0x2eb7 vs 0x2eb8).

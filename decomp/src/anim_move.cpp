@@ -150,11 +150,10 @@ static __forceinline int SettleOnGround(AnimModel *model, Vec4 *probes, int prob
     {
         if (dampFall != 0 && model->m_238c == 0)
         {
-            float speed = model->verticalSpeed;
-            if (speed >= FALL_DAMP)
-                model->verticalSpeed = speed * FALL_DAMP_SHARE;
+            if (model->verticalSpeed < FALL_DAMP)
+                model->verticalSpeed = model->verticalSpeed + FALL_DAMP_STEP;
             else
-                model->verticalSpeed = speed + FALL_DAMP_STEP;
+                model->verticalSpeed = model->verticalSpeed * FALL_DAMP_SHARE;
         }
         result = -1;
     }
@@ -171,11 +170,10 @@ static __forceinline int SettleOnGround(AnimModel *model, Vec4 *probes, int prob
         {
             if (dampFall != 0 && model->m_238c == 0)
             {
-                float speed = model->verticalSpeed;
-                if (speed >= FALL_DAMP)
-                    model->verticalSpeed = speed * FALL_DAMP_SHARE;
+                if (model->verticalSpeed < FALL_DAMP)
+                    model->verticalSpeed = model->verticalSpeed + FALL_DAMP_STEP;
                 else
-                    model->verticalSpeed = speed + FALL_DAMP_STEP;
+                    model->verticalSpeed = model->verticalSpeed * FALL_DAMP_SHARE;
             }
             result = -1;
         }
@@ -253,7 +251,7 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
 {
     contactState = 0;
     mapTested = 0;
-    if (m_006c != 0 && moveZ < 0)
+    if (m_006c != 0 && moveZ <= 0)
     {
         moveX = 0;
         moveY = 0;
@@ -279,21 +277,36 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
     Vec4 probes[PROBE_COUNT];
     Vec4 slideDirs[SLIDE_COUNT];
     memset(slideDirs, 0, sizeof(slideDirs));
-    float limit = MOVE_LIMIT_OTHER;
     if (m_2390 == 1)
-        limit = MOVE_LIMIT_PLAYER;
-    if (moveZ > limit)
-        moveZ = limit;
-    else if (moveZ < -limit)
-        moveZ = -limit;
-    if (moveX > limit)
-        moveX = limit;
-    else if (moveX < -limit)
-        moveX = -limit;
-    if (moveY > limit)
-        moveY = limit;
-    else if (moveY < -limit)
-        moveY = -limit;
+    {
+        if (moveZ > MOVE_LIMIT_PLAYER)
+            moveZ = MOVE_LIMIT_PLAYER;
+        else if (moveZ < -MOVE_LIMIT_PLAYER)
+            moveZ = -MOVE_LIMIT_PLAYER;
+        if (moveX > MOVE_LIMIT_PLAYER)
+            moveX = MOVE_LIMIT_PLAYER;
+        else if (moveX < -MOVE_LIMIT_PLAYER)
+            moveX = -MOVE_LIMIT_PLAYER;
+        if (moveY > MOVE_LIMIT_PLAYER)
+            moveY = MOVE_LIMIT_PLAYER;
+        else if (moveY < -MOVE_LIMIT_PLAYER)
+            moveY = -MOVE_LIMIT_PLAYER;
+    }
+    else
+    {
+        if (moveZ > MOVE_LIMIT_OTHER)
+            moveZ = MOVE_LIMIT_OTHER;
+        else if (moveZ < -MOVE_LIMIT_OTHER)
+            moveZ = -MOVE_LIMIT_OTHER;
+        if (moveX > MOVE_LIMIT_OTHER)
+            moveX = MOVE_LIMIT_OTHER;
+        else if (moveX < -MOVE_LIMIT_OTHER)
+            moveX = -MOVE_LIMIT_OTHER;
+        if (moveY > MOVE_LIMIT_OTHER)
+            moveY = MOVE_LIMIT_OTHER;
+        else if (moveY < -MOVE_LIMIT_OTHER)
+            moveY = -MOVE_LIMIT_OTHER;
+    }
     if (DAT_1020342c == 0)
     {
         m_238c = 1;
@@ -690,10 +703,10 @@ int AnimModel::MoveWithCollisions(float moveX, float moveY, float moveZ, int wan
                                 contact.Normalized3();
                                 Vec4 sideways = move;
                                 sideways.z = 0;
-                                if (fabs(sideways.x) >= WALL_SLIDE_MINIMUM || fabs(sideways.y) >= WALL_SLIDE_MINIMUM)
+                                if (!(fabs(sideways.x) < WALL_SLIDE_MINIMUM) || !(fabs(sideways.y) < WALL_SLIDE_MINIMUM))
                                 {
                                     sideways.Normalized3();
-                                    if (fabs(Vec3_Dot(&contact, &sideways)) <= WALL_ALIGNED_DOT)
+                                    if (!(fabs(Vec3_Dot(&contact, &sideways)) > WALL_ALIGNED_DOT))
                                         blockedByWall = false;
                                 }
                             }

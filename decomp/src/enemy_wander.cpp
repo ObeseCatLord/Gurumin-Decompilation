@@ -49,8 +49,7 @@ extern "C" int FUN_10026d80(int index, float minimum)
     float distance;
     float homeDistance;
     DAT_1020b430[index].wait = 0;
-    float angle = 0.0f;
-    step.Fill(angle);
+    step.Fill(0.0f);
     if (DAT_1020b430[index].wanderState == 0)
     {
         step.y = -WANDER_FIRST_STEP;
@@ -83,7 +82,7 @@ extern "C" int FUN_10026d80(int index, float minimum)
     {
         if (FUN_1013f880() % WANDER_REHEAD_ROLL == 0 || DAT_1020b430[index].wanderState == 2)
         {
-            angle = (float)(FUN_1013f880() % WANDER_HEADING_STEPS) * WANDER_DEGREES;
+            float angle = (float)(FUN_1013f880() % WANDER_HEADING_STEPS) * WANDER_DEGREES;
             step.y = -WANDER_RETRY_STEP;
             step.RotateZ(-angle);
             DAT_10db6ee8[index].matrix.m[12] += step.x;

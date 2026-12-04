@@ -56,7 +56,7 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #define PERCH_SPIT_SOUND 0x2cd
 
 
-// 0x100b3770 (Npc_PerchOnNeighbour). `range` is the distance to the player, then a scratch float of the spit. The neighbour is the slot `talk / 100` below its own. While the character is
+// 0x100b3770 (Npc_PerchOnNeighbour). `range` is the distance to the player. The neighbour is the slot `talk / 100` below its own. While the character is
 // flagged in DAT_102550e0 it only follows the neighbour (sits 45 units above its head, or above its feet when the
 // head is 100 or more units away or the neighbour is unplaced). Otherwise state 0 picks the neighbour, finds the
 // "Bip01 Head" node and stores the mode (talk % 100); mode 0 copies the neighbour's heading, modes 1 and 2 turn to
@@ -154,19 +154,12 @@ int Npc_PerchOnNeighbour(int index)
                     if ((from - target).Length() < PERCH_AIM_MIN_LENGTH)
                         matrix.SetIdentity();
                     else if (from.z > target.z)
-                    {
-                        range = (from - target).Length2D();
-                        matrix = RotationX(-acosf(range / (from - target).Length()));
-                    }
+                        matrix = RotationX(-acosf((from - target).Length2D() / (from - target).Length()));
                     else
-                    {
-                        range = (from - target).Length2D();
-                        matrix = RotationX(acosf(range / (from - target).Length()));
-                    }
+                        matrix = RotationX(acosf((from - target).Length2D() / (from - target).Length()));
                     matrix = matrix * RotationZ(DAT_10db6ee8[index].heading);
                     matrix.SetTranslation(mouth);
-                    range = 0.0f;
-                    mouth.Fill(range);
+                    mouth.Fill(0.0f);
                     options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
                     options.m_0000 = 0;
                     FUN_1001d8b0(index, PERCH_SPIT_EFFECT, mouth, -1, -1, 0, 0, 0, &matrix, &options);
@@ -211,19 +204,12 @@ int Npc_PerchOnNeighbour(int index)
                     if ((from - target).Length() < PERCH_AIM_MIN_LENGTH)
                         matrix.SetIdentity();
                     else if (from.z > target.z)
-                    {
-                        range = (from - target).Length2D();
-                        matrix = RotationX(-acosf(range / (from - target).Length()));
-                    }
+                        matrix = RotationX(-acosf((from - target).Length2D() / (from - target).Length()));
                     else
-                    {
-                        range = (from - target).Length2D();
-                        matrix = RotationX(acosf(range / (from - target).Length()));
-                    }
+                        matrix = RotationX(acosf((from - target).Length2D() / (from - target).Length()));
                     matrix = matrix * RotationZ(DAT_10db6ee8[index].heading);
                     matrix.SetTranslation(mouth);
-                    range = 0.0f;
-                    mouth.Fill(range);
+                    mouth.Fill(0.0f);
                     options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
                     options.m_0000 = 0;
                     FUN_1001d8b0(index, PERCH_SPIT_EFFECT, mouth, -1, -1, 0, 0, 0, &matrix, &options);
@@ -250,16 +236,11 @@ int Npc_PerchOnNeighbour(int index)
              DAT_10db6ee8[DAT_1020b430[index].neighbour].matrix.GetTranslation()).LengthSquared3() <
                 PERCH_HEAD_REACH_SQUARED &&
             DAT_10db6ee8[DAT_1020b430[index].neighbour].matrix.translation.x > PERCH_UNPLACED_X)
-        {
             // Seat on the neighbour's head model when it is near and placed, else on the neighbour itself.
             seat.Copy(DAT_1021bdf8[DAT_1020b430[index].neighbour][0]->worldMatrix.GetTranslation());
-            DAT_10db6ee8[index].SetPosition(seat.x, seat.y, seat.z + PERCH_SEAT_HEIGHT);
-        }
         else
-        {
             seat.Copy(DAT_10db6ee8[DAT_1020b430[index].neighbour].matrix.GetTranslation());
-            DAT_10db6ee8[index].SetPosition(seat.x, seat.y, seat.z + PERCH_SEAT_HEIGHT);
-        }
+        DAT_10db6ee8[index].SetPosition(seat.x, seat.y, seat.z + PERCH_SEAT_HEIGHT);
         DAT_10254598[DAT_1020b430[index].neighbour] = 0;
     }
     return 0;

@@ -456,7 +456,7 @@ int Enemy_WispCaster(int index)
                     DAT_1020b430[index].state = WISP_STATE_CHARGE;
                     DAT_1020b430[index].wispFrames = 0;
                 }
-                else if (!(FUN_1013f880() % WISP_SUMMON_ROLL > WISP_SUMMON_CHANCE - 1) &&
+                else if (FUN_1013f880() % WISP_SUMMON_ROLL < WISP_SUMMON_CHANCE &&
                          DAT_10daaae8[index].stats[STAT_HEALTH] <
                              DAT_10daaae8[index].stats[STAT_MAX_HEALTH] * 3 / 4)
                 {
@@ -1101,14 +1101,14 @@ int Enemy_WispCaster(int index)
     {
         if (DAT_10db6ee8[index].IsClearOfMapLimited(&move) == 0)
         {
-            if (DAT_10255160[index][0] < WISP_SLIDE_TURN_LIMIT && -WISP_SLIDE_TURN_LIMIT < DAT_10255160[index][0])
+            if (DAT_10255160[index][0] < WISP_SLIDE_TURN_LIMIT && DAT_10255160[index][0] > -WISP_SLIDE_TURN_LIMIT)
             {
                 if (FUN_1013f880() % 2 == 0)
                     DAT_10255160[index][0] = -WISP_SLIDE_TURN_SET;
                 else
                     DAT_10255160[index][0] = WISP_SLIDE_TURN_SET;
             }
-            if (WISP_SLIDE_TURN_LIMIT < DAT_10255160[index][0])
+            if (DAT_10255160[index][0] > WISP_SLIDE_TURN_LIMIT)
                 DAT_10255160[index][0] = WISP_SLIDE_TURN_SET;
             if (DAT_10255160[index][0] < -WISP_SLIDE_TURN_LIMIT)
                 DAT_10255160[index][0] = -WISP_SLIDE_TURN_SET;

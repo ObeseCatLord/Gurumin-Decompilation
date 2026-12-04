@@ -60,6 +60,8 @@
 #define SCORE_POP_RISE_DIVISOR 15.0f
 #define SCORE_POP_RISE 4.0f
 #define SCORE_POP_GLOW 0.35f
+// The second score moves left by this fraction of the width its pop growth adds.
+#define SECOND_SCORE_SHIFT_DIVISOR 4.0f
 #define SCORE_RADIX 10
 #define COLOUR_WHITE 0xffffff
 #define COLOUR_PINK 0xff8888
@@ -167,7 +169,7 @@ extern "C" int FUN_100308e0(void)
     {
         float grownWidth = (float)DAT_1020e538.TextWidth(scoreText, (float)DAT_1020c2e4 / SCORE_POP_SCALE_DIVISOR +
                                                                         SCORE_BASE_SCALE);
-        int growth = (int)((grownWidth - (float)DAT_1020e538.TextWidth(scoreText, SCORE_BASE_SCALE)) / 2.0f + 0.5f);
+        int growth = (int)((grownWidth - (float)DAT_1020e538.TextWidth(scoreText, SCORE_BASE_SCALE)) / SECOND_SCORE_SHIFT_DIVISOR + 0.5f);
         float pop = (float)DAT_1020c2e4;
         float rise = pop / SCORE_POP_RISE_DIVISOR;
         int y = SCORE_NUMBER_Y - (int)(rise * SCORE_POP_RISE + 0.5f);

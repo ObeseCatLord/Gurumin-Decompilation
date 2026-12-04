@@ -82,8 +82,7 @@ int FUN_100615f0(int index, int scatter, int bothHands)
     if (mount != 0 && scatter == 0)
     {
         DAT_10daaae8[index].held = 0;
-        savedHeading = 0;
-        position.Fill(savedHeading);
+        position.Fill(0.0f);
         DAT_10db6ee8[index].root->matrix.SetTranslation(position);
         DAT_10db6ee8[index].colliderReach = DAT_10db6ee8[index].collider->bounds.w * MODEL_REACH_SCALE;
         piece = DAT_10db6ee8[index].root->Find("@norisou", 0);

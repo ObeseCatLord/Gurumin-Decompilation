@@ -163,7 +163,6 @@ extern "C" int FUN_1008fea0(void);                          // 0x1008fea0 (drill
 #define NEAR_CULL_DISTANCE2_OTHER 62500.0f
 #define OBJECT_VISIBLE_X -10000.0f
 #define SCENE_GHOME_COMMAND 0x753e
-#define DEBRIS_SCENE_FIRST 0x7d1
 #define PROMPT_NEAR_DISTANCE2 25000.0f
 #define PROMPT_SOUND 0x356
 #define VALUE_COMMAND_FIELD_FADE 0x18695
@@ -663,9 +662,9 @@ int Field_Update()
                         DAT_104c03a0->SetSlotSource(&DAT_10c652cc, DAT_10b3792c[i][1], DAT_10b3792c[i][0]);
                 }
             }
-            if (DAT_104c00d0 >= DEBRIS_SCENE_FIRST)
+            if (DAT_104c00d0 > DEBRIS_SCENE_RESET)
             {
-                if (DAT_104c00d0 > DEBRIS_SCENE_FIRST + 9)
+                if (DAT_104c00d0 > DEBRIS_STATE_FIRST)
                 {
                     if (DAT_104c03a0->layer != 0x59 && DAT_104c03a0->nextLayer != 0x59)
                         DAT_104c03a0->Play(0x59, 1, 5, 1.0f);
@@ -1151,9 +1150,9 @@ int Field_Update()
                         {
                             if (i == 0)
                             {
-                                if (DAT_10db6ee8[i].matrix.GetTranslation().DistanceSquared(DAT_118e6cb8) <= MAP_NEAR_DISTANCE2
-                                    && DAT_10db6ee8[i].matrix.GetTranslation().DistanceSquared(DAT_118e69e8) >=
-                                           NEAR_CULL_DISTANCE2_PLAYER
+                                if (!(DAT_10db6ee8[i].matrix.GetTranslation().DistanceSquared(DAT_118e6cb8) > MAP_NEAR_DISTANCE2)
+                                    && !(DAT_10db6ee8[i].matrix.GetTranslation().DistanceSquared(DAT_118e69e8) <
+                                           NEAR_CULL_DISTANCE2_PLAYER)
                                     && FUN_10015710(i) != 0)
                                     DAT_10db6ee8[i].m_2378 = 0;
                                 else
@@ -1161,9 +1160,9 @@ int Field_Update()
                             }
                             else
                             {
-                                if (DAT_10db6ee8[i].matrix.GetTranslation().DistanceSquared(DAT_118e6cb8) <= MAP_NEAR_DISTANCE2
-                                    && DAT_10db6ee8[i].matrix.GetTranslation().DistanceSquared(DAT_118e69e8) >=
-                                           NEAR_CULL_DISTANCE2_OTHER)
+                                if (!(DAT_10db6ee8[i].matrix.GetTranslation().DistanceSquared(DAT_118e6cb8) > MAP_NEAR_DISTANCE2)
+                                    && !(DAT_10db6ee8[i].matrix.GetTranslation().DistanceSquared(DAT_118e69e8) <
+                                           NEAR_CULL_DISTANCE2_OTHER))
                                     DAT_10db6ee8[i].m_2378 = 0;
                                 else
                                     DAT_10db6ee8[i].m_2378 = 1;
@@ -1198,7 +1197,7 @@ int Field_Update()
             Node *kumo[CLOUD_COUNT] = { DAT_1021c624, DAT_1021c628, DAT_1021c62c };
             for (i = 0; i < CLOUD_COUNT; i++)
             {
-                Vec4 &cloud = DAT_10803ab8[(i & 1) + (i / 2) * 4];
+                Vec4 &cloud = DAT_10803ab8[i % 2 + i / 2 * 4];
                 cloud.x = cloud.x - CLOUD_SPEED;
                 if (cloud.x < CLOUD_RESET_X)
                 {

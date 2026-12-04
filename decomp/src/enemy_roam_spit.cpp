@@ -120,7 +120,7 @@ int Enemy_RoamAndSpit(int index)
     float range = toPlayer.Length();
     toPlayer.Copy(Vec3_Normalized(&toPlayer));
     float heading = DAT_10db6ee8[index].heading;
-    floorf(heading - atan2f(toPlayer.x, toPlayer.y) - ROAM_PI);
+    fabsf(heading - atan2f(toPlayer.x, toPlayer.y) - ROAM_PI);
     if ((int)DAT_104c0380 % ROAM_GROUND_PERIOD == index % ROAM_GROUND_PERIOD)
     {
         DAT_10db6ee8[index].m_0012 = 2;
@@ -264,10 +264,11 @@ int Enemy_RoamAndSpit(int index)
                 {
                     float turn = atan2f(pos.x - self.x, pos.y - self.y) + ROAM_PI;
                     turn = turn - facing;
-                    for (; turn < -ROAM_PI; turn += ROAM_TURN_RANGE)
-                        ;
-                    for (; turn > ROAM_PI; turn -= ROAM_TURN_RANGE)
-                        ;
+                    // wrap to [-pi, pi]; `while`, not a stepped `for`: that would make cl expand the later math calls
+                    while (turn < -ROAM_PI)
+                        turn += ROAM_TURN_RANGE;
+                    while (turn > ROAM_PI)
+                        turn -= ROAM_TURN_RANGE;
                     if (fabsf(turn) < ROAM_HALF_TURN)
                     {
                         crowd++;
@@ -311,15 +312,16 @@ int Enemy_RoamAndSpit(int index)
             {
                 if ((pos - self).Length2D() < (float)DAT_1020b430[slot].bodyRadius * ROAM_RADIUS_FACTOR)
                 {
-                    float turn = pos.x - self.x;
-                    turn = (float)atan2((double)turn, (double)(pos.y - self.y));
-                    float diff = turn + ROAM_PI;
+                    // the double function, called with the two float differences (dy computed first)
+                    float dy = pos.y - self.y;
+                    float dx = pos.x - self.x;
+                    float diff = (float)atan2(dx, dy) + ROAM_PI;
                     diff = diff - facing;
-                    for (; diff < -ROAM_PI; diff += ROAM_TURN_RANGE)
-                        ;
-                    for (; diff > ROAM_PI; diff -= ROAM_TURN_RANGE)
-                        ;
-                    turn = (float)fabs(diff);
+                    while (diff < -ROAM_PI)
+                        diff += ROAM_TURN_RANGE;
+                    while (diff > ROAM_PI)
+                        diff -= ROAM_TURN_RANGE;
+                    float turn = (float)fabs(diff);
                     if (turn < ROAM_HALF_TURN)
                     {
                         crowd++;
@@ -341,8 +343,7 @@ int Enemy_RoamAndSpit(int index)
                             dir.RotateZ(-ROAM_QUARTER_TURN);
                         else
                             dir.RotateZ(ROAM_QUARTER_TURN);
-                        turn = (float)atan2((double)dir.x, (double)dir.y);
-                        facing = turn + ROAM_PI;
+                        facing = (float)atan2(dir.x, dir.y) + ROAM_PI;
                         dir.z = pos.z;
                     }
                 }
@@ -351,8 +352,7 @@ int Enemy_RoamAndSpit(int index)
         DAT_1020b430[index].wait++;
         if (closeIn)
         {
-            float angle = (float)atan2((double)toPlayer.x, (double)toPlayer.y);
-            DAT_10db6ee8[index].targetHeading = angle + ROAM_PI;
+            DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + ROAM_PI;
             if (FUN_1013f880() % ROAM_SPIT_CHANCE_RANGE < ROAM_SPIT_CHANCE &&
                 DAT_1020b430[index].wait > ROAM_SPIT_MIN_WAIT)
             {
@@ -379,13 +379,13 @@ int Enemy_RoamAndSpit(int index)
                         if (aim.z < player.z)
                         {
                             if (range != 0.0f)
-                                matrix = RotationX((float)acos((double)(flatRange / range))) *
+                                matrix = RotationX((float)acos(flatRange / range)) *
                                          RotationZ((float)slot * ROAM_SPIT_FAN + DAT_10db6ee8[index].heading);
                             else
                                 matrix = RotationZ((float)slot * ROAM_SPIT_FAN + DAT_10db6ee8[index].heading);
                         }
                         else if (range != 0.0f)
-                            matrix = RotationX(-(float)acos((double)(flatRange / range))) *
+                            matrix = RotationX(-(float)acos(flatRange / range)) *
                                      RotationZ((float)slot * ROAM_SPIT_FAN + DAT_10db6ee8[index].heading);
                         else
                             matrix = RotationZ((float)slot * ROAM_SPIT_FAN + DAT_10db6ee8[index].heading);
@@ -418,8 +418,7 @@ int Enemy_RoamAndSpit(int index)
         {
             if (!found)
             {
-                float angle = (float)atan2((double)dir.x, (double)dir.y);
-                DAT_10db6ee8[index].targetHeading = angle + ROAM_PI;
+                DAT_10db6ee8[index].targetHeading = atan2f(dir.x, dir.y) + ROAM_PI;
             }
         }
         FUN_100241e0(index, dir.x, dir.y, dir.z);

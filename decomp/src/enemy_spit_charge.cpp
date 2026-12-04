@@ -136,9 +136,6 @@ Matrix4 RotationX(float angle);   // 0x101b1ad0
 #define SPITCHARGE_LIFT_SKIP_GROUND 70.0f
 #define SPITCHARGE_STRIDE_SPEED 42.0f
 
-// The original expands none of math.h's inline float functions in this function.
-#pragma inline_depth(0)
-
 // 0x1006be40 (Enemy_SpitAndCharge). Remembers each frame whether the line to the player is free (a ledge probe
 // result of 0, or of 2 with a low step). A walking gait (state 0 to 3: stride, pause, recovery, standing still)
 // and the action steps run side by side: step 0 wanders (turning away from walls and ledges), step 1 reacts to the
@@ -185,8 +182,7 @@ int Enemy_SpitAndCharge(int index)
         DAT_1020b430[index].actionFrames = 0;
         if (DAT_1020b430[index].attackActive != 0)
             DAT_1020b430[index].attackActive = 0;
-        float bearing = (float)atan2(diff.x, diff.y);
-        DAT_10db6ee8[index].targetHeading = bearing + SPITCHARGE_PI;
+        DAT_10db6ee8[index].targetHeading = atan2f(diff.x, diff.y) + SPITCHARGE_PI;
         return 0;
     }
     if (DAT_1020b430[index].healthSeen != DAT_10daaae8[index].stats[STAT_HEALTH])
@@ -213,7 +209,7 @@ int Enemy_SpitAndCharge(int index)
         }
     }
     if (DAT_1030b8f8[index] != 0 && diff.LengthSquared3() < SPITCHARGE_ALERT_RANGE_SQUARED &&
-        floorf(diff.z) < SPITCHARGE_ALERT_HEIGHT)
+        fabsf(diff.z) < SPITCHARGE_ALERT_HEIGHT)
         DAT_1020b430[index].alertFrames = SPITCHARGE_ALERT_FRAMES;
     if (DAT_1020b430[index].alertFrames > 0)
         DAT_1020b430[index].alertFrames--;
@@ -237,14 +233,15 @@ int Enemy_SpitAndCharge(int index)
             {
                 ground.x = from.x;
                 ground.y = from.y;
+                DAT_10db6ee8[index].shadowMatrix.SetTranslation(ground);
             }
             else
             {
                 ground.x = from.x;
                 ground.y = from.y;
                 ground.z = SPITCHARGE_NO_GROUND;
+                DAT_10db6ee8[index].shadowMatrix.SetTranslation(ground);
             }
-            DAT_10db6ee8[index].shadowMatrix.SetTranslation(ground);
         }
         DAT_11b002c0 = 0;
     }
@@ -268,7 +265,7 @@ int Enemy_SpitAndCharge(int index)
                     !((player - otherPosition).LengthSquared3() < SPITCHARGE_WAKE_RANGE_SQUARED))
                     continue;
                 if ((DAT_1020b430[other].actionStep < 1 || DAT_1020b430[other].actionStep > 4) &&
-                    floorf(diff.z) < SPITCHARGE_WAKE_HEIGHT && otherClear != 0)
+                    fabsf(diff.z) < SPITCHARGE_WAKE_HEIGHT && otherClear != 0)
                 {
                     if (DAT_1020b430[other].healthSeen != 0)
                         DAT_1020b430[other].healthSeen = -1;
@@ -279,8 +276,8 @@ int Enemy_SpitAndCharge(int index)
     }
     float flatRange = (place - player).Length2D();
     float range = (place - player).Length();
-    float turnError = DAT_10db6ee8[index].heading - (float)atan2(diff.x, diff.y) - SPITCHARGE_PI;
-    turnError = (float)fabs(turnError);
+    float turnError = DAT_10db6ee8[index].heading - atan2f(diff.x, diff.y) - SPITCHARGE_PI;
+    turnError = fabsf(turnError);
     float savedHeading = DAT_10db6ee8[index].heading;
     step.Fill(0.0f);
     step.y = SPITCHARGE_PROBE_MOVE;
@@ -322,7 +319,7 @@ int Enemy_SpitAndCharge(int index)
     }
     move.Fill(0.0f);
     DAT_10db6ee8[index].mode = 1;
-    if (DAT_10db6ee8[index].motionFrame % SPITCHARGE_STEP_PERIOD == index % SPITCHARGE_STEP_PERIOD)
+    if (index % SPITCHARGE_STEP_PERIOD == DAT_10db6ee8[index].motionFrame % SPITCHARGE_STEP_PERIOD)
     {
         Vec4 to;
         Vec4 from;
@@ -381,7 +378,7 @@ int Enemy_SpitAndCharge(int index)
         }
         else if (FUN_1013f880() % SPITCHARGE_IDLE_ROLL == 0 && DAT_10db6ee8[index].m_238c != 0)
             DAT_1020b430[index].actionStep = SPITCHARGE_STEP_IDLE;
-        float heightGap = (float)fabs(diff.z);
+        float heightGap = fabsf(diff.z);
         if (heightGap < SPITCHARGE_REACT_HEIGHT &&
             (turnError < SPITCHARGE_NOTICE_ANGLE || (DAT_10c66710 == 0 && turnError < SPITCHARGE_NOTICE_ANGLE_FAR)) &&
             (range < SPITCHARGE_NOTICE_NEAR || (DAT_1030b8f8[index] != 0 && range < SPITCHARGE_NOTICE_FAR)) &&
@@ -406,13 +403,11 @@ int Enemy_SpitAndCharge(int index)
                 DAT_10db6ee8[index].motion->nextLayer < 4)
                 FUN_10065b10(index, SPITCHARGE_REACT_SOUND, 0, 0);
             float angle = DAT_10db6ee8[index].heading - atan2f(place.x - player.x, place.y - player.y);
-            for (; angle > SPITCHARGE_PI; angle = angle - SPITCHARGE_TWO_PI)
-            {
-            }
-            for (; angle < -SPITCHARGE_PI; angle = angle + SPITCHARGE_TWO_PI)
-            {
-            }
-            if (floorf(angle) < SPITCHARGE_QUARTER_TURN || DAT_1020b430[index].retaliates != 0)
+            while (angle > SPITCHARGE_PI)
+                angle = angle - SPITCHARGE_TWO_PI;
+            while (angle < -SPITCHARGE_PI)
+                angle = angle + SPITCHARGE_TWO_PI;
+            if (fabsf(angle) < SPITCHARGE_QUARTER_TURN || DAT_1020b430[index].retaliates != 0)
             {
                 matrix.SetIdentity();
                 if (DAT_10c635f8 < 2)
@@ -470,12 +465,10 @@ int Enemy_SpitAndCharge(int index)
         DAT_1020b430[index].approachFrames++;
         DAT_104483e8[index] = -1;
         float angle = DAT_10db6ee8[index].heading - atan2f(place.x - player.x, place.y - player.y);
-        for (; angle > SPITCHARGE_PI; angle = angle - SPITCHARGE_TWO_PI)
-        {
-        }
-        for (; angle < -SPITCHARGE_PI; angle = angle + SPITCHARGE_TWO_PI)
-        {
-        }
+        while (angle > SPITCHARGE_PI)
+            angle = angle - SPITCHARGE_TWO_PI;
+        while (angle < -SPITCHARGE_PI)
+            angle = angle + SPITCHARGE_TWO_PI;
         DAT_10db6ee8[index].targetHeading = atan2f(diff.x, diff.y) + SPITCHARGE_PI;
         if (diff.Length2D() < SPITCHARGE_APPROACH_CLOSE)
             DAT_1020b430[index].actionStep = SPITCHARGE_STEP_SPIT;
@@ -685,10 +678,10 @@ int Enemy_SpitAndCharge(int index)
         {
             move.y = SPITCHARGE_MOVE_SPEED;
             move.RotateZ(-DAT_10db6ee8[index].heading);
-            if (floorf(DAT_10db6ee8[index].targetHeading - DAT_10db6ee8[index].heading) < SPITCHARGE_TURN_DONE)
+            if (fabsf(DAT_10db6ee8[index].targetHeading - DAT_10db6ee8[index].heading) < SPITCHARGE_TURN_DONE)
                 DAT_1020b430[index].actionStep = SPITCHARGE_STEP_WANDER;
         }
-        if (floorf(diff.z) < SPITCHARGE_REACT_HEIGHT &&
+        if (fabsf(diff.z) < SPITCHARGE_REACT_HEIGHT &&
             (turnError < SPITCHARGE_NOTICE_ANGLE || (DAT_10c66710 == 0 && turnError < SPITCHARGE_NOTICE_ANGLE_FAR)) &&
             (range < SPITCHARGE_NOTICE_NEAR || (DAT_1030b8f8[index] != 0 && range < SPITCHARGE_NOTICE_FAR)) &&
             DAT_1030b8f8[index] != 0 && DAT_10db6ee8[index].m_238c != 0 && lineClear != 0)

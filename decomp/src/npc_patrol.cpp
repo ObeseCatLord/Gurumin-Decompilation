@@ -26,7 +26,7 @@ typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "world.h"
 
 #define PATROL_SIGHT_RANGE 750.0f
-#define PATROL_SIGHT_ANGLE 1.0995574f
+#define PATROL_SIGHT_ANGLE 1.099525f // 63 degrees with pi = 3.1415
 #define PATROL_SIGHT_NEAR_RANGE 100.0f
 #define PATROL_POINT_RADIUS 20
 #define PATROL_ALERT_PROMPT 15
@@ -37,12 +37,6 @@ typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #define PATROL_ALERT_SPEED 15.0f
 #define PATROL_BLOCKED_SPEED 32.0f
 
-
-// atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
 
 // 0x10044b10 (Npc_PatrolRoute). A character posted on a route (talk id = start point * 100 + route). Every frame it
 // checks whether it sees the player (from its head, 750 units, 63 degrees either side or 100 units) or was told to
@@ -102,8 +96,7 @@ extern "C" int FUN_10044b10(int index)
         DAT_1020b430[index].nextPoint = point;
         if ((value / 1000 & 2) != 0)
             keep = 1;
-        float angle = Atan2(player.x - self.x, player.y - self.y);
-        angle += 3.1415f;
+        float angle = atan2f(player.x - self.x, player.y - self.y) + 3.1415f;
         DAT_10db6ee8[index].targetHeading = angle;
         float turn = angle - DAT_10db6ee8[index].heading;
         while (turn > 3.1415f)
@@ -134,7 +127,7 @@ extern "C" int FUN_10044b10(int index)
         Vec4 ahead;
         int reached = FUN_1002f320(index, DAT_1020b430[index].route, DAT_1020b430[index].nextPoint, &point,
                                    &target.x, &action, &value, &group, PATROL_POINT_RADIUS);
-        DAT_10db6ee8[index].targetHeading = Atan2(target.x - self.x, target.y - self.y) + 3.1415f;
+        DAT_10db6ee8[index].targetHeading = atan2f(target.x - self.x, target.y - self.y) + 3.1415f;
         if ((value / 1000 & 1) != 0)
             DAT_10db6ee8[index].m_008d = 1;
         else

@@ -18,18 +18,6 @@
 extern "C" int FUN_10054550(int sound, int delay, const Vec4 *position);
 
 
-// The game's atan2 wrapper (float arguments).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
-// acos on floats (the argument is rounded to a float first).
-inline float Acos(float x)
-{
-    return (float)acos(x);
-}
-
 #define VERTEX(region, index) DAT_104c03c0[region].vertices[index]
 #define POINT(region, index) DAT_104c03c0[region].points[index]
 
@@ -97,9 +85,9 @@ int FUN_10062e70(const Vec4 *lights, int lightCount, int lighting)
         {
             point.Set(LIGHT_ANCHOR_X, LIGHT_ANCHOR_Y, LIGHT_ANCHOR_Z, 0.0f);
             point.Copy(lights[i] - point);
-            float heading = Atan2(point.x, point.y);
+            float heading = (float)atan2(point.x, point.y);
             float turn = heading + PI_TRUNCATED;
-            float pitch = HALF_PI_TRUNCATED - Acos(point.Length2D() / point.Length());
+            float pitch = HALF_PI_TRUNCATED - acosf(point.Length2D() / point.Length());
             if (lighting == 0)
             {
                 Matrix4 placement;
@@ -288,8 +276,8 @@ int FUN_10062e70(const Vec4 *lights, int lightCount, int lighting)
                                                         result.z = 0.0f;
                                                         lightX = lightPos.x;
                                                         lightY = lightPos.y;
-                                                        float heading = Atan2(result.x, result.y);
-                                                        float turn = heading - Atan2(lightX, lightY);
+                                                        float heading = atan2f(result.x, result.y);
+                                                        float turn = heading - atan2f(lightX, lightY);
                                                         for (; turn > PI_TRUNCATED; turn -= TWO_PI_TRUNCATED)
                                                         {
                                                         }

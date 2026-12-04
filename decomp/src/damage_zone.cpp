@@ -32,17 +32,16 @@ extern "C" int FUN_1002ebf0(int index)
     if (DAT_10210fc0[zone].zone.onFlag != 0)
     {
         int offFlag = DAT_10210fc0[zone].zone.offFlag;
-        int on = DAT_10874848.TestScriptFlag(DAT_10210fc0[zone].zone.onFlag);
-        if (offFlag == 0)
+        if (offFlag != 0)
         {
-            if (on == 0)
+            if (DAT_10874848.TestScriptFlag(DAT_10210fc0[zone].zone.onFlag) == 0)
+                return 0;
+            if (DAT_10874848.TestScriptFlag(offFlag) != 0)
                 return 0;
         }
         else
         {
-            if (on == 0)
-                return 0;
-            if (DAT_10874848.TestScriptFlag(offFlag) != 0)
+            if (DAT_10874848.TestScriptFlag(DAT_10210fc0[zone].zone.onFlag) == 0)
                 return 0;
         }
     }

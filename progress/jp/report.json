@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 55.8728,
+  "fuzzy_match_percent": 55.9457,
   "total_code": "1835281",
   "matched_code": "514580",
   "matched_code_percent": 28.0382,
@@ -6405,7 +6405,7 @@
   {
    "name": "app/damage_zone",
    "measures": {
-    "fuzzy_match_percent": 24.256,
+    "fuzzy_match_percent": 46.7188,
     "total_code": "628",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -6430,14 +6430,14 @@
     {
      "name": ".text",
      "size": "628",
-     "fuzzy_match_percent": 24.256
+     "fuzzy_match_percent": 46.7188
     }
    ],
    "functions": [
     {
      "name": "_FUN_1002ebf0",
      "size": "628",
-     "fuzzy_match_percent": 24.256,
+     "fuzzy_match_percent": 46.7188,
      "metadata": {
       "virtual_address": "268626928"
      }
@@ -9105,7 +9105,7 @@
   {
    "name": "app/enemy_roam_spit",
    "measures": {
-    "fuzzy_match_percent": 35.448,
+    "fuzzy_match_percent": 40.928,
     "total_code": "5374",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -9130,14 +9130,14 @@
     {
      "name": ".text",
      "size": "5374",
-     "fuzzy_match_percent": 35.448
+     "fuzzy_match_percent": 40.928
     }
    ],
    "functions": [
     {
      "name": "?Enemy_RoamAndSpit@@YAHH@Z",
      "size": "5374",
-     "fuzzy_match_percent": 35.448,
+     "fuzzy_match_percent": 40.928,
      "metadata": {
       "virtual_address": "268979840"
      }
@@ -9289,7 +9289,7 @@
   {
    "name": "app/enemy_spit_charge",
    "measures": {
-    "fuzzy_match_percent": 35.7782,
+    "fuzzy_match_percent": 44.294,
     "total_code": "8971",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -9314,14 +9314,14 @@
     {
      "name": ".text",
      "size": "8971",
-     "fuzzy_match_percent": 35.7782
+     "fuzzy_match_percent": 44.294
     }
    ],
    "functions": [
     {
      "name": "?Enemy_SpitAndCharge@@YAHH@Z",
      "size": "8971",
-     "fuzzy_match_percent": 35.7782,
+     "fuzzy_match_percent": 44.294,
      "metadata": {
       "virtual_address": "268877376"
      }
@@ -19339,7 +19339,7 @@
   {
    "name": "app/npc_patrol",
    "measures": {
-    "fuzzy_match_percent": 71.6121,
+    "fuzzy_match_percent": 71.729,
     "total_code": "1711",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -19364,14 +19364,14 @@
     {
      "name": ".text",
      "size": "1711",
-     "fuzzy_match_percent": 71.6121
+     "fuzzy_match_percent": 71.729
     }
    ],
    "functions": [
     {
      "name": "_FUN_10044b10",
      "size": "1711",
-     "fuzzy_match_percent": 71.6121,
+     "fuzzy_match_percent": 71.729,
      "metadata": {
       "virtual_address": "268716816"
      }
@@ -20805,7 +20805,7 @@
   {
    "name": "app/region_light",
    "measures": {
-    "fuzzy_match_percent": 74.6875,
+    "fuzzy_match_percent": 75.3125,
     "total_code": "6067",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -20830,14 +20830,14 @@
     {
      "name": ".text",
      "size": "6067",
-     "fuzzy_match_percent": 74.6875
+     "fuzzy_match_percent": 75.3125
     }
    ],
    "functions": [
     {
      "name": "?FUN_10062e70@@YAHPBUVec4@@HH@Z",
      "size": "6067",
-     "fuzzy_match_percent": 74.6875,
+     "fuzzy_match_percent": 75.3125,
      "metadata": {
       "virtual_address": "268840560"
      }
@@ -22159,7 +22159,7 @@
   {
    "name": "app/scene_frame",
    "measures": {
-    "fuzzy_match_percent": 33.9647,
+    "fuzzy_match_percent": 34.6122,
     "total_code": "15002",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -22184,14 +22184,14 @@
     {
      "name": ".text",
      "size": "15002",
-     "fuzzy_match_percent": 33.9647
+     "fuzzy_match_percent": 34.6122
     }
    ],
    "functions": [
     {
      "name": "?Scene_Frame@@YAHXZ",
      "size": "15002",
-     "fuzzy_match_percent": 33.9647,
+     "fuzzy_match_percent": 34.6122,
      "metadata": {
       "virtual_address": "269441664"
      }

@@ -170,7 +170,7 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
                 turn = turn - SOCCER_TWO_PI;
             while (turn < -SOCCER_PI)
                 turn = turn + SOCCER_TWO_PI;
-            float whole = (float)floor(turn);
+            float whole = (float)fabs(turn);
             if (whole > 0.01f)
                 DAT_10db6ee8[index].PlayMotion(SOCCER_MOTION_WALK, 0, 5, 1.0f);
         }
@@ -216,7 +216,7 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
                 turn = turn + SOCCER_TWO_PI;
             while (turn > SOCCER_PI)
                 turn = turn - SOCCER_TWO_PI;
-            if (step.Length2D() < 1.0f && floorf(turn) < SOCCER_TURN_DONE)
+            if (step.Length2D() < 1.0f && fabsf(turn) < SOCCER_TURN_DONE)
             {
                 if (me.idleDelay == 0)
                     DAT_10db6ee8[index].PlayMotion(SOCCER_MOTION_IDLE, 0, 5, 1.0f);
@@ -253,7 +253,7 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
                 turn = turn + SOCCER_TWO_PI;
             while (turn > SOCCER_PI)
                 turn = turn - SOCCER_TWO_PI;
-            if (floorf(turn) >= SOCCER_TURN_DONE)
+            if (fabsf(turn) >= SOCCER_TURN_DONE)
             {
                 me.idleDelay = SOCCER_IDLE_DELAY;
                 DAT_10db6ee8[index].PlayMotion(SOCCER_MOTION_WALK, 0, 5, 1.0f);

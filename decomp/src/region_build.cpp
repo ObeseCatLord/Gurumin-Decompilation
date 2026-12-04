@@ -163,7 +163,7 @@ extern "C" int FUN_10020560()
                                             lightX = lightPos.x;
                                             lightY = lightPos.y;
                                             float heading = Atan2(result.x, result.y);
-                                            float turn = heading - Atan2(lightX, lightY);
+                                            float turn = heading - (float)atan2(lightX, lightY);
                                             for (; turn > PI_TRUNCATED; turn -= TWO_PI_TRUNCATED)
                                             {
                                             }

@@ -1157,13 +1157,13 @@ int Scene_Frame()
         AnimModel &model = DAT_10db6ee8[index];
         if (DAT_10210d30[index] != 2 && model.root != 0 && DAT_10254090[index] != 1 && DAT_1020d540[index] != 0)
         {
+            float turn;
+            Vec4 offset;
             if (model.matrix.translation.x > -20000.0f)
             {
-                float turn = FoldAngle(aimHeading - atan2f(model.matrix.translation.x - DAT_118e69e8.x,
-                                                          model.matrix.translation.y - DAT_118e69e8.y));
-                Vec4 offset = aim - model.matrix.GetTranslation();
-                offset.z = offset.z * LOOK_HEIGHT_SCALE;
-                StoreLookDistance(index, offset, turn);
+                turn = FoldAngle(aimHeading - atan2f(model.matrix.translation.x - DAT_118e69e8.x,
+                                                    model.matrix.translation.y - DAT_118e69e8.y));
+                offset = aim - model.matrix.GetTranslation();
             }
             else
             {
@@ -1192,12 +1192,12 @@ int Scene_Frame()
                     DAT_102199b8[index] = 0;
                     continue;
                 }
-                float turn = FoldAngle(aimHeading - atan2f(DAT_10867e18[index].x - DAT_118e69e8.x,
-                                                          DAT_10867e18[index].y - DAT_118e69e8.y));
-                Vec4 offset = aim - DAT_10867e18[index];
-                offset.z = offset.z * LOOK_HEIGHT_SCALE;
-                StoreLookDistance(index, offset, turn);
+                turn = FoldAngle(aimHeading - atan2f(DAT_10867e18[index].x - DAT_118e69e8.x,
+                                                    DAT_10867e18[index].y - DAT_118e69e8.y));
+                offset = aim - DAT_10867e18[index];
             }
+            offset.z = offset.z * LOOK_HEIGHT_SCALE;
+            StoreLookDistance(index, offset, turn);
         }
         else if (DAT_10210d30[index] == 2 && DAT_10daaae8[index].kind == 0xf && DAT_1020b430[index].podRipeness != 0)
             Enemy_PodLobber(index);

@@ -295,7 +295,7 @@ int Enemy_WanderHopAndSpit(int index)
                 if (DAT_1030b8f8[other] == 0 &&
                     !((player - otherPosition).LengthSquared3() < HOPSPIT_WAKE_RANGE_SQUARED))
                     continue;
-                if (DAT_1020b430[other].updating == 0 && floorf(player.z - otherPosition.z) < HOPSPIT_WAKE_HEIGHT)
+                if (DAT_1020b430[other].updating == 0 && fabsf(player.z - otherPosition.z) < HOPSPIT_WAKE_HEIGHT)
                     DAT_1020b430[other].alerted = 1;
             }
         }

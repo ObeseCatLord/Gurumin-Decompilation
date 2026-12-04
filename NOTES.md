@@ -1256,9 +1256,32 @@ struct there) lost two matched functions in units that never use them: FUN_10040
 bytes) and UpdateDrillLevel (drill_level.cpp, 4 diffs). Restoring the exact declarations brought both back. Any edit
 that adds or removes a declaration in a widely included header can change code in other units: run the full gate
 after every header change, not only the units that use the symbol. Comments do not count.
+The two matches are fragile: they depend on what game_vars.h declares, not on their own source. The int externs `DAT_10c66590`/`DAT_10c66594` stay there as aliases of the `g_optionSettings` members until a pass moves those units onto the struct and both still match (open.tsv row 10c66590, status cleanup).
 
 The math wrapper sweep (math_float.h deleted, extern stand-ins `FUN_10001f60`... replaced by `acosf`, `atan2f`, `cosf`,
 `fabsf`, `sinf`, `sqrtf`) kept every match but moved several big drafts further away (Bs002 +575 diffs, Prince_Update
 +806, Enemy_RoamAndSpit +657): the externs forced a call at every site, and cl now expands some of them. Those sites
 need the per-site spelling of idea 1 and the hot/cold control flow of idea 2. npc_patrol, region_build and
 region_light keep their private Atan2 helpers for now: the plain wrapper doubled their diffs.
+
+## Round X: ideas 1-4 of the Fable list on near-misses (batch 460, no match)
+- Idea 2 works as described: with `while` angle loops and math.h wrappers, Enemy_SpitAndCharge and Enemy_RoamAndSpit
+  call and expand the same float sites as the original (patterns equal), and Scene_Frame's pattern became equal once
+  the turn/offset were computed in both arms and StoreLookDistance called once after them. None matched; the rest is
+  slots and registers.
+- A stepped `for (pass = 0; pass < 1; pass++)` in Enemy_ChaseLungeAndSpit makes its atan2f sites called like the
+  original, but brings back the entry jmp the do-while removed (+742 diffs); the do-while stays and the called-site
+  pattern needs another cause.
+- Per-site spelling (idea 1): one function can need different spellings at different sites. FUN_10062e70 matched its
+  sites with `(float)atan2(...)` at the first heading, `acosf`, and `atan2f` at the second pair (1539 -> 1501).
+  In FUN_10020560 plain `atan2f` at site 1 reproduces the site but changes the register choice earlier in the
+  function, so a private helper stays there. In Enemy_RoamAndSpit any math.h `atan2f` inside the second slot loop drops
+  the original's double-aligned ebp frame, so those sites stay `(float)atan2` with float locals.
+- Idea 3 on FUN_100e21a0: the per-case end of the switch creates the original's zero register in ebx (720 -> 704 bytes,
+  original 671). Idea 3's head form on FUN_1004f860: a store that starts both successors of a compare is hoisted
+  above it; write the nested if with the first-page body twice (912 -> 896, original 889).
+- Larger functions (X3): their zero-register residue is mostly something else. The original promotes a global to a
+  register with write-backs at exits (FUN_10011520), keeps constant 1 instead of 0 in edi (FUN_100b2900,
+  FUN_1016b6c0), or does not jump-thread after a call (FUN_1007ad20). Ideas 3 and 4 do not reach these.
+- Many files still write `floorf` where the original calls 0x10001fd0 (fabs); compare_obj masks call targets, so these
+  compare equal while naming the wrong function. Fix them when a unit is touched.

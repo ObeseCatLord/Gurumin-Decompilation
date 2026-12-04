@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 56.6025,
+  "fuzzy_match_percent": 56.6005,
   "total_code": "1835281",
   "matched_code": "539131",
   "matched_code_percent": 29.3759,
@@ -11119,7 +11119,7 @@
   {
    "name": "app/game_frame",
    "measures": {
-    "fuzzy_match_percent": 32.5281,
+    "fuzzy_match_percent": 32.4949,
     "total_code": "107262",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -11144,14 +11144,14 @@
     {
      "name": ".text",
      "size": "107262",
-     "fuzzy_match_percent": 32.5281
+     "fuzzy_match_percent": 32.4949
     }
    ],
    "functions": [
     {
      "name": "?FUN_1011d810@@YAHXZ",
      "size": "107262",
-     "fuzzy_match_percent": 32.5281,
+     "fuzzy_match_percent": 32.4949,
      "metadata": {
       "virtual_address": "269604880"
      }

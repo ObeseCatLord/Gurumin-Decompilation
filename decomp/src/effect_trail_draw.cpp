@@ -22,8 +22,8 @@ Vec4 Project(const Vec4 &point, const Matrix4 &matrix);   // 0x101ae060: to -1..
 // Trail width factor at the camera (depth 0) for the two kinds, and how it falls towards the far plane.
 #define TRAIL_DEPTH_WIDTH_KIND7 8.0f
 #define TRAIL_DEPTH_WIDTH_KIND23 10.0f
-#define TRAIL_NEAR_SCALE_SLOPE 0.99f
-#define TRAIL_NEAR_SCALE_BASE 0.01f
+#define TRAIL_NEAR_SCALE_SLOPE 0.99
+#define TRAIL_NEAR_SCALE_BASE 0.01
 // Kind 0x17 shows the last 13 points regardless of the definition.
 #define TRAIL_KIND23_FRAMES 13
 

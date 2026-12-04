@@ -1468,3 +1468,11 @@ from the compiler. Seven scratch matches applied:
   name for the same flag array was steering and was reverted); Char_StepRouteTarget unpacks the route words into
   locals first (one idiv per pair). What-ifs on the ten closest open functions found no move; DrawWindowMarks
   100092c0 reaches 1 line with a flat `char (*labels)[0x36]` view but cl then folds the +1 into the lea.
+
+## Round AS: operand order by first mention, last constant audit (batch 481)
+- DrawWindowMarks 100092c0: the order of the operands of a sum follows which member the function mentions first,
+  not the order in the sum; matching needs m_011c mentioned before the up-mark test without code, no honest form.
+- Constant audit of ~95 more functions by script: fixes in the minute timer (divisor 4), effect light, trail draw
+  (double constants), UpdateFrame (`steps > 3`), Attack_Start (phase bounds, 501 -> 487), ShopMenu_Draw (450 -> 442),
+  FUN_1011d810 (double literals, negate before divide, compare directions; about 160 constant/compare pairs remain,
+  listed by session scratchpad lane_s2/cdiff.py).

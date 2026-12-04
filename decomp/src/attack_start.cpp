@@ -304,7 +304,7 @@ skipRestore:
         if (DAT_104c0160 == 1)
         {
             int phase = (frame + 0x1a4) % 0xf;
-            if (phase < 5 || (DAT_104c0173 = 0, phase > 10))
+            if (phase <= 4 || (DAT_104c0173 = 0, phase >= 11))
                 DAT_104c0173 = 1;
             if (cutscene != 0)
                 DAT_104c0173 = 1;
@@ -317,10 +317,10 @@ skipRestore:
                 PlayLightVoice();
         }
     }
-    else if (attack <= 0x2a)
+    else if (attack < ATTACK_COMBO_FINISH)
     {
         int phase = (frame + 0x1a4) % 0xf;
-        if (phase < 5 || phase > 10)
+        if (phase <= 4 || phase >= 11)
             DAT_104c0173 = 1;
         else
             DAT_104c0173 = 0;

@@ -196,9 +196,8 @@ void ShopMenu_Draw(void)
                 FUN_1003c370(DAT_1042e2a8[entry], 1.0f, 0x18);
             y += SHOP_ROW_HEIGHT;
         }
-        if (DAT_104bfd2c < SHOP_CURSOR_FADE + 1)
-            return;
-        DAT_104b7200.DrawCursor(0x3c, (DAT_104bfd30 + 5) * SHOP_ROW_HEIGHT, 1.0f, DAT_104bf88c);
+        if (DAT_104bfd2c > SHOP_CURSOR_FADE)
+            DAT_104b7200.DrawCursor(0x3c, (DAT_104bfd30 + 5) * SHOP_ROW_HEIGHT, 1.0f, DAT_104bf88c);
         return;
     }
     int left = 0;
@@ -287,7 +286,6 @@ void ShopMenu_Draw(void)
             FUN_1003c370(DAT_1042e2a8[entry], 1.0f, 0x18);
         y += SHOP_ROW_HEIGHT;
     }
-    if (DAT_104bfd2c < SHOP_CURSOR_FADE + 1)
-        return;
-    DAT_104b7200.DrawCursor(left + 0x3c, (DAT_104bfd30 + 5) * SHOP_ROW_HEIGHT + top, 1.0f, DAT_104bf88c);
+    if (DAT_104bfd2c > SHOP_CURSOR_FADE)
+        DAT_104b7200.DrawCursor(left + 0x3c, (DAT_104bfd30 + 5) * SHOP_ROW_HEIGHT + top, 1.0f, DAT_104bf88c);
 }

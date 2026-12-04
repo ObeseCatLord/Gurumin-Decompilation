@@ -205,11 +205,11 @@
 #define SCENE_TIMELINE_VOICE 0x74
 #define SCENE_TIMELINE_SHADE 0x6e
 #define SCENE_TIMELINE_RELEASE 0xc6
-#define SCENE_SPARK_START 0x3ec
-#define SCENE_SPARK_END 0x41b
+#define SCENE_SPARK_START 0x3ed
+#define SCENE_SPARK_END 0x41a
 #define SCENE_SPARK_FINISH 1000
-#define SCENE_HAND_START 0x7e3
-#define SCENE_HAND_END 0x806
+#define SCENE_HAND_START 0x7e4
+#define SCENE_HAND_END 0x805
 #define SCENE_HAND_FINISH 2000
 #define SCENE_DAMAGE_TICK 0x13a6
 #define SCENE_DAMAGE_RECOVER 0x13c4
@@ -258,8 +258,8 @@
 #define HIT_FLASH_RISE 4.0f             // DAT_10f08080 z: the flashing enemy's offset rises by this each frame
 #define HIT_FLASH_PULSE_DIVISOR 2.0f
 #define HIT_FLASH_FRAMES 20.0
-#define HIT_FLASH_STEP 0.4f
-#define HIT_FLASH_MAX 1.3f
+#define HIT_FLASH_STEP 0.4
+#define HIT_FLASH_MAX 1.3
 #define HIT_FLASH_START 0x14
 #define ENEMY_GONE 2
 #define ENEMY_DEFEATED 3                // the enemy has no health left; its death is handled this step
@@ -293,7 +293,7 @@
 #define TOSS_STEPS_PER_FRAME 2
 #define TOSS_SWEEP_COUNT 5              // directions tried to slide along
 #define TOSS_DROP 0.1                   // the first direction points this much lower
-#define TOSS_TURN 0.5236f               // the side directions are turned by this angle
+#define TOSS_TURN (3.1415f / 6)               // the side directions are turned by this angle
 #define TOSS_REACH 19.0f                // distance a toss step moves
 #define TOSS_WALL_RADIUS 50.0f          // first radius of the wall test (grows by TOSS_WALL_RADIUS_STEP)
 #define TOSS_WALL_RADIUS_STEP 10.0f
@@ -446,7 +446,7 @@ static __forceinline void SwayProp(Matrix4 &sway, int &frames, int param, float 
 {
     sway = RotationX((float)sin(frames * frameAngle) * frames / divisor);
     frames--;
-    sway = RotationZ(-(float)param / SWAY_ANGLE_UNIT) * sway * RotationZ((float)param / SWAY_ANGLE_UNIT);
+    sway = RotationZ((float)-param / SWAY_ANGLE_UNIT) * sway * RotationZ((float)param / SWAY_ANGLE_UNIT);
 }
 
 // Offers model `slot` (a movable prop) as the object the player picks up next: when it is the closest one to a point
@@ -619,7 +619,7 @@ static __forceinline void CloseItemList(void)
 #define ITEM_MENU_ROW_TOP 0x4f
 #define ITEM_MENU_ROW_HEIGHT 0x16
 #define ITEM_MENU_ROWS 0xf
-#define ITEM_LIST_CORNER 0x40f
+#define ITEM_LIST_CORNER 0x410
 #define SOUND_ITEM_LIST_OPEN 0x361
 #define SOUND_ITEM_LIST_CLOSE 0x362
 // Camera turn of one wheel notch and of a key press (radians per tick of the key's strength).
@@ -1093,7 +1093,7 @@ static __forceinline bool TrailBlockedAhead(Vec4 &probe, Vec4 &probeLow, double 
 #define LEAN_EASE_FAST 0.1f
 #define LEAN_EASE_SLOW 0.05f
 #define LEAN_TURN_STEP 0.03f
-#define LEAN_TURN_MARGIN 0.04f
+#define LEAN_TURN_MARGIN 0.04
 #define LEAN_TURN_LIMIT 0.3f
 #define LEAN_TURN_SPAN 0.6666667f       // turn angle (radians) that gives the full lean limit
 #define TURN_DEAD_ZONE 0.09817187488079071   // turns smaller than this (pi / 32) do not lean
@@ -1170,8 +1170,8 @@ static __forceinline bool LeanEasesBack(float rate)
 #define AIR_STEP_DECAY 6                // DAT_104bf8c4 falls by this much per tick
 
 #define MOTION_BOUNCE 1
-#define BOUNCE_LEAN_LIMIT 0.7f          // a gust bounce leans the model toward its side up to this far
-#define BOUNCE_LEAN_STEP 0.15f
+#define BOUNCE_LEAN_LIMIT 0.7           // a gust bounce leans the model toward its side up to this far
+#define BOUNCE_LEAN_STEP 0.15
 #define CARRY_DROP_DISTANCE 150.0f      // a carried object further away than this is let go
 #define SWIM_SHALLOW_LIMIT 9.0f
 
@@ -2233,7 +2233,7 @@ int FUN_1011d810(void)
                                 // 2000..4999: the left hand glows while the counter is in 2020..2053.
                                 DAT_104c00d0 = DAT_104c00d0 - 1;
                                 CloseEventOverlay();
-                                if (DAT_104c00d0 < SCENE_HAND_END && DAT_104c00d0 > SCENE_HAND_START)
+                                if (DAT_104c00d0 <= SCENE_HAND_END && DAT_104c00d0 >= SCENE_HAND_START)
                                 {
                                     DAT_1101de30 = 1;
                                     DAT_1020344c = 0.6f;
@@ -2261,7 +2261,7 @@ int FUN_1011d810(void)
                                 {
                                     // 1000..1999: a spark effect at the player while the counter is in 1005..1049.
                                     CloseEventOverlay();
-                                    if (DAT_104c00d0 < SCENE_SPARK_END && DAT_104c00d0 > SCENE_SPARK_START)
+                                    if (DAT_104c00d0 <= SCENE_SPARK_END && DAT_104c00d0 >= SCENE_SPARK_START)
                                     {
                                         EffectOptions options;
                                         int strength = DAT_10daaae8[0].stats[STAT_EFFECT_PARAM];
@@ -2894,13 +2894,13 @@ waterThaw:
                                 {
                                     if (DAT_104c02bc == 1)
                                     {
-                                        if (mousePos[0] > 0x1e1 && mousePos[1] > 0x35 && mousePos[0] < 0x221 && mousePos[1] < ITEM_MENU_ROW_TOP)
+                                        if (mousePos[0] >= 0x1e2 && mousePos[1] > 0x35 && mousePos[0] <= 0x220 && mousePos[1] < ITEM_MENU_ROW_TOP)
                                         {
                                             DAT_104c02bc = 0;
                                             DAT_104c0048 = 0;
                                         }
                                     }
-                                    else if (DAT_104c02bc == 0 && mousePos[0] > 0x21f && mousePos[1] > 0x35 && mousePos[0] < 0x26b
+                                    else if (DAT_104c02bc == 0 && mousePos[0] >= 0x220 && mousePos[1] > 0x35 && mousePos[0] <= 0x26a
                                              && mousePos[1] < ITEM_MENU_ROW_TOP)
                                     {
                                         DAT_104c02bc = 1;
@@ -2913,7 +2913,7 @@ waterThaw:
                                 if (mouseWheel < 1 || DAT_104c0048 < 1)
                                 {
                                     if (mouseWheel < 0 && DAT_104c0044 - DAT_104c0048 > ITEM_MENU_ROWS && mousePos[1] > -0x3d
-                                        && mousePos[1] < 0x19f)
+                                        && mousePos[1] <= 0x19e)
                                         DAT_104c0048++;
                                     else
                                     {
@@ -3001,7 +3001,7 @@ menuInputDone:
                             }
                             // Left click on the corner opens or closes the item list.
                             if (DAT_104c01e0 == 0 && DAT_104c0068 != 1 && DAT_104c0028 == 0 && mouseLeft != 0
-                                && mousePos[0] + mousePos[1] > ITEM_LIST_CORNER)
+                                && mousePos[0] + mousePos[1] >= ITEM_LIST_CORNER)
                             {
                                 if (mouseLeft == 2)
                                 {
@@ -3055,7 +3055,7 @@ aimWithMouse:
                                         aimX = AIM_LIMIT;
                                     else if (aimX <= -AIM_LIMIT)
                                         aimX = -AIM_LIMIT;
-                                    aimY = -(float)(mousePos[1] - playerScreen[1]) / AIM_Y_DIVISOR;
+                                    aimY = (-(float)(mousePos[1] - playerScreen[1])) / AIM_Y_DIVISOR;
                                     if (aimY >= AIM_LIMIT)
                                         aimY = AIM_LIMIT;
                                     else if (aimY <= -AIM_LIMIT)

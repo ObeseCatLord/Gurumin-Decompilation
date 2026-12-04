@@ -27,7 +27,7 @@
 #define WOBBLE_STEP 0.030000001f                // the small turns that spin the wobbling colours
 #define WOBBLE_STEP_BIG 0.060000002f
 #define FOOT_PLANTED_HEIGHT 5.5f         // a toe this close to the model's height has the foot on the ground
-#define FOOT_DEBOUNCE_FRAMES 4           // frames a lifted foot stays marked before it may step again
+#define FOOT_DEBOUNCE_FRAMES 3           // a lifted foot stays marked for more than this many frames before it may step again
 #define FOOTSTEP_SOUND_A 1
 #define FOOTSTEP_SOUND_B 1
 #define FULL_TURN 6.283f                 // 2 pi as the original wrote it
@@ -136,7 +136,7 @@ int AnimModel::UpdateFrame(Matrix4 *view, int withView, int force, int frame, Ma
                     steps = footState[foot];
                     if (steps == 0)
                         continue;
-                    if (steps >= FOOT_DEBOUNCE_FRAMES)
+                    if (steps > FOOT_DEBOUNCE_FRAMES)
                     {
                         footState[foot] = 0;
                         continue;

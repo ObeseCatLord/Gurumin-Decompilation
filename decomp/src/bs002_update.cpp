@@ -155,13 +155,6 @@ static __forceinline void StartEffect(int index, int effect, const Vec4 &where, 
     FUN_1001d8b0(index, effect, where, -1, -1, owner, value, frame, pose, options);
 }
 
-// The goal on the ring round the arena's middle: (cos, sin) of `angle` times `radius` at `height`. Only the ring-fall
-// arm uses it; the other arms set the goal inline with `goal.Set(cosf(..) * r, sinf(..) * r, ..)`.
-static __forceinline void RingGoal(Vec4 &goal, float angle, float radius, int height)
-{
-    goal.Set(cosf(angle) * radius, sinf(angle) * radius, (float)height, 0.0f);
-}
-
 // Dust and rubble (effect 0x2e5, twice: plain and 5 frames late) at `count` random places round the boss.
 static __forceinline void StartDebrisPuffs(int index, AnimModel &model, int count)
 {
@@ -1469,8 +1462,8 @@ int Bs002_Update(int index)
                     if (fall < 0.0f)
                         fall = 0.0f;
                     ringRadius -= fall;
-                    RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, ringRadius, DAT_1020b430[index].bs002.height);
-                    goal.w = 1.0f;
+                    float ringAngle = (float)DAT_1020b430[index].bs002.angle / 1000.0f;
+                    goal.Set(cosf(ringAngle) * ringRadius, sinf(ringAngle) * ringRadius, (float)DAT_1020b430[index].bs002.height, 1.0f);
                     scratch.Copy(goal - ownPos);
                     moveMode = BS002_MOVE_TOWARDS;
                     if ((float)DAT_1020b430[index].bs002.height < DAT_104bfe24)

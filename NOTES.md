@@ -1327,3 +1327,12 @@ region_light keep their private Atan2 helpers for now: the plain wrapper doubled
   Bs002_Update (all four now at or below their counts from before the wrapper sweep).
 - Idea 11 under the ruling: enemy_barrage.cpp already includes every real header it needs; only filler declarations
   make Enemy_AimedShots match, so it stays open (tie-break, fragile under declaration entropy).
+
+## Round AD: iterator sweep and call patterns (batch 466, no match)
+- Vector-constructor iterator (0x10004650) call counts differ from the original in only three open functions; in
+  Map_SetUpTrigger the arrays sit in __forceinline helpers, which are always expanded (the helper is rated, not the
+  caller).
+- A stepped `for` body is rated cold, the same loop as `while`/`do-while`/`for (;;)` hot; the code after a stepped
+  `for` is rated hotter. Wrappers written at each use instead of inside local helpers gave NeoGalaxy_Update and
+  Bs005_Update the original's call pattern. A one-site fix in Bs006_Update cost 3.5 fuzzy points and was reverted;
+  Enemy_ChaseLungeAndSpit keeps its do-while (rejected twice, see its row).

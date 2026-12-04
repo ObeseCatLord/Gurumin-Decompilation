@@ -150,10 +150,10 @@ static void StartPoseEffect(int index, int effect, Matrix4 &pose, float scale, i
     FUN_1001d8b0(index, effect, position, -1, -1, owner, 0, frame, &pose, &options);
 }
 
-// The debris of one of the golem stomps: the caption, then effect 0x7a4 turned towards `target` (the player), sometimes
-// jolted by up to 300 units. The flame of the fist is armed through `flame` and `scale`; the effect itself starts only
+// The debris of one of the golem stomps: the caption, then effect 0x7a4 turned by `yaw` (the heading to `target`, the
+// player; each caller computes it, so every stomp keeps its own float-wrapper call), sometimes jolted by up to 300 units. The flame of the fist is armed through `flame` and `scale`; the effect itself starts only
 // when a roll of `rollRange` comes out below `rollBelow`.
-static __forceinline void StompBurst(int index, const Vec4 &target, int rollRange, int rollBelow, int &flame, float &scale)
+static __forceinline void StompBurst(int index, const Vec4 &target, float yaw, int rollRange, int rollBelow, int &flame, float &scale)
 {
     FUN_1016b230("46283746");
     Vec4 at;
@@ -162,7 +162,6 @@ static __forceinline void StompBurst(int index, const Vec4 &target, int rollRang
     options.m_0000 = 0;
     options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
     options.m_0008 = 0.9f;
-    float yaw = atan2f(target.x, target.y);
     pose.SetIdentity();
     pose = RotationZ(yaw);
     pose.SetTranslation(target);
@@ -755,9 +754,9 @@ int Bs005_Update(int index)
         if (DAT_1020b430[index].bs005.frames == 0x1e)
             FUN_100b9bb0(index, 0x43, 0, 0);
         if (DAT_10db6ee8[index].motionFrame == 0x200 || DAT_10db6ee8[index].motionFrame == 0x22d || DAT_10db6ee8[index].motionFrame == 0x25a)
-            StompBurst(index, playerPos, 5, 3, flameB, effectScale);
+            StompBurst(index, playerPos, atan2f(playerPos.x, playerPos.y), 5, 3, flameB, effectScale);
         else if (DAT_10db6ee8[index].motionFrame == 0x216 || DAT_10db6ee8[index].motionFrame == 0x243 || DAT_10db6ee8[index].motionFrame == 0x270)
-            StompBurst(index, playerPos, 3, 2, flameA, effectScale);
+            StompBurst(index, playerPos, atan2f(playerPos.x, playerPos.y), 3, 2, flameA, effectScale);
         if ((DAT_10db6ee8[index].motionFrame > 0x20b && DAT_10db6ee8[index].motionFrame < 0x219) || (DAT_10db6ee8[index].motionFrame > 0x23a && DAT_10db6ee8[index].motionFrame < 0x247) ||
             (DAT_10db6ee8[index].motionFrame > 0x266 && DAT_10db6ee8[index].motionFrame < 0x273))
         {
@@ -1295,9 +1294,9 @@ int Bs005_Update(int index)
         if (DAT_1020b430[index].bs005.frames == 0x1e)
             FUN_100b9bb0(index, 0x43, 0, 0);
         if (DAT_10db6ee8[index].motionFrame == 0x570 || DAT_10db6ee8[index].motionFrame == 0x598 || DAT_10db6ee8[index].motionFrame == 0x5c0)
-            StompBurst(index, playerPos, 5, 3, flameB, effectScale);
+            StompBurst(index, playerPos, atan2f(playerPos.x, playerPos.y), 5, 3, flameB, effectScale);
         else if (DAT_10db6ee8[index].motionFrame == 0x584 || DAT_10db6ee8[index].motionFrame == 0x5ac || DAT_10db6ee8[index].motionFrame == 0x5d4)
-            StompBurst(index, playerPos, 3, 2, flameA, effectScale);
+            StompBurst(index, playerPos, atan2f(playerPos.x, playerPos.y), 3, 2, flameA, effectScale);
         if ((DAT_10db6ee8[index].motionFrame > 0x57c && DAT_10db6ee8[index].motionFrame < 0x585) || (DAT_10db6ee8[index].motionFrame > 0x5a3 && DAT_10db6ee8[index].motionFrame < 0x5ad) ||
             (DAT_10db6ee8[index].motionFrame > 0x5cb && DAT_10db6ee8[index].motionFrame < 0x5d5))
         {

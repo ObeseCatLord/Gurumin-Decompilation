@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 56.079,
+  "fuzzy_match_percent": 56.0715,
   "total_code": "1835281",
   "matched_code": "517138",
   "matched_code_percent": 28.1776,
@@ -2787,7 +2787,7 @@
   {
    "name": "app/bs002_update",
    "measures": {
-    "fuzzy_match_percent": 26.9708,
+    "fuzzy_match_percent": 26.7677,
     "total_code": "32826",
     "matched_code": "54",
     "matched_code_percent": 0.1645,
@@ -2812,7 +2812,7 @@
     {
      "name": ".text",
      "size": "32826",
-     "fuzzy_match_percent": 26.9708
+     "fuzzy_match_percent": 26.7677
     }
    ],
    "functions": [
@@ -2835,7 +2835,7 @@
     {
      "name": "?Bs002_Update@@YAHH@Z",
      "size": "32772",
-     "fuzzy_match_percent": 26.8505,
+     "fuzzy_match_percent": 26.6471,
      "metadata": {
       "virtual_address": "269502016"
      }
@@ -2987,7 +2987,7 @@
   {
    "name": "app/bs005_update",
    "measures": {
-    "fuzzy_match_percent": 30.5154,
+    "fuzzy_match_percent": 30.1341,
     "total_code": "24168",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -3012,14 +3012,14 @@
     {
      "name": ".text",
      "size": "24168",
-     "fuzzy_match_percent": 30.5154
+     "fuzzy_match_percent": 30.1341
     }
    ],
    "functions": [
     {
      "name": "?Bs005_Update@@YAHH@Z",
      "size": "24168",
-     "fuzzy_match_percent": 30.5154,
+     "fuzzy_match_percent": 30.1341,
      "metadata": {
       "virtual_address": "269271712"
      }
@@ -17213,7 +17213,7 @@
   {
    "name": "app/neo_galaxy_update",
    "measures": {
-    "fuzzy_match_percent": 31.246,
+    "fuzzy_match_percent": 31.3261,
     "total_code": "25232",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -17238,14 +17238,14 @@
     {
      "name": ".text",
      "size": "25232",
-     "fuzzy_match_percent": 31.246
+     "fuzzy_match_percent": 31.3261
     }
    ],
    "functions": [
     {
      "name": "?NeoGalaxy_Update@@YAHH@Z",
      "size": "25232",
-     "fuzzy_match_percent": 31.246,
+     "fuzzy_match_percent": 31.3261,
      "metadata": {
       "virtual_address": "269382272"
      }

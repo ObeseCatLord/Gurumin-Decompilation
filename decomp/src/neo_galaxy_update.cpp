@@ -351,16 +351,6 @@ static __forceinline void PlaceRing(Vec4 *ring, const Vec4 &center, float angle)
     LiftRing(ring);
 }
 
-// A ring point that a wall hides from the arena's middle is pulled in to 100 units in front of the wall (`hit`).
-static __forceinline void PullRingPointToWall(Vec4 &point, Vec4 &hit)
-{
-    float reach = hit.Length2D() - 100.0f;
-    float around = (float)atan2f(point.x, point.y) + GALAXY_PI;
-    point.x = 0.0f;
-    point.y = -reach;
-    point.RotateZ(-around);
-}
-
 // Moves the three bodies to the ring points.
 static __forceinline void MoveBodiesToRing(int index, const Vec4 *ring)
 {
@@ -379,12 +369,6 @@ static __forceinline void FadeBodiesIn(int index, int step)
 }
 
 // The 0x100e7280 behaviour proper.
-// Turns the body towards the player.
-static __forceinline void FacePlayer(AnimModel &self, const Vec4 &toPlayer)
-{
-    self.targetHeading = (float)atan2f(toPlayer.x, toPlayer.y) + GALAXY_PI;
-}
-
 // A quick brightening: `frames` frames of the screen fade towards white.
 static __forceinline void FlashWhite(int frames)
 {
@@ -648,7 +632,7 @@ int NeoGalaxy_Update(int index)
         motion = GALAXY_MOTION_IDLE;
         STEP++;
         if (STEP == 1)
-            FacePlayer(DAT_10db6ee8[index], toPlayer);
+            DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + GALAXY_PI;
         if (STEP == 0x1e)
         {
             FireEffectCleared(index, 0x519, ownPos, DAT_10db6ee8[index].heading, 0.0f, DAT_10daaae8[index].stats[3], 1.0f, 0, 0, 0);
@@ -671,7 +655,7 @@ int NeoGalaxy_Update(int index)
         STEP++;
         if (STEP == 1)
         {
-            FacePlayer(DAT_10db6ee8[index], toPlayer);
+            DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + GALAXY_PI;
             goto finish;
         }
         if (STEP == 0x1e)
@@ -727,7 +711,7 @@ int NeoGalaxy_Update(int index)
     if (STATE == 3)
     {
         STEP++;
-        FacePlayer(DAT_10db6ee8[index], toPlayer);
+        DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + GALAXY_PI;
         if (STEP == 0x1e)
         {
             // Balls of light leave the spine bone, turned by ringAngle; on the hard levels each comes with a twin.
@@ -767,7 +751,7 @@ int NeoGalaxy_Update(int index)
         STEP++;
         if (STEP < 0x1e)
         {
-            FacePlayer(DAT_10db6ee8[index], toPlayer);
+            DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + GALAXY_PI;
             motion = GALAXY_MOTION_WALK;
             goto finish;
         }
@@ -811,7 +795,7 @@ int NeoGalaxy_Update(int index)
                 STATE = GALAXY_STATE_CHOOSE;
             goto finish;
         }
-        FacePlayer(DAT_10db6ee8[index], toPlayer);
+        DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + GALAXY_PI;
         {
             // The homing orb leaves the head bone, 50 above it.
             Matrix4 pose;
@@ -842,7 +826,7 @@ int NeoGalaxy_Update(int index)
         if (STEP == 1)
         {
             // The charge aura follows the spine bone, turned to the player.
-            FacePlayer(DAT_10db6ee8[index], toPlayer);
+            DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + GALAXY_PI;
             Matrix4 pose;
             Vec4 origin;
             pose = RotationZ(DAT_10db6ee8[index].targetHeading);
@@ -912,7 +896,7 @@ int NeoGalaxy_Update(int index)
         WORD_FLASH = GALAXY_FLASH_FRAMES;
         if (STEP == 1)
         {
-            FacePlayer(DAT_10db6ee8[index], toPlayer);
+            DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + GALAXY_PI;
             FUN_10056260(index, GALAXY_LINE_TAKE_THIS, GALAXY_LINE_Z_SLASH, "", "");
             motion = GALAXY_MOTION_WALK;
             goto finish;
@@ -968,7 +952,7 @@ int NeoGalaxy_Update(int index)
         }
         if (STEP < 0xf)
         {
-            FacePlayer(DAT_10db6ee8[index], toPlayer);
+            DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + GALAXY_PI;
             motion = GALAXY_MOTION_IDLE;
             FlashGrey();
             goto finish;
@@ -993,7 +977,7 @@ int NeoGalaxy_Update(int index)
         }
         if (STEP < 0x2d)
         {
-            FacePlayer(DAT_10db6ee8[index], toPlayer);
+            DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + GALAXY_PI;
             step.z = DAT_10255160[index][1];
             DAT_10255160[index][1] = DAT_10255160[index][1] - 4.0f;
             moveMode = 2;
@@ -1032,7 +1016,7 @@ int NeoGalaxy_Update(int index)
             {
                 FlashGrey();
                 FUN_10056260(index, GALAXY_LINE_FLAME_ATTACK, "", "", "");
-                FacePlayer(DAT_10db6ee8[index], toPlayer);
+                DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + GALAXY_PI;
                 moveMode = 2;
                 step.z = -DAT_10db6ee8[index].matrix.translation.z;
             }
@@ -1095,7 +1079,7 @@ int NeoGalaxy_Update(int index)
             else
             {
                 FlashGrey();
-                FacePlayer(DAT_10db6ee8[index], toPlayer);
+                DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + GALAXY_PI;
                 FUN_10056260(index, GALAXY_LINE_COLD_UPPER, "", "", "");
             }
             goto finish;
@@ -1377,7 +1361,14 @@ int NeoGalaxy_Update(int index)
             for (int body = 0; body < 3; body++)
             {
                 if (FUN_100246b0(&ring[body], &center, &hit, 0, 0) != 0)
-                    PullRingPointToWall(ring[body], hit);
+                {
+                    // A point hidden from the arena's middle by a wall is pulled in to 100 units in front of the wall.
+                    float reach = hit.Length2D() - 100.0f;
+                    float around = atan2f(ring[body].x, ring[body].y) + GALAXY_PI;
+                    ring[body].x = 0.0f;
+                    ring[body].y = -reach;
+                    ring[body].RotateZ(-around);
+                }
                 if (DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].matrix.translation.x > GALAXY_OFF_SCENE)
                     DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].SetPosition(ring[body].x, ring[body].y, ring[body].z);
             }
@@ -1411,7 +1402,14 @@ int NeoGalaxy_Update(int index)
             {
                 int slot = index + body * GALAXY_BODY_STRIDE;
                 if (FUN_100246b0(&ring[body], &center, &hit, 0, 0) != 0)
-                    PullRingPointToWall(ring[body], hit);
+                {
+                    // A point hidden from the arena's middle by a wall is pulled in to 100 units in front of the wall.
+                    float reach = hit.Length2D() - 100.0f;
+                    float around = atan2f(ring[body].x, ring[body].y) + GALAXY_PI;
+                    ring[body].x = 0.0f;
+                    ring[body].y = -reach;
+                    ring[body].RotateZ(-around);
+                }
                 offset.Copy(ring[body] - DAT_10db6ee8[slot].matrix.GetTranslation());
                 offset.z = 0.0f;
                 float length = offset.Length2D();

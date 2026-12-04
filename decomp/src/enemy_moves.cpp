@@ -26,7 +26,9 @@
 // x and y of the step are used.
 extern "C" int FUN_10024d00(int index, float distance, float minimumHome, Vec4 step, float minimum)
 {
-    if (distance < minimum || distance < minimumHome)
+    if (distance < minimum)
+        return 1;
+    if (distance < minimumHome)
         return 1;
     Vec4 offset;
     offset.Fill(0);

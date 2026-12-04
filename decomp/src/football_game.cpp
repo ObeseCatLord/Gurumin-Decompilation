@@ -1396,6 +1396,7 @@ int Map18_UpdateFootballGame()
                         {
                             corner = fabsf(DAT_10e40204._41) < (float)DAT_10211000[1].x;
                         }
+                        // The original turns towards the target in both branches (two atan2f sites with their own angle wrap).
                         if (corner)
                         {
                             target.Copy(DAT_10e40204.GetTranslation());
@@ -1403,10 +1404,16 @@ int Map18_UpdateFootballGame()
                                 target.x = (float)DAT_10211000[1].x + 50.0f;
                             else
                                 target.x = (float)DAT_10211000[0].x - 50.0f;
+                            turn = atan2f(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
+                            FootballWrapAngle(turn);
+                            facing = turn + facing;
                         }
-                        turn = atan2f(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
-                        FootballWrapAngle(turn);
-                        facing = turn + facing;
+                        else
+                        {
+                            turn = atan2f(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
+                            FootballWrapAngle(turn);
+                            facing = turn + facing;
+                        }
                     }
                 }
             }

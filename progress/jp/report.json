@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 56.0715,
+  "fuzzy_match_percent": 56.0708,
   "total_code": "1835281",
-  "matched_code": "517138",
-  "matched_code_percent": 28.1776,
+  "matched_code": "517515",
+  "matched_code_percent": 28.1981,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1514,
-  "matched_functions": 1250,
-  "matched_functions_percent": 82.5627,
+  "matched_functions": 1251,
+  "matched_functions_percent": 82.6288,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 507,
-  "complete_units": 273,
-  "matched_rules_code": "516511",
-  "matched_rules_code_percent": 28.1434,
-  "matched_rules_functions": 1249,
-  "matched_rules_functions_percent": 82.4967
+  "complete_units": 274,
+  "matched_rules_code": "516888",
+  "matched_rules_code_percent": 28.164,
+  "matched_rules_functions": 1250,
+  "matched_rules_functions_percent": 82.5627
  },
  "units": [
   {
@@ -2849,7 +2849,7 @@
   {
    "name": "app/bs003_update",
    "measures": {
-    "fuzzy_match_percent": 30.0204,
+    "fuzzy_match_percent": 30.0261,
     "total_code": "19589",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -2874,14 +2874,14 @@
     {
      "name": ".text",
      "size": "19589",
-     "fuzzy_match_percent": 30.0204
+     "fuzzy_match_percent": 30.0261
     }
    ],
    "functions": [
     {
      "name": "?Bs003_Update@@YAHH@Z",
      "size": "19589",
-     "fuzzy_match_percent": 30.0204,
+     "fuzzy_match_percent": 30.0261,
      "metadata": {
       "virtual_address": "269362672"
      }
@@ -8759,39 +8759,39 @@
   {
    "name": "app/enemy_moves",
    "measures": {
-    "fuzzy_match_percent": 98.8345,
+    "fuzzy_match_percent": 100.0,
     "total_code": "1769",
-    "matched_code": "1392",
-    "matched_code_percent": 78.6885,
+    "matched_code": "1769",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 4,
-    "matched_functions": 3,
-    "matched_functions_percent": 75.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 4,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1769",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "1392",
-    "matched_rules_code_percent": 78.6885,
-    "matched_rules_functions": 3,
-    "matched_rules_functions_percent": 75.0
+    "complete_units": 1,
+    "matched_rules_code": "1769",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 4,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "1769",
-     "fuzzy_match_percent": 98.8345
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_10024d00",
      "size": "377",
-     "fuzzy_match_percent": 94.5312,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268586240"
      }
@@ -8822,7 +8822,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/enemy_moves.cpp"
    }
   },
@@ -10763,7 +10763,7 @@
   {
    "name": "app/football_game",
    "measures": {
-    "fuzzy_match_percent": 34.8079,
+    "fuzzy_match_percent": 34.6339,
     "total_code": "19652",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -10788,14 +10788,14 @@
     {
      "name": ".text",
      "size": "19652",
-     "fuzzy_match_percent": 34.8079
+     "fuzzy_match_percent": 34.6339
     }
    ],
    "functions": [
     {
      "name": "?Map18_UpdateFootballGame@@YAHXZ",
      "size": "19652",
-     "fuzzy_match_percent": 34.8079,
+     "fuzzy_match_percent": 34.6339,
      "metadata": {
       "virtual_address": "268956128"
      }

@@ -1336,3 +1336,15 @@ region_light keep their private Atan2 helpers for now: the plain wrapper doubled
   `for` is rated hotter. Wrappers written at each use instead of inside local helpers gave NeoGalaxy_Update and
   Bs005_Update the original's call pattern. A one-site fix in Bs006_Update cost 3.5 fuzzy points and was reverted;
   Enemy_ChaseLungeAndSpit keeps its do-while (rejected twice, see its row).
+
+## Round AE: return order, call merging, the football site (batch 467, +1)
+- FUN_10024d00 (Enemy_CanReturnHome) matched with two separate early returns (`if (a) return 1; if (b) return 1;`)
+  instead of `if (a || b) return 1;`: the `||` form puts the shared return-1 block after return 0. Try it wherever the
+  residue is "return blocks in the other order".
+- A conditional expression as a call argument (`f(x > 0 ? x : 0)`) compiles branch-free (setle/dec/and); the original
+  often branches and shares one call. An if/else with the call in each arm gives the branch and the merged call
+  (Bs003_Update, 3707 -> 3653 differing lines). The same form was worse in Bs004_Update and anim_move.cpp.
+- Map18_UpdateFootballGame: the missing 42nd atan2f site was the last FORWARD-role corner block turning in both
+  branches. The ball-sweep `do-while` as a stepped `for` gives the 8 sweep calls but expands 15 later sites; kept.
+- Bs003_Update's health step divides by -3 in the original (0x55555555 magic with a negated divisor); ours divides
+  by 3. Changing it raised the diff count, so it waits for the surrounding block.

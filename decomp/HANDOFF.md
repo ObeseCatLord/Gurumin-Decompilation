@@ -36,12 +36,12 @@ reading it, then `AGENTS.md`.
   stops past ~2200 blocks (F1; DrawLit still ~240 blocks short, clamp helpers ruled out).
 - Ruled out: original TU grouping, EH empty states, EN twins for big drafts, cl inline budget (it was missing source).
 
-## Progress (batch 463, `progress/jp/report.json`)
+## Progress (batch 467, `progress/jp/report.json`)
 | Measure | Value |
 |---|---|
-| Matched | 28.04% of code, 1248 of 1514 functions (APP + Packs + SoundArc + sound3d) |
-| Matched under the rules | 28.00% of code, 1247 of the 1248 matched functions |
-| Fuzzy match | 55.99% |
+| Matched | 28.20% of code, 1251 of 1514 functions (APP + Packs + SoundArc + sound3d) |
+| Matched under the rules | 28.16% of code, 1250 of the 1251 matched functions |
+| Fuzzy match | 56.07% |
 | Packs / SoundArc / sound3d | 38 of 51 / 11 of 11 / 148 of 159 |
 
 "Matched under the rules": a matched function counts only when its file declares no struct/class/union and no
@@ -58,6 +58,12 @@ then no matches but many functions closer (NOTES "Rounds V-W", "Round X", "Round
 - Ideas not yet worked: 11 (compiler entropy: Enemy_AimedShots matches in 20 of 24 runs with five extra real
   declarations before it; needs a policy decision from the orchestrator), 16 (engine unit order), 17 beyond the few
   Y1 targets.
+- Rounds AB-AE (batches 464-467, +3): idea 11 is settled by policy (filler declarations are a fakematch;
+  Enemy_AimedShots stays open). Idea 2 decides call vs expand of math wrappers and of the vector-constructor
+  iterator: a stepped `for` body is rated cold and the code after it hot; a wrapper inside a forceinline helper is
+  always expanded (write it at each use). Two separate early returns fix "return blocks in the other order"; an
+  if/else with the call in each arm replaces a conditional argument where the original branches (NOTES "Round AC",
+  "Round AD", "Round AE").
 - Closest open functions after these rounds: FUN_1004f860 (46 diffs) and FUN_1004f4f0 (463), both only ebx/ebp
   roles; FUN_100e21a0 (704 vs 671 bytes); Plane::IntersectRay (6 bytes, operand order); FieldHud_Draw (10 diffs).
 

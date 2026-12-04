@@ -460,9 +460,16 @@ int Bs003_Update(int index)
         if (state.state > BS003_STATE_LAST_SCENE_STATE)
             return 0;
         PlaceMapModel(index, mapPose);
-        scratchPose = DAT_1021bdf8[index][BS003_NODE_BODY_MOVE]->extra->AnimatedMatrix(state.bossFrame > 0 ? state.bossFrame : 0);
+        // the body and look-point poses use the boss's frame, or frame 0 before the boss's animation starts
+        if (state.bossFrame > 0)
+            scratchPose = DAT_1021bdf8[index][BS003_NODE_BODY_MOVE]->extra->AnimatedMatrix(state.bossFrame);
+        else
+            scratchPose = DAT_1021bdf8[index][BS003_NODE_BODY_MOVE]->extra->AnimatedMatrix(0);
         bodyPose = scratchPose * mapPose;
-        scratchPose = DAT_1021bdf8[index][BS003_NODE_SIGHT]->extra->AnimatedMatrix(state.bossFrame > 0 ? state.bossFrame : 0);
+        if (state.bossFrame > 0)
+            scratchPose = DAT_1021bdf8[index][BS003_NODE_SIGHT]->extra->AnimatedMatrix(state.bossFrame);
+        else
+            scratchPose = DAT_1021bdf8[index][BS003_NODE_SIGHT]->extra->AnimatedMatrix(0);
         scratchPose = scratchPose * mapPose;
         bodyPos.Copy(bodyPose.GetTranslation());
         sightPos.Copy(scratchPose.GetTranslation());

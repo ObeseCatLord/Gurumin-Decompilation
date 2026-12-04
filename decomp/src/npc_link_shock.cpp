@@ -159,8 +159,7 @@ int FUN_100460d0(int index)
                 spark.y = (float)(FUN_1013f880() % SHOCK_SPARK_SPREAD) + spark.y - SHOCK_SPARK_CENTRE;
                 spark.z = (float)(FUN_1013f880() % SHOCK_SPARK_SPREAD) + spark.z - SHOCK_SPARK_CENTRE;
                 matrix.SetTranslation(spark);
-                float zero = 0.0f;
-                spark.Fill(zero);
+                spark.Fill(0.0f);
                 FUN_1001d8b0(index, SHOCK_SPARK_EFFECT, spark, -1, -1, 0, 0, 0, &matrix, 0);
             }
             else
@@ -173,8 +172,7 @@ int FUN_100460d0(int index)
                 spark.y = (float)(FUN_1013f880() % SHOCK_SPARK_SPREAD) + spark.y - SHOCK_SPARK_CENTRE;
                 spark.z = (float)(FUN_1013f880() % SHOCK_SPARK_SPREAD) + spark.z;
                 matrix.SetTranslation(spark);
-                float zero = 0.0f;
-                spark.Fill(zero);
+                spark.Fill(0.0f);
                 FUN_1001d8b0(index, SHOCK_SPARK_EFFECT, spark, -1, -1, 0, 0, 0, &matrix, 0);
             }
         }

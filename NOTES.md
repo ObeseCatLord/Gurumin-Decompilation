@@ -1431,3 +1431,22 @@ from the compiler. Seven scratch matches applied:
 - Still open with named walls: Npc_GreetWhenFaced FUN_100b7360 (esi/edi roles, a spill slot, `add eax,0x5a` placement
   after the register move), Game_FrameStep (1 vs 100 colouring decided by the final noise-table loop; stamp-loop
   induction base 0x2eb7 vs 0x2eb8).
+
+## Round AP: a reused named float instead of a chain-assignment temporary (batch 478, +1 Enemy_PerchAndSwoop)
+- `a = b = expr` makes a compiler temporary (2 references) next to the float local the expression came from. Writing the
+  turned heading through the flap local (`flap = DAT_10255160[index][0] + targetHeading; heading = targetHeading = flap;`)
+  gives that local 5 references instead of 3 + a 2-reference temporary. In the swoop arm the 4th flap symbol then ranks
+  before `distance` in the packer's list and joins moveFlag's slot (the placement the original has) instead of
+  distance's slot. Same spelling in the climb, fly and swoop arms (the swoop arm alone also matches).
+- The packer's slot sort can be replayed offline from one `slots.py` dump: slots in creation order (symbols sharing an
+  offset after packing are one slot), quicksort by references * 1000 / size (see scratchpad/fable/work/qsim.py).
+  Reproduces the compiler's order exactly on Enemy_StalkAndDashSlash, Enemy_PerchAndSwoop, FUN_100b9150 and LiftProbes.
+- Open walls re-checked with the replay: StalkAndDashSlash (pairs that fix it: delta+2 with speed+1, or delta+1 with
+  restart-1; the literal form `move * 0.1f` leaves delta at 2 references and drops it out of the 4-byte group, 32
+  diffs), LiftProbes (no single or pair of count changes; triples: liftCount/hit-1/hitData-1/step+1 with mapSteps+1 and
+  nearestHit+1, or with restarts-1 and lastResult-1), FUN_100b9150 (the original order is reproduced if the zero temp of
+  the second Fill(0.0f) keeps its own slot and the final `distance <` cast temps t621/t622 join the first temp group:
+  in ours they join the zero temp's slot, which makes that slot 6 references and puts it first).
+- Round AP also: Menu_Main's background-redraw flag stored once after the if/else (aligned diff lines 1821 -> 162);
+  Npc_ShockByLink `spark.Fill(0.0f)` (115 -> 56); Char_SpiritUpdate without the reused `speed` local (83 -> 79).
+  The packer's slot sort replays offline from one slots.py dump (session scratchpad lane_p3/psim.py).

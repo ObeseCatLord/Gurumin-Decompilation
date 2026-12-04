@@ -565,14 +565,13 @@ extern "C" int FUN_10112140(void)
             {
                 Scene_DrawFrame(0);
                 FUN_1013f070(RENDER_FLUSH_SCENE, 0, 0);
-                DAT_10f65484 = 1;
             }
             else
             {
                 Menu_DrawScene();
                 FUN_1013f070(RENDER_FLUSH_SCENE, 0, 0);
-                DAT_10f65484 = 1;
             }
+            DAT_10f65484 = 1;
         }
         else
         {

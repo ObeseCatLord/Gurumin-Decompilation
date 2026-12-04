@@ -123,15 +123,10 @@ int Char_SpiritUpdate(int index)
         move.y = 0.0f;
         if (move.z != 0.0f)
             move.Normalized3();
-        float speed = SPIRIT_DRIFT_SPEED;
-        move.Copy(move * speed);
-        speed = (float)(SPIRIT_HAUNT_FRAMES - DAT_1020b430[index].spiritTimer) / SPIRIT_DRIFT_FRAMES;
-        move.Copy(move * speed);
+        move.Copy(move * SPIRIT_DRIFT_SPEED);
+        move.Copy(move * ((float)(SPIRIT_HAUNT_FRAMES - DAT_1020b430[index].spiritTimer) / SPIRIT_DRIFT_FRAMES));
         if (move.z < 0.0f)
-        {
-            speed = SPIRIT_SINK_SCALE;
-            move.Copy(move * speed);
-        }
+            move.Copy(move * SPIRIT_SINK_SCALE);
         DAT_10db6ee8[index].matrix.m[12] += move.x;
         DAT_10db6ee8[index].matrix.m[13] += move.y;
         DAT_10db6ee8[index].matrix.m[14] += move.z;

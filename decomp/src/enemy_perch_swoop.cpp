@@ -169,8 +169,9 @@ int Enemy_PerchAndSwoop(int index)
         DAT_10db6ee8[index].mode = 0;
         if (flap > PERCH_FLAP_MAX)
             DAT_10255160[index][0] = PERCH_FLAP_MAX;
-        DAT_10db6ee8[index].heading = DAT_10db6ee8[index].targetHeading =
-            DAT_10255160[index][0] + DAT_10db6ee8[index].targetHeading;
+        // the flap variable carries the turned heading from here on
+        flap = DAT_10255160[index][0] + DAT_10db6ee8[index].targetHeading;
+        DAT_10db6ee8[index].heading = DAT_10db6ee8[index].targetHeading = flap;
         moveFlag = 1;
         move.z = DAT_10255160[index][0] * PERCH_CLIMB_LIFT + move.z;
         if ((float)DAT_1020b430[index].startHeight + PERCH_CLIMB_HEIGHT < self.z ||
@@ -212,8 +213,9 @@ int Enemy_PerchAndSwoop(int index)
         DAT_10255160[index][0] = flap;
         if (flap > PERCH_FLAP_MAX)
             DAT_10255160[index][0] = PERCH_FLAP_MAX;
-        DAT_10db6ee8[index].heading = DAT_10db6ee8[index].targetHeading =
-            DAT_10255160[index][0] + DAT_10db6ee8[index].targetHeading;
+        // the flap variable carries the turned heading from here on
+        flap = DAT_10255160[index][0] + DAT_10db6ee8[index].targetHeading;
+        DAT_10db6ee8[index].heading = DAT_10db6ee8[index].targetHeading = flap;
         moveFlag = 1;
         Matrix4 matrix;
         EffectOptions options;
@@ -264,8 +266,9 @@ int Enemy_PerchAndSwoop(int index)
         DAT_10255160[index][0] = flap;
         if (flap > PERCH_FLAP_MAX)
             DAT_10255160[index][0] = PERCH_FLAP_MAX;
-        DAT_10db6ee8[index].heading = DAT_10db6ee8[index].targetHeading =
-            DAT_10255160[index][0] + DAT_10db6ee8[index].targetHeading;
+        // the flap variable carries the turned heading from here on
+        flap = DAT_10255160[index][0] + DAT_10db6ee8[index].targetHeading;
+        DAT_10db6ee8[index].heading = DAT_10db6ee8[index].targetHeading = flap;
         moveFlag = 1;
         Matrix4 matrix;
         EffectOptions options;

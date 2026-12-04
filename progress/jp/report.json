@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 56.3842,
+  "fuzzy_match_percent": 56.4943,
   "total_code": "1835281",
-  "matched_code": "534800",
-  "matched_code_percent": 29.14,
+  "matched_code": "539131",
+  "matched_code_percent": 29.3759,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1514,
-  "matched_functions": 1264,
-  "matched_functions_percent": 83.4875,
+  "matched_functions": 1265,
+  "matched_functions_percent": 83.5535,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 507,
-  "complete_units": 285,
-  "matched_rules_code": "534173",
-  "matched_rules_code_percent": 29.1058,
-  "matched_rules_functions": 1263,
-  "matched_rules_functions_percent": 83.4214
+  "complete_units": 286,
+  "matched_rules_code": "538504",
+  "matched_rules_code_percent": 29.3418,
+  "matched_rules_functions": 1264,
+  "matched_rules_functions_percent": 83.4875
  },
  "units": [
   {
@@ -5363,7 +5363,7 @@
   {
    "name": "app/char_spirit",
    "measures": {
-    "fuzzy_match_percent": 96.087,
+    "fuzzy_match_percent": 96.413,
     "total_code": "1836",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -5388,14 +5388,14 @@
     {
      "name": ".text",
      "size": "1836",
-     "fuzzy_match_percent": 96.087
+     "fuzzy_match_percent": 96.413
     }
    ],
    "functions": [
     {
      "name": "?Char_SpiritUpdate@@YAHH@Z",
      "size": "1836",
-     "fuzzy_match_percent": 96.087,
+     "fuzzy_match_percent": 96.413,
      "metadata": {
       "virtual_address": "268609344"
      }
@@ -8875,46 +8875,46 @@
   {
    "name": "app/enemy_perch_swoop",
    "measures": {
-    "fuzzy_match_percent": 98.0,
+    "fuzzy_match_percent": 100.0,
     "total_code": "4331",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "4331",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "4331",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "complete_units": 1,
+    "matched_rules_code": "4331",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "4331",
-     "fuzzy_match_percent": 98.0
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "?Enemy_PerchAndSwoop@@YAHH@Z",
      "size": "4331",
-     "fuzzy_match_percent": 98.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "269113696"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/enemy_perch_swoop.cpp"
    }
   },
@@ -14785,7 +14785,7 @@
   {
    "name": "app/menu_main",
    "measures": {
-    "fuzzy_match_percent": 59.689,
+    "fuzzy_match_percent": 78.7837,
     "total_code": "10082",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -14810,14 +14810,14 @@
     {
      "name": ".text",
      "size": "10082",
-     "fuzzy_match_percent": 59.689
+     "fuzzy_match_percent": 78.7837
     }
    ],
    "functions": [
     {
      "name": "_FUN_10112140",
      "size": "10082",
-     "fuzzy_match_percent": 59.689,
+     "fuzzy_match_percent": 78.7837,
      "metadata": {
       "virtual_address": "269558080"
      }
@@ -19247,7 +19247,7 @@
   {
    "name": "app/npc_link_shock",
    "measures": {
-    "fuzzy_match_percent": 28.1031,
+    "fuzzy_match_percent": 28.1469,
     "total_code": "2292",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -19272,14 +19272,14 @@
     {
      "name": ".text",
      "size": "2292",
-     "fuzzy_match_percent": 28.1031
+     "fuzzy_match_percent": 28.1469
     }
    ],
    "functions": [
     {
      "name": "?FUN_100460d0@@YAHH@Z",
      "size": "2292",
-     "fuzzy_match_percent": 28.1031,
+     "fuzzy_match_percent": 28.1469,
      "metadata": {
       "virtual_address": "268722384"
      }

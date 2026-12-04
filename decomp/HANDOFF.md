@@ -36,12 +36,12 @@ reading it, then `AGENTS.md`.
   stops past ~2200 blocks (F1; DrawLit still ~240 blocks short, clamp helpers ruled out).
 - Ruled out: original TU grouping, EH empty states, EN twins for big drafts, cl inline budget (it was missing source).
 
-## Progress (batch 475, `progress/jp/report.json`)
+## Progress (batch 479, `progress/jp/report.json`)
 | Measure | Value |
 |---|---|
-| Matched | 28.65% of code, 1261 of 1514 functions (APP + Packs + SoundArc + sound3d) |
-| Matched under the rules | 28.61% of code, 1260 of the 1261 matched functions |
-| Fuzzy match | 56.37% |
+| Matched | 29.38% of code, 1265 of 1514 functions (APP + Packs + SoundArc + sound3d) |
+| Matched under the rules | 29.34% of code, 1264 of the 1265 matched functions |
+| Fuzzy match | 56.59% |
 | Packs / SoundArc / sound3d | 38 of 51 / 11 of 11 / 148 of 159 |
 
 "Matched under the rules": a matched function counts only when its file declares no struct/class/union and no
@@ -68,6 +68,9 @@ then no matches but many functions closer (NOTES "Rounds V-W", "Round X", "Round
   (webs.py/whatkey.py registers, slots.py/whatslot.py stack slots, xjtrace.py/sbs.py tails). Run them before any
   spelling search; the fix is usually variable identity, an arm written out, or case/statement order. Each tool
   reuses a fixed temporary object: one lane per tool. Round AJ: a constant audit finds missing content in big drafts.
+- Rounds AN-AQ (batches 476-479, +4): `v.Fill(0.0f)` instead of a zero-holding local, a repeated value inside one
+  expression (two temporaries), a named float instead of a chain-assignment temporary; constant audits of most drafts
+  over 1 KB (rows carry J1/J2/N2/N3/O1/O2/Q3 notes). Lane file locks live in `scratchpad/locks/`.
 - Closest open functions after these rounds: FUN_1004f860 (46 diffs) and FUN_1004f4f0 (463), both only ebx/ebp
   roles; FUN_100e21a0 (704 vs 671 bytes); Plane::IntersectRay (6 bytes, operand order); FieldHud_Draw (10 diffs).
 

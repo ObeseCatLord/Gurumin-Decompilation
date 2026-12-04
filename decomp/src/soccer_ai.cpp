@@ -226,7 +226,11 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
             }
             else
             {
-                DAT_10db6ee8[index].PlayMotion(step.Length2D() < 5.0f ? SOCCER_MOTION_WALK : SOCCER_MOTION_RUN, 0, 5, 1.0f);
+                // Walk when the step is short, else run.
+                if (step.Length2D() < 5.0f)
+                    DAT_10db6ee8[index].PlayMotion(SOCCER_MOTION_WALK, 0, 5, 1.0f);
+                else
+                    DAT_10db6ee8[index].PlayMotion(SOCCER_MOTION_RUN, 0, 5, 1.0f);
                 me.idleDelay = SOCCER_IDLE_DELAY;
             }
             if ((pos - ball).Length2D() < SOCCER_JUMP_REACH && pos.z < ball.z - SOCCER_JUMP_HEIGHT &&

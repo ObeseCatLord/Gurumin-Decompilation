@@ -682,7 +682,11 @@ void Script_GameBuiltin(int id, ScriptArgument *args, ListBank *bank)
                 DAT_10db6ee8[0].root->M_10194730(0x1f, -1);
             }
             DAT_10db6f68 = 1;
-            FUN_10012510(DAT_10c652cc != 0, 0);
+            // Hand tool mode 1 when DAT_10c652cc is set, else 0.
+            if (DAT_10c652cc != 0)
+                FUN_10012510(1, 0);
+            else
+                FUN_10012510(0, 0);
         }
         break;
     case GAME_BUILTIN_PLAY_MMV3:

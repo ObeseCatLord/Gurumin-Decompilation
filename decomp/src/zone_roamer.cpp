@@ -199,8 +199,14 @@ static __forceinline void CloseGates()
 // Picks the next zone at random among the neighbours of the zone the roamer is in.
 #define RANDOM_NEIGHBOUR(zone) ((int)DAT_101d6350[zone][FUN_1013f880() % ROAM_NEIGHBOURS])
 
-// Walks the character forward: the step vector (5 units ahead of the heading) is turned by `heading`.
-#define ROAM_MOTION(blocker) ((blocker) == 1 ? 2 : 0)
+// Starts the motion of a walking roamer: motion 2 when a character of kind 0x3c is in the way (`blocker` 1), else motion 0.
+static __forceinline void PlayRoamMotion(int index, int blocker)
+{
+    if (blocker == 1)
+        DAT_10db6ee8[index].PlayMotion(2, 0, 5, 1.0f);
+    else
+        DAT_10db6ee8[index].PlayMotion(0, 0, 5, 1.0f);
+}
 
 // 0x10049ec0 (Npc_RoamZones). Keeps the shadow on the ground, then, with the player talking to it, opens the doors of
 // the map and turns to the player; otherwise it closes the doors again, sets itself up on its first two frames (the
@@ -639,7 +645,7 @@ int Npc_RoamZones(int index)
             spot.y = (float)from.y;
             DAT_10db6ee8[index].targetHeading =
                 atan2f(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
-            DAT_10db6ee8[index].PlayMotion(ROAM_MOTION(blocker), 0, 5, 1.0f);
+            PlayRoamMotion(index, blocker);
             step.y = ROAM_STEP;
             step.RotateZ(-DAT_10db6ee8[index].targetHeading);
             crowded = DAT_10db6ee8[index].IsClearAny(&step) == 0;
@@ -654,7 +660,7 @@ int Npc_RoamZones(int index)
         {
             spot.x = (float)to.x;
             spot.y = (float)to.y;
-            DAT_10db6ee8[index].PlayMotion(ROAM_MOTION(blocker), 0, 5, 1.0f);
+            PlayRoamMotion(index, blocker);
             if (DAT_1020b430[index].blockedLast == 0)
                 DAT_10db6ee8[index].targetHeading =
                     atan2f(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
@@ -787,7 +793,7 @@ int Npc_RoamZones(int index)
             }
             if (DAT_1020b430[index].walkMode == 1)
             {
-                DAT_10db6ee8[index].PlayMotion(ROAM_MOTION(blocker), 0, 5, 1.0f);
+                PlayRoamMotion(index, blocker);
                 step.y = ROAM_STEP;
                 step.RotateZ(-DAT_10db6ee8[index].heading);
                 int walkable = DAT_10db6ee8[index].IsClearAny(&step);
@@ -821,7 +827,7 @@ int Npc_RoamZones(int index)
         }
         if (DAT_1020b430[index].walkMode == -1)
         {
-            DAT_10db6ee8[index].PlayMotion(ROAM_MOTION(blocker), 0, 5, 1.0f);
+            PlayRoamMotion(index, blocker);
             step.y = ROAM_STEP;
             step.RotateZ(-DAT_10db6ee8[index].heading);
             crowded = DAT_10db6ee8[index].IsClearAny(&step) == 0;
@@ -891,7 +897,7 @@ int Npc_RoamZones(int index)
             spot.y = (float)from.y;
             DAT_10db6ee8[index].targetHeading =
                 atan2f(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
-            DAT_10db6ee8[index].PlayMotion(ROAM_MOTION(blocker), 0, 5, 1.0f);
+            PlayRoamMotion(index, blocker);
             step.y = ROAM_STEP;
             step.RotateZ(-DAT_10db6ee8[index].targetHeading);
             crowded = DAT_10db6ee8[index].IsClearAny(&step) == 0;
@@ -906,7 +912,7 @@ int Npc_RoamZones(int index)
         {
             spot.x = door.x;
             spot.y = door.y;
-            DAT_10db6ee8[index].PlayMotion(ROAM_MOTION(blocker), 0, 5, 1.0f);
+            PlayRoamMotion(index, blocker);
             if (DAT_1020b430[index].blockedLast == 0)
                 DAT_10db6ee8[index].targetHeading =
                     atan2f(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
@@ -947,7 +953,7 @@ int Npc_RoamZones(int index)
             DAT_1020b430[index].zoneStepFrames = ++frames;
             step.y = ROAM_STEP;
             step.RotateZ(-DAT_10db6ee8[index].heading);
-            DAT_10db6ee8[index].PlayMotion(ROAM_MOTION(blocker), 0, 5, 1.0f);
+            PlayRoamMotion(index, blocker);
             if (DAT_104bfd08 == 0 && blocker != 1)
                 DAT_10db6ee8[index].Push(step.x, step.y, step.z);
             DAT_10db6ee8[index].alpha = (float)(ROAM_FADE_FRAMES - DAT_1020b430[index].zoneStepFrames) / 10.0f;
@@ -976,7 +982,7 @@ int Npc_RoamZones(int index)
         }
         else
         {
-            DAT_10db6ee8[index].PlayMotion(ROAM_MOTION(blocker), 0, 5, 1.0f);
+            PlayRoamMotion(index, blocker);
             step.y = ROAM_STEP;
             step.RotateZ(-DAT_10db6ee8[index].heading);
             crowded = DAT_10db6ee8[index].IsClearAny(&step) == 0;
@@ -1123,7 +1129,7 @@ int Npc_RoamZones(int index)
         {
             spot.x = (float)to.x;
             spot.y = (float)to.y;
-            DAT_10db6ee8[index].PlayMotion(ROAM_MOTION(blocker), 0, 5, 1.0f);
+            PlayRoamMotion(index, blocker);
             DAT_10db6ee8[index].targetHeading =
                 atan2f(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
             step.y = ROAM_STEP;

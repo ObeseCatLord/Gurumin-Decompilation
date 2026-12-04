@@ -95,7 +95,10 @@ int AnimModel::UpdateFrame(Matrix4 *view, int withView, int force, int frame, Ma
         m_008c++;
     if (m_229c > 0)
     {
-        PushMotionSpeed(speedDivisor == 0 ? PENDING_PUSH_LIMIT : PENDING_PUSH_LIMIT / (float)(speedDivisor * speedDivisor));
+        if (speedDivisor != 0)
+            PushMotionSpeed(PENDING_PUSH_LIMIT / (float)(speedDivisor * speedDivisor));
+        else
+            PushMotionSpeed(PENDING_PUSH_LIMIT);
         m_229c--;
     }
     if (verticalSpeed > SPEED_GAP_LIMIT)

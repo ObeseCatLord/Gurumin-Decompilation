@@ -731,7 +731,10 @@ int Enemy_LeapAndClimb(int index, int variant)
         if (DAT_1020b430[index].dustDone == 0 && DAT_104bfe24 < DAT_10db6ee8[index].matrix._43 + LEAP_MODEL_LIFT &&
             DAT_1020b430[index].state == LEAP_STATE_CLIMB_CROUCH)
         {
-            FUN_10065b10(index, variant == 0 ? LEAP_LAND_SOUND : LEAP_LAND_SOUND_VARIANT, 0, 0);
+            if (variant == 0)
+                FUN_10065b10(index, LEAP_LAND_SOUND, 0, 0);
+            else
+                FUN_10065b10(index, LEAP_LAND_SOUND_VARIANT, 0, 0);
             Vec4 dustPosition;
             EffectOptions dustOptions;
             Matrix4 dust;
@@ -753,7 +756,10 @@ int Enemy_LeapAndClimb(int index, int variant)
         DAT_10218fc0[index] = 1;
         if (dustDone == 0 && DAT_104bfe24 < DAT_10db6ee8[index].matrix._43 + LEAP_MODEL_LIFT)
         {
-            FUN_10065b10(index, variant == 0 ? LEAP_LAND_SOUND : LEAP_LAND_SOUND_VARIANT, 0, 0);
+            if (variant == 0)
+                FUN_10065b10(index, LEAP_LAND_SOUND, 0, 0);
+            else
+                FUN_10065b10(index, LEAP_LAND_SOUND_VARIANT, 0, 0);
             Vec4 dustPosition;
             EffectOptions dustOptions;
             Matrix4 dust;
@@ -841,7 +847,10 @@ int Enemy_LeapAndClimb(int index, int variant)
                                              &sweepOptions);
                             }
                         }
-                        FUN_10065b10(index, variant == 0 ? LEAP_SPIT_SOUND : LEAP_SPIT_SOUND_VARIANT, 0, 0);
+                        if (variant == 0)
+                            FUN_10065b10(index, LEAP_SPIT_SOUND, 0, 0);
+                        else
+                            FUN_10065b10(index, LEAP_SPIT_SOUND_VARIANT, 0, 0);
                     }
                     DAT_10db6ee8[index].heading = savedHeading;
                 }
@@ -911,7 +920,10 @@ int Enemy_LeapAndClimb(int index, int variant)
             DAT_10db6ee8[index].matrix._42 = DAT_10868838[index][0]._42;
             DAT_1020b430[index].state = LEAP_STATE_LAND;
             DAT_1020b430[index].leapFrames = 0;
-            FUN_10065b10(index, variant == 0 ? LEAP_LAND_SOUND : LEAP_LAND_SOUND_VARIANT, 0, 0);
+            if (variant == 0)
+                FUN_10065b10(index, LEAP_LAND_SOUND, 0, 0);
+            else
+                FUN_10065b10(index, LEAP_LAND_SOUND_VARIANT, 0, 0);
             Vec4 dustPosition;
             EffectOptions dustOptions;
             Matrix4 dust;
@@ -969,7 +981,10 @@ int Enemy_LeapAndClimb(int index, int variant)
         DAT_1020b430[index].lyingDown = 1;
         if (DAT_10db6ee8[index].matrix._43 + LEAP_MODEL_LIFT < DAT_104bfe24 && overPit != 0)
         {
-            FUN_10065b10(index, variant == 0 ? LEAP_LAND_SOUND : LEAP_LAND_SOUND_VARIANT, 0, 0);
+            if (variant == 0)
+                FUN_10065b10(index, LEAP_LAND_SOUND, 0, 0);
+            else
+                FUN_10065b10(index, LEAP_LAND_SOUND_VARIANT, 0, 0);
             Vec4 dustPosition;
             EffectOptions dustOptions;
             Matrix4 dust;

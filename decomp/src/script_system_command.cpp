@@ -90,6 +90,16 @@ int ClearMarkers_Create();
         DAT_10202808[slot] = -1; \
     }
 
+/// Clamps a light point count to 0..SCRIPT_LIGHT_POINT_MAX.
+static inline int ClampLightPointCount(int count)
+{
+    if (count >= SCRIPT_LIGHT_POINT_MAX)
+        return SCRIPT_LIGHT_POINT_MAX;
+    if (count <= 0)
+        return 0;
+    return count;
+}
+
 // 0x100fedd0 (Script_SystemCommand). Runs system command `command` (a SYSCMD_* id) with `argument`. The commands
 // count and store script flag bit masks (the room and timed-run records), spawn shaga effects, switch levers,
 // read and write the shot registers DAT_10c6356c.., reload the player model, place the observer and start the
@@ -506,14 +516,9 @@ int Script_SystemCommand(int command, int argument)
         DAT_10c62ed0 = 1000;
         return 0;
     }
-    if (command == SYSCMD_FLOOD_LIGHTS || command == SYSCMD_DRAIN_LIGHTS)
+    if (command == SYSCMD_FLOOD_LIGHTS)
     {
-        int count = argument;
-        if (count >= SCRIPT_LIGHT_POINT_MAX)
-            count = SCRIPT_LIGHT_POINT_MAX;
-        else if (count <= 0)
-            count = 0;
-        FUN_10062e70(DAT_10edbce8, count, command == SYSCMD_FLOOD_LIGHTS);
+        FUN_10062e70(DAT_10edbce8, ClampLightPointCount(argument), 1);
         FUN_10020f60();
         return 0;
     }
@@ -543,7 +548,11 @@ int Script_SystemCommand(int command, int argument)
             DAT_10db6ee8[0].root->M_10194730(0x1f, -1);
         }
         DAT_10db6f68 = 1;
-        FUN_10012510(DAT_10c652cc != 0, 0);
+        // Hand tool mode 1 when DAT_10c652cc is set, else 0.
+        if (DAT_10c652cc != 0)
+            FUN_10012510(1, 0);
+        else
+            FUN_10012510(0, 0);
         DAT_10daaaec = DAT_10daaaf0;
         DAT_10255960[0].kind = 0;
         DAT_10255960[1].kind = 0;
@@ -557,6 +566,12 @@ int Script_SystemCommand(int command, int argument)
     {
         while (DAT_104c0394 == 0 && FUN_10137b10() != 0)
             ;
+        return 0;
+    }
+    if (command == SYSCMD_DRAIN_LIGHTS)
+    {
+        FUN_10062e70(DAT_10edbce8, ClampLightPointCount(argument), 0);
+        FUN_10020f60();
         return 0;
     }
     if (command == SYSCMD_SET_LIGHT_POINT)
@@ -614,23 +629,9 @@ int Script_SystemCommand(int command, int argument)
         DAT_1086df38.SetTranslation(cameraPoint);
         return 0;
     }
-    if (command == SYSCMD_UNLOCK_COSTUME || command == SYSCMD_UNLOCK_CURRENT_COSTUME)
+    if (command == SYSCMD_UNLOCK_COSTUME)
     {
-        if (command == SYSCMD_UNLOCK_COSTUME)
-            DAT_104c0230 |= (unsigned short)(1 << argument);
-        else
-        {
-            if (DAT_10c635f8 == 0)
-                DAT_104c0230 |= 2;
-            else if (DAT_10c635f8 == 1)
-                DAT_104c0230 |= 1;
-            else if (DAT_10c635f8 == 2)
-                DAT_104c0230 |= 4;
-            if (DAT_10c66cc0 == 1)
-                DAT_104c0230 |= 0x10;
-            if (DAT_10c66cc0 == 2)
-                DAT_104c0230 |= 0x100;
-        }
+        DAT_104c0230 |= (unsigned short)(1 << argument);
         FUN_1015fea0(DAT_10256110, SYSTEM_RECORD_COSTUMES, (unsigned short)DAT_104c0230);
         return 0;
     }
@@ -649,6 +650,21 @@ int Script_SystemCommand(int command, int argument)
         DAT_10c63594 = unlocked & 0x100;
         DAT_10c63598 = unlocked & 0x200;
         DAT_10c63578 = unlocked;
+        return 0;
+    }
+    if (command == SYSCMD_UNLOCK_CURRENT_COSTUME)
+    {
+        if (DAT_10c635f8 == 0)
+            DAT_104c0230 |= 2;
+        else if (DAT_10c635f8 == 1)
+            DAT_104c0230 |= 1;
+        else if (DAT_10c635f8 == 2)
+            DAT_104c0230 |= 4;
+        if (DAT_10c66cc0 == 1)
+            DAT_104c0230 |= 0x10;
+        if (DAT_10c66cc0 == 2)
+            DAT_104c0230 |= 0x100;
+        FUN_1015fea0(DAT_10256110, SYSTEM_RECORD_COSTUMES, (unsigned short)DAT_104c0230);
         return 0;
     }
     if (command == SYSCMD_GET_MAP_RECORD_POINT)
@@ -734,7 +750,11 @@ int Script_SystemCommand(int command, int argument)
             DAT_10db6ee8[0].root->M_10194730(0x1f, -1);
         }
         DAT_10db6f68 = 1;
-        FUN_10012510(DAT_10c652cc != 0, 0);
+        // Hand tool mode 1 when DAT_10c652cc is set, else 0.
+        if (DAT_10c652cc != 0)
+            FUN_10012510(1, 0);
+        else
+            FUN_10012510(0, 0);
         DAT_10daaaec = DAT_10daaaf0;
         DAT_10255960[0].kind = 0;
         DAT_10255960[1].kind = 0;
@@ -771,7 +791,11 @@ int Script_SystemCommand(int command, int argument)
         FUN_1003b6e0(0, 0);
         FUN_100154c0(DAT_10daabb4);
         DAT_102024a0 = -1;
-        FUN_10012510(DAT_10c652cc != 0, 0);
+        // Hand tool mode 1 when DAT_10c652cc is set, else 0.
+        if (DAT_10c652cc != 0)
+            FUN_10012510(1, 0);
+        else
+            FUN_10012510(0, 0);
         return 0;
     }
     return 0;

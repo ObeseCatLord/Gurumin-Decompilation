@@ -294,7 +294,10 @@ static __forceinline void FireShotFan(int index, AnimModel &model, CharSlot &slo
         options.m_0000 = 0;
         options.m_0004 = slot.stats[STAT_EFFECT_PARAM];
         options.m_0008 = 0.8f;
-        StartEffect(index, shot == 0 ? 0x451 : 0x700, origin, 0, 0, shot == 0 ? 0 : 0xf, &pose, &options);
+        if (shot == 0)
+            StartEffect(index, 0x451, origin, 0, 0, 0, &pose, &options);
+        else
+            StartEffect(index, 0x700, origin, 0, 0, 0xf, &pose, &options);
         FUN_10065b10(index, 0x28b, 1, 0);
     }
     ex.variant = FUN_1013f880() % 4 + 1;
@@ -1791,7 +1794,10 @@ int Bs002_Update(int index)
                 DAT_1101dddc = -30.0f;
             if (frames == 0x28a)
             {
-                DAT_1020b430[index].bs002.state = distance2D >= 400.0f || playerPos.z <= DAT_104bfe24 ? BS002_STATE_PICK : BS002_STATE_STOMP;
+                if (distance2D >= 400.0f || playerPos.z <= DAT_104bfe24)
+                    DAT_1020b430[index].bs002.state = BS002_STATE_PICK;
+                else
+                    DAT_1020b430[index].bs002.state = BS002_STATE_STOMP;
                 DAT_1020b430[index].bs002.frames = 0;
             }
         }
@@ -2012,19 +2018,31 @@ int Bs002_Update(int index)
     int height = DAT_1020b430[index].bs002.height;
     int targetHeight = DAT_1020b430[index].bs002.targetHeight;
     int heightGap = height - targetHeight;
-    if ((heightGap < 0 ? -heightGap : heightGap) > 0x13 && DAT_1020b430[index].bs002.mode != 3)
+    int heightMode = DAT_1020b430[index].bs002.mode;
+    if ((heightGap < 0 ? -heightGap : heightGap) > 0x13 && heightMode != 3)
     {
         if (height < targetHeight)
         {
-            DAT_1020b430[index].bs002.riseSpeed = (int)(float)(targetHeight - height);
+            // Rising: the speed is the gap, scaled by the height mode (1 slow, 2 fast, otherwise medium).
+            if (heightMode == 1)
+                DAT_1020b430[index].bs002.riseSpeed = (int)((float)(targetHeight - height) * 3.0f);
+            else if (heightMode == 2)
+                DAT_1020b430[index].bs002.riseSpeed = (int)((float)(targetHeight - height) * 8.0f);
+            else
+                DAT_1020b430[index].bs002.riseSpeed = (int)((float)(targetHeight - height) * 5.0f);
             if (DAT_1020b430[index].bs002.riseSpeed < 100)
                 DAT_1020b430[index].bs002.riseSpeed = 100;
             DAT_1020b430[index].bs002.height = DAT_1020b430[index].bs002.riseSpeed / 100 + height;
         }
         else if (targetHeight < height)
         {
+            // Falling: the stored speed (at least 100) is scaled up in mode 1, and a little in the others.
             if (DAT_1020b430[index].bs002.riseSpeed < 100)
                 DAT_1020b430[index].bs002.riseSpeed = 100;
+            if (heightMode == 1)
+                DAT_1020b430[index].bs002.riseSpeed = (int)((float)DAT_1020b430[index].bs002.riseSpeed * 1.35f);
+            else
+                DAT_1020b430[index].bs002.riseSpeed = (int)((float)DAT_1020b430[index].bs002.riseSpeed * 1.05f);
             DAT_1020b430[index].bs002.height = height - DAT_1020b430[index].bs002.riseSpeed / 100;
         }
     }

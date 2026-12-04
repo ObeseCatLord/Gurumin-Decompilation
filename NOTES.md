@@ -1348,3 +1348,18 @@ region_light keep their private Atan2 helpers for now: the plain wrapper doubled
   branches. The ball-sweep `do-while` as a stepped `for` gives the 8 sweep calls but expands 15 later sites; kept.
 - Bs003_Update's health step divides by -3 in the original (0x55555555 magic with a negated divisor); ours divides
   by 3. Changing it raised the diff count, so it waits for the surrounding block.
+
+## Rounds AF-AI: separate returns, per-arm copies, calls per arm (batches 468-471)
+- Round AG: Npc_StandOnGround matched with the ground x/y copies written in each arm after the CastSegment test.
+- A call with a conditional argument `f(c ? a : b)` compiles branch-free; the original often branches around the
+  pushes and shares one call, which `if (c) f(a); else f(b);` reproduces. Round AI applied it to the large drafts:
+  Enemy_LeapAndClimb 2154 -> 1498 aligned diff lines, Npc_RoamZones 2093 -> 1524, Script_SystemCommand 798 -> 638,
+  Bs001_Update, Bs002_Update, Bs004_Update, Script_GameBuiltin, SoccerGame_UpdateCpuPlayer, UpdateFrame,
+  Npc_PatrolRoute; fuzzy 56.07% -> 56.18%. Where the original keeps the setcc form (partner_follow, scene_command),
+  the conditional stays. A plain assignment `x = c ? a : b;` as if/else gave no size change anywhere.
+- Bs002_Update's height-follow block was missing content: the rise speed is scaled by the height mode (3.0, 8.0,
+  else 5.0) and the fall by 1.35 (mode 1) or 1.05, constants read from the original.
+- Script_SystemCommand: the lights flood/drain and costume unlock pairs are separate cases in the original's compare
+  chain (the later one jumps into the earlier one's tail); written as separate ifs.
+- The aligned diff-line count (scratchpad/fable/objdiff.py) is the useful measure for large drafts; the build's
+  positional diff count is not.

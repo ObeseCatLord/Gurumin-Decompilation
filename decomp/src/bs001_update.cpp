@@ -428,7 +428,10 @@ int Bs001_Update(int index)
     if (partnerMode != 0)
     {
         Node *head = Bs001BoneNode(BS001_BONE_HEAD);
-        anchor.Copy((head != 0 ? head->worldMatrix : model.matrix).GetTranslation());
+        if (head != 0)
+            anchor.Copy(head->worldMatrix.GetTranslation());
+        else
+            anchor.Copy(model.matrix.GetTranslation());
         shift.y = -40.0f;
         shift.RotateZ(-model.heading);
         anchor.Copy(anchor + shift);
@@ -1675,9 +1678,17 @@ int Bs001_Update(int index)
         aux.lastState = self.state;
     if (self.motion >= 0)
     {
-        model.PlayMotion(self.motion, restartMotion, quickBlend == 0 ? 5 : 0, 1.0f);
+        if (quickBlend == 0)
+            model.PlayMotion(self.motion, restartMotion, 5, 1.0f);
+        else
+            model.PlayMotion(self.motion, restartMotion, 0, 1.0f);
         if (DAT_10daaae8[index].m_00a8 != 0)
-            partnerModel.PlayMotion(self.motion, restartMotion, quickBlend == 0 ? 4 : 0, 1.0f);
+        {
+            if (quickBlend == 0)
+                partnerModel.PlayMotion(self.motion, restartMotion, 4, 1.0f);
+            else
+                partnerModel.PlayMotion(self.motion, restartMotion, 0, 1.0f);
+        }
     }
     if (self.motion != self.shownMotion)
     {

@@ -1215,7 +1215,10 @@ int Bs004_Update(int index)
             move.Normalized3();
             if (playerPos.z + 400.0f != ownPos.z)
                 move.z *= 4.0f;
-            move.Copy(move * (BOSS.frames < 0x3c ? ((float)BOSS.frames / 60.0f) * 20.0f + 5.0f : 25.0f));
+            if (BOSS.frames < 0x3c)
+                move.Copy(move * (((float)BOSS.frames / 60.0f) * 20.0f + 5.0f));
+            else
+                move.Copy(move * 25.0f);
             BlendMove(index, move, move, 0.7f, 0.3f);
             if (distance2D < 600.0f && fabsf(playerPos.z - ownPos.z) < 500.0f)
             {
@@ -1242,7 +1245,10 @@ int Bs004_Update(int index)
             move.Normalized3();
             if (playerPos.z + 550.0f != ownPos.z)
                 move.z *= 3.0f;
-            move.Copy(move * (BOSS.frames < 0x3c ? ((float)BOSS.frames / 60.0f) * 25.0f + 5.0f : 30.0f));
+            if (BOSS.frames < 0x3c)
+                move.Copy(move * (((float)BOSS.frames / 60.0f) * 25.0f + 5.0f));
+            else
+                move.Copy(move * 30.0f);
             BlendMove(index, move, move, 0.7f, 0.3f);
             if (distance2D < 200.0f)
             {

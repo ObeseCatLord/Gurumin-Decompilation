@@ -56,7 +56,7 @@ int Char_DrawLinks()
                     second.Copy(DAT_10db6ee8[link->second].matrix.GetTranslation());
                     float dy = second.y - first.y;
                     float dx = second.x - first.x;
-                    float angle = (float)atan2((double)dx, (double)dy) + PI_APPROX;
+                    float angle = atan2f(dx, dy) + PI_APPROX;
                     (first - second).Length2D();  // computed and dropped
                     matrix = RotationZ(angle);
                     matrix.SetTranslation(first);

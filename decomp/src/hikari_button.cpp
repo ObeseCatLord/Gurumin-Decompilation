@@ -31,7 +31,6 @@
 // when its record's script flag is set, else point 0; the position is unpacked from the point (kinds 6, 7, 9 and 10 are
 // relative or wide), the first target is looked up and the light's step is cleared. The original expands no inline
 // function in this unit (Game::TestScriptFlag stays a call) and writes this out twice.
-#pragma inline_depth(0)
 #define PLACE_ON_ROUTE(slot, record) \
     { \
     int group; \

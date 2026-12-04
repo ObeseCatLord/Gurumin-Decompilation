@@ -51,17 +51,15 @@ extern "C" int FUN_10011520(int unused, int *lockedFlag, int *resetRequest, int 
                     if (DAT_104c0154 != 0 && DAT_10db712a > 3 && DAT_102024ac > 0)
                     {
                         DAT_1049ef8c = 1;
-                        float reach = (DAT_1020e338[DAT_102024ac]->GetTranslation() -
-                                       DAT_10db6ee8[0].matrix.GetTranslation()).Length2D();
-                        if ((reach >= TARGET_NEAR_RANGE ||
-                             DAT_10db9248 + TARGET_LOW_BAND >= DAT_1020e338[DAT_102024ac]->m[MATRIX_TRANSLATION_Z]) &&
-                            DAT_10db9248 + TARGET_HIGH_BAND >= DAT_1020e338[DAT_102024ac]->m[MATRIX_TRANSLATION_Z])
+                                                if ((!((DAT_1020e338[DAT_102024ac]->GetTranslation() -
+                                DAT_10db6ee8[0].matrix.GetTranslation()).Length2D() < TARGET_NEAR_RANGE) ||
+                             !(DAT_10db9248 + TARGET_LOW_BAND < DAT_1020e338[DAT_102024ac]->m[MATRIX_TRANSLATION_Z])) &&
+                            !(DAT_10db9248 + TARGET_HIGH_BAND < DAT_1020e338[DAT_102024ac]->m[MATRIX_TRANSLATION_Z]))
                         {
-                            float distance = (DAT_1020e338[DAT_102024ac]->GetTranslation() -
-                                              DAT_10db6ee8[0].matrix.GetTranslation()).Length2D();
-                            if (distance >= TARGET_HIGH_BAND)
-                                return 0x23;
-                            return 0x26;
+                            if ((DAT_1020e338[DAT_102024ac]->GetTranslation() -
+                                 DAT_10db6ee8[0].matrix.GetTranslation()).Length2D() < TARGET_HIGH_BAND)
+                                return 0x26;
+                            return 0x23;
                         }
                         return 0x2a;
                     }

@@ -25,12 +25,6 @@
 #include "path_walk.h"
 #include "target_race.h"
 
-// The game's atan2 wrapper (float arguments, so each difference is rounded to a float first).
-__forceinline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 #define RIVAL_FIRST 0x3a
 #define RIVAL_SECOND 0x3b
 #define RIVAL_END 0x3c
@@ -407,7 +401,7 @@ int Map15_UpdateTargetRace()
                         targetPosition.Copy(
                             DAT_10db6ee8[DAT_1020b430[DAT_1020b430[slot].rivalTarget].targetSlot].matrix.GetTranslation());
                         DAT_10db6ee8[slot].targetHeading =
-                            Atan2(targetPosition.x - position.x, targetPosition.y - position.y) + FACING_OFFSET;
+                            atan2f(targetPosition.x - position.x, targetPosition.y - position.y) + FACING_OFFSET;
                         step.y = speed * RUN_STEP;
                         step.RotateZ(-DAT_10db6ee8[slot].heading);
                         if (DAT_10db6ee8[slot].IsClearOfMapLimited(&step) && DAT_10db6ee8[slot].IsClearAny(&step))
@@ -495,7 +489,7 @@ int Map15_UpdateTargetRace()
                         {
                             motion = MOTION_STAND;
                             DAT_10db6ee8[slot].targetHeading =
-                                Atan2(targetPosition.x - position.x, targetPosition.y - position.y) + FACING_OFFSET;
+                                atan2f(targetPosition.x - position.x, targetPosition.y - position.y) + FACING_OFFSET;
                         }
                         else if (DAT_1020b430[slot].rivalFrames < POUNCE_WINDUP_END)
                         {

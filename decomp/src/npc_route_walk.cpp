@@ -22,7 +22,6 @@
 #include "world.h"
 #include "field_item_menu.h"
 #include "doppler_loops.h"
-#include "math_float.h"
 #include "enemy_chase_hop.h"
 #include "char_hikari.h"
 #include "npc_route_walk.h"
@@ -74,12 +73,6 @@
 #define WALK_ROUTE_SCALE(walker) (DAT_1020b430[walker].speed > 1 ? DAT_1020b430[walker].speed : 1)
 #define WALK_PI 3.1415f
 #define WALK_TWO_PI 6.283f
-
-// atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
 
 // 0x100b2900 (Npc_WalkRoute). One frame of an NPC walking a route record. Phases (CharState::state): 0 reads the
 // route (talk id = start point * 100 + record), speed, walking style, fixed facing and prompt kind from the
@@ -190,7 +183,7 @@ extern "C" int FUN_100b2900(int index, int watchesPlayer)
         DAT_1020b430[index].nextPoint = point;
         float facing;
         if (DAT_1020b430[index].fixedFacing == 0)
-            facing = Atan2(target.x - self.x, target.y - self.y) + WALK_PI;
+            facing = atan2f(target.x - self.x, target.y - self.y) + WALK_PI;
         else
             facing = (float)(DAT_1020b430[index].fixedFacing * WALK_QUARTER_TURN_DEGREES) * WALK_PI / 180.0f;
         DAT_10db6ee8[index].targetHeading = facing;
@@ -233,7 +226,7 @@ extern "C" int FUN_100b2900(int index, int watchesPlayer)
             int point;
             int reached = FUN_1002f320(index, DAT_1020b430[index].route, DAT_1020b430[index].nextPoint, &point,
                                    &target.x, &action, &value, &group, WALK_POINT_RADIUS);
-            DAT_10db6ee8[index].targetHeading = FUN_10001f80(target.x - self.x, target.y - self.y) + WALK_PI;
+            DAT_10db6ee8[index].targetHeading = atan2f(target.x - self.x, target.y - self.y) + WALK_PI;
             DAT_10db6ee8[index].PlayMotion(group != 0 ? 1 : 0, 0, 5, 1.0f);
             if (DAT_1020b430[index].nextPoint != point)
             {
@@ -265,14 +258,14 @@ extern "C" int FUN_100b2900(int index, int watchesPlayer)
                 step.z = 0;
                 step.Normalized3();
                 step.Copy(step * (float)DAT_1020b430[index].speed * WALK_FRACTION_STEP_SCALE);
-                DAT_10db6ee8[index].targetHeading = FUN_10001f80(step.x, step.y) + WALK_PI;
+                DAT_10db6ee8[index].targetHeading = atan2f(step.x, step.y) + WALK_PI;
                 float speedSquared = step.LengthSquared3();
                 if (speedSquared > WALK_RUN_SPEED_SQUARED)
                     DAT_10db6ee8[index].PlayMotion(1, 0, 5, 1.0f);
-                else if (speedSquared >= WALK_STEP_SPEED_SQUARED)
-                    DAT_10db6ee8[index].PlayMotion(0, 0, 5, 1.0f);
-                else
+                else if (speedSquared < WALK_STEP_SPEED_SQUARED)
                     DAT_10db6ee8[index].PlayMotion(2, 0, 5, 1.0f);
+                else
+                    DAT_10db6ee8[index].PlayMotion(0, 0, 5, 1.0f);
             }
             else
             {
@@ -294,7 +287,7 @@ extern "C" int FUN_100b2900(int index, int watchesPlayer)
     if (DAT_1020b430[index].state != WALK_STATE_TURN_TO_PLAYER)
         return 0;
     DAT_1020b430[index].sawPlayer = 2;
-    float facing = FUN_10001f80(player.x - self.x, player.y - self.y) + WALK_PI;
+    float facing = atan2f(player.x - self.x, player.y - self.y) + WALK_PI;
     float turn = DAT_10db6ee8[index].heading;
     DAT_10db6ee8[index].targetHeading = facing;
     DAT_1020b430[index].wait++;
@@ -303,7 +296,7 @@ extern "C" int FUN_100b2900(int index, int watchesPlayer)
         turn -= WALK_TWO_PI;
     while (turn < -WALK_PI)
         turn += WALK_TWO_PI;
-    DAT_10db6ee8[index].PlayMotion(turn >= WALK_TURN_TOLERANCE ? 0 : 2, 0, 5, 1.0f);
+    DAT_10db6ee8[index].PlayMotion(turn < WALK_TURN_TOLERANCE ? 2 : 0, 0, 5, 1.0f);
     if (DAT_1020b430[index].wait == WALK_TURN_TO_PLAYER_FRAMES)
         FUN_10043cc0(index);
     return 0;

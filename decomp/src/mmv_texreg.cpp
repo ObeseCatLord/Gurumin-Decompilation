@@ -33,6 +33,15 @@ void MmvPlayer::ReadFrameOnce()
             return;
         DAT_11b1ba40(memory);
         memory = 0;
+        if (state == MMV_STOPPED)
+        {
+            m_004b = 0;
+            if (frame != 0 && m_004a != 0)
+                DAT_11b1ba40(frame);
+            frame = 0;
+            return;
+        }
+        state = MMV_HOLD_LAST_FRAME;
     }
     else
     {
@@ -53,16 +62,16 @@ void MmvPlayer::ReadFrameOnce()
         if (offset < size)
             return;
         file.Close();
-    }
-    if (state != MMV_STOPPED)
-    {
+        if (state == MMV_STOPPED)
+        {
+            m_004b = 0;
+            if (frame != 0 && m_004a != 0)
+                DAT_11b1ba40(frame);
+            frame = 0;
+            return;
+        }
         state = MMV_HOLD_LAST_FRAME;
-        return;
     }
-    m_004b = 0;
-    if (frame != 0 && m_004a != 0)
-        DAT_11b1ba40(frame);
-    frame = 0;
 }
 
 // Reads the next frame record (a 4-byte length and RLE data) from memory or from the file, decodes it into the frame

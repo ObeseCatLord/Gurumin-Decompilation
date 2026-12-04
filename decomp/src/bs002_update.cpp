@@ -7,7 +7,6 @@
 
 #include <math.h>
 #include <windows.h>
-#include "math_float.h"
 #include "vec4.h"
 #include "matrix4.h"
 #include "node.h"
@@ -125,11 +124,6 @@
 static const int sRingAngles[BS002_RING_STEPS] = {0x260,  0x442,  0x514,  0x72b,  0x7d5,  0x9f6, 0xb45,
                                                   0xd48,  0xea6,  0x10bd, 0x1156, 0x1374, 0x143c, 0x1642};
 
-static __forceinline float Atan2(float y, float x)
-{
-    return FUN_10001f80(y, x);
-}
-
 static __forceinline Node *Bs002Bone(int which)
 {
     return (Node *)DAT_1042d918[which];
@@ -164,7 +158,7 @@ static __forceinline void StartEffect(int index, int effect, const Vec4 &where, 
 // The goal on the ring round the arena's middle: (cos, sin) of `angle` times `radius` at `height`.
 static __forceinline void RingGoal(Vec4 &goal, float angle, float radius, int height)
 {
-    goal.Set(FUN_10001fb0(angle) * radius, FUN_10001ff0(angle) * radius, (float)height, 0.0f);
+    goal.Set(cosf(angle) * radius, sinf(angle) * radius, (float)height, 0.0f);
 }
 
 // Dust and rubble (effect 0x2e5, twice: plain and 5 frames late) at `count` random places round the boss.
@@ -355,7 +349,7 @@ static __forceinline void ClawTrail(int index, AnimModel &model, CharSlot &slot,
         side.RotateZ(model.heading);
         where.Copy(model.matrix.GetTranslation() + side);
         pose.SetIdentity();
-        pose = RotationZ(Atan2(playerPos.x - where.x, playerPos.y - where.y) + BS002_PI);
+        pose = RotationZ(atan2f(playerPos.x - where.x, playerPos.y - where.y) + BS002_PI);
         pose.SetTranslation(where);
         StartEffect(index, 0x6a2, where, 0, 0, 0, &pose, &options);
         StartEffect(index, 0x6a3, where, 0, 0, 0, &pose, &options);
@@ -693,7 +687,7 @@ int Bs002_Update(int index)
         move.Fill(0.0f);
         move.y += 950.0f;
         move.z -= 200.0f;
-        move.RotateZ(-(Atan2(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y) + BS002_PI));
+        move.RotateZ(-(atan2f(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y) + BS002_PI));
         DAT_10edbd48.Copy(model.matrix.GetTranslation());
         DAT_10edbd48.z += 400.0f;
         DAT_10866d98.Copy(DAT_10edbd48 + move * 1.6f);
@@ -912,7 +906,7 @@ int Bs002_Update(int index)
             RingGoal(goal, angle, (float)DAT_1020b430[index].bs002.radiusBoost + 1000.0f, DAT_1020b430[index].bs002.height);
             scratch.Copy(goal - ownPos);
             moveMode = BS002_MOVE_TOWARDS;
-            model.targetHeading = Atan2(scratch.x, scratch.y) + BS002_PI;
+            model.targetHeading = atan2f(scratch.x, scratch.y) + BS002_PI;
             DAT_1020b430[index].bs002.frames++;
             if (DAT_1020b430[index].bs002.frames > 0x25)
             {
@@ -936,7 +930,7 @@ int Bs002_Update(int index)
             RingGoal(goal, angle, (float)DAT_1020b430[index].bs002.radiusBoost + 1000.0f, DAT_1020b430[index].bs002.height);
             scratch.Copy(goal - ownPos);
             moveMode = BS002_MOVE_TOWARDS;
-            model.targetHeading = Atan2(scratch.x, scratch.y) + BS002_PI;
+            model.targetHeading = atan2f(scratch.x, scratch.y) + BS002_PI;
             DAT_1020b430[index].bs002.frames++;
             if (DAT_1020b430[index].bs002.frames > 0x25)
             {
@@ -959,7 +953,7 @@ int Bs002_Update(int index)
             {
                 RingGoal(goal, (float)(DAT_1020b430[index].bs002.angle + DAT_1020b430[index].bs002.direction * 0x14) / 1000.0f, 1000.0f, DAT_1020b430[index].bs002.height);
                 scratch.Copy(goal - ownPos);
-                model.targetHeading = Atan2(scratch.x, scratch.y) + BS002_PI;
+                model.targetHeading = atan2f(scratch.x, scratch.y) + BS002_PI;
                 if (DAT_1020b430[index].bs002.frames > 0x14)
                 {
                     DAT_1020b430[index].bs002.angle += DAT_1020b430[index].bs002.direction * -8;
@@ -991,13 +985,13 @@ int Bs002_Update(int index)
             DAT_1020b3f0[index].attacking = 1;
             motion = 0;
             DAT_1020b430[index].bs002.targetHeight = -250;
-            DAT_1020b430[index].bs002.angle = DAT_1020b430[index].bs002.direction * 0x1e - (int)(Atan2(-ownPos.y, -ownPos.x) * 1000.0f);
+            DAT_1020b430[index].bs002.angle = DAT_1020b430[index].bs002.direction * 0x1e - (int)(atan2f(-ownPos.y, -ownPos.x) * 1000.0f);
             float &radius = DAT_10255160[index][1];
             float ringAngle = (float)DAT_1020b430[index].bs002.angle / 1000.0f;
             RingGoal(goal, ringAngle, radius, DAT_1020b430[index].bs002.height);
             scratch.Copy(goal - ownPos);
             moveMode = BS002_MOVE_BLEND;
-            model.targetHeading = Atan2(scratch.x, scratch.y) + BS002_PI;
+            model.targetHeading = atan2f(scratch.x, scratch.y) + BS002_PI;
             DAT_1020b430[index].bs002.frames++;
             bool decided = false;
             if (DAT_1020b430[index].bs002.frames >= 0x3d)
@@ -1036,7 +1030,7 @@ int Bs002_Update(int index)
                 {
                     if (DAT_1021f3c0[target] == 'B')
                     {
-                        float gap = Atan2(DAT_10db6ee8[target].matrix.m[13], DAT_10db6ee8[target].matrix.m[12]) - ringAngle;
+                        float gap = atan2f(DAT_10db6ee8[target].matrix.m[13], DAT_10db6ee8[target].matrix.m[12]) - ringAngle;
                         if (DAT_1020b430[index].bs002.direction < 1)
                         {
                             while (gap < -BS002_TWO_PI)
@@ -1095,7 +1089,7 @@ int Bs002_Update(int index)
             if (frames > 0x1e)
             {
                 slot.stats[13] = 0;
-                model.targetHeading = Atan2(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS002_PI;
+                model.targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS002_PI;
             }
             DAT_1020b3f0[index].attacking = 0;
             frames = DAT_1020b430[index].bs002.frames;
@@ -1214,7 +1208,7 @@ int Bs002_Update(int index)
                 pose.SetIdentity();
                 pose.SetTranslation(model.matrix.GetTranslation());
                 StartEffect(index, 0x138a, scratch, 0, 0, 0, &pose, 0);
-                model.targetHeading = Atan2(-ownPos.x, -ownPos.y) + BS002_PI;
+                model.targetHeading = atan2f(-ownPos.x, -ownPos.y) + BS002_PI;
             }
             else if (frames < 1000)
             {
@@ -1243,7 +1237,7 @@ int Bs002_Update(int index)
             {
                 if (DAT_1020b3f0[index].lungeReady == 0)
                 {
-                    float gap = Atan2(playerPos.y, playerPos.x) - (float)DAT_1020b430[index].bs002.angle / 1000.0f;
+                    float gap = atan2f(playerPos.y, playerPos.x) - (float)DAT_1020b430[index].bs002.angle / 1000.0f;
                     while (gap < -BS002_PI)
                         gap += BS002_TWO_PI;
                     while (gap > BS002_PI)
@@ -1298,7 +1292,7 @@ int Bs002_Update(int index)
             goal.w = 1.0f;
             scratch.Copy(goal - ownPos);
             moveMode = BS002_MOVE_TOWARDS;
-            model.targetHeading = Atan2(scratch.x, scratch.y) + BS002_PI;
+            model.targetHeading = atan2f(scratch.x, scratch.y) + BS002_PI;
             int frame = model.motionFrame;
             DAT_1020b430[index].bs002.frames++;
             if (frame == 499)
@@ -1331,7 +1325,7 @@ int Bs002_Update(int index)
             if (frames > 0x1e && (frames < 0x3c || frames > 0x96))
             {
                 slot.stats[13] = 0;
-                model.targetHeading = Atan2(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS002_PI;
+                model.targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS002_PI;
             }
             frames = DAT_1020b430[index].bs002.frames;
             DAT_1020b3f0[index].attacking = 0;
@@ -1392,7 +1386,7 @@ int Bs002_Update(int index)
                     where.Copy(model.matrix.GetTranslation());
                     where.z += 300.0f;
                     pose.SetIdentity();
-                    pose = RotationZ(Atan2(temp.x - where.x, temp.y - where.y) + BS002_PI);
+                    pose = RotationZ(atan2f(temp.x - where.x, temp.y - where.y) + BS002_PI);
                     pose.SetTranslation(where);
                     StartEffect(index, 0x451, scratch, 0, 0, 0, &pose, &options);
                     FUN_10065b10(index, 0x28c, 1, 0);
@@ -1423,7 +1417,7 @@ int Bs002_Update(int index)
                 scratch.Copy(goal - ownPos);
                 moveMode = BS002_MOVE_TOWARDS;
                 if (DAT_1020b430[index].bs002.frames < 0x19)
-                    model.targetHeading = Atan2(scratch.x, scratch.y) + BS002_PI;
+                    model.targetHeading = atan2f(scratch.x, scratch.y) + BS002_PI;
                 if (DAT_104bfe24 < goal.z)
                 {
                     DAT_1020b430[index].bs002.frames = BS002_FRAMES_PART_TWO;
@@ -1642,7 +1636,7 @@ int Bs002_Update(int index)
                                 temp.Fill(0.0f);
                                 temp.y = -1.0f;
                                 temp.RotateZ(model.heading);
-                                DAT_1020b430[index].bs002.angle = (int)(Atan2(temp.y, temp.x) * 1000.0f);
+                                DAT_1020b430[index].bs002.angle = (int)(atan2f(temp.y, temp.x) * 1000.0f);
                             }
                         }
                         else
@@ -1695,7 +1689,7 @@ int Bs002_Update(int index)
             RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, DAT_10255160[index][1], DAT_1020b430[index].bs002.height);
             scratch.Copy(goal - ownPos);
             moveMode = BS002_MOVE_TOWARDS;
-            model.targetHeading = Atan2(scratch.x, scratch.y) + BS002_PI - (float)DAT_1020b430[index].bs002.direction * 0.6f;
+            model.targetHeading = atan2f(scratch.x, scratch.y) + BS002_PI - (float)DAT_1020b430[index].bs002.direction * 0.6f;
             DAT_1020b430[index].bs002.frames++;
             DAT_1020b430[index].bs002.angle = WrapRingAngle(DAT_1020b430[index].bs002.angle);
             bool atStop = false;
@@ -1751,7 +1745,7 @@ int Bs002_Update(int index)
             if (frames > 0x1e)
             {
                 slot.stats[13] = 0;
-                model.targetHeading = Atan2(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS002_PI;
+                model.targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS002_PI;
             }
             frames = DAT_1020b430[index].bs002.frames;
             DAT_1020b3f0[index].attacking = 0;
@@ -1857,7 +1851,7 @@ int Bs002_Update(int index)
                 DAT_1101dddc = -30.0f;
             if (frames == 0x2a8)
                 DAT_1020b430[index].bs002.state = BS002_STATE_PICK;
-            model.targetHeading = Atan2(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS002_PI;
+            model.targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS002_PI;
         }
         else if (DAT_1020b430[index].bs002.state == BS002_STATE_PICK)
         {
@@ -1984,7 +1978,7 @@ int Bs002_Update(int index)
         pull.Fill(0.0f);
         int nearest = -1;
         int nearestGap = 0;
-        int goalAngle = WrapRingAngle((int)(Atan2(goal.y, goal.x) * 1000.0f));
+        int goalAngle = WrapRingAngle((int)(atan2f(goal.y, goal.x) * 1000.0f));
         for (int step = 0; step < BS002_RING_STEPS; step++)
         {
             if (nearest == -1 || RingAngleGap(goalAngle, sRingAngles[step]) < nearestGap)

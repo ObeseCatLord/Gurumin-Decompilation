@@ -43,11 +43,6 @@
 #define SWING_WIDTH 7.0f
 #define MIN_SPEED 1.0f
 
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // 0x1004fbe0 (Sound_UpdateDopplerLoops). DAT_10edbd58 keeps the player's position of the last three frames (the oldest
 // is dropped, the player's current position is added). While both older positions are unset the loops are started
 // (both at the player) and the yaw state is set from the first step. Each frame the gap between the player's position
@@ -66,9 +61,8 @@ extern "C" int FUN_1004fbe0(void)
         DAT_10c635d8 = second;
         DAT_10c635dc = 1;
         DAT_10255160[0][SLOT_GAP] = 0.0f;
-        float startYaw = Atan2(DAT_10edbd58[0].y - DAT_10edbd58[1].y, DAT_10edbd58[0].x - DAT_10edbd58[1].x);
+        DAT_10255160[0][SLOT_YAW] = atan2f(DAT_10edbd58[0].y - DAT_10edbd58[1].y, DAT_10edbd58[0].x - DAT_10edbd58[1].x) + PI_FULL;
         DAT_10255160[0][SLOT_PITCH] = 0.0f;
-        DAT_10255160[0][SLOT_YAW] = startYaw + PI_FULL;
     }
     DAT_10edbd58[2].Copy(DAT_10edbd58[1]);
     DAT_10edbd58[1].Copy(DAT_10edbd58[0]);
@@ -85,7 +79,7 @@ extern "C" int FUN_1004fbe0(void)
         if (gap < 1.0f)
             gap = 1.0f;
         gap = gap * GAP_TO_STRENGTH;
-        float yawGoal = Atan2(lead.x, lead.y) + PI_FULL;
+        float yawGoal = atan2f(lead.x, lead.y) + PI_FULL;
         float yawDelta = yawGoal - DAT_10255160[0][SLOT_YAW];
         while ((float)fabs(yawDelta) > PI_UPPER)
         {
@@ -95,7 +89,7 @@ extern "C" int FUN_1004fbe0(void)
                 DAT_10255160[0][SLOT_YAW] -= TWO_PI;
             yawDelta = yawGoal - DAT_10255160[0][SLOT_YAW];
         }
-        float swing = yawGoal - (Atan2(step.x, step.y) + PI_FULL);
+        float swing = yawGoal - (atan2f(step.x, step.y) + PI_FULL);
         while (swing > PI_UPPER)
             swing -= TWO_PI;
         while (swing < PI_LOWER)
@@ -112,7 +106,7 @@ extern "C" int FUN_1004fbe0(void)
         }
         yawGoal = DAT_10255160[0][SLOT_YAW] * ANGLE_OLD_WEIGHT + yawGoal * ANGLE_NEW_WEIGHT;
         DAT_10255160[0][SLOT_YAW] = yawGoal;
-        swing = yawGoal - (Atan2(step.x, step.y) + PI_FULL);
+        swing = yawGoal - (atan2f(step.x, step.y) + PI_FULL);
         while (swing > PI_UPPER)
             swing -= TWO_PI;
         while (swing < PI_LOWER)
@@ -157,7 +151,7 @@ extern "C" int FUN_1004fbe0(void)
         else
             lead.y = FAR_DISTANCE / gap;
         lead.RotateX(pitchGoal);
-        lead.RotateZ(PI_FULL - Atan2(DAT_10edbd58[0].y - DAT_10edbd58[1].y, DAT_10edbd58[0].x - DAT_10edbd58[1].x));
+        lead.RotateZ(PI_FULL - atan2f(DAT_10edbd58[0].y - DAT_10edbd58[1].y, DAT_10edbd58[0].x - DAT_10edbd58[1].x));
         lead.Copy(lead + DAT_10edbd58[0]);
         step.Fill(0.0f);
         lead.Copy(lead * POSITION_SCALE);

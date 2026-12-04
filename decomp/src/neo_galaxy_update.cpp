@@ -355,7 +355,7 @@ static __forceinline void PlaceRing(Vec4 *ring, const Vec4 &center, float angle)
 static __forceinline void PullRingPointToWall(Vec4 &point, Vec4 &hit)
 {
     float reach = hit.Length2D() - 100.0f;
-    float around = (float)FUN_10001f80(point.x, point.y) + GALAXY_PI;
+    float around = (float)atan2f(point.x, point.y) + GALAXY_PI;
     point.x = 0.0f;
     point.y = -reach;
     point.RotateZ(-around);
@@ -382,7 +382,7 @@ static __forceinline void FadeBodiesIn(int index, int step)
 // Turns the body towards the player.
 static __forceinline void FacePlayer(AnimModel &self, const Vec4 &toPlayer)
 {
-    self.targetHeading = (float)FUN_10001f80(toPlayer.x, toPlayer.y) + GALAXY_PI;
+    self.targetHeading = (float)atan2f(toPlayer.x, toPlayer.y) + GALAXY_PI;
 }
 
 // A quick brightening: `frames` frames of the screen fade towards white.
@@ -519,7 +519,7 @@ int NeoGalaxy_Update(int index)
         {
             DAT_10e3c78c = 0.0f;
             DAT_10db6ee8[GALAXY_FIRST_SLOT].SetPosition(0.0f, 0.0f, 200.0f);
-            DAT_10e3dec0 = (float)FUN_10001f80(toPlayer.x, toPlayer.y) + GALAXY_PI;
+            DAT_10e3dec0 = (float)atan2f(toPlayer.x, toPlayer.y) + GALAXY_PI;
             return 0;
         }
         else if (fade < 0x1e)
@@ -543,7 +543,7 @@ int NeoGalaxy_Update(int index)
         else if (fade < 0xa5)
         {
             DAT_10db6ee8[GALAXY_FIRST_SLOT].PlayMotion(GALAXY_MOTION_WALK, 0, 5, 1.0f);
-            DAT_10e3dec0 = (float)FUN_10001f80(toPlayer.x, toPlayer.y);
+            DAT_10e3dec0 = (float)atan2f(toPlayer.x, toPlayer.y);
             step.y = -18.0f;
             step.RotateZ(-DAT_10db6ee8[GALAXY_FIRST_SLOT].heading);
             FUN_100241e0(GALAXY_FIRST_SLOT, step.x, step.y, step.z);
@@ -893,7 +893,7 @@ int NeoGalaxy_Update(int index)
                 }
                 DAT_10db6ee8[index].matrix.translation.x = spot.x + playerPos.x;
                 DAT_10db6ee8[index].matrix.translation.y = spot.y + playerPos.y;
-                DAT_10db6ee8[index].targetHeading = (float)FUN_10001f80(-spot.x, -spot.y) + GALAXY_PI;
+                DAT_10db6ee8[index].targetHeading = (float)atan2f(-spot.x, -spot.y) + GALAXY_PI;
                 DAT_10db6ee8[index].heading = DAT_10db6ee8[index].targetHeading;
             }
         }
@@ -1424,7 +1424,7 @@ int NeoGalaxy_Update(int index)
                 }
                 else
                     DAT_10db6ee8[slot].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
-                DAT_10db6ee8[slot].targetHeading = (float)FUN_10001f80(playerPos.x - DAT_10db6ee8[slot].matrix.translation.x,
+                DAT_10db6ee8[slot].targetHeading = (float)atan2f(playerPos.x - DAT_10db6ee8[slot].matrix.translation.x,
                                                                           playerPos.y - DAT_10db6ee8[slot].matrix.translation.y) + GALAXY_PI;
             }
             if (STEP % 0xf == 0)
@@ -1598,7 +1598,7 @@ int NeoGalaxy_Update(int index)
                 DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].matrix.translation.y = ring[body].y;
                 DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].matrix.translation.x = ring[body].x;
                 DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].PlayMotion(GALAXY_MOTION_WALK, 0, 5, 1.0f);
-                DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].targetHeading = (float)FUN_10001f80(-ring[body].x, -ring[body].y) + GALAXY_PI;
+                DAT_10db6ee8[index + body * GALAXY_BODY_STRIDE].targetHeading = (float)atan2f(-ring[body].x, -ring[body].y) + GALAXY_PI;
             }
         }
         if (STEP >= 0xff && STEP < 0x10e)
@@ -1662,7 +1662,7 @@ int NeoGalaxy_Update(int index)
             Matrix4 pose;
             spot.y = -350.0f;
             spot.z = 125.0f;
-            float angle = (float)FUN_10001f80(DAT_10edbd58[0].x, DAT_10edbd58[0].y) + GALAXY_PI;
+            float angle = (float)atan2f(DAT_10edbd58[0].x, DAT_10edbd58[0].y) + GALAXY_PI;
             float distance = DAT_10edbd58[0].Length2D();
             if (distance < 400.0f)
             {
@@ -1701,7 +1701,7 @@ int NeoGalaxy_Update(int index)
             Matrix4 spin;
             Vec4 fromCamera;
             fromCamera.Copy(DAT_118e6cb8 - DAT_118e69e8);
-            float angle = (float)FUN_10001f80(fromCamera.x, fromCamera.y) + GALAXY_PI;
+            float angle = (float)atan2f(fromCamera.x, fromCamera.y) + GALAXY_PI;
             spin = RotationZ(-angle) * RotationX(-0.01f) * RotationZ(angle);
             ROOT_NODE->matrix = ROOT_NODE->matrix * spin;
         }
@@ -1709,7 +1709,7 @@ int NeoGalaxy_Update(int index)
         {
             DAT_10db6ee8[index].mode = 1;
             DAT_10db6ee8[index].SetPosition(0.0f, 0.0f, 200.0f);
-            float facing = (float)FUN_10001f80(playerPos.x, playerPos.y) + GALAXY_PI;
+            float facing = (float)atan2f(playerPos.x, playerPos.y) + GALAXY_PI;
             DAT_10db6ee8[index].targetHeading = facing;
             DAT_10db6ee8[index].heading = facing;
             DAT_10daaae8[index].stats[STAT_BUSY] = 1;

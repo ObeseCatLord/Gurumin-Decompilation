@@ -121,11 +121,6 @@ int FUN_100404e0(int index, int mount, int clothes, int head, int weapon, int sk
 int FUN_100615f0(int index, int scatter, int bothHands);
 int Enemy_PodLobber(int index);
 
-static inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // Slot kinds whose clamp of the three per-slot counters differs.
 static __forceinline void ClampKindCounters(int slot, int kind)
 {
@@ -354,7 +349,7 @@ int Scene_Frame()
             move.Copy(sidestep);
             sidestepFrames--;
         }
-        DAT_10db6ee8[walker].targetHeading = Atan2(move.x, move.y) + PI_UPPER;
+        DAT_10db6ee8[walker].targetHeading = atan2f(move.x, move.y) + PI_UPPER;
         float arrival = (float)DAT_10c63578 / 7.0f * 10.0f;
         double arrivalDistance = arrival > 10.0 ? arrival : 10.0;
         if ((goal - anchor).Length2D() <= arrivalDistance)
@@ -994,7 +989,7 @@ int Scene_Frame()
         offset.Copy(DAT_10db6ee8[DAT_1020b430[0].lookTarget].matrix.GetTranslation());
         from.Copy(DAT_10db6ee8[DAT_1020b430[0].state].matrix.GetTranslation());
         offset.Copy(offset - from);
-        DAT_10db6ee8[DAT_1020b430[0].state].targetHeading = Atan2(offset.x, offset.y) + PI_UPPER;
+        DAT_10db6ee8[DAT_1020b430[0].state].targetHeading = atan2f(offset.x, offset.y) + PI_UPPER;
     }
     if (DAT_102028d4 > -1)
         DAT_102028d4++;
@@ -1065,8 +1060,8 @@ int Scene_Frame()
         eyeOffset.Length2D();
         if (goalDistance > eyeDistance)
         {
-            float targetAngle = Atan2(targetStep.x, targetStep.y);
-            float eyeAngle = Atan2(eyeOffset.x, eyeOffset.y);
+            float targetAngle = atan2f(targetStep.x, targetStep.y);
+            float eyeAngle = atan2f(eyeOffset.x, eyeOffset.y);
             float turn = FoldAngle(eyeAngle - targetAngle);
             if (turn < 0.0f)
                 eyeOffset.RotateZ(turn > -CAMERA_TURN_STEP ? -turn : CAMERA_TURN_STEP);
@@ -1154,7 +1149,7 @@ int Scene_Frame()
     // Heading of the camera, and how far each person turns and stands from it.
     Vec4 aim;
     aim.Copy(DAT_118e6cb8);
-    float aimHeading = Atan2(aim.x - DAT_118e69e8.x, aim.y - DAT_118e69e8.y);
+    float aimHeading = atan2f(aim.x - DAT_118e69e8.x, aim.y - DAT_118e69e8.y);
 
     // How far each person stands from the player in the line of sight, weighted by how far the camera must turn.
     for (int index = PEOPLE_SLOT_FIRST; index < PEOPLE_SLOT_END; index++)
@@ -1164,7 +1159,7 @@ int Scene_Frame()
         {
             if (model.matrix.translation.x > -20000.0f)
             {
-                float turn = FoldAngle(aimHeading - Atan2(model.matrix.translation.x - DAT_118e69e8.x,
+                float turn = FoldAngle(aimHeading - atan2f(model.matrix.translation.x - DAT_118e69e8.x,
                                                           model.matrix.translation.y - DAT_118e69e8.y));
                 Vec4 offset = aim - model.matrix.GetTranslation();
                 offset.z = offset.z * LOOK_HEIGHT_SCALE;
@@ -1197,7 +1192,7 @@ int Scene_Frame()
                     DAT_102199b8[index] = 0;
                     continue;
                 }
-                float turn = FoldAngle(aimHeading - Atan2(DAT_10867e18[index].x - DAT_118e69e8.x,
+                float turn = FoldAngle(aimHeading - atan2f(DAT_10867e18[index].x - DAT_118e69e8.x,
                                                           DAT_10867e18[index].y - DAT_118e69e8.y));
                 Vec4 offset = aim - DAT_10867e18[index];
                 offset.z = offset.z * LOOK_HEIGHT_SCALE;

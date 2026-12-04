@@ -34,7 +34,6 @@
 // relative: negative values are taken modulo HIKARI_RELATIVE_WRAP), the first target is looked up and the light's step
 // is cleared. The original expands no inline function in this unit (Game::TestScriptFlag stays a call) and writes
 // this out twice.
-#pragma inline_depth(0)
 #define PLACE_ON_ROUTE(slot, record) \
     { \
     int row = HIKARI_ROUTE_ROWS; \

@@ -8,8 +8,6 @@
 
 #include "tracker.h"
 #include "texture_object.h"
-#include "math_float.h"
-
 #include "char_vars.h"
 #include "game_vars.h"
 #include "map_vars.h"
@@ -128,7 +126,7 @@ extern "C" int FUN_100225b0(int x, int y)
             ;
         if (DAT_10c66d08 != 0 || DAT_10202800 == 0 || DAT_104bfe6c != 0)
             return 1;
-        float angle = ARROW_ANGLE_OFFSET - FUN_10001f80((float)(x - DAT_1020c318), (float)(y - DAT_1020c31c));
+        float angle = ARROW_ANGLE_OFFSET - atan2f((float)(x - DAT_1020c318), (float)(y - DAT_1020c31c));
         int arrow = 1;
         if (DAT_104bf8c0 == MODE_FIELD)
         {

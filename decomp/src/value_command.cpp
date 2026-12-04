@@ -3,6 +3,7 @@
 // slots and carried items, the player's turning and attacks and many small getters and setters. Arguments and
 // results travel in the registers DAT_10c6356c.. (script flags 0x1a4..).
 
+#include <math.h>
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
@@ -53,7 +54,6 @@
 #include "field_item_menu.h"
 #include "game_frame.h"
 #include "game_load_data.h"
-#include "math_float.h"
 #include "menu_main.h"
 #include "partner_follow.h"
 #include "route_flier.h"
@@ -144,7 +144,7 @@ static __forceinline void StartResultEffect(int effect, int frame)
 // The angle (radians) of the step from `from` to `to`, turned so that 0 looks along -y.
 static __forceinline float HeadingBetween(const Vec4 &from, const Vec4 &to)
 {
-    return FUN_10001f80(to.x - from.x, from.y - to.y);
+    return atan2f(to.x - from.x, from.y - to.y);
 }
 
 // 0x101011b0 (Script_ValueCommand). Runs value command `id` with `value` (see ValueCommand in value_command.h). The
@@ -990,7 +990,7 @@ int Script_ValueCommand(int id, int value)
     {
         if (DAT_104bfd0c != 0)
             DAT_10db6ee8[DAT_104c0024].targetHeading =
-                FUN_10001f80((float)DAT_102559f0, (float)DAT_1042d9e4) + PI_APPROX;
+                atan2f((float)DAT_102559f0, (float)DAT_1042d9e4) + PI_APPROX;
     }
     else if (id == VALUE_GAME_OVER)
     {

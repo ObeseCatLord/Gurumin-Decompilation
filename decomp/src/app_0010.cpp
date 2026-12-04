@@ -13,6 +13,7 @@
 #include "char_tables.h"
 #include "char_vars.h"
 #include "game_vars.h"
+#include "option_settings.h"
 #include "render_vars.h"
 #include "sound_vars.h"
 #include "ui_vars.h"
@@ -92,19 +93,20 @@ extern "C" int FUN_100143c0(int index)
     return 1;
 }
 
-// Copies two option settings into their runtime flags: DAT_10c66590 (0..2) to DAT_104c0131 and DAT_10c66594
-// (on/off) to DAT_104c0130. Not byte-identical yet (see open.tsv).
+// Copies the two option settings (g_optionSettings: mode 0..2 and on/off flag) into their runtime flags
+// DAT_104c0131 and DAT_104c0130.
 extern "C" void FUN_10015910(void)
 {
+    const OptionSettings &settings = g_optionSettings;
     DAT_104c0131 = 0;
-    if (DAT_10c66590 == 0)
+    if (settings.mode == 0)
         DAT_104c0131 = 0;
-    if (DAT_10c66590 == 1)
+    if (settings.mode == 1)
         DAT_104c0131 = 1;
-    if (DAT_10c66590 == 2)
+    if (settings.mode == 2)
         DAT_104c0131 = 2;
     DAT_104c0130 = 1;
-    if (DAT_10c66594 == 0)
+    if (settings.flag == 0)
         DAT_104c0130 = 0;
 }
 

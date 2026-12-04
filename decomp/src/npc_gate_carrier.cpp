@@ -48,12 +48,6 @@
 #define CARRIER_PICKUP_FLAG_MASK 0x200
 #define CARRIER_PICKUP_COLOUR 0x21
 
-// atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 
 // 0x1007b870 (Npc_GatedRouteCarrier). One frame of carrier `index`. When it is defeated its passenger loses its
 // health. On the first frame it picks its first route point (point 0 when the record's first code is set, else 1),
@@ -115,7 +109,7 @@ extern "C" int FUN_1007b870(int index)
             DAT_10db6ee8[index].matrix.m[13] = position.y;
             DAT_10db6ee8[index].matrix.m[14] = position.z;
             FUN_1002f050(index, route, DAT_1020b430[index].gatePoint, &nextPoint, &position.x, &type, &param, &value);
-            DAT_10db6ee8[index].heading = Atan2(position.x - DAT_10db6ee8[index].matrix.m[12],
+            DAT_10db6ee8[index].heading = atan2f(position.x - DAT_10db6ee8[index].matrix.m[12],
                                                 position.y - DAT_10db6ee8[index].matrix.m[13]) +
                                           CARRIER_HEADING_BIAS;
             if (DAT_10db6ee8[index].root != 0)
@@ -145,7 +139,7 @@ extern "C" int FUN_1007b870(int index)
             maxTurn = CARRIER_TURN_UNIT;
         maxTurn = DAT_10255160[index][2] * CARRIER_TURN_PER_PACE + maxTurn;
     }
-    float turn = Atan2(aim.x, aim.y) + CARRIER_PI;
+    float turn = atan2f(aim.x, aim.y) + CARRIER_PI;
     turn = turn - DAT_10db6ee8[index].heading;
     if (turn > CARRIER_PI)
         turn = -(CARRIER_TWO_PI - turn);

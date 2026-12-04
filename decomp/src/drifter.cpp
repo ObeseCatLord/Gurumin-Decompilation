@@ -35,11 +35,6 @@
 
 Matrix4 TranslationMatrix(float x, float y, float z);   // 0x101b1360
 
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 #define DRIFT_STATE_LINE 0
 #define DRIFT_STATE_ORBIT 1
 #define DRIFT_SCALE_PER_LEVEL 0.1f
@@ -217,7 +212,7 @@ int Char_Drifter(int index)
         DAT_10db6ee8[index].move.x = DAT_10db6ee8[index].move.x * DAT_10db6ee8[index].speedScale;
         DAT_10db6ee8[index].move.y = DAT_10db6ee8[index].move.y * DAT_10db6ee8[index].speedScale;
         DAT_10db6ee8[index].move.z = DAT_10db6ee8[index].move.z * DAT_10db6ee8[index].speedScale;
-        DAT_10db6ee8[index].targetHeading = DAT_10db6ee8[index].heading = Atan2(delta.x, delta.y) + DRIFT_PI;
+        DAT_10db6ee8[index].targetHeading = DAT_10db6ee8[index].heading = atan2f(delta.x, delta.y) + DRIFT_PI;
     }
     else if (DAT_1020b430[index].state == DRIFT_STATE_ORBIT)
     {
@@ -280,7 +275,7 @@ int Char_Drifter(int index)
         else if (blockedBy == DRIFT_BLOCKED_BY_MAP)
             DAT_1020b430[index].orbitForward = DAT_1020b430[index].orbitForward == 0;
         DAT_10db6ee8[index].targetHeading = DAT_10db6ee8[index].heading =
-            Atan2(DAT_10db6ee8[index].matrix.m[12] - self.x, DAT_10db6ee8[index].matrix.m[13] - self.y) + DRIFT_PI;
+            atan2f(DAT_10db6ee8[index].matrix.m[12] - self.x, DAT_10db6ee8[index].matrix.m[13] - self.y) + DRIFT_PI;
     }
     int opacity = DAT_10db6ee8[index].shadowOpacity;
     DAT_10db6ee8[index].SetPosition(DAT_10db6ee8[index].matrix.m[12], DAT_10db6ee8[index].matrix.m[13],

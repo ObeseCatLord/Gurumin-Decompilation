@@ -40,11 +40,6 @@
 #define HEIGHT_KEEP 0.7f
 #define HEIGHT_FROM_TARGET 0.3f
 
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // 0x10035050 (Camera_ChaseTarget). `player` is character 0's position and `target` the position of character
 // `index` (the character the camera follows). The camera position goal starts 900 units behind the player's
 // heading; while the player faces away from the target (more than 0.2618 rad) and the target is over 250 units
@@ -69,8 +64,8 @@ extern "C" int FUN_10035050(Vec4 *player, Vec4 *target, int index)
     goal.Fill(0.0f);
     goal.y = CAMERA_BEHIND_DISTANCE;
     goal.z = CAMERA_MIN_HEIGHT;
-    float behind = PI_UPPER - Atan2(target->x - player->x, target->y - player->y);
-    float turn = PI_UPPER - Atan2(player->x - DAT_10da9150.x, player->y - DAT_10da9150.y);
+    float behind = PI_UPPER - atan2f(target->x - player->x, target->y - player->y);
+    float turn = PI_UPPER - atan2f(player->x - DAT_10da9150.x, player->y - DAT_10da9150.y);
     turn = turn - behind;
     while (turn > PI_UPPER)
         turn -= TWO_PI;
@@ -104,7 +99,7 @@ extern "C" int FUN_10035050(Vec4 *player, Vec4 *target, int index)
             step.Copy(step * MAX_STEP);
         }
         goal.Copy(DAT_10da9150 + step);
-        behind = PI_UPPER - Atan2(player->x - goal.x, player->y - goal.y);
+        behind = PI_UPPER - atan2f(player->x - goal.x, player->y - goal.y);
         goal.x = 0.0f;
         goal.y = CAMERA_FAR_DISTANCE;
         goal.RotateZ(behind);

@@ -16,12 +16,6 @@
 #include "minigame_hud.h"
 #include "mole_game.h"
 
-// The game's atan2 wrapper (float arguments, so each difference is rounded to a float first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 #define MOLE_SLOT_FIRST 0x3a
 #define MOLE_SLOT_END 0x3c
 #define HOLE_COUNT 9
@@ -194,7 +188,7 @@ int Map17_UpdateMoleGame()
                         {
                             step.z = 0;
                             step.Normalized3();
-                            DAT_10db6ee8[slot].targetHeading = Atan2(step.x, step.y) + FACING_OFFSET;
+                            DAT_10db6ee8[slot].targetHeading = atan2f(step.x, step.y) + FACING_OFFSET;
                         }
                         else
                             step.Fill(0.0f);
@@ -304,7 +298,7 @@ int Map17_UpdateMoleGame()
                                   DAT_10db6ee8[slot].matrix.GetTranslation());
                         step.z = 0;
                         step.Normalized3();
-                        DAT_10db6ee8[slot].targetHeading = Atan2(step.x, step.y) + FACING_OFFSET;
+                        DAT_10db6ee8[slot].targetHeading = atan2f(step.x, step.y) + FACING_OFFSET;
                         Vec4 offset;
                         Matrix4 matrix;
                         matrix.SetIdentity();

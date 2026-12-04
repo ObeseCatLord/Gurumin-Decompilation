@@ -77,11 +77,6 @@
 #define SOUND_APPEAR 0x2d0
 #define SOUND_LEVER 0x37e
 
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // Marks character `index` as in play the first time a command touches it and remembers where it stands.
 static __forceinline void MarkInPlay(int index)
 {
@@ -275,7 +270,7 @@ int Script_SceneCommand(int id, int value)
                 position.x = position.x * -1.0f - (float)REGISTER_X;
                 if ((DAT_10c63588 & 1) == 0)
                 {
-                    DAT_10db6ee8[i].targetHeading = Atan2(base.x - position.x, base.y - position.y) + HEADING_OFFSET;
+                    DAT_10db6ee8[i].targetHeading = atan2f(base.x - position.x, base.y - position.y) + HEADING_OFFSET;
                     DAT_10db6ee8[i].heading = DAT_10db6ee8[i].targetHeading;
                 }
                 DAT_10db6ee8[i].SetPosition(position.x, position.y, position.z);
@@ -311,7 +306,7 @@ int Script_SceneCommand(int id, int value)
                 Vec4 &position = scratchB;
                 position.Copy(DAT_10db6ee8[i].matrix.GetTranslation());
                 position.x = position.x * -1.0f - (float)REGISTER_X;
-                DAT_10db6ee8[i].targetHeading = Atan2(base.x - position.x, base.y - position.y) + HEADING_OFFSET;
+                DAT_10db6ee8[i].targetHeading = atan2f(base.x - position.x, base.y - position.y) + HEADING_OFFSET;
                 DAT_10db6ee8[i].heading = DAT_10db6ee8[i].targetHeading;
                 DAT_10db6ee8[i].SetPosition(position.x, position.y, position.z);
                 DAT_10db6ee8[i].PlayMotion(2, 1, 5, 1.0f);
@@ -421,7 +416,7 @@ int Script_SceneCommand(int id, int value)
                 DAT_10daaae8[i].routeRecord = 0;
                 DAT_102199b8[i] = 1;
                 Vec4 &position = scratchB;
-                DAT_10db6ee8[i].targetHeading = Atan2(base.x - position.x, base.y - position.y) + HEADING_OFFSET;
+                DAT_10db6ee8[i].targetHeading = atan2f(base.x - position.x, base.y - position.y) + HEADING_OFFSET;
                 DAT_10db6ee8[i].heading = DAT_10db6ee8[i].targetHeading;
                 position.Copy(DAT_10db6ee8[i].matrix.GetTranslation());
                 scratchMatrix = RotationZ(DAT_10db6ee8[i].heading);
@@ -567,7 +562,7 @@ int Script_SceneCommand(int id, int value)
         Vec4 second;
         first.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
         second.Copy(DAT_10db6ee8[value].matrix.GetTranslation());
-        float heading = Atan2(first.x - second.x, first.y - second.y) + HEADING_OFFSET_SHORT;
+        float heading = atan2f(first.x - second.x, first.y - second.y) + HEADING_OFFSET_SHORT;
         DAT_10db6ee8[value].heading = heading;
         DAT_10db6ee8[value].targetHeading = heading;
         return 0;
@@ -842,7 +837,7 @@ int Script_SceneCommand(int id, int value)
                 DAT_10daaae8[i].routeRecord = 0;
                 DAT_102199b8[i] = 1;
                 Vec4 &position = scratchB;
-                DAT_10db6ee8[i].targetHeading = Atan2(base.x - position.x, base.y - position.y) + HEADING_OFFSET;
+                DAT_10db6ee8[i].targetHeading = atan2f(base.x - position.x, base.y - position.y) + HEADING_OFFSET;
                 DAT_10db6ee8[i].heading = DAT_10db6ee8[i].targetHeading;
                 position.Copy(DAT_10db6ee8[i].matrix.GetTranslation());
                 scratchMatrix = RotationZ(DAT_10db6ee8[i].heading);
@@ -931,7 +926,7 @@ int Script_SceneCommand(int id, int value)
         DAT_11af3f48.Copy(DAT_118e69e8);
         DAT_10f65688.Copy(DAT_118e69e8);
         DAT_11018734 = 1;
-        DAT_10db6ee8[0].targetHeading = Atan2((float)DAT_102559f0, (float)DAT_1042d9e4) + HEADING_OFFSET_SHORT;
+        DAT_10db6ee8[0].targetHeading = atan2f((float)DAT_102559f0, (float)DAT_1042d9e4) + HEADING_OFFSET_SHORT;
         DAT_10db6ee8[0].heading = DAT_10db6ee8[0].targetHeading;
         return 0;
     }
@@ -1027,7 +1022,7 @@ int Script_SceneCommand(int id, int value)
         Vec4 &toGoal = scratchA;
         toGoal.Copy(DAT_104c4438[1] - DAT_10db6ee8[value].matrix.GetTranslation());
         toGoal.z = 0.0f;
-        DAT_10db6ee8[value].targetHeading = Atan2(toGoal.x, toGoal.y) + HEADING_OFFSET_SHORT;
+        DAT_10db6ee8[value].targetHeading = atan2f(toGoal.x, toGoal.y) + HEADING_OFFSET_SHORT;
         float distance = toGoal.Length2D();
         (DAT_104c4438[3] - DAT_10db6ee8[value].matrix.GetTranslation()).Length2D();
         int speed = DAT_10874848.TestScriptFlag(FLAG_ARG_G);
@@ -1165,7 +1160,7 @@ int Script_SceneCommand(int id, int value)
     {
         float y = (float)DAT_10874848.TestScriptFlag(FLAG_ARG_B) - DAT_10db6ee8[value].matrix.translation.y;
         float x = (float)DAT_10874848.TestScriptFlag(FLAG_ARG_A) - DAT_10db6ee8[value].matrix.translation.x;
-        DAT_10db6ee8[value].targetHeading = Atan2(x, y) + HEADING_OFFSET_SHORT;
+        DAT_10db6ee8[value].targetHeading = atan2f(x, y) + HEADING_OFFSET_SHORT;
         return 0;
     }
     if (id == SCENE_ID_REMOVE_EFFECTS_OF)
@@ -1266,7 +1261,7 @@ int Script_SceneCommand(int id, int value)
                 DAT_10db6ee8[slot].SetPosition(OFF_SCREEN, 0.0f, 0.0f);
                 return 0;
             }
-            DAT_10db6ee8[slot].targetHeading = Atan2(spot.x - offset.x, spot.y - offset.y) + HEADING_OFFSET_SHORT;
+            DAT_10db6ee8[slot].targetHeading = atan2f(spot.x - offset.x, spot.y - offset.y) + HEADING_OFFSET_SHORT;
             DAT_10c66cdc[0] = (int)spot.x;
             DAT_10c66cdc[1] = (int)spot.y;
             DAT_10c66cdc[2] = (int)spot.z;
@@ -1455,8 +1450,8 @@ int Script_SceneCommand(int id, int value)
         playerPosition.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
         other.x = (float)DAT_10874848.TestScriptFlag(FLAG_ARG_A);
         other.y = (float)DAT_10874848.TestScriptFlag(FLAG_ARG_B);
-        float cameraHeading = Atan2(DAT_118e69e8.x - playerPosition.x, DAT_118e69e8.y - playerPosition.y);
-        float pointHeading = Atan2(other.x - playerPosition.x, other.y - playerPosition.y);
+        float cameraHeading = atan2f(DAT_118e69e8.x - playerPosition.x, DAT_118e69e8.y - playerPosition.y);
+        float pointHeading = atan2f(other.x - playerPosition.x, other.y - playerPosition.y);
         float difference = pointHeading - cameraHeading;
         while (difference > 3.1415f)
             difference -= 6.283f;

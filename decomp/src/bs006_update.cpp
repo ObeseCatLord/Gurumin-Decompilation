@@ -38,7 +38,6 @@
 #include "char_vars.h"
 #include "game_vars.h"
 #include "map_vars.h"
-#include "math_float.h"
 #include "render_vars.h"
 #include "route_flier.h"
 #include "target_race.h"
@@ -376,9 +375,9 @@ int Bs006_Update(int index)
                         if (spot.Length() >= 1.0f)
                         {
                             if (spot.z > 0.0f)
-                                pitch = FUN_10001f60(spot.Length2D() / spot.Length());
+                                pitch = acosf(spot.Length2D() / spot.Length());
                             else
-                                pitch = -FUN_10001f60(spot.Length2D() / spot.Length());
+                                pitch = -acosf(spot.Length2D() / spot.Length());
                         }
                         else
                             pitch = 0.0f;
@@ -401,15 +400,15 @@ int Bs006_Update(int index)
                             float pitch;
                             float yaw;
                             spot.Copy(node->parent->worldMatrix.GetTranslation() - node->worldMatrix.GetTranslation());
-                            yaw = FUN_10001f80(spot.x, spot.y) + BS006_PI;
+                            yaw = atan2f(spot.x, spot.y) + BS006_PI;
                             spot.y = spot.Length2D();
                             spot.x = 0.0f;
                             if (spot.Length() >= 1.0f)
                             {
                                 if (spot.z > 0.0f)
-                                    pitch = FUN_10001f60(spot.Length2D() / spot.Length());
+                                    pitch = acosf(spot.Length2D() / spot.Length());
                                 else
-                                    pitch = -FUN_10001f60(spot.Length2D() / spot.Length());
+                                    pitch = -acosf(spot.Length2D() / spot.Length());
                             }
                             else
                                 pitch = 0.0f;
@@ -568,15 +567,15 @@ int Bs006_Update(int index)
                         float pitch;
                         float yaw;
                         spot.Copy(node->parent->worldMatrix.GetTranslation() - node->worldMatrix.GetTranslation());
-                        yaw = FUN_10001f80(spot.x, spot.y) + BS006_PI;
+                        yaw = atan2f(spot.x, spot.y) + BS006_PI;
                         spot.y = spot.Length2D();
                         spot.x = 0.0f;
                         if (spot.Length() >= 1.0f)
                         {
                             if (spot.z > 0.0f)
-                                pitch = FUN_10001f60(spot.Length2D() / spot.Length());
+                                pitch = acosf(spot.Length2D() / spot.Length());
                             else
-                                pitch = -FUN_10001f60(spot.Length2D() / spot.Length());
+                                pitch = -acosf(spot.Length2D() / spot.Length());
                         }
                         else
                             pitch = 0.0f;
@@ -599,15 +598,15 @@ int Bs006_Update(int index)
                             float pitch;
                             float yaw;
                             spot.Copy(node->parent->worldMatrix.GetTranslation() - node->worldMatrix.GetTranslation());
-                            yaw = FUN_10001f80(spot.x, spot.y) + BS006_PI;
+                            yaw = atan2f(spot.x, spot.y) + BS006_PI;
                             spot.y = spot.Length2D();
                             spot.x = 0.0f;
                             if (spot.Length() >= 1.0f)
                             {
                                 if (spot.z > 0.0f)
-                                    pitch = FUN_10001f60(spot.Length2D() / spot.Length());
+                                    pitch = acosf(spot.Length2D() / spot.Length());
                                 else
-                                    pitch = -FUN_10001f60(spot.Length2D() / spot.Length());
+                                    pitch = -acosf(spot.Length2D() / spot.Length());
                             }
                             else
                                 pitch = 0.0f;
@@ -938,7 +937,7 @@ int Bs006_Update(int index)
             else if (DAT_1020b430[index].bs006.frames > 0x3f7)
                 DAT_1020b430[index].bs006.state = BS006_STATE_PICK;
             if (motion == 2)
-                DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+                DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
         }
     }
     else if (DAT_1020b430[index].bs006.state == 2)
@@ -1063,7 +1062,7 @@ int Bs006_Update(int index)
         motion = 4;
         if (DAT_1020b430[index].bs006.frames == 1)
             restart = 1;
-        DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+        DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
         if (DAT_10db6ee8[index].motionFrame == 0x7f)
             DAT_1020b430[index].bs006.impact = 1;
         if (DAT_10db6ee8[index].motionFrame == 0x8d)
@@ -1122,7 +1121,7 @@ int Bs006_Update(int index)
             const Matrix4 *follow = DAT_10db6ee8[index].headNode == 0 ? 0 : &DAT_10db91dc->worldMatrix;
             spot.Copy(Bs006Node(index, BS006_NODE_JAW)->worldMatrix.GetTranslation() -
                       Bs006Node(index, BS006_NODE_JAW)->parent->parent->worldMatrix.GetTranslation());
-            pose = RotationZ(FUN_10001f80(spot.x, spot.y) + BS006_PI);
+            pose = RotationZ(atan2f(spot.x, spot.y) + BS006_PI);
             pose.SetTranslation(Bs006Node(index, BS006_NODE_JAW)->worldMatrix.GetTranslation());
             float zero = 0.0f;
             spot.Fill(zero);
@@ -1244,8 +1243,8 @@ int Bs006_Update(int index)
                 // The left hand: a ring standing on the hand's motion since the last frame.
                 dir.Copy(Bs006Node(index, BS006_NODE_LEFT_FINGER_B)->worldMatrix.GetTranslation() -
                          DAT_10802bf8[index + 1].position);
-                float yaw = FUN_10001f80(dir.x, dir.y) + BS006_PI;
-                float pitch = FUN_10001f60(dir.Length2D() / dir.Length());
+                float yaw = atan2f(dir.x, dir.y) + BS006_PI;
+                float pitch = acosf(dir.Length2D() / dir.Length());
                 dir.Copy(dir.Normalized3() * 100.0f);
                 if (dir.z < 0.0f)
                     pitch = pitch * -1.0f;
@@ -1263,8 +1262,8 @@ int Bs006_Update(int index)
                 // The right hand.
                 dir.Copy(Bs006Node(index, BS006_NODE_RIGHT_FINGER_B)->worldMatrix.GetTranslation() -
                          DAT_10802bf8[index + 1].step);
-                yaw = FUN_10001f80(dir.x, dir.y) + BS006_PI;
-                pitch = FUN_10001f60(dir.Length2D() / dir.Length());
+                yaw = atan2f(dir.x, dir.y) + BS006_PI;
+                pitch = acosf(dir.Length2D() / dir.Length());
                 dir.Copy(dir.Normalized3() * 100.0f);
                 if (dir.z < 0.0f)
                     pitch = pitch * -1.0f;
@@ -1362,7 +1361,7 @@ int Bs006_Update(int index)
         DAT_1020b430[index].bs006.frames++;
         if (DAT_1020b430[index].bs006.frames == 1)
         {
-            float turn = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI - (DAT_10db6ee8[index].heading + BS006_PI);
+            float turn = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI - (DAT_10db6ee8[index].heading + BS006_PI);
             while (turn > BS006_PI)
                 turn -= BS006_TWO_PI;
             while (turn < -BS006_PI)
@@ -1402,8 +1401,8 @@ int Bs006_Update(int index)
                     options.m_000e = 5;
                     options.m_0008 = 1.0f;
                     spot.Copy(Bs006Node(index, BS006_NODE_LEFT_TOE_B)->worldMatrix.GetTranslation() - DAT_10802bf8[index + 1].position);
-                    float yaw = FUN_10001f80(spot.x, spot.y) + BS006_PI;
-                    float pitch = FUN_10001f60(spot.Length2D() / spot.Length());
+                    float yaw = atan2f(spot.x, spot.y) + BS006_PI;
+                    float pitch = acosf(spot.Length2D() / spot.Length());
                     spot.Normalized3();
                     spot.Copy(spot * 100.0f);
                     if (spot.z < 0.0f)
@@ -1465,8 +1464,8 @@ int Bs006_Update(int index)
                     options.m_000e = 5;
                     options.m_0008 = 1.0f;
                     spot.Copy(Bs006Node(index, BS006_NODE_RIGHT_TOE_B)->worldMatrix.GetTranslation() - DAT_10802bf8[index + 1].step);
-                    float yaw = FUN_10001f80(spot.x, spot.y) + BS006_PI;
-                    float pitch = FUN_10001f60(spot.Length2D() / spot.Length());
+                    float yaw = atan2f(spot.x, spot.y) + BS006_PI;
+                    float pitch = acosf(spot.Length2D() / spot.Length());
                     spot.Normalized3();
                     spot.Copy(spot * 100.0f);
                     if (spot.z < 0.0f)
@@ -1568,7 +1567,7 @@ int Bs006_Update(int index)
                 DAT_10802bf8[index].position.RotateZ(-DAT_10db6ee8[index].heading);
                 FUN_10065b10(index, 0x29e, 1, 0);
             }
-            DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
             FUN_1001bfb0(index, BS006_JUMP_TURN);
         }
         else if (DAT_1020b430[index].bs006.frames < 2000)
@@ -1685,7 +1684,7 @@ int Bs006_Update(int index)
                 DAT_10db6ee8[index].mode = 0;
                 moveMode = BS006_MOVE_ADD;
                 move.z = 80.0f;
-                DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+                DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
                 FUN_1001bfb0(index, BS006_RISE_TURN);
                 DAT_10802bf8[index].position.Copy(move);
             }
@@ -1727,12 +1726,12 @@ int Bs006_Update(int index)
             motion = 0xe;
             move.z = 80.0f;
             moveMode = BS006_MOVE_ADD;
-            DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
             FUN_1001bfb0(index, BS006_RISE_TURN);
             if (ownPos.z > 2000.0f)
             {
                 DAT_1020b430[index].bs006.frames = 2000;
-                DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+                DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
                 Vec4 soundPos;
                 soundPos.Copy(ownPos);
                 soundPos.z = 300.0f;
@@ -1751,7 +1750,7 @@ int Bs006_Update(int index)
         {
             DAT_10db6ee8[index].mode = 1;
             if (ownPos.z >= 1500.0f || DAT_10db6ee8[index].motion->layer == 0x13 || DAT_10db6ee8[index].motion->nextLayer == 0x13)
-                DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+                DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
             else
             {
                 motion = 0x13;
@@ -1837,7 +1836,7 @@ int Bs006_Update(int index)
                     DAT_10db6ee8[index].mode = 0;
                     moveMode = BS006_MOVE_ADD;
                     move.z = 80.0f;
-                    DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+                    DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
                     FUN_1001bfb0(index, BS006_RISE_TURN);
                     DAT_10802bf8[index].position.Copy(move);
                 }
@@ -1853,12 +1852,12 @@ int Bs006_Update(int index)
                 motion = 0xe;
                 move.z = 80.0f;
                 moveMode = BS006_MOVE_ADD;
-                DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+                DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
                 FUN_1001bfb0(index, BS006_RISE_TURN);
                 if (ownPos.z > 2000.0f)
                 {
                     DAT_1020b430[index].bs006.frames = 2000;
-                    float heading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+                    float heading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
                     DAT_10db6ee8[index].targetHeading = heading;
                     DAT_10db6ee8[index].heading = heading;
                 }
@@ -1993,7 +1992,7 @@ int Bs006_Update(int index)
                     ownPos.y = 0.0f;
                     move.Copy(ownPos);
                     moveMode = BS006_MOVE_PLACE;
-                    DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+                    DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
                     Vec4 soundPos;
                     soundPos.Copy(ownPos);
                     soundPos.z = 300.0f;
@@ -2004,7 +2003,7 @@ int Bs006_Update(int index)
             {
                 DAT_10db6ee8[index].mode = 1;
                 if (ownPos.z >= 1500.0f || DAT_10db6ee8[index].motion->layer == 0x13 || DAT_10db6ee8[index].motion->nextLayer == 0x13)
-                    DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+                    DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
                 else
                 {
                     motion = 0x13;
@@ -2052,7 +2051,7 @@ int Bs006_Update(int index)
         motion = 0x1c;
         if (DAT_1020b430[index].bs006.frames == 1)
             restart = 1;
-        DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+        DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
         FUN_1001bfb0(index, BS006_TURN_QUICK);
         if (DAT_10db6ee8[index].motionFrame == BS006_ROAR_SHAKE_FRAME)
             DAT_1020b430[index].bs006.impact = 2;
@@ -2069,7 +2068,7 @@ int Bs006_Update(int index)
         DAT_1020b430[index].bs006.frames++;
         blendFrames = 15;
         Vec4 reach;
-        float aimAngle = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+        float aimAngle = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
         DAT_10db6ee8[index].targetHeading = aimAngle;
         float turn = aimAngle - DAT_10db6ee8[index].heading;
         while (turn > BS006_PI)
@@ -2092,13 +2091,13 @@ int Bs006_Update(int index)
                 eyeSpot.Copy(Bs006Bone(BS006_BONE_EYE)->worldMatrix.GetTranslation());
                 line.Copy(targetSpot - eyeSpot);
                 if (targetSpot.z <= eyeSpot.z)
-                    pose = RotationX(-FUN_10001f60(line.Length2D() / line.Length())) * RotationZ(FUN_10001f80(line.x, line.y) + BS006_PI);
+                    pose = RotationX(-acosf(line.Length2D() / line.Length())) * RotationZ(atan2f(line.x, line.y) + BS006_PI);
                 else
-                    pose = RotationX(FUN_10001f60(line.Length2D() / line.Length())) * RotationZ(FUN_10001f80(line.x, line.y) + BS006_PI);
+                    pose = RotationX(acosf(line.Length2D() / line.Length())) * RotationZ(atan2f(line.x, line.y) + BS006_PI);
                 pose.SetTranslation(eyeSpot);
                 options.m_0000 = 0;
                 options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
-                float aim = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI - DAT_10db6ee8[index].heading;
+                float aim = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI - DAT_10db6ee8[index].heading;
                 while (aim > BS006_PI)
                     aim -= BS006_TWO_PI;
                 while (aim < -BS006_PI)
@@ -2167,7 +2166,7 @@ int Bs006_Update(int index)
         motion = 5;
         if (DAT_1020b430[index].bs006.frames == 0)
             DAT_1020b430[index].bs006.frames = 1;
-        DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+        DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
         FUN_1001bfb0(index, BS006_TURN_SLOW);
         if (DAT_102550e0[index] != 0)
             DAT_1020b430[index].bs006.frames = 10;
@@ -2389,8 +2388,8 @@ int Bs006_Update(int index)
                         // The jaw: a ring and two sparks along its motion since the last frame.
                         dir.Copy(Bs006Node(index, BS006_NODE_JAW)->worldMatrix.GetTranslation() -
                                  DAT_10802bf8[index + 1].position);
-                        float yaw = FUN_10001f80(dir.x, dir.y) + BS006_PI;
-                        float pitch = FUN_10001f60(dir.Length2D() / dir.Length());
+                        float yaw = atan2f(dir.x, dir.y) + BS006_PI;
+                        float pitch = acosf(dir.Length2D() / dir.Length());
                         dir.Copy(dir.Normalized3() * 100.0f);
                         if (dir.z < 0.0f)
                             pitch = pitch * -1.0f;
@@ -2408,8 +2407,8 @@ int Bs006_Update(int index)
                         // The right hand (its ring sits at the jaw like the first).
                         dir.Copy(Bs006Node(index, BS006_NODE_RIGHT_FINGER)->worldMatrix.GetTranslation() -
                                  DAT_10802bf8[index + 1].step);
-                        yaw = FUN_10001f80(dir.x, dir.y) + BS006_PI;
-                        pitch = FUN_10001f60(dir.Length2D() / dir.Length());
+                        yaw = atan2f(dir.x, dir.y) + BS006_PI;
+                        pitch = acosf(dir.Length2D() / dir.Length());
                         dir.Copy(dir.Normalized3() * 100.0f);
                         if (dir.z < 0.0f)
                             pitch = pitch * -1.0f;
@@ -2427,8 +2426,8 @@ int Bs006_Update(int index)
                         // The left hand.
                         dir.Copy(Bs006Node(index, BS006_NODE_LEFT_FINGER)->worldMatrix.GetTranslation() -
                                  DAT_10802bf8[index + 1].history2);
-                        yaw = FUN_10001f80(dir.x, dir.y) + BS006_PI;
-                        pitch = FUN_10001f60(dir.Length2D() / dir.Length());
+                        yaw = atan2f(dir.x, dir.y) + BS006_PI;
+                        pitch = acosf(dir.Length2D() / dir.Length());
                         dir.Copy(dir.Normalized3() * 100.0f);
                         if (dir.z < 0.0f)
                             pitch = pitch * -1.0f;
@@ -2468,14 +2467,14 @@ int Bs006_Update(int index)
             move.RotateZ(-DAT_10db6ee8[index].heading);
             if (DAT_10db6ee8[index].motionFrame < 0xcd && DAT_10db6ee8[index].motionFrame > 0xca)
             {
-                DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+                DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
                 FUN_1001bfb0(index, BS006_RISE_TURN);
             }
             else
                 DAT_10db6ee8[index].targetHeading = DAT_10db6ee8[index].heading;
             if (DAT_10db6ee8[index].motionFrame > 0xcd && DAT_10db6ee8[index].motionFrame < 0xe1)
             {
-                DAT_10db6ee8[index].targetHeading = FUN_10001f80(move.x, move.y) + BS006_PI;
+                DAT_10db6ee8[index].targetHeading = atan2f(move.x, move.y) + BS006_PI;
                 move.z = -0.5f;
                 if (DAT_10db6ee8[index].motionFrame <= 0xd6)
                     move.z = 0.5f;
@@ -2510,7 +2509,7 @@ int Bs006_Update(int index)
         // The stagger recovery: it faces the player (turning slowly) while the motion plays; the ground shake stops
         // at frame 0x80 and the state ends at frame 0x79 of the next motion.
         motion = 0x20;
-        DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+        DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
         FUN_1001bfb0(index, BS006_TURN_SLOW);
         if (DAT_10db6ee8[index].motionFrame == 0x80)
             DAT_1020b430[index].bs006.impact = 0;
@@ -2525,7 +2524,7 @@ int Bs006_Update(int index)
         // The long stand: it faces the player (turning slowly) until a roll that grows with the wait ends the state.
         DAT_1020b430[index].bs006.frames++;
         motion = 0x1d;
-        DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+        DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
         FUN_1001bfb0(index, BS006_TURN_SLOW);
         if (DAT_102550e0[index] != 0)
             DAT_1020b430[index].bs006.frames = 10000;
@@ -2542,7 +2541,7 @@ int Bs006_Update(int index)
             restart = 1;
             blendFrames = 10;
         }
-        DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+        DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
         FUN_1001bfb0(index, BS006_TURN_QUICK);
         if (DAT_10db6ee8[index].motionFrame == 0x395)
             DAT_1020b430[index].bs006.impact = 0;
@@ -2559,7 +2558,7 @@ int Bs006_Update(int index)
         // sides alternating, at a random angle up to 90 degrees.
         DAT_1020b430[index].bs006.frames++;
         motion = 0x1d;
-        DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+        DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
         FUN_1001bfb0(index, BS006_TURN_SLOW);
         if (DAT_1020b430[index].bs006.frames > 0x5a && FUN_1013f880() % 10000 < DAT_1020b430[index].bs006.frames)
             DAT_1020b430[index].bs006.state = BS006_STATE_PICK;
@@ -2615,7 +2614,7 @@ int Bs006_Update(int index)
         // (the first one on the left, then the right), the angle sweeping with the frame count.
         DAT_1020b430[index].bs006.frames++;
         motion = 0x1d;
-        DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
+        DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI;
         FUN_1001bfb0(index, BS006_TURN_SLOW);
         if (DAT_1020b430[index].bs006.frames > 0x3c)
             DAT_1020b430[index].bs006.state = BS006_STATE_PICK;
@@ -2691,7 +2690,7 @@ int Bs006_Update(int index)
         {
             Vec4 toPlayer;
             toPlayer.Copy(playerPos - ownPos);
-            float turn = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI - DAT_10db6ee8[index].heading;
+            float turn = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS006_PI - DAT_10db6ee8[index].heading;
             while (turn > BS006_PI)
                 turn -= BS006_TWO_PI;
             while (turn < -BS006_PI)

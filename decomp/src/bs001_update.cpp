@@ -150,11 +150,6 @@
 // The blast moves the slot named by DAT_10c6356c to the boss's height and depth, at this x minus the boss's x.
 #define BS001_MIRROR_X -100000.0f
 
-static inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 static inline Node *Bs001BoneNode(int which)
 {
     return (Node *)DAT_1042d918[which];
@@ -803,7 +798,7 @@ int Bs001_Update(int index)
         offset.Fill(0.0f);
         offset.x += BS001_CAMERA_SIDE;
         offset.y -= BS001_CAMERA_BACK;
-        float facing = FUN_10001f80(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y);
+        float facing = atan2f(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y);
         float swing = (float)(DAT_1020b430[index].bs001.defeatTimer + 30);
         offset.RotateZ(-(facing + BS001_PI) - swing * swing * 0.00003f - 0.04363f);
         DAT_10edbd48.Copy(model.matrix.GetTranslation());
@@ -1451,8 +1446,8 @@ int Bs001_Update(int index)
                     moveDir.x = 0.0f;
                     moveDir.RotateZ(-model.heading);
                     model.Push(moveDir.x, moveDir.y, 0.0f);
-                    float travelled = BS001_PI - FUN_10001f80(moveDir.x, moveDir.y);
-                    float expected = BS001_PI - FUN_10001f80(model.matrix._41 - selfPos.x, model.matrix._42 - selfPos.y);
+                    float travelled = BS001_PI - atan2f(moveDir.x, moveDir.y);
+                    float expected = BS001_PI - atan2f(model.matrix._41 - selfPos.x, model.matrix._42 - selfPos.y);
                     float skew = travelled - expected;
                     while (skew > BS001_PI)
                         skew -= BS001_TWO_PI;

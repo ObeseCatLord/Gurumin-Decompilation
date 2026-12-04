@@ -89,12 +89,6 @@
 #define BALL_RUMBLE_END 0x11f
 #define BALL_RUMBLE_END_FRAME 200
 
-// atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 Matrix4 RotationZ(float angle);   // 0x101b1b40
 
 // 0x1007a370 (Char_RollingBall). One frame of the ball scene character `index`. On its first frame it takes the
@@ -211,7 +205,7 @@ int Char_RollingBall(int index)
             options.m_0000 = 0;
             options.m_0004 = BALL_TRAIL_PARAM;
             options.m_000e = BALL_TRAIL_FLAG;
-            matrix = RotationZ(Atan2(DAT_10802bf8[index].step.x, DAT_10802bf8[index].step.y) + BALL_PI);
+            matrix = RotationZ(atan2f(DAT_10802bf8[index].step.x, DAT_10802bf8[index].step.y) + BALL_PI);
             matrix.SetTranslation(DAT_10802bf8[index].position);
             DAT_10daaa80.Start(BALL_TRAIL_EFFECT, offset, -1, -1, 0, 0, 0, &matrix, &options, 0);
             if (DAT_1020b430[index].ballFrame < BALL_DUST_SKIP_FIRST || DAT_1020b430[index].ballFrame > BALL_DUST_SKIP_LAST)
@@ -237,7 +231,7 @@ int Char_RollingBall(int index)
         {
             Matrix4 matrix;
             Vec4 offset;
-            matrix = RotationZ(Atan2(DAT_10802bf8[index].step.x, DAT_10802bf8[index].step.y) + BALL_PI);
+            matrix = RotationZ(atan2f(DAT_10802bf8[index].step.x, DAT_10802bf8[index].step.y) + BALL_PI);
             matrix.SetTranslation(DAT_10802bf8[index].position);
             matrix.m[14] = matrix.m[14] - BALL_DUST_DROP;
             DAT_10daaa80.Start(BALL_DUST_EFFECT, offset, -1, -1, 0, 0, 0, &matrix, 0, 0);

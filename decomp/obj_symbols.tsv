@@ -355,7 +355,7 @@ _TestDat_Load	1000beb0
 ?ResetState@AnimModel@@QAEHXZ	10161f80
 ??0AnimModel@@QAE@XZ	101629f0
 _cosf	10001fb0
-_floorf	10001fd0
+_fabsf	10001fd0
 _sinf	10001ff0
 _sqrtf	10002010
 ?Length@Vec4@@QAEMXZ	101ac4e0

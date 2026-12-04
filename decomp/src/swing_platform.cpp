@@ -36,16 +36,6 @@
 Matrix4 TranslationMatrix(float x, float y, float z);   // 0x101b1360
 Matrix4 RotationY(float angle);                         // 0x101b1bb0
 
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
-inline float Fabs(float value)
-{
-    return (float)fabs(value);
-}
-
 #define SWING_PLAY_LOW -20000.0f
 #define SWING_DEFAULT_LIFT 900.0f
 #define SWING_DEFAULT_ANGLE 30.0f
@@ -109,7 +99,7 @@ int Char_SwingPlatform(int index)
             DAT_10255160[index][2] = (float)DAT_10210fc0[record].points[1].z / SWING_RECORD_UNIT;
             DAT_1020b430[index].swingMirror = DAT_10210fc0[record].points[1].code;
             here.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
-            float base = -(Atan2(here.x - DAT_10802bf8[index].position.x, here.y - DAT_10802bf8[index].position.y) + SWING_PI);
+            float base = -(atan2f(here.x - DAT_10802bf8[index].position.x, here.y - DAT_10802bf8[index].position.y) + SWING_PI);
             DAT_10255160[index][3] = base;
             if (DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[1].code != 0)
                 DAT_10db6ee8[index].targetHeading = -base - SWING_HALF_PI;
@@ -185,14 +175,14 @@ int Char_SwingPlatform(int index)
     line.z = -(float)DAT_1020b430[index].swingLength;
     line.RotateY(newAngle / SWING_HALF_TURN * SWING_PI);
     line.RotateZ(DAT_10255160[index][3] + SWING_HALF_PI);
-    if ((Fabs(DAT_10255160[index][2]) * 2.0f < DAT_10255160[index][1] && DAT_1020b430[index].swingMirror == 0) ||
-        (DAT_10255160[index][1] < Fabs(DAT_10255160[index][2]) * -2.0f && DAT_1020b430[index].swingMirror != 0))
+    if ((fabsf(DAT_10255160[index][2]) * 2.0f < DAT_10255160[index][1] && DAT_1020b430[index].swingMirror == 0) ||
+        (DAT_10255160[index][1] < fabsf(DAT_10255160[index][2]) * -2.0f && DAT_1020b430[index].swingMirror != 0))
     {
         float arm = (line - DAT_10802bf8[index].step).Length();
         SWING_ROLL += arm * SWING_ROLL_PER_UNIT;
     }
-    else if ((Fabs(DAT_10255160[index][2]) * 2.0f < DAT_10255160[index][1] && DAT_1020b430[index].swingMirror != 0) ||
-             (DAT_10255160[index][1] < Fabs(DAT_10255160[index][2]) * -2.0f && DAT_1020b430[index].swingMirror == 0))
+    else if ((fabsf(DAT_10255160[index][2]) * 2.0f < DAT_10255160[index][1] && DAT_1020b430[index].swingMirror != 0) ||
+             (DAT_10255160[index][1] < fabsf(DAT_10255160[index][2]) * -2.0f && DAT_1020b430[index].swingMirror == 0))
     {
         float arm = (line - DAT_10802bf8[index].step).Length();
         SWING_ROLL -= arm * SWING_ROLL_PER_UNIT;

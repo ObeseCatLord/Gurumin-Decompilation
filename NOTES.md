@@ -1239,3 +1239,26 @@ expand choice for two one-element Vec4 arrays). Walls found in the others (open.
 - FUN_10011240: an unidentified 72-byte object above the Vec4 in the original frame; no honest source found.
 - Sequential clamps `if (s <= LOW) s = LOW; if (s >= HIGH) s = HIGH;` reproduce the original's threading
   (ToRgbBytes), but its after-ret stubs are still missing.
+
+## Rounds V-W: the Fable brainstorm ideas (batch 459, +8)
+The ideas file of the Fable brainstorm session (2026-12-03, kept outside the tracked tree) gave these matches:
+- Idea 1, float math sites written as math.h wrappers (`atan2f`, `fabsf`) instead of hand casts or private helpers:
+  Char_DrawLinks, MapCursor_Walk, FUN_100b9930 (Enemy_DragToPit), FUN_100ba040 (Npc_PlayGreeting; also a `found` flag
+  instead of a goto chain).
+- Idea 3, the end-of-stream tail written in both branches: MmvPlayer::ReadFrameOnce.
+- Idea 4, a second zero register is a variable that starts at 0 (`int count = 0;` stored once at the end):
+  Playback::BindNode, Playback::BindModel.
+- Idea 5, a global read through a named object: FUN_10015910 reads `g_optionSettings` (option_settings.h) through a
+  local `const OptionSettings &`.
+
+**Declaration entropy is real.** Moving `DAT_10c66590`/`DAT_10c66594` out of game_vars.h (or replacing them with the
+struct there) lost two matched functions in units that never use them: FUN_100404e0 (char_equip_models.cpp, 7264
+bytes) and UpdateDrillLevel (drill_level.cpp, 4 diffs). Restoring the exact declarations brought both back. Any edit
+that adds or removes a declaration in a widely included header can change code in other units: run the full gate
+after every header change, not only the units that use the symbol. Comments do not count.
+
+The math wrapper sweep (math_float.h deleted, extern stand-ins `FUN_10001f60`... replaced by `acosf`, `atan2f`, `cosf`,
+`fabsf`, `sinf`, `sqrtf`) kept every match but moved several big drafts further away (Bs002 +575 diffs, Prince_Update
++806, Enemy_RoamAndSpit +657): the externs forced a call at every site, and cl now expands some of them. Those sites
+need the per-site spelling of idea 1 and the hot/cold control flow of idea 2. npc_patrol, region_build and
+region_light keep their private Atan2 helpers for now: the plain wrapper doubled their diffs.

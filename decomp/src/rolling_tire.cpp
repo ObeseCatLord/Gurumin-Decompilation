@@ -37,12 +37,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "rolling_tire.h"
 
 
-// The game's atan2 wrapper (float arguments, so each difference is rounded to a float first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 #define TIRE_WHEEL_NODE "@tire"
 #define TIRE_WHEEL_NODE_LAYER "@EEQ_25:Layer1"
 #define TIRE_WHEEL_NODE_LAYER_B "@EEQ_25b:Layer1"
@@ -125,7 +119,7 @@ int Enemy_RollingTire(int index, char hitFlag)
     self.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
     float distance = (player - self).Length();
     (player - self).Length2D();
-    float steer = Atan2(player.x - self.x, player.y - self.y) + TIRE_PI;
+    float steer = atan2f(player.x - self.x, player.y - self.y) + TIRE_PI;
     steer = steer - DAT_10db6ee8[index].heading;
     while (steer > TIRE_PI)
         steer -= TIRE_TWO_PI;

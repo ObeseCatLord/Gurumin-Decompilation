@@ -162,7 +162,7 @@ static __forceinline void StompBurst(int index, const Vec4 &target, int rollRang
     options.m_0000 = 0;
     options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
     options.m_0008 = 0.9f;
-    float yaw = FUN_10001f80(target.x, target.y);
+    float yaw = atan2f(target.x, target.y);
     pose.SetIdentity();
     pose = RotationZ(yaw);
     pose.SetTranslation(target);
@@ -435,7 +435,7 @@ int Bs005_Update(int index)
         look.Fill(0.0f);
         look.y += 1425.0f;
         look.z -= 50.0f;
-        float swing = -(FUN_10001f80(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y) + BS005_PI);
+        float swing = -(atan2f(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y) + BS005_PI);
         float elapsed = (float)(DAT_1020b430[index].bs005.endingTimer + 30);
         look.RotateZ(swing - elapsed * elapsed * 3e-05f - 0.04363f);
         DAT_10edbd48.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
@@ -852,7 +852,7 @@ int Bs005_Update(int index)
         {
             if (DAT_1020b430[index].bs005.motionLayer == 0x19)
                 motion = 0x19;
-            DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI;
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI;
             turnScale = DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) == 2 ? 0.4f : 0.5f;
             if (DAT_1020b430[index].bs005.frames % 0x1e == 0)
             {
@@ -1011,7 +1011,7 @@ int Bs005_Update(int index)
             options.m_0000 = 0;
             options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
             options.m_0008 = 0.9f;
-            float yaw = FUN_10001f80(playerPos.x, playerPos.y);
+            float yaw = atan2f(playerPos.x, playerPos.y);
             pose.SetIdentity();
             pose = RotationZ(yaw);
             pose.SetTranslation(playerPos);
@@ -1064,7 +1064,7 @@ int Bs005_Update(int index)
             (DAT_10874848.TestScriptFlag(BS005_SCRIPT_FLAG_DIFFICULTY) == 2 && DAT_1020b430[index].bs005.frames > 0x5a))
             motion = 0x23;
         if (DAT_1020b430[index].bs005.frames < 0x1e)
-            DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI;
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI;
         if (DAT_1020b430[index].bs005.frames > 0x1e && DAT_1020b430[index].bs005.motionLayer == 2)
         {
             DAT_1020b430[index].bs005.state = BS005_STATE_PICK;
@@ -1116,14 +1116,14 @@ int Bs005_Update(int index)
                 motion = 0x16;
                 DAT_1020b430[index].bs005.frames = BS005_FRAMES_PART_TWO;
             }
-            DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI;
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI;
             goto finish;
         }
         if (DAT_1020b430[index].bs005.frames < BS005_FRAMES_PART_FOUR)
         {
             motion = 0x16;
             if (ownPos.z >= 600.0f)
-                DAT_10db6ee8[index].targetHeading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI;
+                DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI;
             else
             {
                 DAT_1020b430[index].bs005.frames = BS005_FRAMES_PART_FOUR;
@@ -1185,7 +1185,7 @@ int Bs005_Update(int index)
         else if (DAT_1020b430[index].bs005.frames < BS005_FRAMES_PART_TWO)
         {
             float heading = DAT_10db6ee8[index].heading;
-            float wanted = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI;
+            float wanted = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI;
             float error = wanted - heading;
             while (error > BS005_PI)
                 error -= BS005_TWO_PI;
@@ -1446,7 +1446,7 @@ int Bs005_Update(int index)
                 break;
             }
         }
-        float error = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI - DAT_10db6ee8[index].targetHeading;
+        float error = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS005_PI - DAT_10db6ee8[index].targetHeading;
         while (error > BS005_PI)
             error -= BS005_TWO_PI;
         while (error < -BS005_PI)

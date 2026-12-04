@@ -63,11 +63,6 @@
 #define MIN_LENGTH 0.001
 #define POSE_COUNT_LAST 15
 
-static __forceinline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // Brings an angle into -pi..pi, in place.
 static __forceinline void WrapAngle(float &angle)
 {
@@ -134,7 +129,7 @@ static __forceinline void AimJoint(Node *joint, Matrix4 &parentMatrix, Matrix4 &
     toLocal = InverseMatrix(world);
     directions[0].Copy(TransformNormal(directions[0], toLocal));
     directions[1].Copy(TransformNormal(directions[1], toLocal));
-    rawAngles[0].y = Atan2(directions[0].x, directions[0].z) - Atan2(directions[1].x, directions[1].z);
+    rawAngles[0].y = atan2f(directions[0].x, directions[0].z) - atan2f(directions[1].x, directions[1].z);
     WrapAngle(rawAngles[0].y);
     limited[0].y = ClampAngle(rawAngles[0].y, joint->saved->limitMin.y, joint->saved->limitMax.y);
     joint->matrix = RotationY(limited[0].y) * joint->saved->matrix;
@@ -147,7 +142,7 @@ static __forceinline void AimJoint(Node *joint, Matrix4 &parentMatrix, Matrix4 &
     toLocal = InverseMatrix(toLocal);
     directions[0].Copy(TransformNormal(directions[0], toLocal));
     directions[1].Copy(TransformNormal(directions[1], toLocal));
-    rawAngles[0].x = Atan2(-directions[0].x, directions[0].y) - Atan2(-directions[1].x, directions[1].y);
+    rawAngles[0].x = atan2f(-directions[0].x, directions[0].y) - atan2f(-directions[1].x, directions[1].y);
     WrapAngle(rawAngles[0].x);
     limited[0].x = ClampAngle(rawAngles[0].x, joint->saved->limitMin.x, joint->saved->limitMax.x);
     joint->matrix = RotationZ(limited[0].x) * RotationY(limited[0].y) * joint->saved->matrix;
@@ -525,10 +520,10 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
                     toLocal = InverseMatrix(toLocal);
                     directions[0].Copy(TransformNormal(directions[0], toLocal));
                     directions[1].Copy(TransformNormal(directions[1], toLocal));
-                    rawAngles[0].y = ClampChaseStep(Atan2(directions[0].x, directions[0].z) - Atan2(directions[1].x, directions[1].z),
+                    rawAngles[0].y = ClampChaseStep(atan2f(directions[0].x, directions[0].z) - atan2f(directions[1].x, directions[1].z),
                                                     flags & FLAG_IK_PLANE);
                     limited[0].y = ClampAngle(rawAngles[0].y + saved->angle.y, saved->limitMin.y, saved->limitMax.y);
-                    rawAngles[0].x = ClampChaseStep(Atan2(-directions[0].x, directions[0].y) - Atan2(-directions[1].x, directions[1].y),
+                    rawAngles[0].x = ClampChaseStep(atan2f(-directions[0].x, directions[0].y) - atan2f(-directions[1].x, directions[1].y),
                                                     flags & FLAG_IK_PLANE);
                     limited[0].x = ClampAngle(rawAngles[0].x + saved->angle.x, saved->limitMin.x, saved->limitMax.x);
                     matrix = RotationZ(limited[0].x) * RotationY(limited[0].y) * saved->matrix;
@@ -625,11 +620,11 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
                 toLocal = InverseMatrix(toLocal);
                 directions[0].Copy(TransformNormal(directions[0], toLocal));
                 directions[1].Copy(TransformNormal(directions[1], toLocal));
-                rawAngles[0].y = Atan2(directions[0].z, directions[0].y) - Atan2(directions[1].z, directions[1].y);
+                rawAngles[0].y = atan2f(directions[0].z, directions[0].y) - atan2f(directions[1].z, directions[1].y);
                 WrapAngle(rawAngles[0].y);
                 EaseTrackedAngle(this, rawAngles[0].y);
                 limited[0].x = ClampAngle(saved->angle.y, saved->limitMin.x, saved->limitMax.x);
-                rawAngles[0].x = Atan2(-directions[0].x, directions[0].y) - Atan2(-directions[1].x, directions[1].y);
+                rawAngles[0].x = atan2f(-directions[0].x, directions[0].y) - atan2f(-directions[1].x, directions[1].y);
                 WrapAngle(rawAngles[0].x);
                 StepTrackedAngle(this, rawAngles[0].x);
                 limited[0].y = ClampAngle(saved->angle.x, saved->limitMin.y, saved->limitMax.y);

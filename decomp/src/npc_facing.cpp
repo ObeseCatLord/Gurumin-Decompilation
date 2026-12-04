@@ -14,12 +14,6 @@
 #include "char_vars.h"
 #include "app_calls_1001.h"
 
-// atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // 0x1001b880 (Npc_TalkFacingSimple). Like Npc_TalkFacing with talk motion 3: idle in motion 2 facing the configured
 // direction, talking in motion 3 turned to the player (unless the facing value is 100 or more). Returns 0.
 extern "C" int FUN_1001b880(int index)
@@ -42,7 +36,7 @@ extern "C" int FUN_1001b880(int index)
             Vec4 self;
             player.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
             self.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
-            DAT_10db6ee8[index].targetHeading = Atan2(player.x - self.x, player.y - self.y) + 3.1415f;
+            DAT_10db6ee8[index].targetHeading = atan2f(player.x - self.x, player.y - self.y) + 3.1415f;
         }
     }
     if (DAT_10c6351c == index)
@@ -94,7 +88,7 @@ extern "C" int FUN_1001c210(int index)
             Vec4 self;
             player.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
             self.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
-            DAT_10db6ee8[index].targetHeading = Atan2(player.x - self.x, player.y - self.y) + 3.1415f;
+            DAT_10db6ee8[index].targetHeading = atan2f(player.x - self.x, player.y - self.y) + 3.1415f;
         }
     }
     if (DAT_10c6351c == index)

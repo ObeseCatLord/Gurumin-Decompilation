@@ -59,18 +59,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #define GREET_FINISHED_KIND 0x16
 
 
-// atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
-// Absolute value of a float (an inline helper: its argument is rounded to float first).
-inline float AbsFloat(float value)
-{
-    return (float)fabs(value);
-}
-
 // 0x100b7360 (Npc_GreetWhenFaced). Does nothing while the character is still unplaced (x below -20000). While the
 // player talks to it (DAT_10c6351c) it turns to face the player at once; while the player has it held it only
 // resets its state. Otherwise state 0 turns it towards the player in steps of 20 degrees (when the player is more
@@ -91,12 +79,12 @@ int FUN_100b7360(int index)
         if (DAT_1020b430[index].talkMotionStarted == 0)
         {
             DAT_10db6ee8[index].PlayMotion(GREET_TALK_MOTION, 0, 5, 1.0f);
-            DAT_10db6ee8[index].targetHeading = Atan2(toPlayer.x, toPlayer.y) + GREET_TURN_OFFSET;
+            DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + GREET_TURN_OFFSET;
         }
         else
         {
             DAT_1020b430[index].talkMotionStarted = 0;
-            DAT_10db6ee8[index].targetHeading = Atan2(toPlayer.x, toPlayer.y) + GREET_TURN_OFFSET;
+            DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + GREET_TURN_OFFSET;
         }
         DAT_1020b430[index].state = 0;
         DAT_1020b430[index].gazeTimer = GREET_TALK_HOLD;
@@ -122,7 +110,7 @@ int FUN_100b7360(int index)
             turn = turn - GREET_FULL_TURN;
         else if (turn < -GREET_TURN_OFFSET)
             turn = turn + GREET_FULL_TURN;
-        if (AbsFloat(turn) > GREET_NOTICE_ANGLE && toPlayer.Length2D() < GREET_GAZE_RANGE)
+        if (fabsf(turn) > GREET_NOTICE_ANGLE && toPlayer.Length2D() < GREET_GAZE_RANGE)
         {
             if (turn > 0.0f)
             {
@@ -176,14 +164,14 @@ int FUN_100b7360(int index)
         }
         break;
     }
-    float facing = Atan2(selfPosition.x - playerPosition.x, selfPosition.y - playerPosition.y) + GREET_TURN_OFFSET;
+    float facing = atan2f(selfPosition.x - playerPosition.x, selfPosition.y - playerPosition.y) + GREET_TURN_OFFSET;
     facing = DAT_10db9364 - facing;
     for (; facing > GREET_TURN_OFFSET; facing = facing - GREET_FULL_TURN)
         ;
     for (; facing < -GREET_TURN_OFFSET; facing = facing + GREET_FULL_TURN)
         ;
     int layer = DAT_10db6ee8[index].motion->layer;
-    if (AbsFloat(facing) < GREET_FACING_ANGLE && toPlayer.Length2D() < GREET_WAVE_RANGE && DAT_104c00e0 != 0 &&
+    if (fabsf(facing) < GREET_FACING_ANGLE && toPlayer.Length2D() < GREET_WAVE_RANGE && DAT_104c00e0 != 0 &&
         (DAT_104c00e8 == GREET_AREA_A || DAT_104c00e8 == GREET_AREA_B))
     {
         if (DAT_1020b430[index].greeted == 0 || DAT_10daabb8 == GREET_COSTUME_SPECIAL)

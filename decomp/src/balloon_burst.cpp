@@ -14,12 +14,6 @@ Matrix4 TranslationMatrix(float x, float y, float z);   // 0x101b1360
 #include "anim_model.h"
 #include "bs002.h"
 
-// The game's atan2 wrapper (float arguments, so each difference is rounded to a float first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 #include "char_tables.h"
 
 #include "doppler_loops.h"
@@ -36,8 +30,7 @@ extern "C" int FUN_100543a0(Vec4 blast)
         {
             Vec4 position;
             position.Copy(DAT_10db6ee8[slot].matrix.GetTranslation());
-            float angle = Atan2(position.x - blast.x, position.y - blast.y);
-            DAT_10db6ee8[slot].blastAngle = (int)(angle * 1000.0f);
+            DAT_10db6ee8[slot].blastAngle = (int)(atan2f(position.x - blast.x, position.y - blast.y) * 1000.0f);
             int strength = (int)(__max(600.0f - (position - blast).Length2D(), 0.0f) * 0.25f);
             DAT_10db6ee8[slot].blastPush = strength / 13 * 13 + 3;
             if (strength > 50)

@@ -12,12 +12,6 @@
 #include "app_calls_100b.h"
 #include "hikari_button.h"
 
-// Absolute value of a float (an inline helper: its argument is rounded to float first).
-inline float AbsFloat(float value)
-{
-    return (float)fabs(value);
-}
-
 #include "map_records.h"
 #include "char_vars.h"
 #include "map_vars.h"
@@ -36,45 +30,58 @@ extern "C" int FUN_100ba040(void)
     {
         Vec4 player;
         Vec4 other;
+        float height;
+        float distance;
         player.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
+        bool stillNear = false;
         if (DAT_104c0364 != 0)
         {
             other.Copy(DAT_10db6ee8[DAT_104c0364].matrix.GetTranslation());
-            float height = AbsFloat(other.z - player.z);
-            float distance = (other - player).Length2D();
-            if (height < 15.0f && distance < 125.0f)
-                goto closeBy;
+            height = fabsf(other.z - player.z);
+            distance = (other - player).Length2D();
+            stillNear = height < 15.0f && distance < 125.0f;
         }
-        int i;
-        for (i = 0x5c; i < 0x80; i++)
+        if (!stillNear)
         {
-            if (DAT_10daaae8[i].kind != 0x140)
-                continue;
-            other.Copy(DAT_10db6ee8[i].matrix.GetTranslation());
-            float height = AbsFloat(other.z - player.z);
-            float distance = (other - player).Length2D();
-            if (height < 25.0f && distance < 125.0f)
-                goto found;
+            int i;
+            bool found = false;
+            for (i = 0x5c; i < 0x80; i++)
+            {
+                if (DAT_10daaae8[i].kind != 0x140)
+                    continue;
+                other.Copy(DAT_10db6ee8[i].matrix.GetTranslation());
+                height = fabsf(other.z - player.z);
+                distance = (other - player).Length2D();
+                if (height < 25.0f && distance < 125.0f)
+                {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+            {
+                if (DAT_104c0364 != 0)
+                    DAT_104c0378 = 0x1e;
+                DAT_104c0364 = 0;
+                DAT_104c0370 = 0;
+            }
+            else
+            {
+                if (DAT_104c0364 != i)
+                {
+                    DAT_104c0364 = i;
+                    int voice = DAT_10210fc0[DAT_10db6ee8[i].switchNode].points[DAT_1020b430[i].values[1]].y % 10000;
+                    if (voice > 5000)
+                        voice -= 10000;
+                    DAT_104c0368 = voice;
+                    FUN_10065b10(0, DAT_104c0368 + 0x240, 1, 0);
+                }
+                DAT_104c0378 = 0;
+            }
         }
-        if (DAT_104c0364 != 0)
-            DAT_104c0378 = 0x1e;
-        DAT_104c0364 = 0;
-        DAT_104c0370 = 0;
-        goto done;
-    found:
-        if (DAT_104c0364 != i)
-        {
-            DAT_104c0364 = i;
-            int voice = DAT_10210fc0[DAT_10db6ee8[i].switchNode].points[DAT_1020b430[i].values[1]].y % 10000;
-            if (voice > 5000)
-                voice -= 10000;
-            DAT_104c0368 = voice;
-            FUN_10065b10(0, DAT_104c0368 + 0x240, 1, 0);
-        }
-    closeBy:
-        DAT_104c0378 = 0;
+        else
+            DAT_104c0378 = 0;
     }
-done:
     if (DAT_10db6ee8[0].mode == 2)
     {
         DAT_104c0364 = 0;

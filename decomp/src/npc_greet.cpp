@@ -32,12 +32,6 @@ struct Character
     char pad_2494[8];
 };
 
-// The game's atan2 wrapper (float arguments, so each difference is rounded to a float first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 extern "C" Character DAT_10db6ed8[0x80];
 extern "C" int DAT_104c00e0;                     // non-zero = greetings are on
 extern "C" int DAT_104c00e8;                     // the map area (greetings in areas 0x10, 0x14-0x19 and 0x28)
@@ -76,7 +70,7 @@ extern "C" int FUN_100b8220(int index)
         Vec4 self;
         player.Copy(DAT_10db6ed8[0].matrix.GetTranslation());
         self.Copy(DAT_10db6ed8[index].matrix.GetTranslation());
-        DAT_10db6ed8[index].targetHeading = Atan2(player.x - self.x, player.y - self.y) + 3.1415f;
+        DAT_10db6ed8[index].targetHeading = atan2f(player.x - self.x, player.y - self.y) + 3.1415f;
     }
     int pick = FUN_1013f880() % 3;
     int balloon = 0;

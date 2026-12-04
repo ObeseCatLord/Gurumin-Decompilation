@@ -28,7 +28,6 @@
 
 // The original expands no inline function in this unit (Game::TestScriptFlag stays a call), and copies its lines with
 // an open-coded loop.
-#pragma inline_depth(0)
 #define CopyText(destination, source) \
     { \
         int index = 0; \

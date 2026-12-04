@@ -23,12 +23,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
 #include "enemy_chase_hop.h"
 
-// The game's atan2 wrapper (float arguments, so each difference is rounded to a float first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 #define CHASE_PI 3.1415f
 #define CHASE_STEP_GIVE_UP 3
 #define CHASE_EYE_LIFT 10.0f             // the sight line runs 10 units above both feet
@@ -133,7 +127,7 @@ extern "C" int FUN_100bcce0(int index, int model, Vec4 *target, Vec4 *self)
             Vec4 lift;
             Vec4 below;
             lift.z = CHASE_EYE_LIFT;
-            float heading = Atan2(target->x - self->x, target->y - self->y);
+            float heading = atan2f(target->x - self->x, target->y - self->y);
             if (FUN_100244b0(index, CHASE_PI - heading, &ahead, (*target - *self).Length2D(), 0, 0, &lift, 0) != 0)
             {
                 if (target->z < self->z)
@@ -190,7 +184,7 @@ extern "C" int FUN_100bcce0(int index, int model, Vec4 *target, Vec4 *self)
                            : 1.0f) *
                      CHASE_RUN_GROUND;
         }
-        float yaw = Atan2(target->x - self->x, target->y - self->y);
+        float yaw = atan2f(target->x - self->x, target->y - self->y);
         DAT_10db6ee8[index].targetHeading = yaw + CHASE_PI;
         steer.z = (float)fabs(steer.y);
         steer.RotateZ(-DAT_10db6ee8[index].targetHeading);

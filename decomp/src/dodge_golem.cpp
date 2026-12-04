@@ -22,12 +22,6 @@
 #include "player_frame.h"
 #include "target_race.h"
 
-// The game's atan2 wrapper (float arguments and result).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // Piece steps (CharState::state).
 #define PIECE_SETUP 0
 #define PIECE_ATTACHED 1
@@ -192,8 +186,8 @@ int DodgeGame_UpdateGolemPiece(int index)
                 b.Copy(DAT_10e3dd2c->Find(ARM_BONE, 0)->worldMatrix.GetTranslation() -
                        DAT_10e3dd68.GetTranslation());
                 c.Copy(DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() - DAT_10e3dd68.GetTranslation());
-                float armAngle = FUN_10001f80(b.x, b.y);
-                float swing = FUN_10001f80(c.x, c.y) - armAngle;
+                float armAngle = atan2f(b.x, b.y);
+                float swing = atan2f(c.x, c.y) - armAngle;
                 heading = DAT_10255160[index][0] - swing;
                 while (heading > HEADING_HALF_TURN)
                     heading -= HEADING_FULL_TURN;
@@ -321,8 +315,8 @@ int DodgeGame_UpdateGolemPiece(int index)
             b.Copy(DAT_10e3dd2c->Find(ARM_BONE, 0)->worldMatrix.GetTranslation() -
                    DAT_10e3dd68.GetTranslation());
             c.Copy(DAT_1021bdf8[index][0]->worldMatrix.GetTranslation() - DAT_10e3dd68.GetTranslation());
-            float armAngle = FUN_10001f80(b.x, b.y);
-            float swing = FUN_10001f80(c.x, c.y) - armAngle;
+            float armAngle = atan2f(b.x, b.y);
+            float swing = atan2f(c.x, c.y) - armAngle;
             heading = DAT_10255160[index][0] - swing;
             while (heading > HEADING_HALF_TURN)
                 heading -= HEADING_FULL_TURN;
@@ -358,8 +352,8 @@ int DodgeGame_UpdateGolemPiece(int index)
         options.m_0000 = 0;
         FUN_1001d8b0(index, index + TRAIL_EFFECT_BASE, position, -1, -1, 0, 0, 0, &matrix, &options);
         FUN_1001d8b0(index, GLOW_EFFECT, position, -1, -1, 0, 0, 0, &matrix, &options);
-        float t1 = -FUN_10001f80(a.x, a.y - RING_RADIUS);
-        float turn = -FUN_10001f80(DAT_10868838[index][0].translation.x, DAT_10868838[index][0].translation.y - RING_RADIUS);
+        float t1 = -atan2f(a.x, a.y - RING_RADIUS);
+        float turn = -atan2f(DAT_10868838[index][0].translation.x, DAT_10868838[index][0].translation.y - RING_RADIUS);
         turn = t1 - turn;
         while (turn > HEADING_FULL_TURN)
             turn -= HEADING_FULL_TURN;

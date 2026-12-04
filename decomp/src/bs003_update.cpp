@@ -72,11 +72,6 @@
 #define BS003_SOUND_THUNDER 0x2f4
 #define BS003_SOUND_SHARD 0x2f5
 
-static inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 static inline Node *Bs003Bone(int which)
 {
     return (Node *)DAT_1042d918[which];
@@ -239,7 +234,7 @@ int Bs003_Update(int index)
         bodyPos.Copy(bodyPose.GetTranslation());
         sightPos.Copy(scratchPose.GetTranslation());
         bossPos.Copy(bodyPos);
-        DAT_10255160[index][0] = Atan2(sightPos.x - bodyPos.x, sightPos.y - bodyPos.y);
+        DAT_10255160[index][0] = atan2f(sightPos.x - bodyPos.x, sightPos.y - bodyPos.y);
         DAT_10255160[index][1] = DAT_10255160[index][0];
         while (DAT_10255160[index][1] > BS003_PI)
             DAT_10255160[index][1] -= BS003_TWO_PI;
@@ -283,7 +278,7 @@ int Bs003_Update(int index)
         scratchPose = scratchPose * mapPose;
         bodyPos.Copy(bodyPose.GetTranslation());
         sightPos.Copy(scratchPose.GetTranslation());
-        DAT_10255160[index][0] = Atan2(sightPos.x - bodyPos.x, sightPos.y - bodyPos.y) - BS003_HALF_PI;
+        DAT_10255160[index][0] = atan2f(sightPos.x - bodyPos.x, sightPos.y - bodyPos.y) - BS003_HALF_PI;
         float rise = sightPos.z - bodyPos.z;
         if (rise > 0.0f)
             scratchPose = RotationX(-(float)acos((sightPos - bodyPos).Length2D() / (sightPos - bodyPos).Length())) *
@@ -450,7 +445,7 @@ int Bs003_Update(int index)
             Vec4 offset;
             (lookPoint - mapPose.GetTranslation()).Length2D();
             offset.Copy(lookPoint - mapPose.GetTranslation());
-            float around = Atan2(offset.x, offset.y) + BS003_PI;
+            float around = atan2f(offset.x, offset.y) + BS003_PI;
             offset.Fill(0.0f);
             offset.z = -2700.0f;
             offset.RotateZ(-around);
@@ -471,7 +466,7 @@ int Bs003_Update(int index)
         scratchPose = scratchPose * mapPose;
         bodyPos.Copy(bodyPose.GetTranslation());
         sightPos.Copy(scratchPose.GetTranslation());
-        DAT_10255160[index][0] = Atan2(sightPos.x - bodyPos.x, sightPos.y - bodyPos.y) - BS003_HALF_PI;
+        DAT_10255160[index][0] = atan2f(sightPos.x - bodyPos.x, sightPos.y - bodyPos.y) - BS003_HALF_PI;
         float rise = sightPos.z - bodyPos.z;
         float pitch;
         if (rise > 0.0f)
@@ -539,7 +534,7 @@ int Bs003_Update(int index)
         Vec4 eyeAt = Bs003Bone(BS003_BONE_EYE_ROOT)->worldMatrix.GetTranslation();
         target.z = 6538.0f;
         target.Copy(eyeAt);
-        float aimHeading = Atan2(target.x - mouth.x, target.y - mouth.y);
+        float aimHeading = atan2f(target.x - mouth.x, target.y - mouth.y);
         if (6538.0f <= target.z)
             muzzle = RotationX((float)acosf(mouth.Length2D() / mouth.Length())) * RotationZ(aimHeading + BS003_PI);
         else
@@ -756,7 +751,7 @@ int Bs003_Update(int index)
                         base.Copy(piece.GetTranslation());
                         for (int spread = -2; spread < 3; spread++)
                         {
-                            Matrix4 spin = RotationX(BS003_HALF_PI) * RotationZ(Atan2(base.x, base.y) + (float)spread);
+                            Matrix4 spin = RotationX(BS003_HALF_PI) * RotationZ(atan2f(base.x, base.y) + (float)spread);
                             spin.SetTranslation(piece.GetTranslation());
                             DAT_10daaa80.Start(0x6c2, piece.GetTranslation(), -1, -1, 0, 0, 0, &spin, &options,
                                                &DAT_10219770[index]);

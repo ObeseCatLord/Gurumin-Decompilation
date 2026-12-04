@@ -35,11 +35,6 @@
 
 Matrix4 RotationZ(float angle);   // 0x101b1b40
 
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 #define POD_COUNT 6
 #define POD_FIRST_WORD 6                   // CharState::words index of the timer of pod 0 (pod k is words[6 + k])
 #define POD_NODE_HEAD 6                    // DAT_1021bdf8[index]: pods 0..5, then the head, Bip01 and Bone01 nodes
@@ -439,7 +434,7 @@ int Enemy_PodLobber(int index)
                         word++;
                     } while (word < 12);
                 }
-                DAT_10db6ee8[index].targetHeading = Atan2(toPlayer.x, toPlayer.y) + POD_PI;
+                DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + POD_PI;
                 int step = state.podFrames + 1;
                 state.podFrames = step;
                 if (step <= POD_LOB_START_FRAMES)
@@ -474,7 +469,7 @@ int Enemy_PodLobber(int index)
             }
             else if (state.state == POD_STATE_LOB)
             {
-                DAT_10db6ee8[index].targetHeading = Atan2(toPlayer.x, toPlayer.y) + POD_PI;
+                DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + POD_PI;
                 int step = state.podFrames + 1;
                 state.podFrames = step;
                 state.podMotion = POD_MOTION_LOB;

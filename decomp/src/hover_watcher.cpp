@@ -27,12 +27,6 @@
 #define WATCHER_HEIGHT_TOLERANCE 10.0f // the watcher climbs or sinks 10 units a frame outside +-10 of its home height
 #define WATCHER_TURN_DIVISOR 2.5f      // each frame the heading covers 1/2.5 of the turn left
 
-// atan2 of float arguments, rounded back to float (the arguments are rounded to float first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // 0x10026730 (Watcher_Update). One frame of watcher `index`: aims its target heading at the player and returns at
 // once while DAT_10210d30 is WATCHER_BUSY. Otherwise a living watcher (health > 0) is handed back to the game
 // (mode 0), it idles, the shadow is put on the ground every WATCHER_GROUND_PERIOD frames (the ground height kept in
@@ -46,7 +40,7 @@ extern "C" int FUN_10026730(int index)
     self.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
     (player - self).Length2D();  // computed and dropped
     (player - self).Length();    // computed and dropped
-    DAT_10db6ee8[index].targetHeading = Atan2(player.x - self.x, player.y - self.y) + 3.1415f;
+    DAT_10db6ee8[index].targetHeading = atan2f(player.x - self.x, player.y - self.y) + 3.1415f;
     if (DAT_10210d30[index] == WATCHER_BUSY)
         return 0;
     if (DAT_10daaae8[index].stats[STAT_HEALTH] > 0)

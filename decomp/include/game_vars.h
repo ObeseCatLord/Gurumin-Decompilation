@@ -431,8 +431,8 @@ extern "C" Vec4 DAT_10836c84;
 extern "C" SmallRecord DAT_10860de8[0x40];
 extern "C" int DAT_10c62edc[0x1000];                      // script flags
 extern "C" int DAT_10c66144[15];
-extern "C" int DAT_10c66590;
-extern "C" int DAT_10c66594;
+extern "C" int DAT_10c66590;                              // g_optionSettings.mode (option_settings.h)
+extern "C" int DAT_10c66594;                              // g_optionSettings.flag (option_settings.h)
 extern "C" int DAT_10c6670c;
 extern "C" Vec4 DAT_10c67ef0[4];
 extern "C" Vec4 DAT_10c67f30;

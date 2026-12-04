@@ -31,12 +31,6 @@
 #define PI_APPROX 3.14159f        // pi as the game writes it
 #define HALF_TURN_DEGREES 180.0f
 
-// An absolute value on floats (an inline helper: the argument is rounded to float first).
-inline float Fabs(float value)
-{
-    return (float)fabs(value);
-}
-
 // 0x10029730 (Route_StepPatrol). Moves character `slot` (standing on route point `*lastPoint`, heading for `point`)
 // along its route, the map record AnimModel::bankIndex. A point packs x * 10000 + y and z * 10000 + extra (each
 // part wrapped to -4999..5000), a kind and a code. When the character at `position` is within its last step plus
@@ -193,7 +187,7 @@ extern "C" int FUN_10029730(int slot, int *lastPoint, int point, int *nextPoint,
         {
             float from = ((float)DAT_1020b430[slot].headingFrom * PI_APPROX) / HALF_TURN_DEGREES;
             float to = ((float)DAT_1020b430[slot].headingTo * PI_APPROX) / HALF_TURN_DEGREES;
-            float difference = Fabs(from - to);
+            float difference = fabsf(from - to);
             float turn = (travelled / total) * difference;
             if (from > to)
                 from = from - turn;

@@ -156,7 +156,7 @@ int TextureObject::DrawMesh(Matrix4 *world, Matrix4 *viewProjection, void *verti
         DAT_10f1fcf0->SetVertexShaderConstantF(MESH_REGISTER_PARAMS, params, 1);
         float scale[4] = {0.5f, 0.5f, 2.0f, 0.0f};
         DAT_10f1fcf0->SetVertexShaderConstantF(5, scale, 1);
-        float bias[4] = {0.00923f, 0.00923f, 2.0f, 0.0f};
+        float bias[4] = {0.009f, 0.009f, 2.0f, 0.0f};
         DAT_10f1fcf0->SetVertexShaderConstantF(6, bias, 1);
         toonMatrix = Transpose(*world * *viewProjection);
         DAT_10f1fcf0->SetVertexShaderConstantF(MESH_REGISTER_MATRIX, toonMatrix.m, 4);

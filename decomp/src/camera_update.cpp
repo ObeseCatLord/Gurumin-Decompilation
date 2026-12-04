@@ -72,11 +72,6 @@ float SnapAngle(float radians, int step);                  // 0x1016c340
 #define SHAKE_ZERO '5'
 #define SHAKE_STEP 5
 
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // Reads the next entry of a shake string (the chapter scripts' camera bumps): the prefix letters L (restart),
 // a/b/c (half, quarter, eighth) and A/B/C (double, 4x, 8x) set the scale, the next character is the height
 // ('5' = 0, 5 units per step). Advances *position past the prefix and returns the scaled height; the caller
@@ -224,7 +219,7 @@ static __forceinline void StepPathEye(const Vec4 &sample, float fraction, float 
     move.Copy((sample - DAT_11af3e28) * fraction);
     float moveLength = move.Length();
     look.Copy(sample - DAT_118e6c78);
-    if (fabs(Atan2(look.x, look.y) - heading) > PATH_EYE_TURN_LIMIT && DAT_1101d88c == 0)
+    if (fabs(atan2f(look.x, look.y) - heading) > PATH_EYE_TURN_LIMIT && DAT_1101d88c == 0)
         StartCutBlend(previousEye, previousTarget, cutFlagged);
     if (moveLength > PATH_EYE_SPEED_THRESHOLD)
     {
@@ -267,7 +262,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
     DAT_10203440 = 1;
     Vec4 toEye;
     toEye.Copy(DAT_11af3e28 - DAT_118e6c78);
-    float heading = Atan2(toEye.x, toEye.y);
+    float heading = atan2f(toEye.x, toEye.y);
     if (DAT_1101d88c != 0 && ++DAT_1101d88c >= CUT_BLEND_FRAMES)
         DAT_1101d88c = 0;
 
@@ -488,12 +483,12 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                         float length = (float)sqrt(DAT_11af3f58.x * DAT_11af3f58.x + DAT_11af3f58.y * DAT_11af3f58.y);
                         float ratio = DAT_11af3f58.x / length;
                         DAT_118e6cd8.RotateX(DAT_1101de18);
-                        angle = Atan2(heading2.x, -heading2.y) - ratio * FOLLOW_PUSH_TURN;
+                        angle = atan2f(heading2.x, -heading2.y) - ratio * FOLLOW_PUSH_TURN;
                     }
                     else
                     {
                         DAT_118e6cd8.RotateX(DAT_1101de18);
-                        angle = Atan2(heading2.x, -heading2.y);
+                        angle = atan2f(heading2.x, -heading2.y);
                     }
                     DAT_118e6cd8.RotateZ(angle);
                     float distance = (playerTop - previousEye).Length2D();
@@ -537,7 +532,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                         offset.y = FOLLOW_BACK;
                         offset.z = DAT_1101dddc - FOLLOW_HEIGHT_BASE;
                         offset.RotateX(lift);
-                        offset.RotateZ(Atan2(heading2.x, -heading2.y));
+                        offset.RotateZ(atan2f(heading2.x, -heading2.y));
                         eyeLifted.Copy(playerTop - offset * DAT_1020344c);
                         FUN_1016be80(&eyeLifted, &playerTop);
                         probeStart.Copy(eyeLifted);
@@ -612,7 +607,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                             Vec4 stepHit;
                             Vec4 trial;
                             Vec4 unusedProbe;  // the original constructs a third vector here and never reads it
-                            float aimAngle = Atan2(heading2.x, -heading2.y);
+                            float aimAngle = atan2f(heading2.x, -heading2.y);
                             float snapped = SnapAngle(aimAngle, FOLLOW_SNAP_DEGREES);
                             int bestStep = 0;
                             found = 0;

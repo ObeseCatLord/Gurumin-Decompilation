@@ -109,7 +109,7 @@
 // The heading that faces the player.
 static __forceinline float FacePlayer(const Vec4 &playerPos, const Vec4 &ownPos)
 {
-    return FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
+    return atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
 }
 
 static __forceinline int DifficultyIsHard()
@@ -203,11 +203,11 @@ static __forceinline void WrapAngle(float &angle)
 // signs). `delta` is the scratch vector.
 static __forceinline int SeparatedByEdge(const Vec4 &position, const Vec4 &corner, const Vec4 &edge, Vec4 &delta)
 {
-    float edgeAngle = FUN_10001f80(edge.x, edge.y);
+    float edgeAngle = atan2f(edge.x, edge.y);
     delta.Copy(position - corner);
-    float positionSide = FUN_10001f80(delta.x, delta.y) - edgeAngle;
+    float positionSide = atan2f(delta.x, delta.y) - edgeAngle;
     delta.Copy(corner * -1.0f);
-    float centreSide = FUN_10001f80(delta.x, delta.y) - edgeAngle;
+    float centreSide = atan2f(delta.x, delta.y) - edgeAngle;
     WrapAngle(positionSide);
     WrapAngle(centreSide);
     return (positionSide < 0.0f && centreSide >= 0.0f) || (positionSide >= 0.0f && centreSide < 0.0f);
@@ -662,7 +662,7 @@ int Prince_Update(int index)
                 look.y += 950.0f;
                 look.z += 200.0f;
                 float spin = (float)(DAT_1020b430[index].kind43.age + 0x1e);
-                look.RotateZ((-(FUN_10001f80(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y) + PRINCE_PI) -
+                look.RotateZ((-(atan2f(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y) + PRINCE_PI) -
                               spin * spin * 3e-05f) - 0.04363f);
                 DAT_10edbd48.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
                 DAT_10866d98.Copy(DAT_10edbd48 + look * 1.3f);
@@ -894,7 +894,7 @@ int Prince_Update(int index)
         move.Copy(DAT_10802bf8[index].step);
         move.Copy(move * 0.875f);
         // The angle between the heading and the movement, turned into -pi..pi.
-        float delta = DAT_10db6ee8[index].targetHeading - FUN_10001f80(move.x, move.y) + PRINCE_PI;
+        float delta = DAT_10db6ee8[index].targetHeading - atan2f(move.x, move.y) + PRINCE_PI;
         while (delta > PRINCE_PI)
             delta -= PRINCE_TWO_PI;
         while (delta < -PRINCE_PI)
@@ -931,7 +931,7 @@ int Prince_Update(int index)
         {
             float rise = distance3D;
             if (rise > 0.01f || rise < -0.01f)
-                elevation = 2.0f * FUN_10001f60(distance2D / rise);
+                elevation = 2.0f * acosf(distance2D / rise);
             else
                 elevation = 0.0f;
             elevation -= 0.25f;
@@ -1255,7 +1255,7 @@ int Prince_Update(int index)
             elevation = 0.0f;
         else
         {
-            elevation = FUN_10001f60(distance2D / distance3D);
+            elevation = acosf(distance2D / distance3D);
             if (elevation >= 1.5708f)
                 elevation = 1.5708f;
         }
@@ -1843,7 +1843,7 @@ int Prince_Update(int index)
                         for (int hit = 0; hit < 0x1e; hit++)
                         {
                             float x = (float)(FUN_1013f880() % 0x10ae) - 2135.0f;
-                            float limit = 3100.0f - FUN_10001fd0(x) * 1.732051f;
+                            float limit = 3100.0f - fabsf(x) * 1.732051f;
                             float y = (float)(FUN_1013f880() % (int)(limit + 650.0f)) - 650.0f;
                             float z = ownPos.z + 900.0f;
                             pose = RotationX(-1.5708f) * TranslationMatrix(x, y, z);
@@ -2004,7 +2004,7 @@ int Prince_Update(int index)
             motionLoop = 1;
             DAT_10db6ee8[index].holding = 0;
             FUN_1001a760(index, 0, 0);
-            float heading = FUN_10001f80(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
+            float heading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             DAT_10db6ee8[index].targetHeading = heading;
             DAT_10db6ee8[index].heading = heading;
             DAT_10802bf8[index].step.Fill(0.0f);

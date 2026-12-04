@@ -33,12 +33,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "shy_ghost.h"
 
 
-// The bearing in whole float steps (the arguments are rounded to float before the call).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 #define GHOST_PI 3.1415f
 #define GHOST_FULL_TURN 6.283f
 #define GHOST_HEAD_NODE "Bip01 Head"
@@ -132,7 +126,7 @@ int Enemy_ShyGhost(int index)
     toPlayer.Length();
     float distance = toPlayer.Length2D();
     float bearing;
-    bearing = Atan2(DAT_118e69e8.x - self.x, DAT_118e69e8.y - self.y);
+    bearing = atan2f(DAT_118e69e8.x - self.x, DAT_118e69e8.y - self.y);
     DAT_10255a88[index] = 0;
     if (self.z < DAT_104bfe24)
     {

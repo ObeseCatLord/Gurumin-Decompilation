@@ -27,12 +27,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "char_vars.h"
 
 
-// atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // 0x10047440 (Npc_PushCart). Finds the cart's wheel node ("EEQ_25" or "EEQ_25b"; with neither its state is
 // reset) and saves its matrix. Then it pushes the cart forwards (motion 2) with a growing push while the way
 // ahead is clear, easing off when blocked; at speed over 5 it pulls back until the speed drops below 0, kicking up
@@ -130,7 +124,7 @@ int FUN_10047440(int index)
             DAT_1021d138[index] = 15;
         }
         DAT_1021f740[index] = 60;
-        DAT_10db6ee8[index].targetHeading = Atan2(player.x - self.x, player.y - self.y) + 3.1415f;
+        DAT_10db6ee8[index].targetHeading = atan2f(player.x - self.x, player.y - self.y) + 3.1415f;
         FUN_10043cc0(index);
         int kind = DAT_10daaae8[index].kind;
         if (kind == 0x44 || kind == 0x59)

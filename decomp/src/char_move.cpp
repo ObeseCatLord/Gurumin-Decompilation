@@ -446,7 +446,7 @@ extern "C" int FUN_100b5550(int index)
     }
     else if (DAT_1020b430[index].state == 2)
     {
-        DAT_10db6ee8[index].targetHeading = Atan2(player.x - self.x, player.y - self.y) + 3.1415f;
+        DAT_10db6ee8[index].targetHeading = atan2f(player.x - self.x, player.y - self.y) + 3.1415f;
         if (++DAT_1020b430[index].wait > 30)
             FUN_10043cc0(index);
     }

@@ -31,7 +31,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
 #include "char_ground.h"
 #include "enemy_roam_spit.h"
-#include "math_float.h"
 #include "doppler_loops.h"
 
 #define ROAM_STEP_FOLLOW 0
@@ -269,7 +268,7 @@ int Enemy_RoamAndSpit(int index)
                         ;
                     for (; turn > ROAM_PI; turn -= ROAM_TURN_RANGE)
                         ;
-                    if (FUN_10001fd0(turn) < ROAM_HALF_TURN)
+                    if (fabsf(turn) < ROAM_HALF_TURN)
                     {
                         crowd++;
                         if (crowd == 1)
@@ -290,7 +289,7 @@ int Enemy_RoamAndSpit(int index)
                             dir.RotateZ(-ROAM_QUARTER_TURN);
                         else
                             dir.RotateZ(ROAM_QUARTER_TURN);
-                        facing = FUN_10001f80(dir.x, dir.y) + ROAM_PI;
+                        facing = atan2f(dir.x, dir.y) + ROAM_PI;
                         dir.z = pos.z;
                         found = 1;
                     }

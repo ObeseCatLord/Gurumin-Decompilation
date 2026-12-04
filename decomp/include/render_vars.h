@@ -68,7 +68,7 @@ extern "C" Vec4 DAT_10da9150;                             // saved player positi
 extern "C" Vec4 DAT_10edbdf8;                             // overlay camera target
 extern "C" int DAT_10f08d30[2];                           // frames left for each of the two colour blends (0 = idle)
 extern "C" IUnknownLike *DAT_10f08d38;                    // depth buffer for off-screen targets
-extern "C" unsigned long DAT_10f08d40[8][0x100];
+extern "C" unsigned long DAT_10f08d40[16][0x100];   // cached texture stage states (0x4000 bytes, as the original clears them)
 extern "C" int DAT_10f0cd40[0x200];
 extern "C" void *DAT_10f0d540;                            // saved depth buffer
 extern "C" int DAT_10f0d5c8;                              // draw calls this frame (statistics); number of draw calls this frame
@@ -80,7 +80,7 @@ extern "C" int DAT_10f0ff80;
 extern "C" int DAT_10f140c0;
 extern "C" int DAT_10f141d4;                              // number of texture switches this frame (statistics)
 extern "C" IUnknownLike *DAT_10f141dc;                    // the back buffer surface
-extern "C" unsigned long DAT_10f141e0[8][0x100];
+extern "C" unsigned long DAT_10f141e0[16][0x100];   // cached sampler states (0x4000 bytes)
 extern "C" int DAT_10f181e0[0x5a0];
 extern "C" IUnknownLike *DAT_10f1a864;
 extern "C" int DAT_10f1a86c;

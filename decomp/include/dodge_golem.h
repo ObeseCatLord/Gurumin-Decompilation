@@ -6,7 +6,6 @@
 
 #include "matrix4.h"
 #include "node.h"
-#include "math_float.h"
 
 // First and last piece slots: 0x3d and 0x3e are the fists, 0x3f..0x47 loose rocks and 0x48..0x4c rocks that are
 // linked to the pieces before them.

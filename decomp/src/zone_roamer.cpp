@@ -31,8 +31,6 @@
 #include "app_calls_1003.h"
 #include "char_hikari.h"
 #include "hop_spit_enemy.h"
-#include "math_float.h"
-
 
 #define ROAM_STATE_WALK 0            // heads for the next zone (walk mode 0: to the zone it is in, 1: to the next one)
 #define ROAM_STATE_REST 1            // stands in a resting zone and looks around
@@ -640,7 +638,7 @@ int Npc_RoamZones(int index)
             spot.x = (float)from.x;
             spot.y = (float)from.y;
             DAT_10db6ee8[index].targetHeading =
-                FUN_10001f80(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
+                atan2f(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
             DAT_10db6ee8[index].PlayMotion(ROAM_MOTION(blocker), 0, 5, 1.0f);
             step.y = ROAM_STEP;
             step.RotateZ(-DAT_10db6ee8[index].targetHeading);
@@ -659,7 +657,7 @@ int Npc_RoamZones(int index)
             DAT_10db6ee8[index].PlayMotion(ROAM_MOTION(blocker), 0, 5, 1.0f);
             if (DAT_1020b430[index].blockedLast == 0)
                 DAT_10db6ee8[index].targetHeading =
-                    FUN_10001f80(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
+                    atan2f(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
             step.y = ROAM_STEP;
             step.RotateZ(-DAT_10db6ee8[index].heading);
             int walkable = DAT_10db6ee8[index].IsClearAny(&step);
@@ -819,7 +817,7 @@ int Npc_RoamZones(int index)
         {
             DAT_1020b430[index].walkMode = -1;
             DAT_10db6ee8[index].targetHeading =
-                FUN_10001f80(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
+                atan2f(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
         }
         if (DAT_1020b430[index].walkMode == -1)
         {
@@ -892,7 +890,7 @@ int Npc_RoamZones(int index)
             spot.x = (float)from.x;
             spot.y = (float)from.y;
             DAT_10db6ee8[index].targetHeading =
-                FUN_10001f80(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
+                atan2f(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
             DAT_10db6ee8[index].PlayMotion(ROAM_MOTION(blocker), 0, 5, 1.0f);
             step.y = ROAM_STEP;
             step.RotateZ(-DAT_10db6ee8[index].targetHeading);
@@ -911,7 +909,7 @@ int Npc_RoamZones(int index)
             DAT_10db6ee8[index].PlayMotion(ROAM_MOTION(blocker), 0, 5, 1.0f);
             if (DAT_1020b430[index].blockedLast == 0)
                 DAT_10db6ee8[index].targetHeading =
-                    FUN_10001f80(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
+                    atan2f(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
             step.y = ROAM_STEP;
             step.RotateZ(-DAT_10db6ee8[index].heading);
             crowded = DAT_10db6ee8[index].IsClearAny(&step) == 0;
@@ -1094,7 +1092,7 @@ int Npc_RoamZones(int index)
             DAT_1020b430[index].walkMode = -1;
             DAT_1020b430[index].zoneStepFrames = 0;
             float heading =
-                FUN_10001f80((float)to.x - DAT_10db6ee8[index].matrix._41, (float)to.y - DAT_10db6ee8[index].matrix._42) +
+                atan2f((float)to.x - DAT_10db6ee8[index].matrix._41, (float)to.y - DAT_10db6ee8[index].matrix._42) +
                 ROAM_PI;
             DAT_1020b430[index].previousZone = counterpart;
             DAT_10db6ee8[index].targetHeading = heading;
@@ -1127,7 +1125,7 @@ int Npc_RoamZones(int index)
             spot.y = (float)to.y;
             DAT_10db6ee8[index].PlayMotion(ROAM_MOTION(blocker), 0, 5, 1.0f);
             DAT_10db6ee8[index].targetHeading =
-                FUN_10001f80(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
+                atan2f(spot.x - DAT_10db6ee8[index].matrix._41, spot.y - DAT_10db6ee8[index].matrix._42) + ROAM_PI;
             step.y = ROAM_STEP;
             step.RotateZ(-DAT_10db6ee8[index].heading);
             crowded = DAT_10db6ee8[index].IsClearAny(&step) == 0;

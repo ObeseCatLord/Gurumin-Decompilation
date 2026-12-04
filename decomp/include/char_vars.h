@@ -25,7 +25,7 @@ extern "C" char DAT_102194c8[];
 extern "C" char DAT_102195f0[0x100];                      // cleared on spawn
 extern "C" int DAT_102196f0[0x20];
 extern "C" int DAT_10219778[];                            // a per-character level, at most 5
-extern "C" char DAT_1021b628[0x100];                      // cleared on spawn
+extern "C" unsigned char DAT_1021b628[0x100];                      // cleared on spawn
 extern "C" char DAT_1021bbc0[0x30];                      // a flag per camera position (DAT_1032d5b8)
 extern "C" int DAT_1021f338;
 extern "C" int DAT_10254798[];

@@ -13,7 +13,6 @@
 #include "char_hikari.h"
 #include "field_item_menu.h"
 #include "hikari_button.h"
-#include "math_float.h"
 #include "npc_route_walk.h"
 
 typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
@@ -61,12 +60,6 @@ typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #define GROUP_FAR_SQUARED 6250000.0f
 #define GROUP_PLAYER_SLOTS 0x3a
 
-
-// atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
 
 // 0x100b1800 (Npc_GroupWatch). State 0 counts the groupmates (characters of kind 0x62 with behaviour 3 and the same
 // talk id), splits the talk id into its group digit and sight scale and starts watching (state 1). Watching, it
@@ -144,7 +137,7 @@ extern "C" int FUN_100b1800(int index)
         }
         else if (DAT_1020b430[index].watchPhase == GROUP_PHASE_TURNING)
         {
-            float target = FUN_10001f80(DAT_10db6ee8[DAT_1020b430[index].watchTarget].matrix.m[12] - self.x,
+            float target = atan2f(DAT_10db6ee8[DAT_1020b430[index].watchTarget].matrix.m[12] - self.x,
                                         DAT_10db6ee8[DAT_1020b430[index].watchTarget].matrix.m[13] - self.y) +
                            GROUP_TURN_OFFSET;
             float turn = target - DAT_10db6ee8[index].heading;
@@ -222,7 +215,7 @@ extern "C" int FUN_100b1800(int index)
     }
     else if (state == GROUP_STATE_ALARMED)
     {
-        float target = Atan2(player.x - self.x, player.y - self.y) + GROUP_TURN_OFFSET;
+        float target = atan2f(player.x - self.x, player.y - self.y) + GROUP_TURN_OFFSET;
         DAT_1020b430[index].wait++;
         DAT_10db6ee8[index].targetHeading = target;
         float turn = DAT_10db6ee8[index].heading - target;

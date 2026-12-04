@@ -40,12 +40,6 @@
 #include "npc_route_walk.h"
 #include "hop_spit_enemy.h"
 
-// atan2 of float arguments, rounded back to float (the arguments are rounded to float first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // 0x10043fc0 (Npc_RideMarker). First frame: finds the taken marker (slot MARKER_FIRST_SLOT up) within MARKER_REACH of
 // the character on all three axes; with none the slot's state is cleared and it becomes behaviour 0x11. While the
 // marker exists the character is shown (its shadow hidden, its model locked) and its node flags are set once; when
@@ -168,7 +162,7 @@ int FUN_10043fc0(int index)
             DAT_1020b430[index].vanishFrames--;
             DAT_10db6ee8[index].PlayMotion(1, 0, 5, 1.0f);
             DAT_10db6ee8[index].heading =
-                Atan2(DAT_10db6ee8[0].matrix.GetTranslation().x - DAT_10db6ee8[index].matrix.GetTranslation().x,
+                atan2f(DAT_10db6ee8[0].matrix.GetTranslation().x - DAT_10db6ee8[index].matrix.GetTranslation().x,
                       DAT_10db6ee8[0].matrix.GetTranslation().y - DAT_10db6ee8[index].matrix.GetTranslation().y) +
                 3.1415f;
             if (DAT_1020b430[index].vanishFrames % 2 == 0)

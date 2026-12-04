@@ -10,12 +10,6 @@
 #include "anim_model.h"
 #include "app_calls_1003.h"
 
-// Absolute value of a float (an inline helper: its argument is rounded to float first).
-inline float AbsFloat(float value)
-{
-    return (float)fabs(value);
-}
-
 #include "char_vars.h"
 
 // 0x10034cc0 (Party_BlocksMove). Returns 1 when one of the five party characters other than `self` would be within
@@ -36,7 +30,7 @@ extern "C" int FUN_10034cc0(int self, const Vec4 &step, int range)
         float toOther = atan2f(other.x - ahead.x, other.y - ahead.y);
         if (distance < (float)range)
         {
-            if (gain > 0.0f && AbsFloat(heading - toOther) < 0.25f)
+            if (gain > 0.0f && fabsf(heading - toOther) < 0.25f)
                 return 1;
             if (distance < (float)range * 0.4f)
                 return 1;

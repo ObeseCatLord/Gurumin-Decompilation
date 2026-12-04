@@ -50,12 +50,6 @@ typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #define GESTURE_TURN_OFFSET 3.1415f
 
 
-// atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // Length of an offset with its height counted twice.
 inline float StretchedLength(Vec4 offset)
 {
@@ -106,7 +100,7 @@ int FUN_100b9150(int index)
             return 0;
         }
         DAT_10db6ee8[index].targetHeading =
-            Atan2(DAT_10db6ee8[neighbourSlot].matrix.translation.x - self.x,
+            atan2f(DAT_10db6ee8[neighbourSlot].matrix.translation.x - self.x,
                   DAT_10db6ee8[neighbourSlot].matrix.translation.y - self.y) + GESTURE_TURN_OFFSET;
     }
     else if (DAT_1020b430[index].state == GESTURE_STATE_PERFORM)

@@ -30,12 +30,6 @@
 #include "doppler_loops.h"
 
 
-// atan2 on floats (an inline helper: both arguments are rounded to float first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // Number of layer nodes found for one flame object.
 #define FLAME_LAYER_MAX 9
 // Name of the layer nodes (the group index picks which of the object's copies).
@@ -118,7 +112,7 @@ int FUN_10051e20(int index)
                         if (frame == FLAME_CRACKLE_FRAME)
                         {
                             Vec4 offset;
-                            float heading = Atan2(DAT_1021bdf8[index][layer]->matrix._11, DAT_1021bdf8[index][layer]->matrix._12) - FLAME_QUARTER_TURN;
+                            float heading = atan2f(DAT_1021bdf8[index][layer]->matrix._11, DAT_1021bdf8[index][layer]->matrix._12) - FLAME_QUARTER_TURN;
                             offset.Fill(0.0f);
                             offset.y = FLAME_OFFSET_Y;
                             offset.z = FLAME_OFFSET_Z;
@@ -151,7 +145,7 @@ int FUN_10051e20(int index)
                 {
                     if (FUN_1013f880() % FLAME_RANDOM_RANGE < FLAME_SPARK_CHANCE)
                     {
-                        float heading = Atan2(DAT_1021bdf8[index][layer]->matrix._11, DAT_1021bdf8[index][layer]->matrix._12) - FLAME_QUARTER_TURN;
+                        float heading = atan2f(DAT_1021bdf8[index][layer]->matrix._11, DAT_1021bdf8[index][layer]->matrix._12) - FLAME_QUARTER_TURN;
                         Vec4 offset;
                         Matrix4 matrix;
                         EffectOptions options;

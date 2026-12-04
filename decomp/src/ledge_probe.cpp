@@ -18,7 +18,7 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 // 0x10050df0 (Char_ProbeSideLedge). Casts down from character `index` for the ground (*ground; *drop = its depth
 // below the character, -1 without ground), then from 10 units above that ground, pulled 10 units back, a ray
 // `reach` units to the character's left. With a wall hit (*wall, *wallDistance) it looks for ground 1000 units below
-// a point 100 units further left: returns 2 with *height = the floored height of that ground above the wall hit,
+// a point 100 units further left: returns 2 with *height = the height difference (absolute) of that ground above the wall hit,
 // or 1 without ground there. Returns 0 without ground or wall (*wallDistance = -1 when the ground was found).
 extern "C" int FUN_10050df0(int index, Vec4 *wall, Vec4 *ground, float *wallDistance, float *height, float *drop,
                             float reach)
@@ -81,7 +81,7 @@ extern "C" int FUN_10050df0(int index, Vec4 *wall, Vec4 *ground, float *wallDist
     if (FUN_100248e0(from, &forward, 1000.0f) == 0)
         return 1;
     if (height != 0)
-        *height = floorf(forward.z - wallHit.z);
+        *height = fabsf(forward.z - wallHit.z);
     return 2;
 }
 
@@ -89,7 +89,7 @@ extern "C" int FUN_10050df0(int index, Vec4 *wall, Vec4 *ground, float *wallDist
 // for ground both 100 units to the left of the wall hit (near) and 100 units to the right (far). Casts down from
 // character `index` for the ground (*ground; *drop = its depth below the character, -1 without ground), then a ray
 // `reach` units to the character's left. With a wall hit (*wall, *wallDistance) returns 1 when there is no near
-// ground or the far ground is not higher than the near ground; otherwise 2 with *height = the floored height of the
+// ground or the far ground is not higher than the near ground; otherwise 2 with *height = the absolute height of the
 // near ground above the wall hit. Returns 0 without ground or wall (*wallDistance = -1 when the ground was found).
 extern "C" int FUN_100509e0(int index, Vec4 *wall, Vec4 *ground, float *wallDistance, float *height, float *drop,
                             float reach)
@@ -155,6 +155,6 @@ extern "C" int FUN_100509e0(int index, Vec4 *wall, Vec4 *ground, float *wallDist
     if (nearFound == 0 || (farFound == 1 && forward.z - wallHit.z >= side.z - wallHit.z))
         return 1;
     if (height != 0)
-        *height = floorf(forward.z - wallHit.z);
+        *height = fabsf(forward.z - wallHit.z);
     return 2;
 }

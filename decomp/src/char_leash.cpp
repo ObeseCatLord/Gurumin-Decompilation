@@ -10,12 +10,6 @@
 #include "move_limit.h"
 
 
-// Absolute value of a float (an inline helper: its argument is rounded to float first).
-inline float AbsFloat(float value)
-{
-    return (float)fabs(value);
-}
-
 #include "char_tables.h"
 
 
@@ -26,10 +20,10 @@ extern "C" int FUN_10024e80(int index, Vec4 move)
     float rangeX = (float)DAT_102110b0[index].rangeX;
     float rangeY = (float)DAT_102110b0[index].rangeY;
     if (DAT_102110b0[index].limitX == 1 && rangeX != 0.0f &&
-        AbsFloat(move.x + DAT_10db6ee8[index].matrix._41 - DAT_10802bf8[index].position.x) > rangeX)
+        fabsf(move.x + DAT_10db6ee8[index].matrix._41 - DAT_10802bf8[index].position.x) > rangeX)
         return 1;
     if (DAT_102110b0[index].limitY == 1 && rangeY != 0.0f &&
-        AbsFloat(move.y + DAT_10db6ee8[index].matrix._42 - DAT_10802bf8[index].position.y) > rangeY)
+        fabsf(move.y + DAT_10db6ee8[index].matrix._42 - DAT_10802bf8[index].position.y) > rangeY)
         return 1;
     return 0;
 }

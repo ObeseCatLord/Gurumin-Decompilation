@@ -39,8 +39,6 @@
 #include "path_walk.h"
 #include "field_item_menu.h"
 #include "dodge_golem.h"
-#include "math_float.h"
-
 #define FIGHTER_TWIN 2                    // the twin model and slot record sit two entries on
 #define FIGHTER_FIRST_SLOT 0x3a
 #define FIGHTER_PI 3.1415f
@@ -526,7 +524,7 @@ int Enemy_UpdateFighter(int index)
         defeatPos.Fill(0.0f);
         defeatPos.x += 950.0f;
         defeatPos.y += 200.0f;
-        defeatPos.RotateZ(-(FUN_10001f80(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y) + FIGHTER_PI) -
+        defeatPos.RotateZ(-(atan2f(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y) + FIGHTER_PI) -
                     (float)(W(FIGHTER_WORD_DEFEAT_FRAMES) + 0x1e) * (float)(W(FIGHTER_WORD_DEFEAT_FRAMES) + 0x1e) * 3e-05f -
                     0.04363f);
         DAT_10edbd48.Copy(MODEL.matrix.GetTranslation());
@@ -682,7 +680,7 @@ int Enemy_UpdateFighter(int index)
                 DAT_1021f940[FIGHTER_FIRST_SLOT] = 0x1e;
                 DAT_1020c314 = 2;
                 DAT_10db6ee8[clone].heading =
-                    FUN_10001f80(DAT_10db6ee8[0].matrix._41 - DAT_10db6ee8[clone].matrix._41,
+                    atan2f(DAT_10db6ee8[0].matrix._41 - DAT_10db6ee8[clone].matrix._41,
                            DAT_10db6ee8[0].matrix._42 - DAT_10db6ee8[clone].matrix._42) - FIGHTER_PI;
                 DAT_10db6ee8[clone].targetHeading = DAT_10db6ee8[clone].heading;
                 DAT_1020b430[clone].words[FIGHTER_WORD_GUARD_FRAMES] = 0x4b;
@@ -877,11 +875,11 @@ int Enemy_UpdateFighter(int index)
     player - place;                                    // evaluated and dropped, as in the original
     aim.Copy(Vec3_Normalized(&(player - place)));
     distance = (player - place).Length2D();
-    FUN_10001fd0(MODEL.heading - FUN_10001f80(aim.x, aim.y) - FIGHTER_PI);   // the angle to the player; the result is dropped
+    fabsf(MODEL.heading - atan2f(aim.x, aim.y) - FIGHTER_PI);   // the angle to the player; the result is dropped
     step.Fill(0.0f);
     SLOT.m_0141 = 0;
 
-#define FIGHTER_FACE_PLAYER() (MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f)
+#define FIGHTER_FACE_PLAYER() (MODEL.targetHeading = atan2f(aim.x, aim.y) + 3.14159f)
 #define FIGHTER_STEP_FORWARD(speed) (step.y = (speed), step.RotateZ(FIGHTER_PI - MODEL.heading))
 #define FIGHTER_HOLD_MOTION() \
     do \
@@ -963,7 +961,7 @@ int Enemy_UpdateFighter(int index)
         step.z = 0.0f;
         step.Copy(step.Normalized3());
         step.Copy(step * 24.0f);
-        MODEL.targetHeading = FUN_10001f80(step.x, step.y) + 3.14159f;
+        MODEL.targetHeading = atan2f(step.x, step.y) + 3.14159f;
         motion = 0;
         if (((STATE_FRAME < 0x3d || index != FIGHTER_FIRST_SLOT) && STATE_FRAME < 0x5b) || FUN_1013f880() % 3 != 0)
         {
@@ -1010,7 +1008,7 @@ int Enemy_UpdateFighter(int index)
         break;
     case 3:
         // Step 3: walks towards the player until it is far or blocked.
-        MODEL.targetHeading = FUN_10001f80(aim.x, aim.y);
+        MODEL.targetHeading = atan2f(aim.x, aim.y);
         FIGHTER_STEP_FORWARD(22.0f);
         motion = 0;
         if (distance > 700.0f || W(FIGHTER_WORD_BLOCKED) != 0)
@@ -1018,7 +1016,7 @@ int Enemy_UpdateFighter(int index)
         break;
     case 4:
         // Step 4: backs away from the player until it is near or blocked.
-        MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+        MODEL.targetHeading = atan2f(aim.x, aim.y) + 3.14159f;
         FIGHTER_STEP_FORWARD(22.0f);
         motion = 0;
         if (W(FIGHTER_WORD_BLOCKED) != 0 || distance < 200.0f)
@@ -1068,7 +1066,7 @@ int Enemy_UpdateFighter(int index)
             Fighter_Grunt(index);
         // The motion is only chosen while the step runs (before frame 0x1d); later frames keep the default -1.
         if (STATE_FRAME < 6)
-            MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+            MODEL.targetHeading = atan2f(aim.x, aim.y) + 3.14159f;
         if (STATE_FRAME > 6 && STATE_FRAME < 0x19)
             FIGHTER_STEP_FORWARD(12.0f);
         if (STATE_FRAME < 0x1d)
@@ -1083,7 +1081,7 @@ int Enemy_UpdateFighter(int index)
         if (STATE_FRAME == 5)
         {
             DAT_10218fc0[index] = 1;
-            MODEL.heading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+            MODEL.heading = atan2f(aim.x, aim.y) + 3.14159f;
             break;
         }
         if (STATE_FRAME >= 0x1d)
@@ -1098,7 +1096,7 @@ int Enemy_UpdateFighter(int index)
         if (STATE_FRAME == 3)
             Fighter_Grunt(index);
         if (STATE_FRAME < 6)
-            MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+            MODEL.targetHeading = atan2f(aim.x, aim.y) + 3.14159f;
         if (STATE_FRAME > 6 && STATE_FRAME < 0x2a)
             FIGHTER_STEP_FORWARD(12.0f);
         if (STATE_FRAME < 0x2c)
@@ -1113,7 +1111,7 @@ int Enemy_UpdateFighter(int index)
         if (STATE_FRAME == 5)
         {
             DAT_10218fc0[index] = 1;
-            MODEL.heading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+            MODEL.heading = atan2f(aim.x, aim.y) + 3.14159f;
             break;
         }
         if (STATE_FRAME >= 0x2c)
@@ -1128,7 +1126,7 @@ int Enemy_UpdateFighter(int index)
         if (STATE_FRAME == 3)
             Fighter_Grunt(index);
         if (STATE_FRAME < 6)
-            MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+            MODEL.targetHeading = atan2f(aim.x, aim.y) + 3.14159f;
         if (STATE_FRAME > -1 && STATE_FRAME < 0x10)
             FIGHTER_STEP_FORWARD(12.0f);
         if (STATE_FRAME < 0x1d)
@@ -1143,7 +1141,7 @@ int Enemy_UpdateFighter(int index)
         if (STATE_FRAME == 5)
         {
             DAT_10218fc0[index] = 1;
-            MODEL.heading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+            MODEL.heading = atan2f(aim.x, aim.y) + 3.14159f;
             break;
         }
         if (STATE_FRAME >= 0x1d)
@@ -1158,7 +1156,7 @@ int Enemy_UpdateFighter(int index)
         if (STATE_FRAME == 3)
             Fighter_Grunt(index);
         if (STATE_FRAME < 5)
-            MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+            MODEL.targetHeading = atan2f(aim.x, aim.y) + 3.14159f;
         if (STATE_FRAME > -1 && STATE_FRAME < 0xf)
             FIGHTER_STEP_FORWARD(12.0f);
         if (STATE_FRAME < 0xe)
@@ -1173,7 +1171,7 @@ int Enemy_UpdateFighter(int index)
         if (STATE_FRAME == 4)
         {
             DAT_10218fc0[index] = 1;
-            MODEL.heading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+            MODEL.heading = atan2f(aim.x, aim.y) + 3.14159f;
             break;
         }
         if (STATE_FRAME >= 0xe)
@@ -1186,7 +1184,7 @@ int Enemy_UpdateFighter(int index)
         // Step 0xa: the three-hit combo (grunt and swing on frames 1, 8 and 0x10; the second hit also leaves a trail).
         DAT_1020b484[index].value = 1;
         if (STATE_FRAME < 5)
-            MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+            MODEL.targetHeading = atan2f(aim.x, aim.y) + 3.14159f;
         if (STATE_FRAME > -1 && STATE_FRAME < 0x16)
             FIGHTER_STEP_FORWARD(12.0f);
         if (STATE_FRAME < 0x16)
@@ -1227,7 +1225,7 @@ int Enemy_UpdateFighter(int index)
         if (STATE_FRAME == 4)
         {
             DAT_10218fc0[index] = 1;
-            MODEL.heading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+            MODEL.heading = atan2f(aim.x, aim.y) + 3.14159f;
             break;
         }
         if (STATE_FRAME >= 0x16)
@@ -1246,7 +1244,7 @@ int Enemy_UpdateFighter(int index)
         if (STATE_FRAME == 1 || STATE_FRAME == 0xf)
             Fighter_Grunt(index);
         if (STATE_FRAME < 6)
-            MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+            MODEL.targetHeading = atan2f(aim.x, aim.y) + 3.14159f;
         if (STATE_FRAME > 6 && STATE_FRAME < 0x1e)
             FIGHTER_STEP_FORWARD(12.0f);
         if (STATE_FRAME < 0x2c)
@@ -1268,7 +1266,7 @@ int Enemy_UpdateFighter(int index)
         if (STATE_FRAME == 5)
         {
             DAT_10218fc0[index] = 1;
-            MODEL.heading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+            MODEL.heading = atan2f(aim.x, aim.y) + 3.14159f;
             break;
         }
         if (STATE_FRAME >= 0x2c)
@@ -1283,7 +1281,7 @@ int Enemy_UpdateFighter(int index)
         MODEL.locked = 1;
         DAT_1020b484[index].value = 1;
         FIGHTER_HOLD_MOTION();
-        MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+        MODEL.targetHeading = atan2f(aim.x, aim.y) + 3.14159f;
         c = STATE_FRAME;
         if (c == 1)
         {
@@ -1332,7 +1330,7 @@ int Enemy_UpdateFighter(int index)
         int c;
         DAT_1020b484[index].value = 1;
         FIGHTER_HOLD_MOTION();
-        MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+        MODEL.targetHeading = atan2f(aim.x, aim.y) + 3.14159f;
         c = STATE_FRAME;
         if (c < 0x79 && c > 0x3c && c % 10 == 0)
         {
@@ -1346,7 +1344,7 @@ int Enemy_UpdateFighter(int index)
             spot.z += (float)(FUN_1013f880() % 100) + 50.0f;
             spot.x += (float)(FUN_1013f880() % 300) - 150.0f;
             spot.y += (float)(FUN_1013f880() % 300) - 150.0f;
-            rainMatrix = RotationX(-0.0525f) * RotationZ(FUN_10001f80(player.x - spot.x, player.y - spot.y) + FIGHTER_PI);
+            rainMatrix = RotationX(-0.0525f) * RotationZ(atan2f(player.x - spot.x, player.y - spot.y) + FIGHTER_PI);
             rainMatrix.SetTranslation(spot);
             rainOptions.m_0004 = SLOT.stats[3];
             rainOptions.followOwner = 1;
@@ -1404,7 +1402,7 @@ int Enemy_UpdateFighter(int index)
         MODEL.locked = 1;
         DAT_1020b484[index].value = 1;
         FIGHTER_HOLD_MOTION();
-        MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+        MODEL.targetHeading = atan2f(aim.x, aim.y) + 3.14159f;
         c = STATE_FRAME;
         if (c == 0)
         {
@@ -1485,7 +1483,7 @@ int Enemy_UpdateFighter(int index)
         MODEL.locked = 1;
         DAT_1020b484[index].value = 1;
         FIGHTER_HOLD_MOTION();
-        MODEL.targetHeading = FUN_10001f80(aim.x, aim.y) + 3.14159f;
+        MODEL.targetHeading = atan2f(aim.x, aim.y) + 3.14159f;
         c = STATE_FRAME;
         if (c == 1)
         {
@@ -1758,7 +1756,7 @@ int Enemy_UpdateFighter(int index)
                         DAT_11b002c0 = MODEL.collisionFilter;
                         from.Copy(place);
                         spot.y = 200.0f;
-                        spot.RotateZ(FIGHTER_PI - FUN_10001f80(aim.x, aim.y));
+                        spot.RotateZ(FIGHTER_PI - atan2f(aim.x, aim.y));
                         spot.Copy(spot + from);
                         from.Copy(spot);
                         from.z = 1500.0f;
@@ -1768,14 +1766,14 @@ int Enemy_UpdateFighter(int index)
                         from.Copy(place);
                         from.z = 10.0f;
                         spot.y = 200.0f;
-                        spot.RotateZ(FIGHTER_PI - FUN_10001f80(aim.x, aim.y));
+                        spot.RotateZ(FIGHTER_PI - atan2f(aim.x, aim.y));
                         spot.Copy(spot + from);
                         if (gapBehind != 0 || DAT_10255f08 == 0 ||
                             DAT_10255f08->RayCast(0, 4, 0x4000000, &spot, &from, &hit, 0) != 0)
                         {
                             spot.Fill(0.0f);
                             spot.Fill(-400.0f);
-                            spot.RotateZ(FIGHTER_PI - FUN_10001f80(aim.x, aim.y));
+                            spot.RotateZ(FIGHTER_PI - atan2f(aim.x, aim.y));
                             spot.Copy(spot + from);
                             if (DAT_10255f08 == 0 || DAT_10255f08->RayCast(0, 4, 0x4000000, &spot, &from, &hit, 0) == 0)
                             {
@@ -1999,7 +1997,7 @@ count_flash:
         while (turn < -FIGHTER_PI)
             turn += FIGHTER_TWO_PI;
         // The original calls floorf here (0x10001fd0), not fabsf; the test still reads as "nearly facing it".
-        if (FUN_10001fd0(turn) < 0.5f || step.Length2D() < 4.0f)
+        if (fabsf(turn) < 0.5f || step.Length2D() < 4.0f)
         {
             if (MODEL.spinAngle < 0.0f)
             {

@@ -93,11 +93,6 @@
 #define GUIDE_BEAM_TAIL 70.0f
 #define GUIDE_SHADOW_OPACITY 0xf
 
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // 0x1004d960 (Player_UpdateFrame). Returns 0.
 int Player_UpdateFrame()
 {
@@ -332,7 +327,7 @@ int Player_UpdateFrame()
         {
             DAT_10db6ee8[GUIDE_CHARACTER].PlayMotion(GUIDE_MOTION_FLY, 0, PLAYER_BLEND_FRAMES, 1.0f);
             DAT_10db6ee8[GUIDE_CHARACTER].targetHeading =
-                Atan2(player.x - DAT_10db6ee8[GUIDE_CHARACTER].matrix._41,
+                atan2f(player.x - DAT_10db6ee8[GUIDE_CHARACTER].matrix._41,
                       player.y - DAT_10db6ee8[GUIDE_CHARACTER].matrix._42) + PLAYER_PI;
         }
         else

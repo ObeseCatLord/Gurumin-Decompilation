@@ -20,18 +20,6 @@
 #include "app_calls_1002.h"
 
 
-// atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
-// Absolute value of a float (an inline helper: its argument is rounded to float first).
-inline float AbsFloat(float value)
-{
-    return (float)fabs(value);
-}
-
 // 0x10024d00 (Enemy_CanReturnHome). 1 when enemy `index` may head for its start position in direction (step.x, step.y):
 // always when `distance` is below `minimum` or below `minimumHome`; otherwise only when nothing blocks the way to the
 // start position (a test ray 10 units up) and that way is less than 150 degrees away from the direction. Only the
@@ -48,7 +36,7 @@ extern "C" int FUN_10024d00(int index, float distance, float minimumHome, Vec4 s
         return 0;
     Vec4 home;
     home.Copy(DAT_10802bf8[index].position - DAT_10db6ee8[index].matrix.GetTranslation());
-    if (AbsFloat(Atan2(home.x, home.y) - Atan2(step.x, step.y)) < 2.61799f)
+    if (fabsf(atan2f(home.x, home.y) - atan2f(step.x, step.y)) < 2.61799f)
         return 1;
     return 0;
 }
@@ -109,7 +97,7 @@ extern "C" int FUN_10027400(int index)
     }
     else if (DAT_1020b430[index].values[1] == 1)
     {
-        DAT_10db6ee8[index].targetHeading = Atan2(player.x - self.x, player.y - self.y) + 3.1415f;
+        DAT_10db6ee8[index].targetHeading = atan2f(player.x - self.x, player.y - self.y) + 3.1415f;
         if (FUN_1013f880() % 3000 < 15)
         {
             DAT_1020b430[index].values[1] = 0;

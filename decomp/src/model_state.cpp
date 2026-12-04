@@ -121,6 +121,7 @@ int Playback::SetLayer(int layer, int a, int first, int last, int b, int c)
 // more than 8 frames (shorter or missing animations play as 0 frames). Returns 1.
 int Playback::BindNode(Node *node)
 {
+    int count = 0;
     layer = -1;
     m_7c78 = -1;
     m_0018 = 0;
@@ -133,18 +134,16 @@ int Playback::BindNode(Node *node)
     {
         int frames = node->M_10199340();
         if (frames > 8)
-        {
-            frameCount = frames;
-            return 1;
-        }
+            count = frames;
     }
-    frameCount = 0;
+    frameCount = count;
     return 1;
 }
 
 // Same as BindNode, binding the playback to `owner`'s root node.
 int Playback::BindModel(AnimModel *owner)
 {
+    int count = 0;
     layer = -1;
     m_7c78 = -1;
     m_0018 = 0;
@@ -157,12 +156,9 @@ int Playback::BindModel(AnimModel *owner)
     {
         int frames = owner->root->M_10199340();
         if (frames > 8)
-        {
-            frameCount = frames;
-            return 1;
-        }
+            count = frames;
     }
-    frameCount = 0;
+    frameCount = count;
     return 1;
 }
 
@@ -212,7 +208,7 @@ int Playback::Play(int newLayer, int restart, int blendFrames, float speed)
     nextLayer = newLayer;
     if (m_7c80 != 0)
     {
-        if (blendFrames > 13)
+        if (blendFrames >= 14)
             blendFrames = 14;
         DAT_110175f8++;
         m_7c80->BlendFrames(frame, m_02ec[newLayer], blendFrames + 1);

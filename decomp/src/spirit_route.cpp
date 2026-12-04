@@ -40,12 +40,6 @@
 #define ROUTE_MODE_FIRST 2
 #define ROUTE_MODE_RESET_WAIT 3
 
-// An absolute value on floats (an inline helper: the argument is rounded to float first).
-inline float Fabs(float value)
-{
-    return (float)fabs(value);
-}
-
 // 0x10028fa0 (Spirit_StepRoute). Moves the spirit `index` (standing on route point *lastPoint, heading for `point`)
 // along its route, the map record AnimModel::bankIndex, like Route_StepPatrol: a point packs x * 10000 + y and
 // z * 10000 + extra (each part wrapped to -4999..5000), a kind and a code. The route mode (1 = hold at the start,
@@ -268,7 +262,7 @@ extern "C" int FUN_10028fa0(int index, int *lastPoint, int point, int *nextPoint
         {
             float from = ((float)DAT_1020b430[index].headingFrom * PI_APPROX) / HALF_TURN_DEGREES;
             float to = ((float)DAT_1020b430[index].headingTo * PI_APPROX) / HALF_TURN_DEGREES;
-            float difference = Fabs(from - to);
+            float difference = fabsf(from - to);
             float turn = (travelled / total) * difference;
             if (from > to)
                 from = from - turn;

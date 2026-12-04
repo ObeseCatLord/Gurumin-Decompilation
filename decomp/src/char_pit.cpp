@@ -16,13 +16,6 @@
 #include "app_calls_100b.h"
 #include "enemy_chase_hop.h"
 
-// The game's atan2 wrapper (balloon_burst.cpp); the result is rounded to a float in a local.
-inline float Atan2(float y, float x)
-{
-    float angle = (float)atan2(y, x);
-    return angle;
-}
-
 // 0x100b9930 (Enemy_DragToPit). Turns character `index` towards the player and moves it 180 units per step along
 // its facing (lower by 5 over the pit), counting the frames. After 150 frames (or once it is blocked) it fades out
 // by 1/15 per frame and after 165 it is moved away (x -200000). While its height is 25 below the pit floor and its
@@ -41,7 +34,7 @@ extern "C" int FUN_100b9930(int index)
     toPlayer.Copy(player - position);
     DAT_1020b430[index].wait++;
     DAT_10db6ee8[index].PlayMotion(1, 0, 5, 1.0f);
-    DAT_10db6ee8[index].targetHeading = Atan2(toPlayer.x, toPlayer.y);
+    DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y);
     move.y = -180.0f;
     move.RotateZ(-DAT_10db6ee8[index].heading);
     if (DAT_10db6ee8[index].mode == 2)

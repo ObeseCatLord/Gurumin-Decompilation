@@ -194,11 +194,6 @@ static int SameName(const char *a, const char *b)
     return strcmp(a, b) == 0;
 }
 
-static inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // 0x1017cc90. Runs the scene script from the frame after the last built one up to the current frame (`frame`):
 // every line whose id equals the frame being built is executed (cameras, models, motions, pictures, captions,
 // lip texts, sound and host notifications), then the tweens, node transforms, pictures, key banks and models of
@@ -1750,11 +1745,11 @@ int WorldRenderer::RunScriptFrames(int silent)
                 {
                     Vec4 moved = models[model].matrix.GetTranslation();
                     moved.Copy(moved - previousPosition[model]);
-                    models[model].heading = Atan2(moved.x, moved.y) + DEGREES_TO_RADIANS_NUMERATOR;
+                    models[model].heading = atan2f(moved.x, moved.y) + DEGREES_TO_RADIANS_NUMERATOR;
                     models[model].targetHeading = models[model].heading;
                     if (partner >= 0)
                     {
-                        models[partner].heading = Atan2(moved.x, moved.y) + DEGREES_TO_RADIANS_NUMERATOR;
+                        models[partner].heading = atan2f(moved.x, moved.y) + DEGREES_TO_RADIANS_NUMERATOR;
                         models[partner].targetHeading = models[partner].heading;
                     }
                 }

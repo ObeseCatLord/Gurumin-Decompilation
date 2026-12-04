@@ -45,8 +45,6 @@
 #include "render_vars.h"
 #include "script_system.h"
 #include "world.h"
-#include "math_float.h"
-
 #define BS004_PI 3.1415f
 #define BS004_TWO_PI 6.283f
 #define BS004_ENDING_MODEL_A 88                 // the two models of the ending (bs_004en.it3 and bs_004pa.it3)
@@ -118,11 +116,6 @@
 
 #define BS004_EFFECT_SPARK 0x6d4
 #define BS004_EFFECT_PAIR 0x6dd
-
-static __forceinline float Atan2(float y, float x)
-{
-    return FUN_10001f80(y, x);
-}
 
 static __forceinline Node *Bs004Bone(int which)
 {
@@ -290,13 +283,13 @@ static __forceinline void ActivateMinionState(int slot, int fan)
 // Sets the target heading to face the player (the creature's model faces backwards: turned by pi).
 static __forceinline void FacePlayer(AnimModel &model, const Vec4 &ownPos, const Vec4 &playerPos)
 {
-    model.targetHeading = Atan2(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI;
+    model.targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI;
 }
 
 // Sets the target heading to face the way the creature moves (backwards model, turned by pi).
 static __forceinline void FaceMove(AnimModel &model, const Vec4 &move)
 {
-    model.targetHeading = Atan2(move.x, move.y) + BS004_PI;
+    model.targetHeading = atan2f(move.x, move.y) + BS004_PI;
 }
 
 // Turns an angle into -pi..pi.
@@ -935,7 +928,7 @@ int Bs004_Update(int index)
             step.Copy(step * 10.0f);
             AccumulateMove(index, move, step, 0.8f, 0.2f);
             BOSS.motion = 0;
-            DAT_10db6ee8[index].targetHeading = Atan2(move.x, move.y) + BS004_PI;
+            DAT_10db6ee8[index].targetHeading = atan2f(move.x, move.y) + BS004_PI;
             break;
         }
         case BS004_STATE_DRIFT:
@@ -1067,7 +1060,7 @@ int Bs004_Update(int index)
                 BOSS.lastState = 6;
                 DAT_10db6ee8[index].SetPosition(target.x, target.y, target.z);
             }
-            DAT_10db6ee8[index].targetHeading = Atan2(move.x, move.y);
+            DAT_10db6ee8[index].targetHeading = atan2f(move.x, move.y);
             {
                 Matrix4 pose;
                 Vec4 where;
@@ -1115,7 +1108,7 @@ int Bs004_Update(int index)
                 BOSS.state = BS004_STATE_PICK;
                 DAT_10db6ee8[index].SetPosition(target.x, target.y, target.z);
             }
-            DAT_10db6ee8[index].targetHeading = Atan2(move.x, move.y);
+            DAT_10db6ee8[index].targetHeading = atan2f(move.x, move.y);
             {
                 Matrix4 pose;
                 Vec4 where;
@@ -1329,12 +1322,12 @@ int Bs004_Update(int index)
                 options.m_0000 = 0;
                 options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
                 options.m_000e = 5;
-                pose = RotationZ(Atan2(move.x, move.y) + BS004_PI);
+                pose = RotationZ(atan2f(move.x, move.y) + BS004_PI);
                 StartEffect(index, 0x6d7, where, &Bs004Bone(BS004_BONE_TAIL)->worldMatrix, &pose, &options);
                 FUN_10065b10(index, 0x2d8, 1, 0);
                 FUN_100b9bb0(index, 0x1f6, 0, 1);
             }
-            DAT_10db6ee8[index].targetHeading = Atan2(move.x, move.y) + BS004_PI;
+            DAT_10db6ee8[index].targetHeading = atan2f(move.x, move.y) + BS004_PI;
             break;
         }
         case BS004_STATE_TAIL_SWEEP:
@@ -1429,13 +1422,13 @@ int Bs004_Update(int index)
                 Matrix4 pose;
                 EffectOptions options;
                 Vec4 where;
-                float pitch = FUN_10001f60(distance2D / distance3D);
+                float pitch = acosf(distance2D / distance3D);
                 pose.SetIdentity();
                 SetUpOptions(index, options, 1.3f);
                 if (pitch > 0.7854f)
                     pitch = 0.7854f;
                 pitch = pitch * -1.0f;
-                pose = pose * RotationX(pitch) * RotationZ(Atan2(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI);
+                pose = pose * RotationX(pitch) * RotationZ(atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI);
                 pose.m[12] += ownPos.x;
                 pose.m[13] += ownPos.y - 100.0f;
                 pose.m[14] = ownPos.z + 100.0f;
@@ -1666,7 +1659,7 @@ int Bs004_Update(int index)
                 BOSS.motion = 0x15;
             else if (DAT_10db6ee8[index].motionFrame == 0x1e0)
             {
-                float pitch = FUN_10001f60(distance2D / distance3D);
+                float pitch = acosf(distance2D / distance3D);
                 EffectOptions options;
                 Vec4 probe;
                 SetUpOptions(index, options, 2.0f);

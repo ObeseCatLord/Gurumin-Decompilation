@@ -33,7 +33,6 @@
 #include "enemy_chase_hop.h"
 #include "hikari_button.h"
 #include "hop_spit_enemy.h"
-#include "math_float.h"
 extern "C" int FUN_10024c40(const Vec4 &position, Vec4 *direction, float depth, int distance);
 
 
@@ -308,7 +307,7 @@ int Enemy_ChaseLungeAndSpit(int index, int variant)
                 DAT_1020b430[index].wait++;
                 aim.Copy(aim - self);
                 DAT_1020b430[index].frameTick++;
-                float turn = CHASER_PI - FUN_10001f80(aim.x, aim.y);
+                float turn = CHASER_PI - atan2f(aim.x, aim.y);
                 DAT_11b002c0 = DAT_10db6ee8[index].collisionFilter;
                 if (DAT_1020b430[index].wait < CHASER_WANDER_WALK_AFTER ||
                     (DAT_1020b430[index].halted != 0 && DAT_1020b430[index].frameTick % CHASER_RETEST_PERIOD != 0))
@@ -330,7 +329,7 @@ int Enemy_ChaseLungeAndSpit(int index, int variant)
                 }
                 Vec4 toward;
                 toward.Copy(DAT_10db6ee8[0].matrix.GetTranslation() - DAT_10db6ee8[index].matrix.GetTranslation());
-                float bearing = FUN_10001f80(toward.x, toward.y) + CHASER_PI;
+                float bearing = atan2f(toward.x, toward.y) + CHASER_PI;
                 toward.Fill(0.0f);
                 toward.y = CHASER_SIGHT_STEP;
                 toward.RotateZ(-bearing);
@@ -354,7 +353,7 @@ int Enemy_ChaseLungeAndSpit(int index, int variant)
             Vec4 toPlayer;
             toPlayer.Copy(aim - self);
             DAT_1020b430[index].frameTick++;
-            float turn = CHASER_PI - FUN_10001f80(toPlayer.x, toPlayer.y);
+            float turn = CHASER_PI - atan2f(toPlayer.x, toPlayer.y);
             DAT_11b002c0 = DAT_10db6ee8[index].collisionFilter;
             if (DAT_1020b430[index].frameTick % CHASER_PROBE_TENTH == index % CHASER_PROBE_TENTH)
             {

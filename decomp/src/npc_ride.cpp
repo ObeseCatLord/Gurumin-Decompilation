@@ -18,12 +18,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 
 #include "npc_route_walk.h"
 
-// atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // 0x10047a10 (Npc_RideBehindMarker). Rides behind the nearest marker character (kind ',' with a model, among
 // 0x5c..0x7b; with none its state is reset) at the distance it started at, moving at most 12 units a frame. When it
 // lags within 45 degrees of the marker's way and is farther from the marker than its place, it cuts 10 degrees

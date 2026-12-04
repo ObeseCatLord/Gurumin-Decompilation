@@ -42,11 +42,6 @@
 
 #define PATH (DAT_104c03ac->extra->tracks[NODE_TRACK_TRANSLATION])
 
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // 0x1001f4d0 (Player_WalkAlongPath). The stick (stickX, stickY) gives a step of 0.35 times its length, at most 20,
 // turned by a third of the way from the last heading (DAT_1020c30c) to the new one. The step's end point is kept
 // near the nearest segment of the camera path (the segment between two keys whose positions do not jump, and whose
@@ -63,7 +58,7 @@ int Player_WalkAlongPath(int stickX, int stickY)
     target.x = (float)stickX;
     target.y = -(float)stickY;
     {
-        float turn = Atan2(target.x, target.y) + PI_UPPER;
+        float turn = atan2f(target.x, target.y) + PI_UPPER;
         if (DAT_1020c310 != 0)
         {
             turn = (float)DAT_1020c30c / HEADING_SCALE - turn;
@@ -203,14 +198,14 @@ int Player_WalkAlongPath(int stickX, int stickY)
 done:
     start.Copy(DAT_1086df38.GetTranslation() - start);
     DAT_1020c310 = 1;
-    DAT_10e3dec0 = Atan2(start.x, start.y) + PI_UPPER;
-    DAT_1020c30c = (int)((Atan2(start.x, start.y) + PI_UPPER) * HEADING_SCALE);
+    DAT_10e3dec0 = atan2f(start.x, start.y) + PI_UPPER;
+    DAT_1020c30c = (int)((atan2f(start.x, start.y) + PI_UPPER) * HEADING_SCALE);
     if (start.Length() < STANDING_STEP)
     {
         target.x = (float)stickX;
         target.y = -(float)stickY;
-        DAT_1020c30c = (int)((Atan2(target.x, target.y) + PI_UPPER) * HEADING_SCALE);
-        DAT_10e3dec0 = Atan2(target.x, target.y) + PI_UPPER;
+        DAT_1020c30c = (int)((atan2f(target.x, target.y) + PI_UPPER) * HEADING_SCALE);
+        DAT_10e3dec0 = atan2f(target.x, target.y) + PI_UPPER;
     }
     return 0;
 }

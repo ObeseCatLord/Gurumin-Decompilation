@@ -24,12 +24,6 @@ typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "char_tables.h"
 #include "world.h"
 
-// atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // 0x100451c0 (Npc_WalkRoute). Walks route talk % 100 from point 1 at the speed in the route's first point (x),
 // easing its velocity (0.9 old + 0.1 new), turning to the point ahead and pausing where a point's value says so.
 // A point whose action is in the route's fade mask (first point's code) fades it out over 15 frames and takes it

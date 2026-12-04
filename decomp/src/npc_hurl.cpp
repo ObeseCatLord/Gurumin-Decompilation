@@ -69,12 +69,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #define HURL_CHARGE_EFFECT 0x683
 #define HURL_CARRY_REACH 144.0f
 
-// The game's atan2 wrapper (float arguments, so each difference is rounded to a float first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // Length of an offset with its height counted three times.
 inline float WeightedLength(Vec4 offset)
 {
@@ -137,7 +131,7 @@ int Npc_HurlAtPlayer(int index)
     else if (DAT_1020b430[index].state == HURL_STATE_WATCH)
     {
         DAT_10db6ee8[index].PlayMotion(HURL_MOTION_IDLE, 0, HURL_MOTION_BLEND, 1.0f);
-        float turn = Atan2(playerPosition.x - selfPosition.x, playerPosition.y - selfPosition.y) + HURL_TURN_OFFSET;
+        float turn = atan2f(playerPosition.x - selfPosition.x, playerPosition.y - selfPosition.y) + HURL_TURN_OFFSET;
         DAT_10db6ee8[index].targetHeading = turn;
         turn = turn - DAT_10db6ee8[index].heading;
         while (turn > HURL_TURN_OFFSET)
@@ -172,7 +166,7 @@ int Npc_HurlAtPlayer(int index)
         }
         else if (DAT_10db6ee8[index].motionFrame >= HURL_AIM_FRAME)
             DAT_1020b430[index].hurlAiming = 1;
-        float aim = Atan2(playerPosition.x - selfPosition.x, playerPosition.y - selfPosition.y) + HURL_TURN_OFFSET;
+        float aim = atan2f(playerPosition.x - selfPosition.x, playerPosition.y - selfPosition.y) + HURL_TURN_OFFSET;
         DAT_10db6ee8[index].targetHeading = aim;
         float turn = aim - DAT_10db6ee8[index].heading;
         while (turn > HURL_TURN_OFFSET)

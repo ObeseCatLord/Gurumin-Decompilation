@@ -282,7 +282,7 @@ int Char_UpdateByKind(int index)
                 Vec4 rotation;
                 Vec4 turn;
                 rotation.Copy(QuatFromMatrix(tail->matrix));
-                turn.Set(0.0349f, 0.0f, 0.0f, 0.99939f);
+                turn.Set(0.0349f, 0.0f, 0.0f, 0.999391f);
                 rotation.Copy(QuatMultiply(rotation, turn));
                 tail->matrix = RotationMatrix(rotation);
             }

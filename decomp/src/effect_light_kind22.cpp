@@ -117,18 +117,18 @@ int EffectManager::DrawLightKind22(int index, const Matrix4 &view, const Matrix4
             if (remaining < STREAMER_FADE_OUT_START)
                 fade = (float)remaining / STREAMER_FADE_OUT_SEGMENTS;
             float fadedRed = fade * DAT_118e99f8[index].colours[i].x;
-            float red = fadedRed >= 1.0f ? 1.0f : fadedRed;
+            float red = 1.0f > fadedRed ? fadedRed : 1.0f;
             float fadedGreen = fade * DAT_118e99f8[index].colours[i].y;
-            float green = fadedGreen >= 1.0f ? 1.0f : fadedGreen;
+            float green = 1.0f > fadedGreen ? fadedGreen : 1.0f;
             float fadedBlue = fade * DAT_118e99f8[index].colours[i].z;
-            float blue = fadedBlue >= 1.0f ? 1.0f : fadedBlue;
+            float blue = 1.0f > fadedBlue ? fadedBlue : 1.0f;
             float fadedAlpha = DAT_118e99f8[index].colours[i].w * DAT_118e99f8[index].fade;
-            float alpha = fadedAlpha >= 1.0f ? 1.0f : fadedAlpha;
+            float alpha = 1.0f > fadedAlpha ? fadedAlpha : 1.0f;
             vertex->diffuse = (((int)(alpha * TRAIL_CHANNEL_SCALE) << 8 | (int)(red * TRAIL_CHANNEL_SCALE)) << 8 |
                                (int)(green * TRAIL_CHANNEL_SCALE)) << 8 | (int)(blue * TRAIL_CHANNEL_SCALE);
-            float specularBlue = DAT_118e99f8[index].specular[i].z >= 1.0f ? 1.0f : DAT_118e99f8[index].specular[i].z;
-            float specularGreen = DAT_118e99f8[index].specular[i].y >= 1.0f ? 1.0f : DAT_118e99f8[index].specular[i].y;
-            float specularRed = DAT_118e99f8[index].specular[i].x >= 1.0f ? 1.0f : DAT_118e99f8[index].specular[i].x;
+            float specularBlue = 1.0f > DAT_118e99f8[index].specular[i].z ? DAT_118e99f8[index].specular[i].z : 1.0f;
+            float specularGreen = 1.0f > DAT_118e99f8[index].specular[i].y ? DAT_118e99f8[index].specular[i].y : 1.0f;
+            float specularRed = 1.0f > DAT_118e99f8[index].specular[i].x ? DAT_118e99f8[index].specular[i].x : 1.0f;
             vertex->specular = ((int)(specularBlue * TRAIL_CHANNEL_SCALE) << 8 |
                                 (int)(specularGreen * TRAIL_CHANNEL_SCALE)) << 8 |
                                (int)(specularRed * TRAIL_CHANNEL_SCALE);

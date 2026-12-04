@@ -106,7 +106,7 @@ int MapCursor_Walk(int index)
     toPlayer.Copy(player - self);
     float distance2D = (self - player).Length2D();
     float distance3D = (self - player).Length();
-    float turnDelta = DAT_10db6ee8[index].heading - (float)atan2(toPlayer.x, toPlayer.y) - HALF_TURN;
+    float turnDelta = DAT_10db6ee8[index].heading - atan2f(toPlayer.x, toPlayer.y) - HALF_TURN;
     fabs((double)turnDelta);
     if (DAT_1020b430[index].lastHealth != DAT_10daaae8[index].stats[STAT_HEALTH])
         DAT_1020b430[index].lastHealth = DAT_10daaae8[index].stats[STAT_HEALTH];
@@ -153,7 +153,7 @@ int MapCursor_Walk(int index)
                  &DAT_1020b430[index].cursorKind, &DAT_1020b430[index].cursorPrevious,
                  &DAT_1020b430[index].behaviour);
     node.Copy(node - DAT_10db6ee8[index].matrix.GetTranslation());
-    DAT_10db6ee8[index].targetHeading = (float)atan2(node.x, node.y) + HALF_TURN;
+    DAT_10db6ee8[index].targetHeading = atan2f(node.x, node.y) + HALF_TURN;
     move.Fill(0.0f);
     move.y = -WALK_STEP;
     move.RotateZ(-DAT_10db6ee8[index].targetHeading);
@@ -183,7 +183,7 @@ int MapCursor_Walk(int index)
         return 0;
     DAT_1020b430[index].hitFrames++;
     DAT_10db6ee8[index].PlayMotion(MOTION_HIT, 0, MOTION_BLEND_FRAMES, 1.0f);
-    DAT_10db6ee8[index].targetHeading = (float)atan2(toPlayer.x, toPlayer.y) + HALF_TURN;
+    DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + HALF_TURN;
     if (DAT_1020b430[index].hitFrames == HIT_EFFECT_FRAME || (DAT_1020b430[index].hitFrames == HIT_EFFECT_FRAME_EARLY && twoPlayers) ||
         (DAT_1020b430[index].hitFrames == HIT_EFFECT_FRAME_LATE && twoPlayers))
     {

@@ -30,6 +30,7 @@
 #define DEBRIS_TYPE_COIN_100 0x55
 #define DEBRIS_TYPE_COIN_500 0x56
 #define DEBRIS_TYPE_NO_ITEM 0x50
+#define DEBRIS_TYPE_FIRST_ITEM 0x57   // first type above the coins that picks up an item
 #define DEBRIS_MIN_FRAMES_TO_LAND 10
 #define DEBRIS_LAND_RADIUS_BASE 80
 #define DEBRIS_LAND_RADIUS_PER_SIZE 60
@@ -205,7 +206,7 @@ int FUN_100564d0(void)
                         continue;
                     }
                 }
-                else if (type != DEBRIS_TYPE_NO_ITEM && (type < DEBRIS_TYPE_NO_ITEM || type > DEBRIS_TYPE_COIN_500))
+                else if (type != DEBRIS_TYPE_NO_ITEM && (type < DEBRIS_TYPE_NO_ITEM || type >= DEBRIS_TYPE_FIRST_ITEM))
                 {
                     if (DAT_1021b628[i] != DEBRIS_STATE_FALLEN)
                         FUN_1003ad20(SOUND_DEBRIS_ITEM, &DAT_10db6ee8[0].matrix.GetTranslation(), 1.0f);

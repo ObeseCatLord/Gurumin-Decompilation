@@ -36,11 +36,6 @@ inline float Acos(double value)
     return (float)acos(value);
 }
 
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // 0x1003fc40 (Kind43_UpdateShots). Finds the first enemy slot (0x3a..0x5b) of kind 0x43; without one nothing
 // happens. Each live shot of its six shot slots loses a frame of life and speeds up by 0.4 to at most 30. Once its life is
 // below 285 it steers at the player (70 units above the feet): its pitch eases towards the angle up or down to the
@@ -108,7 +103,7 @@ int Kind43_UpdateShots(void)
                     if (pitchGoal < DAT_10255160[slot][SHOT_PITCH])
                         DAT_10255160[slot][SHOT_PITCH] = pitchGoal;
                 }
-                float yawDelta = Atan2(player.x - DAT_10802bf8[slot].position.x,
+                float yawDelta = atan2f(player.x - DAT_10802bf8[slot].position.x,
                                        player.y - DAT_10802bf8[slot].position.y) + SHOT_ANGLE_HALF_TURN;
                 yawDelta = yawDelta - DAT_10255160[slot][SHOT_YAW];
                 for (; yawDelta > SHOT_ANGLE_HALF_TURN; yawDelta -= SHOT_ANGLE_FULL_TURN)

@@ -20,12 +20,6 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "char_vars.h"
 #include "world.h"
 
-// atan2 on floats (an inline helper: both arguments are rounded to float first, the second one first).
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // 0x10049650 (Wave_Update). Goes through the first four wave groups: slots of defeated enemies are cleared, the
 // others counted as alive. While fewer than two of a group are in the world (x above -20000 or placed), the waiting
 // enemy in the earliest slot (unless its talk id has hundreds) is brought in: flagged, put in play, turned to the
@@ -83,7 +77,7 @@ int FUN_10049650(void)
                 matrix.SetIdentity();
                 matrix.SetTranslation(position);
                 DAT_10daaa80.Start(0x3f4, origin, -1, -1, 0, 0, 0, &matrix, 0, 0);
-                float heading = Atan2(DAT_10db6ee8[0].matrix.m[12] - DAT_10db6ee8[chosen].matrix.m[12],
+                float heading = atan2f(DAT_10db6ee8[0].matrix.m[12] - DAT_10db6ee8[chosen].matrix.m[12],
                                       DAT_10db6ee8[0].matrix.m[13] - DAT_10db6ee8[chosen].matrix.m[13]) + 3.1415f;
                 DAT_10db6ee8[chosen].targetHeading = heading;
                 DAT_10db6ee8[chosen].heading = heading;

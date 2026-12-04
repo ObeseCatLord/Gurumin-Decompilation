@@ -17,11 +17,6 @@
 #define PI_LOWER (-3.1415f)
 #define TWO_PI 6.283f
 
-inline float Atan2(float y, float x)
-{
-    return (float)atan2(y, x);
-}
-
 // 0x10019670 (Camera_ShiftOrbit). Like Camera_Shift, but the shift runs in polar form. While it runs
 // (DAT_104c035c counts down) the current camera and the shift goals (DAT_10802be8, DAT_10c67ff0) are expressed as a
 // radius, a heading and a height about the orbit centres DAT_10da93e0 (position) and DAT_10874838 (target). Each
@@ -62,8 +57,8 @@ extern "C" int FUN_10019670(void)
         float targetRadiusAhead = (targetGoalRadius - targetRadius) / steps + targetRadius;
         positionPoint.Copy(DAT_10da93e0 - DAT_10866d98);
         targetPoint.Copy(DAT_10874838 - DAT_10edbd48);
-        float positionHeading = Atan2(positionPoint.x, positionPoint.y);
-        float targetHeading = Atan2(targetPoint.x, targetPoint.y);
+        float positionHeading = atan2f(positionPoint.x, positionPoint.y);
+        float targetHeading = atan2f(targetPoint.x, targetPoint.y);
         positionPoint.Copy(DAT_10da93e0 - DAT_10802be8);
         targetPoint.Copy(DAT_10874838 - DAT_10c67ff0);
         float positionGoalHeading;
@@ -71,11 +66,11 @@ extern "C" int FUN_10019670(void)
         if (positionPoint.Length2D() < SHIFT_MIN_RADIUS)
             positionGoalHeading = positionHeading;
         else
-            positionGoalHeading = Atan2(positionPoint.x, positionPoint.y);
+            positionGoalHeading = atan2f(positionPoint.x, positionPoint.y);
         if (targetPoint.Length2D() < SHIFT_MIN_RADIUS)
             targetGoalHeading = targetHeading;
         else
-            targetGoalHeading = Atan2(targetPoint.x, targetPoint.y);
+            targetGoalHeading = atan2f(targetPoint.x, targetPoint.y);
         float turn = positionGoalHeading - positionHeading;
         while (turn > PI_UPPER)
             turn -= TWO_PI;

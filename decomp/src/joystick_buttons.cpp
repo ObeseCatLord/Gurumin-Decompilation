@@ -15,28 +15,22 @@ int Input::IsJoystickButtonDown(int button, const JoyState *state)
     switch (DAT_10f1bef0[button])
     {
     case 0:
+        // The default layout lists the buttons in the original's order (0, 5, 1, 6, 7, 3, 10-14,
+        // 9, 8, 4, 2).
         switch (button)
         {
         case 0:
             return state->buttons[6];
-        case 1:
-            return state->x / 256 < 0x80 - DAT_10203408;
-        case 2:
-            return state->y / 256 < 0x80 - DAT_10203408;
-        case 3:
-            return state->buttons[0];
-        case 4:
-            return state->buttons[2];
         case 5:
             return state->buttons[7];
+        case 1:
+            return state->x / 256 < 0x80 - DAT_10203408;
         case 6:
             return state->x / 256 > DAT_10203408 + 0x80;
         case 7:
             return state->y / 256 > DAT_10203408 + 0x80;
-        case 8:
-            return state->buttons[1];
-        case 9:
-            return state->buttons[3];
+        case 3:
+            return state->buttons[0];
         case 10:
             return state->buttons[8];
         case 11:
@@ -47,6 +41,14 @@ int Input::IsJoystickButtonDown(int button, const JoyState *state)
             return state->buttons[11];
         case 14:
             return state->buttons[10];
+        case 9:
+            return state->buttons[3];
+        case 8:
+            return state->buttons[1];
+        case 4:
+            return state->buttons[2];
+        case 2:
+            return state->y / 256 < 0x80 - DAT_10203408;
         }
         break;
     case 1:
@@ -119,38 +121,40 @@ int Input::IsKeyboardButtonDown(int button, const unsigned char *keys)
     switch (DAT_10f60c30[button])
     {
     case 0:
+        // The default layout lists the buttons in the original's order (0, 5, 10, 14, 1, 6, 11, 12,
+        // 3, 8, 4, 9, 2, 7, 13).
         switch (button)
         {
         case 0:
             return keys[0x3b] & 0x80;
-        case 1:
-            return keys[0xcb] & 0x80;
-        case 2:
-            return keys[0xc8] & 0x80;
-        case 3:
-            return keys[0x1e] & 0x80;
-        case 4:
-            return keys[0x2e] & 0x80;
         case 5:
             return keys[0x3c] & 0x80;
-        case 6:
-            return keys[0xcd] & 0x80;
-        case 7:
-            return keys[0xd0] & 0x80;
-        case 8:
-            return keys[0x30] & 0x80;
-        case 9:
-            return keys[0x20] & 0x80;
         case 10:
             return keys[0x3d] & 0x80;
+        case 14:
+            return keys[0x3f] & 0x80;
+        case 1:
+            return keys[0xcb] & 0x80;
+        case 6:
+            return keys[0xcd] & 0x80;
         case 11:
             return keys[0x3e] & 0x80;
         case 12:
             return keys[0x3f] & 0x80;
+        case 3:
+            return keys[0x1e] & 0x80;
+        case 8:
+            return keys[0x30] & 0x80;
+        case 4:
+            return keys[0x2e] & 0x80;
+        case 9:
+            return keys[0x20] & 0x80;
+        case 2:
+            return keys[0xc8] & 0x80;
+        case 7:
+            return keys[0xd0] & 0x80;
         case 13:
             return keys[0x40] & 0x80;
-        case 14:
-            return keys[0x3f] & 0x80;
         }
         break;
     case 1:

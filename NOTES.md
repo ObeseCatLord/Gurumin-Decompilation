@@ -1391,3 +1391,15 @@ from the compiler. Seven scratch matches applied:
   output variable (`routeValue`): slot order follows reference counts, and a direct store ends a variable's liveness.
 - Plane::IntersectRay: the denominator summed in double, `((double)x * a + (double)z * c) + (double)y * b`. All 144
   matching denominators need the double terms; the numerator is the plain float dot product.
+
+## Round AM: case order of identical return blocks (batch 475, +2: Input::IsKeyboardButtonDown, Input::IsJoystickButtonDown)
+
+- A switch of `return keys[k] & 0x80;`-style arms is laid out in source order, and the pointer register of each arm's load
+  rotates eax, ecx, edx in the order the arms are created. Cross-jumping merges two arms only when their code is identical,
+  registers included, so the position of every case body decides which duplicates merge and which copy survives.
+- The original source order is recoverable from the final code: read the block order, note each arm's register style
+  (movzx eax / ecx / edx), and put the merged arms where the cycle has a gap. Keyboard default layout: cases 0, 5, 10, 14, 1, 6,
+  11, 12, 3, 8, 4, 9, 2, 7, 13 (MATCH 944 bytes). Joystick default layout: 0, 5, 1, 6, 7, 3, 10-14, 9, 8, 4, 2 (MATCH 688 bytes).
+  The joystick order was found by a swap/move hill climb from the cycle-derived candidates (a few dozen compiles).
+- Earlier attempts ("the original block order is not reachable by reordering cases alone") used the layout order of the
+  surviving blocks, which leaves the merged arms out of the cycle.

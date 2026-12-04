@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 56.3274,
+  "fuzzy_match_percent": 56.3748,
   "total_code": "1835281",
-  "matched_code": "524130",
-  "matched_code_percent": 28.5586,
+  "matched_code": "525750",
+  "matched_code_percent": 28.6468,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1514,
-  "matched_functions": 1259,
-  "matched_functions_percent": 83.1572,
+  "matched_functions": 1261,
+  "matched_functions_percent": 83.2893,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 507,
-  "complete_units": 281,
-  "matched_rules_code": "523503",
-  "matched_rules_code_percent": 28.5244,
-  "matched_rules_functions": 1258,
-  "matched_rules_functions_percent": 83.0911
+  "complete_units": 282,
+  "matched_rules_code": "525123",
+  "matched_rules_code_percent": 28.6127,
+  "matched_rules_functions": 1260,
+  "matched_rules_functions_percent": 83.2232
  },
  "units": [
   {
@@ -13139,39 +13139,39 @@
   {
    "name": "app/joystick_buttons",
    "measures": {
-    "fuzzy_match_percent": 46.3248,
+    "fuzzy_match_percent": 100.0,
     "total_code": "1620",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "1620",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 2,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 2,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1620",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "complete_units": 1,
+    "matched_rules_code": "1620",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 2,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "1620",
-     "fuzzy_match_percent": 46.3248
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "?IsJoystickButtonDown@Input@@QAEHHPBUJoyState@@@Z",
      "size": "680",
-     "fuzzy_match_percent": 36.1702,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "269757216"
      }
@@ -13179,14 +13179,14 @@
     {
      "name": "?IsKeyboardButtonDown@Input@@QAEHHPBE@Z",
      "size": "940",
-     "fuzzy_match_percent": 53.6706,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "269757904"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/joystick_buttons.cpp"
    }
   },

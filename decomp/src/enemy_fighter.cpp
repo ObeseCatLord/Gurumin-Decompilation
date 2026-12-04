@@ -43,6 +43,8 @@
 #define FIGHTER_FIRST_SLOT 0x3a
 #define FIGHTER_PI 3.1415f
 #define FIGHTER_TWO_PI 6.283f
+#define FIGHTER_SIDESTEP_ANGLE 0.0872664f      // about 5 degrees: how far the retreat line turns to one side
+#define FIGHTER_RAIN_TILT 0.05236f             // about 3 degrees: tilt of the falling effect
 #define FIGHTER_SWAP_STEPS 7
 #define FIGHTER_SWAP_DONE 0x32
 #define FIGHTER_BLINK_MAX 0xd2
@@ -78,16 +80,17 @@
 // Plays one of the fighter's grunts: the long voice set when script flag 0xf79 is set, else the short one.
 #define Fighter_Grunt(index)     do     {         int voice;         if (DAT_10874848.TestScriptFlag(FIGHTER_VOICE_FLAG) == 0)             voice = FUN_1013f880() % 3 + 0x34;         else             voice = FUN_1013f880() % 6 + 0x31;         FUN_100b9bb0(index, voice, 0, 0);     } while (0)
 
-// Picks one of the strike steps at random (never step 0xf more often than one time in 200).
-static __forceinline int Fighter_RandomStrike(int index, int fatigueLimit)
+/// Picks one of the strike steps at random (never step 0xf more often than one time in 200). The sixth strike joins the
+// choice once the fighter's fatigue counter is above `fatigueCap`.
+static __forceinline int Fighter_RandomStrike(int index, int fatigueCap)
 {
     int roll;
     do
     {
-        if (DAT_1020b498[index].value < fatigueLimit)
-            roll = FUN_1013f880() % 5 + FIGHTER_STEP_STRIKE_FIRST;
-        else
+        if (DAT_1020b498[index].value > fatigueCap)
             roll = FUN_1013f880() % 6 + FIGHTER_STEP_STRIKE_FIRST;
+        else
+            roll = FUN_1013f880() % 5 + FIGHTER_STEP_STRIKE_FIRST;
         W(FIGHTER_WORD_STEP) = roll;
     } while (roll == 0xf && FUN_1013f880() % 1000 > 5);
     return roll;
@@ -393,7 +396,7 @@ int Enemy_UpdateFighter(int index)
             DAT_10db6ee8[89].alpha = 0.0f;
         }
         counter = W(FIGHTER_WORD_DEFEAT_FRAMES);
-        if (counter > 0x3c)
+        if (counter >= 0x3d)
         {
             if (counter < 0xb4)
             {
@@ -410,7 +413,7 @@ int Enemy_UpdateFighter(int index)
                 TWIN.alpha = 0.0f;
             }
         }
-        if (counter >= 0x3d && counter < 0x8c)
+        if (counter > 0x3c && counter < 0x8c)
         {
             int bob = 100 - counter;
             if (bob < 0)
@@ -428,7 +431,7 @@ int Enemy_UpdateFighter(int index)
             FUN_100b9bb0(index, 0x3f, 1, 0);
         }
         counter = W(FIGHTER_WORD_DEFEAT_FRAMES);
-        if (counter > 0x3c)
+        if (counter >= 0x3d)
         {
             AnimModel &flash = DAT_10db6ee8[88];
             if (counter < 0x96)
@@ -476,7 +479,7 @@ int Enemy_UpdateFighter(int index)
                 flash.scale.Fill(0.0f);
         }
         counter = W(FIGHTER_WORD_DEFEAT_FRAMES);
-        if (counter > 0x83)
+        if (counter >= 0x84)
         {
             AnimModel &glow = DAT_10db6ee8[89];
             if (counter < 0xb8)
@@ -540,9 +543,7 @@ int Enemy_UpdateFighter(int index)
             DAT_10edbd48.Copy((DAT_10edbd48 - DAT_10868818) * keep + DAT_10868818);
         }
         distance = (DAT_10866d98 - DAT_10edbd48).Length();
-        if (distance <= DAT_10255160[index][0])
-            DAT_10255160[index][0] = distance;
-        else
+        if (distance > DAT_10255160[index][0])
         {
             DAT_10255160[index][0] = (distance - DAT_10255160[index][0]) * 0.3f + DAT_10255160[index][0];
             defeatPos.Copy(DAT_10866d98 - DAT_10edbd48);
@@ -627,18 +628,21 @@ int Enemy_UpdateFighter(int index)
                     spot.x = 0.0f;
                     spot.y = 2850.0f;
                     spot.z = 1100.0f;
-                    if ((probe - spot).Length2D() <= 300.0f)
+                    if ((probe - spot).Length2D() > 300.0f)
                     {
-                        ring.Copy(probe);
-                        break;
+                        hit.Copy(probe - spot);
+                        hit.Normalized3();
+                        hit.Copy(hit * 45.0f);
+                        probe.Copy(probe + hit);
+                        spot.Copy(probe);
+                        probe.z = 0.0f;
+                        if (DAT_10255f08->Collide(0, 4, &probe, &spot, &hit) != 0)
+                        {
+                            ring.Copy(probe);
+                            break;
+                        }
                     }
-                    hit.Copy(probe - spot);
-                    hit.Normalized3();
-                    hit.Copy(hit * 45.0f);
-                    probe.Copy(probe + hit);
-                    spot.Copy(probe);
-                    probe.z = 0.0f;
-                    if (DAT_10255f08->Collide(0, 4, &probe, &spot, &hit) != 0)
+                    else
                     {
                         ring.Copy(probe);
                         break;
@@ -722,13 +726,13 @@ int Enemy_UpdateFighter(int index)
         else if (DAT_102550e0[index] > 6 && DAT_1020b470[index].value == 0)
         {
             int guard;
-            if (STATE_STEP < 6 || STATE_STEP > 0xb)
-                guard = FUN_1013f880() % 10 + 1;
-            else
+            if (STATE_STEP > 5 && STATE_STEP < 0xc)
             {
                 W(FIGHTER_WORD_FRAME) = -2;
                 guard = FUN_1013f880() % 5 + 5;
             }
+            else
+                guard = FUN_1013f880() % 10 + 1;
             roll = DAT_1020b490[index].value;
             W(FIGHTER_WORD_GUARD_FRAMES) = guard;
             if ((6 - roll) * 2 < (int)DAT_102550e0[index])
@@ -946,12 +950,12 @@ int Enemy_UpdateFighter(int index)
         if (W(FIGHTER_WORD_SIDE) != 0)
         {
             aim.Copy(aim * -1.0f);                      // away from the player, turned a little to one side
-            aim.RotateZ(0.0873f);
+            aim.RotateZ(FIGHTER_SIDESTEP_ANGLE);
         }
         else
         {
             aim.Copy(aim * -1.0f);
-            aim.RotateZ(-0.0873f);
+            aim.RotateZ(-FIGHTER_SIDESTEP_ANGLE);
         }
         if (distance > 320.0f)
             distance = 320.0f;
@@ -963,7 +967,7 @@ int Enemy_UpdateFighter(int index)
         step.Copy(step * 24.0f);
         MODEL.targetHeading = atan2f(step.x, step.y) + 3.14159f;
         motion = 0;
-        if (((STATE_FRAME < 0x3d || index != FIGHTER_FIRST_SLOT) && STATE_FRAME < 0x5b) || FUN_1013f880() % 3 != 0)
+        if (((STATE_FRAME <= 0x3c || index != FIGHTER_FIRST_SLOT) && STATE_FRAME <= 0x5a) || FUN_1013f880() % 3 != 0)
         {
             if (W(FIGHTER_WORD_BLOCKED) == 0)
                 break;
@@ -1311,11 +1315,11 @@ int Enemy_UpdateFighter(int index)
             motion = 0xf;
             motionSnap = 1;
         }
-        else if (c < 0x38 || c > 0x95)
+        else if (c < 0x38 || c >= 0x96)
         {
             if (c == 0x96)
                 motion = 1;
-            else if (c > 0xa9)
+            else if (c >= 0xaa)
                 finished = 1;
         }
         else
@@ -1344,7 +1348,7 @@ int Enemy_UpdateFighter(int index)
             spot.z += (float)(FUN_1013f880() % 100) + 50.0f;
             spot.x += (float)(FUN_1013f880() % 300) - 150.0f;
             spot.y += (float)(FUN_1013f880() % 300) - 150.0f;
-            rainMatrix = RotationX(-0.0525f) * RotationZ(atan2f(player.x - spot.x, player.y - spot.y) + FIGHTER_PI);
+            rainMatrix = RotationX(-FIGHTER_RAIN_TILT) * RotationZ(atan2f(player.x - spot.x, player.y - spot.y) + FIGHTER_PI);
             rainMatrix.SetTranslation(spot);
             rainOptions.m_0004 = SLOT.stats[3];
             rainOptions.followOwner = 1;
@@ -1382,11 +1386,11 @@ int Enemy_UpdateFighter(int index)
             motion = 0x14;
             motionSnap = 1;
         }
-        else if (c < 0x50 || c > 0xb3)
+        else if (c < 0x50 || c >= 0xb4)
         {
             if (c == 0xb4)
                 motion = 1;
-            else if (c > 199)
+            else if (c >= 200)
                 finished = 1;
         }
         else
@@ -1456,17 +1460,17 @@ int Enemy_UpdateFighter(int index)
             motion = 0x11;
             motionSnap = 1;
         }
-        else if (c < 0x3d || c > 0x9a)
+        else if (c < 0x3d || c >= 0x9b)
         {
             if (c == 0x9b)
                 motion = 1;
-            else if (c > 0xae)
+            else if (c >= 0xaf)
                 finished = 1;
         }
         else
             motion = 0x12;
         c = STATE_FRAME;
-        if (c >= 0xe && c <= 0x9a)
+        if (c > 0xd && c < 0x9b)
             SLOT.m_0141 = 1;
         else if (c < 0xf)
             DAT_10218fc0[index] = 1;
@@ -1515,11 +1519,11 @@ int Enemy_UpdateFighter(int index)
             motion = 0x18;
             motionSnap = 1;
         }
-        else if (c < 0x20 || c > 0xa0)
+        else if (c <= 0x1f || c >= 0xa1)
         {
             if (c == 0xa1)
                 motion = 1;
-            else if (c > 0xb4)
+            else if (c >= 0xb5)
                 finished = 1;
         }
         else
@@ -1585,19 +1589,19 @@ int Enemy_UpdateFighter(int index)
         }
         else if (c == 0xff)
             motion = 1;
-        else if (c > 0x11c)
+        else if (c >= 0x11d)
             finished = 1;
         DAT_10255160[index][0] =
-            (player.x > place.x && STATE_FRAME <= 0xe0 && STATE_FRAME >= 0x1f)
-                ? (DAT_10255160[index][0] >= 0.0f ? DAT_10255160[index][0] + 0.3f : DAT_10255160[index][0] + 0.9f)
-            : (place.x > player.x && STATE_FRAME <= 0xe0 && STATE_FRAME >= 0x1f)
-                ? (DAT_10255160[index][0] <= 0.0f ? DAT_10255160[index][0] - 0.3f : DAT_10255160[index][0] - 0.9f)
+            (player.x > place.x && STATE_FRAME < 0xe1 && STATE_FRAME > 0x1e)
+                ? (DAT_10255160[index][0] < 0.0f ? DAT_10255160[index][0] + 0.9f : DAT_10255160[index][0] + 0.3f)
+            : (player.x < place.x && STATE_FRAME < 0xe1 && STATE_FRAME > 0x1e)
+                ? (DAT_10255160[index][0] > 0.0f ? DAT_10255160[index][0] - 0.9f : DAT_10255160[index][0] - 0.3f)
                 : DAT_10255160[index][0] * 0.9f;
         DAT_10255160[index][1] =
-            (player.y > place.y && STATE_FRAME <= 0xe0 && STATE_FRAME >= 0x1f)
-                ? (DAT_10255160[index][1] >= 0.0f ? DAT_10255160[index][1] + 0.4f : DAT_10255160[index][1] + 1.2f)
-            : (place.y > player.y && STATE_FRAME <= 0xe0 && STATE_FRAME >= 0x1f)
-                ? (DAT_10255160[index][1] <= 0.0f ? DAT_10255160[index][1] - 0.4f : DAT_10255160[index][1] - 1.2f)
+            (player.y > place.y && STATE_FRAME < 0xe1 && STATE_FRAME > 0x1e)
+                ? (DAT_10255160[index][1] < 0.0f ? DAT_10255160[index][1] + 1.2f : DAT_10255160[index][1] + 0.4f)
+            : (player.y < place.y && STATE_FRAME < 0xe1 && STATE_FRAME > 0x1e)
+                ? (DAT_10255160[index][1] > 0.0f ? DAT_10255160[index][1] - 1.2f : DAT_10255160[index][1] - 0.4f)
                 : DAT_10255160[index][1] * 0.9f;
         if (DAT_10255160[index][0] > 13.0f)
             DAT_10255160[index][0] = 13.0f;
@@ -1619,7 +1623,7 @@ int Enemy_UpdateFighter(int index)
     case 0x12:
         STATE_FRAME++;
         motion = 2;
-        if (STATE_FRAME < 0x97 && DAT_10874848.TestScriptFlag(0x1c7) != 2)
+        if (STATE_FRAME <= 0x96 && DAT_10874848.TestScriptFlag(0x1c7) != 2)
             break;
         finished = 1;
         break;
@@ -1633,7 +1637,7 @@ int Enemy_UpdateFighter(int index)
             motion = 2;
             Vec4 returnSpot;
             returnSpot.Set(0.0f, 2850.0f, 1100.0f, 0.0f);
-            MODEL.SetPosition((returnSpot - player).Length2D() <= 100.0f ? -300.0f : 0.0f, 2850.0f, 1100.0f);
+            MODEL.SetPosition((returnSpot - player).Length2D() > 100.0f ? 0.0f : -300.0f, 2850.0f, 1100.0f);
             SLOT.stats[FIGHTER_STAGGER_STAT] = 0;
             DAT_10daaa80.RemoveOwnedBy(index);
             MODEL.alpha = 0.0f;
@@ -1699,11 +1703,22 @@ int Enemy_UpdateFighter(int index)
                 {
                     if (distance < 300.0f)
                         goto circle_step;
-                    if (distance >= 500.0f)
+                    if (distance < 500.0f)
+                    {
+                        if (style == 0)
+                            STATE_STEP = FUN_1013f880() % 6;
+                        else
+                        {
+                            if (style == 1)
+                                goto circle_step;
+                            Fighter_RandomStrike(index, 0x1e);
+                        }
+                    }
+                    else
                     {
                         roll = FUN_1013f880() % 100;
                         STATE_STEP = roll;
-                        if (roll < 0x51)
+                        if (roll <= 0x50)
                         {
                             if ((FUN_1013f880() % 2) == 0)
                                 STATE_STEP = 4;
@@ -1711,29 +1726,13 @@ int Enemy_UpdateFighter(int index)
                                 STATE_STEP = (FUN_1013f880() % 2) != 0 ? 2 : 5;
                         }
                         else
-                            Fighter_RandomStrike(index, 0x1f);
-                    }
-                    else if (style == 0)
-                        STATE_STEP = FUN_1013f880() % 6;
-                    else
-                    {
-                        if (style == 1)
-                            goto circle_step;
-                        Fighter_RandomStrike(index, 0x1f);
+                            Fighter_RandomStrike(index, 0x1e);
                     }
                 }
                 else if (style == 0)
-                {
-                approach_step:
-                    STATE_STEP = FUN_1013f880() % 3;
-                    if (STATE_STEP == 2)
-                        STATE_STEP = 3;
-                }
+                    goto approach_step;
                 else
-                {
-                circle_step:
-                    STATE_STEP = FUN_1013f880() % 6 + 6;
-                }
+                    goto circle_step;
             }
             else
             {
@@ -1744,8 +1743,8 @@ int Enemy_UpdateFighter(int index)
                     else
                     {
                         mood = 0;
-                        if (roll > 0x351)
-                            mood = (roll > 0x3dd) * 2 + 1;
+                        if (roll >= 0x352)
+                            mood = (roll >= 0x3de) * 2 + 1;
                     }
                     if (distance < 200.0f)
                     {
@@ -1799,10 +1798,10 @@ int Enemy_UpdateFighter(int index)
                     {
                         do
                         {
-                            if (DAT_1020b498[index].value < 0x15)
-                                roll = FUN_1013f880() % 5 + FIGHTER_STEP_STRIKE_FIRST;
-                            else
+                            if (DAT_1020b498[index].value > 0x14)
                                 roll = FUN_1013f880() % 6 + FIGHTER_STEP_STRIKE_FIRST;
+                            else
+                                roll = FUN_1013f880() % 5 + FIGHTER_STEP_STRIKE_FIRST;
                             STATE_STEP = roll;
                         } while (roll == 0xf);
                     }
@@ -1810,14 +1809,14 @@ int Enemy_UpdateFighter(int index)
                     {
                         if (distance < 300.0f)
                             goto circle_step;
-                        if (distance >= 500.0f)
-                            STATE_STEP = (FUN_1013f880() % 2) + 4;
-                        else
+                        if (distance < 500.0f)
                         {
                             STATE_STEP = (FUN_1013f880() % 8) + 4;
-                            if (STATE_STEP > 5)
+                            if (STATE_STEP >= 6)
                                 goto after_choice;
                         }
+                        else
+                            STATE_STEP = (FUN_1013f880() % 2) + 4;
                         if (STATE_STEP == 5 && (FUN_1013f880() % 2) != 0)
                             STATE_STEP = 3;
                     }
@@ -1832,44 +1831,60 @@ int Enemy_UpdateFighter(int index)
                     mood = roll < 200 ? 1 : roll < 0x1c2 ? 2 : 0;
                     if (category == 0)
                     {
-                        if (distance >= FIGHTER_NEAR_RANGE)
+                        if (distance < FIGHTER_NEAR_RANGE)
+                        {
+                            roll = FUN_1013f880();
+                            if (roll % 10 < 8 && (mood != 2 || FUN_1013f880() % 3 == 1))
+                                goto circle_step;
+                            if (roll % 10 < 7)
+                                Fighter_RandomStrike(index, 0xa);
+                            else
+                                STATE_STEP = FUN_1013f880() % 6;
+                        }
+                        else
                         {
                             if (FUN_1013f880() % 3 != 0)
                             {
-                                Fighter_RandomStrike(index, 0xb);
+                                Fighter_RandomStrike(index, 0xa);
                                 goto after_choice;
                             }
                             goto strike_or_chase;
                         }
-                        roll = FUN_1013f880();
-                        if (roll % 10 < 8 && (mood != 2 || FUN_1013f880() % 3 == 1))
-                            goto circle_step;
-                        if (roll % 10 < 7)
-                            Fighter_RandomStrike(index, 0xb);
-                        else
-                            STATE_STEP = FUN_1013f880() % 6;
                     }
                     else if (category == 1 || category == 2)
                     {
                         if (mood == 0)
                         {
                             if (distance < FIGHTER_NEAR_RANGE)
-                                goto approach_step;
-                        }
-                        else
-                        {
-                            if (mood != 1)
                             {
-                                if (mood == 2)
-                                    Fighter_RandomStrike(index, 0xb);
-                                goto after_choice;
+                            approach_step:
+                                STATE_STEP = FUN_1013f880() % 3;
+                                if (STATE_STEP == 2)
+                                    STATE_STEP = 3;
                             }
-                            if (distance < 500.0f || FUN_1013f880() % 5 == 0)
-                                goto circle_step;
+                            else
+                                goto walk_step;
                         }
-                        STATE_STEP = (FUN_1013f880() % 2) + 4;
-                        if (STATE_STEP == 5 && (FUN_1013f880() % 2) != 0)
-                            STATE_STEP = 2;
+                        else if (mood == 1)
+                        {
+                            if (distance < 500.0f)
+                            {
+                            circle_step:
+                                STATE_STEP = FUN_1013f880() % 6 + 6;
+                            }
+                            else if (FUN_1013f880() % 5 == 0)
+                                goto circle_step;
+                            else
+                            {
+                            walk_step:
+                                STATE_STEP = (FUN_1013f880() % 2) + 4;
+                                if (STATE_STEP == 5 && (FUN_1013f880() % 2) != 0)
+                                    STATE_STEP = 2;
+                            }
+                        }
+                        else if (mood == 2)
+                            Fighter_RandomStrike(index, 0xa);
+
                     }
                 }
             }
@@ -2012,13 +2027,13 @@ count_flash:
                     MODEL.spinAngle = 0.0f;
             }
         }
-        else if (turn >= 0.0f)
+        else if (turn < 0.0f)
         {
-            if (MODEL.spinAngle > -0.3f)
-                MODEL.spinAngle -= 0.05f;
+            if (MODEL.spinAngle < 0.3f)
+                MODEL.spinAngle += 0.05f;
         }
-        else if (MODEL.spinAngle < 0.3f)
-            MODEL.spinAngle += 0.05f;
+        else if (MODEL.spinAngle > -0.3f)
+            MODEL.spinAngle -= 0.05f;
     }
     if (DAT_1020b4a8[index].value != 0)
         SLOT.m_0141 = 1;

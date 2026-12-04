@@ -494,7 +494,7 @@ int Npc_RoamZones(int index)
             for (;;)
             {
                 obstructed = 0;
-                ring.RotateZ(0.52359f);
+                ring.RotateZ(0.5236f);
                 DAT_10db6ee8[index].SetPosition((float)DAT_10216dc0[DAT_101d6310[zone]].x + ring.x,
                                                 (float)DAT_10216dc0[DAT_101d6310[zone]].y + ring.y, ring.z);
                 DAT_10db6ee8[index].targetHeading = (float)atan2(-ring.x, -ring.y) + ROAM_PI;

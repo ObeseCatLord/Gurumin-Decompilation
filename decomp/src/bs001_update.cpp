@@ -63,7 +63,7 @@
 // Script flag that tells how far the story is (the rise effects run faster at 2).
 #define BS001_STAGE_FLAG 0x1c7
 // Where the boss waits while it rises.
-#define BS001_RISE_PARK_X -60000.0f
+#define BS001_RISE_PARK_X -15000.0f
 
 // Motions the boss plays (Bs001State::motion).
 #define BS001_MOTION_WALK 0
@@ -481,22 +481,22 @@ int Bs001_Update(int index)
             if (DAT_10c635f8 == 1)
             {
                 unsigned char value = (unsigned char)((11 - DAT_1020b430[index].bs001.hurtLevel) * 4);
-                unsigned int level = 0x78;
-                if (value > 0x77)
+                int level = 0x78;
+                if (value >= 0x78)
                     level = value;
                 DAT_102550e0[index] = (unsigned char)(level / 10);
             }
             else if (DAT_10c635f8 == 0)
             {
                 unsigned char value = (unsigned char)(DAT_1020b430[index].bs001.hurtLevel * -10 + 0x2c);
-                unsigned int level = 0x1e;
+                int level = 0x1e;
                 if (value >= 0x1e)
                     level = value;
                 DAT_102550e0[index] = (unsigned char)(level / 10);
             }
             else if (DAT_10c635f8 == 2)
             {
-                unsigned int level = (unsigned char)(DAT_1020b430[index].bs001.hurtLevel * -0x14 + 0x2c);
+                int level = (unsigned char)(DAT_1020b430[index].bs001.hurtLevel * -0x14 + 0x2c);
                 DAT_102550e0[index] = (unsigned char)(level / 10);
             }
             if (DAT_10daaae8[index].m_00a8 != 0)
@@ -591,12 +591,12 @@ int Bs001_Update(int index)
         DAT_104c0354 = 2;
         DAT_10daaae8[index].m_0141 = 1;
         unsigned int roomFlags = DAT_10874848.TestScriptFlag(roomFlagWord);
-        DAT_10874848.SetScriptFlag(roomFlagWord, roomFlags | (1 << ((index - 0x3a) & 0x1f)));
+        DAT_10874848.SetScriptFlag(roomFlagWord, roomFlags | (1 << (index - 0x3a)));
         if (DAT_1020b430[index].bs001.defeatTimer < 0x1e)
         {
             if (DAT_1020b430[index].bs001.defeatTimer % 10 == 0 || FUN_1013f880() % 100 == 0)
             {
-                if ((FUN_1013f880() & 1) != 0)
+                if (FUN_1013f880() % 2 != 0)
                     FUN_1001d8b0(index, BS001_EFFECT_DEFEAT_SMOKE_B, model.matrix.GetTranslation(), -1, -1, 0, 0, 0, 0, 0);
                 else
                     FUN_1001d8b0(index, BS001_EFFECT_DEFEAT_SMOKE_A, model.matrix.GetTranslation(), -1, -1, 0, 0, 0, 0, 0);
@@ -733,7 +733,7 @@ int Bs001_Update(int index)
                 parts[0].scale.Fill(0.0f);
         }
         timer = DAT_1020b430[index].bs001.defeatTimer;
-        if (timer > BS001_DEFEAT_SPLIT_FIRST - 1)
+        if (timer >= BS001_DEFEAT_SPLIT_FIRST)
         {
             if (timer < BS001_DEFEAT_BLAST_FRAME)
             {
@@ -830,7 +830,7 @@ int Bs001_Update(int index)
             offset.Copy(offset * gap);
             DAT_10866d98.Copy(DAT_10edbd48 + offset);
             offset.Copy(DAT_10da9150 - DAT_10868818);
-            offset.RotateZ(-0.1313f);
+            offset.RotateZ(-0.1309f);
             DAT_10da9150.Copy(DAT_10868818 + offset);
         }
         float distance = (DAT_10edbd48 - DAT_10866d98).Length();
@@ -979,7 +979,7 @@ int Bs001_Update(int index)
         else if (self.state == BS001_STAND_TURN)
         {
             self.motion = BS001_MOTION_IDLE;
-            if (self.frame == 0 && (FUN_1013f880() & 1) != 0 && DAT_10c66cc0 != 0)
+            if (self.frame == 0 && FUN_1013f880() % 2 != 0 && DAT_10c66cc0 != 0)
                 BossSayLine(index, BS001_VOICE_STAND, BS001_VOICE_COOLDOWN_STAND);
             if (self.frame % 0x28 == 0x14)
                 FUN_1001d8b0(index, BS001_EFFECT_BLOW, selfPos, -1, -1, 0, 0, 0, 0, 0);
@@ -1261,7 +1261,7 @@ int Bs001_Update(int index)
             if (self.frame == 0)
             {
                 restartMotion = 1;
-                FUN_100b9bb0(index, BS001_VOICE_FALL_FIRST + (FUN_1013f880() & 1), 1, 0);
+                FUN_100b9bb0(index, BS001_VOICE_FALL_FIRST + FUN_1013f880() % 2, 1, 0);
             }
             self.frame++;
             self.motion = BS001_MOTION_FALL;
@@ -1392,7 +1392,7 @@ int Bs001_Update(int index)
             self.frame++;
             if (model.motionFrame == 0x2b7 && FUN_1013f880() % 0x32 <= self.frame / 0xf)
                 self.frame = 0x5dc;
-            if (self.frame > 0x5db)
+            if (self.frame >= 0x5dc)
             {
                 if (self.frame == 0x5dc)
                     restartMotion = 1;
@@ -1741,7 +1741,7 @@ int Bs001_Update(int index)
     {
         int stride = self.motionFrames;
         Node *spine = Bs001BoneNode(BS001_BONE_FOOTSTEPS);
-        if (stride < 0x11 || stride > 0x1b || (stride - 0x11) % 5 != 0)
+        if (stride <= 0x10 || stride >= 0x1c || (stride - 0x11) % 5 != 0)
         {
             if (stride == 0x23 || stride == 0x4a)
             {
@@ -1767,7 +1767,7 @@ int Bs001_Update(int index)
     case BS001_MOTION_SMASH:
     {
         int swing = model.motionFrame;
-        if (swing > 0x244 && (swing & 1) != 0 && swing < BS001_SMASH_FRAME_LAST && Bs001BoneNode(BS001_BONE_SPINE) != 0)
+        if (swing > 0x244 && swing % 2 != 0 && swing < BS001_SMASH_FRAME_LAST && Bs001BoneNode(BS001_BONE_SPINE) != 0)
         {
             boneMatrix.SetTranslation(Bs001BoneNode(BS001_BONE_SPINE)->worldMatrix.GetTranslation());
             boneMatrix._43 -= 50.0f;

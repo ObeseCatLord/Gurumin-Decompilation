@@ -39,6 +39,7 @@
 
 #define BS005_PI 3.1415f
 #define BS005_TWO_PI 6.283f
+#define BS005_TURN_LIMIT_HALF_TURN 3.14159f     // turn limit of the slow heavy attacks (the original spells pi with five decimals here)
 #define BS005_QUARTER_TURN 1.5708f
 #define BS005_FIRST_PIECE 0x3d                  // the fists (0x3d, 0x3e) and rocks: slots 0x3d..0x4c
 #define BS005_PIECE_COUNT 16
@@ -392,7 +393,7 @@ int Bs005_Update(int index)
                 endingA.scale.Fill(0.0f);
         }
         clock = DAT_1020b430[index].bs005.endingTimer;
-        if (clock > 0x29)
+        if (clock >= 0x2a)
         {
             if (clock < 0x72)
             {
@@ -1362,11 +1363,11 @@ int Bs005_Update(int index)
                 break;
             case 3:
                 DAT_1020b430[index].bs005.state = BS005_STATE_STOMP;
-                turnLimit = BS005_PI;
+                turnLimit = BS005_TURN_LIMIT_HALF_TURN;
                 break;
             case 4:
                 DAT_1020b430[index].bs005.state = BS005_STATE_ROCK_THROW;
-                turnLimit = BS005_PI;
+                turnLimit = BS005_TURN_LIMIT_HALF_TURN;
                 break;
             case 5:
                 turnLimit = 1.4f;
@@ -1416,11 +1417,11 @@ int Bs005_Update(int index)
                 break;
             case 4:
                 DAT_1020b430[index].bs005.state = BS005_STATE_SHATTER;
-                turnLimit = BS005_PI;
+                turnLimit = BS005_TURN_LIMIT_HALF_TURN;
                 break;
             case 9:
                 DAT_1020b430[index].bs005.state = BS005_STATE_LIFT;
-                turnLimit = BS005_PI;
+                turnLimit = BS005_TURN_LIMIT_HALF_TURN;
                 break;
             }
         }

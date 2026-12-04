@@ -65,7 +65,7 @@
 #define GALAXY_NODE_FLAG_4 4
 #define GALAXY_RING_RADIUS 500.0f
 #define GALAXY_RING_HEIGHT 200.0f
-#define GALAXY_THIRD_TURN 2.0944f              // a third of a turn, between the three bodies of a ring
+#define GALAXY_THIRD_TURN 2.09439f             // a third of a turn, between the three bodies of a ring
 #define GALAXY_FLASH_FRAMES 0x168              // WORD_FLASH while a hit is flashing
 #define GALAXY_MOTION_SPEED 26.0f
 #define GALAXY_MOTION_WALK 1
@@ -777,8 +777,10 @@ int NeoGalaxy_Update(int index)
             pose.SetIdentity();
             pose = RotationZ(DAT_10db6ee8[index].heading);
             pose.SetTranslation(ownPos);
-            int effect = (FUN_1013f880() & 1) == 0 ? 0x525 : 0x523;
-            StartPose(index, effect, origin, &DAT_10db6ee8[0].headNode->worldMatrix, 0, &pose, &options);
+            if (FUN_1013f880() % 2 != 0)
+                StartPose(index, 0x523, origin, &DAT_10db6ee8[0].headNode->worldMatrix, 0, &pose, &options);
+            else
+                StartPose(index, 0x525, origin, &DAT_10db6ee8[0].headNode->worldMatrix, 0, &pose, &options);
         }
         if (DAT_10db6ee8[index].IsClearOfMapLimited(&step) == 0)
             STEP = 0x95;
@@ -1185,7 +1187,7 @@ int NeoGalaxy_Update(int index)
     if (STATE == GALAXY_STATE_HELPER_WAIT)
     {
         STEP++;
-        if (STEP >= 0x3d && STEP < 0x5a)
+        if (STEP > 0x3c && STEP < 0x5a)
         {
             moveMode = 1;
             step.y = -30.0f / (float)(STEP - 0x3c);
@@ -1241,8 +1243,8 @@ int NeoGalaxy_Update(int index)
         if (STEP == 1)
         {
             if ((WORD_ANGRY == 0 && DAT_10daaae8[index].stats[STAT_HEALTH] < DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 2) ||
-                (DAT_10db6ee8[index + 2].matrix.translation.x >= GALAXY_OFF_SCENE && DAT_10210d30[index + 2] == 0 &&
-                 DAT_10db6ee8[index + 4].matrix.translation.x >= GALAXY_OFF_SCENE && DAT_10210d30[index + 4] == 0))
+                (!(DAT_10db6ee8[index + 2].matrix.translation.x < GALAXY_OFF_SCENE) && DAT_10210d30[index + 2] == 0 &&
+                 !(DAT_10db6ee8[index + 4].matrix.translation.x < GALAXY_OFF_SCENE) && DAT_10210d30[index + 4] == 0))
             {
                 BODY_WORD(index + 2, 7) = 1;
                 BODY_WORD(index + 4, 7) = 1;
@@ -1264,11 +1266,10 @@ int NeoGalaxy_Update(int index)
                     DAT_10db6ee8[index].mode = 0;
                 if (WORD_ANGRY == 0 && health < DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 2)
                 {
-                    bool secondOut = BODY_WORD(index + 2, 8) != 0 || DAT_10210d30[index + 2] == 2 || DAT_10210d30[index + 2] > 4 ||
-                                     DAT_10db6ee8[index + 2].matrix.translation.x < GALAXY_OFF_SCENE;
-                    bool thirdOut = BODY_WORD(index + 4, 8) != 0 || DAT_10210d30[index + 4] == 2 || DAT_10210d30[index + 4] > 4 ||
-                                    DAT_10db6ee8[index + 4].matrix.translation.x < GALAXY_OFF_SCENE;
-                    if (secondOut && thirdOut)
+                    if ((BODY_WORD(index + 2, 8) != 0 || DAT_10210d30[index + 2] == 2 || DAT_10210d30[index + 2] > 4 ||
+                         DAT_10db6ee8[index + 2].matrix.translation.x < GALAXY_OFF_SCENE) &&
+                        (BODY_WORD(index + 4, 8) != 0 || DAT_10210d30[index + 4] == 2 || DAT_10210d30[index + 4] > 4 ||
+                         DAT_10db6ee8[index + 4].matrix.translation.x < GALAXY_OFF_SCENE))
                         STATE = GALAXY_STATE_CHOOSE;
                 }
                 else
@@ -1492,7 +1493,7 @@ int NeoGalaxy_Update(int index)
                 }
             }
         }
-        if (STEP >= 0x11d && STEP <= 299)
+        if (STEP >= 0x11d && STEP < 0x12c)
         {
             FlashWhite(0xf);
             if (STEP < 0x122)

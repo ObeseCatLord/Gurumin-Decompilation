@@ -43,7 +43,6 @@ float SnapAngle(float radians, int step);                  // 0x1016c340
 #define FOLLOW_RAY_MASK 4
 #define FOLLOW_NEAR_WALL 450.0f           // a wall nearer than this to the target pushes the camera round
 #define FOLLOW_SNAP_DEGREES 15
-#define FOLLOW_PEEK_STEP 12.0f
 #define FOLLOW_PUSH_DECAY 5.0f
 #define FOLLOW_PUSH_TURN 0.08f
 #define FOLLOW_PUSH_PEEK 30.0f
@@ -66,7 +65,7 @@ float SnapAngle(float radians, int step);                  // 0x1016c340
 #define PATH_EYE_SPEED_THRESHOLD 5.0f
 #define PATH_EYE_BLEND_STEPS 4.0f
 #define PATH_EYE_BLEND_REST 0.4f
-#define PATH_EYE_TURN_LIMIT 1.57075
+#define PATH_EYE_TURN_LIMIT 1.57075f      // a float literal widened to double, as the original compares it
 #define PATH_FAR_DISTANCE 300.0f
 #define PATH_BLEND_STEPS 0xd
 #define SHAKE_ZERO '5'
@@ -351,13 +350,13 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                     else if (DAT_1101d894 != 1)
                     {
                         float frontDot = Vec3_Dot(&lookBefore, &lookFront);
-                        if (Vec3_Dot(&lookBefore, &lookBack) <= frontDot)
-                            DAT_1101d894 = 1;
-                        else
+                        if (Vec3_Dot(&lookBefore, &lookBack) > frontDot)
                         {
-                            pathEye.Copy(pathEyeBack);
                             DAT_1101d894 = 2;
+                            pathEye.Copy(pathEyeBack);
                         }
+                        else
+                            DAT_1101d894 = 1;
                     }
                 }
                 DAT_11af3e28.Copy(pathEye);
@@ -403,35 +402,35 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                 if (DAT_1101de30 == 0)
                 {
                     candidate.Copy(DAT_11af3e28 - DAT_118e6c78);
-                    float peek = (DAT_10203448 > 1.0f ? 1.0f : DAT_10203448);
-                    candidate.RotateZ(peek * 3.1415f / FOLLOW_PEEK_STEP);
+                    float peek = (1.0f > DAT_10203448 ? DAT_10203448 : 1.0f);
+                    candidate.RotateZ(peek * 3.1415f / DAT_10203450);
                     candidate.Copy(candidate + DAT_118e6c78);
                     if (camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &candidate, &DAT_118e6c78, &hit, 0) != 0 &&
                         hit.Distance(DAT_118e6c78) < FOLLOW_NEAR_WALL)
                     {
                         candidate.Copy(DAT_11af3e28 - DAT_118e6c78);
-                        peek = (DAT_10203448 > 1.0f ? 1.0f : DAT_10203448);
-                        candidate.RotateZ(peek * -3.1415f / FOLLOW_PEEK_STEP);
+                        peek = (1.0f > DAT_10203448 ? DAT_10203448 : 1.0f);
+                        candidate.RotateZ(peek * -3.1415f / DAT_10203450);
                         candidate.Copy(candidate + DAT_118e6c78);
                         if (camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &candidate, &DAT_118e6c78, &hit, 0) == 0 ||
-                            hit.Distance(DAT_118e6c78) >= FOLLOW_NEAR_WALL)
+                            !(hit.Distance(DAT_118e6c78) < FOLLOW_NEAR_WALL))
                         {
                             DAT_1101de38 = 1;
-                            peek = (DAT_10203448 > 1.0f ? 1.0f : DAT_10203448);
+                            peek = (1.0f > DAT_10203448 ? DAT_10203448 : 1.0f);
                             DAT_11af3f58.x = peek * FOLLOW_PUSH_PEEK + DAT_11af3f58.x;
                         }
                     }
                     else
                     {
                         candidate.Copy(DAT_11af3e28 - DAT_118e6c78);
-                        peek = (DAT_10203448 > 1.0f ? 1.0f : DAT_10203448);
-                        candidate.RotateZ(peek * -3.1415f / FOLLOW_PEEK_STEP);
+                        peek = (1.0f > DAT_10203448 ? DAT_10203448 : 1.0f);
+                        candidate.RotateZ(peek * -3.1415f / DAT_10203450);
                         candidate.Copy(candidate + DAT_118e6c78);
                         if (camera->dropCollider->CastSegment("CA", FOLLOW_RAY_MASK, &candidate, &DAT_118e6c78, &hit, 0) != 0 &&
                             hit.Distance(DAT_118e6c78) < FOLLOW_NEAR_WALL)
                         {
                             DAT_1101de38 = 1;
-                            peek = (DAT_10203448 > 1.0f ? 1.0f : DAT_10203448);
+                            peek = (1.0f > DAT_10203448 ? DAT_10203448 : 1.0f);
                             DAT_11af3f58.x = DAT_11af3f58.x - peek * FOLLOW_PUSH_PEEK;
                         }
                     }
@@ -569,31 +568,24 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                             if (wallDistance < FOLLOW_NEAR_WALL)
                             {
                                 searching = 4;
-                                if (DAT_10203448 < 0.9)
+                                if (DAT_10203448 >= 0.9)
                                 {
-                                    if (wallDistance >= 700.0f || DAT_10203448 <= 1.0)
+                                    if (wallDistance < 300.0f)
                                     {
-                                        if (DAT_10203448 > 10.0f)
-                                            DAT_10203448 = 10.0f;
+                                        searching = 8;
+                                        DAT_10203448 = 10.0f;
                                     }
-                                    else
-                                        DAT_10203448 = 1.0f;
-                                }
-                                else if (wallDistance >= 300.0f)
-                                {
-                                    if (wallDistance >= 350.0f)
-                                    {
-                                        if (wallDistance < 400.0f)
-                                            DAT_10203448 = 2.0f;
-                                    }
-                                    else
+                                    else if (wallDistance < 350.0f)
                                         DAT_10203448 = 5.0f;
+                                    else if (wallDistance < 400.0f)
+                                        DAT_10203448 = 2.0f;
+                                    else if (DAT_10203448 > 10.0f)
+                                        DAT_10203448 = 10.0f;
                                 }
-                                else
-                                {
-                                    searching = 8;
+                                else if (wallDistance < 700.0f && DAT_10203448 > 1.0)
+                                    DAT_10203448 = 1.0f;
+                                else if (DAT_10203448 > 10.0f)
                                     DAT_10203448 = 10.0f;
-                                }
                                 hit.Copy(DAT_11af3e28);
                             }
                         }

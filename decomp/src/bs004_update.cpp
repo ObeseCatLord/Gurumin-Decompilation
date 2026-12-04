@@ -101,6 +101,7 @@
 #define BS004_STATE_GROUND_BLAST 18
 #define BS004_STATE_FIRE_RAIN 19
 #define BS004_STATE_PICK 100
+#define BS004_STATE_NEVER_SET_SLOW_TURN 0x21b    // no state code sets it; the turn code still gives it the gentler divisor 3.5
 
 // Frames of the rise and plunge states.
 #define BS004_RISE_SETTLE_FRAMES 0x3c          // the climb starts after this many frames of settling
@@ -110,8 +111,10 @@
 #define BS004_PLUNGE_LANDED 1000               // frames value of a plunge that touched the ground
 #define BS004_SLAM_LUNGE_SPEED 25.0f           // forward speed the slam throws it with
 #define BS004_SLAM_LUNGE_LIFT 10.0f            // and the lift
-#define BS004_SPREAD_WIDE 0.66731f             // weights of the claw spread bursts (they add up to about 1)
+#define BS004_SPREAD_WIDE 0.667f               // weights of the claw spread bursts (they add up to 1)
 #define BS004_SPREAD_NARROW 0.333f
+#define BS004_BLAST_LUNGE_SPEED 45.0f          // forward speed the ground blast throws it with
+#define BS004_BLAST_LUNGE_LIFT 10.0f           // and the lift
 #define BS004_PLUNGE_DONE 2000                 // frames value of a plunge that bounced back
 
 #define BS004_EFFECT_SPARK 0x6d4
@@ -372,7 +375,7 @@ static __forceinline void FinishPlunge(int index, Bs004State &st, Vec4 &move, fl
         move.Copy(DAT_10802bf8[index].step);
         BlendMove(index, move, move, 0.2f, 0.8f);
         DAT_10802bf8[index].step.Copy(DAT_10802bf8[index].step * 0.9f);
-        if (st.frames > 0x7ed)
+        if (st.frames >= 0x7ee)
         {
             st.state = BS004_STATE_PICK;
             st.motion = 2;
@@ -606,7 +609,7 @@ int Bs004_Update(int index)
                 endingA.scale.Fill(0.0f);
         }
         clock = timer;
-        if (clock > 0x29)
+        if (clock >= 0x2a)
         {
             if (clock < 0x72)
             {
@@ -650,7 +653,9 @@ int Bs004_Update(int index)
 
         camOffset.Fill(0.0f);
         camOffset.y += 1050.0f;
-        camOffset.RotateZ(-((float)atan2(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y) + BS004_PI));
+        // The pull-back direction drifts by 0.00003 rad per (timer + 30) squared, on top of a fixed 0.04363 rad (2.5 degrees).
+        float shakeFrames = (float)(timer + 0x1e);
+        camOffset.RotateZ(-((float)atan2(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y) + BS004_PI) - shakeFrames * shakeFrames * 0.00003f - 0.04363f);
         DAT_10edbd48.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
         DAT_10edbd48.z += 600.0f;
         DAT_10866d98.Copy(DAT_10edbd48 + camOffset * 1.6f);
@@ -675,7 +680,7 @@ int Bs004_Update(int index)
             if (gap < 300.0f)
             {
                 camOffset.Copy(DAT_10866d98 - DAT_10868818);
-                camOffset.RotateZ(0.0f);
+                camOffset.RotateZ(-0.1309f);
                 DAT_10da9150.Copy(DAT_10868818 + camOffset);
             }
         }
@@ -934,8 +939,8 @@ int Bs004_Update(int index)
                 FUN_100b9bb0(index, 0x1f8, 0, 0);
             }
             DAT_1020b494[index].value = 0;
-            if ((BOSS.frames < 0x5b || FUN_1013f880() % BOSS.frames < 0x5b) && (BOSS.frames < 0x2e || BOSS.minionsAlive > 0) &&
-                BOSS.minionsDown < 1)
+            if ((BOSS.frames <= 0x5a || FUN_1013f880() % BOSS.frames <= 0x5a) && (BOSS.frames <= 0x2d || BOSS.minionsAlive >= 1) &&
+                BOSS.minionsDown <= 0)
             {
                 if (BOSS.frames % 0x1e == 0 && BOSS.frames < 0x5b)
                 {
@@ -943,10 +948,11 @@ int Bs004_Update(int index)
                     if (DAT_10db6ee8[minion].matrix._41 < -50000.0f || DAT_10210d30[minion] != 0)
                     {
                         Vec4 target;
+                        // The ring of minion spots: fifth-of-a-turn steps (fan / 2.5 * pi) around the boss.
                         int fan = minion - index - 2;
                         int tries = 0;
                         target.z = 300.0f;
-                        target.RotateY((float)fan);
+                        target.RotateY((float)fan / 2.5f * BS004_PI);
                         target.Copy(target + ownPos);
                         while (target.Length2D() > 1450.0f && tries < 30)
                         {
@@ -954,7 +960,7 @@ int Bs004_Update(int index)
                             tries++;
                             target.Fill(0.0f);
                             target.z = 300.0f - (float)(tries * 10);
-                            target.RotateY((float)fan);
+                            target.RotateY((float)fan / 2.5f * BS004_PI);
                             target.Copy(target + ownPos);
                         }
                         if (target.Length2D() >= 1450.0f)
@@ -1181,9 +1187,9 @@ int Bs004_Update(int index)
                 {
                     if (FUN_1013f880() % 2 == 0)
                     {
-                        int roll = FUN_1013f880();
+                        int roll = FUN_1013f880() % 0x3c;
                         int &word = DAT_1020b430[victim].words[6];
-                        word = word < 0x2d ? roll % 0x3c + 0x5fa : 0x5dc;
+                        word = word < 0x2d ? roll + 0x5fa : 0x5dc;
                         pose.SetTranslation(DAT_10db6ee8[victim].matrix.GetTranslation());
                         if (DAT_1020b430[victim].words[4] != 200)
                             pose.m[14] -= 150.0f;
@@ -1292,7 +1298,7 @@ int Bs004_Update(int index)
                     if (move.z < -20.0f)
                         move.z = -20.0f;
                 }
-                else if (frame < 0x1b4 || DAT_10db6ee8[index].motionFrame > 0x1c1)
+                else if (frame <= 0x1b3 || DAT_10db6ee8[index].motionFrame >= 0x1c2)
                     move.z = 0.0f;
                 else
                 {
@@ -1347,7 +1353,7 @@ int Bs004_Update(int index)
                 FUN_100b9bb0(index, 0x1f7, 0, 1);
             }
             int frame = DAT_10db6ee8[index].motionFrame;
-            if (frame >= 0xff && frame <= 0x108)
+            if (frame > 0xfe && frame < 0x109)
             {
                 // The sweep proper: bursts at both hands every frame, a shock wave on its last frame and the claw spread.
                 Matrix4 poseA;
@@ -1422,9 +1428,10 @@ int Bs004_Update(int index)
                 if (pitch > 0.7854f)
                     pitch = 0.7854f;
                 pitch = pitch * -1.0f;
+                pose.m[13] = -100.0f;                       // the effect sits 100 units behind (before the rotations)
                 pose = pose * RotationX(pitch) * RotationZ(atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI);
                 pose.m[12] += ownPos.x;
-                pose.m[13] += ownPos.y - 100.0f;
+                pose.m[13] += ownPos.y;
                 pose.m[14] = ownPos.z + 100.0f;
                 StartEffect(index, 0x6e3, where, 0, &pose, &options);
                 FUN_10065b10(index, 0x2da, 1, 0);
@@ -1653,6 +1660,11 @@ int Bs004_Update(int index)
                 BOSS.motion = 0x15;
             else if (DAT_10db6ee8[index].motionFrame == 0x1e0)
             {
+                // The blast throws the creature forward like the slam does: 45 along its facing, 10 up, kept as its last move.
+                step.y = BS004_BLAST_LUNGE_SPEED;
+                step.z = BS004_BLAST_LUNGE_LIFT;
+                step.RotateZ(-DAT_10db6ee8[index].heading);
+                DAT_10802bf8[index].position.Copy(step);
                 float pitch = acosf(distance2D / distance3D);
                 EffectOptions options;
                 Vec4 probe;
@@ -1666,7 +1678,7 @@ int Bs004_Update(int index)
                 FUN_100b9bb0(index, 0x1f5, 0, 1);
                 probe.y = -1.0f;
                 probe.RotateX(pitch);
-                probe.RotateZ(DAT_10db6ee8[index].heading);
+                probe.RotateZ(BS004_PI - DAT_10db6ee8[index].heading);
                 if (probe.z < -0.01f)
                 {
                     probe.Copy(probe * (ownPos.z / probe.z));
@@ -1681,13 +1693,10 @@ int Bs004_Update(int index)
                 BOSS.state = BS004_STATE_PICK;
                 DAT_10daaae8[index].stats[STAT_BUSY] = 0;
             }
-            if (BOSS.frames < 0x79)
-            {
-                if (BOSS.frames < 0x73)
-                    DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI;
-            }
-            else
+            if (BOSS.frames > 0x78)
                 BOSS.motion = 0x15;
+            else if (BOSS.frames < 0x73)
+                DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI;
             BlendMove(index, move, step, 0.9f, 0.1f);
             break;
         case BS004_STATE_FIRE_RAIN:
@@ -1999,12 +2008,15 @@ int Bs004_Update(int index)
         BOSS.motionFrame = -1;
     }
 
-    // Turn towards the target heading, at most a third (2.5 while it flies) of the angle per frame.
+    // Turn towards the target heading, a fraction of the remaining angle per frame (1/2.5, or 1/3.5 for the unused state
+    // 0x21b; the approach-point state turns at once).
     if (turn != 0)
     {
         float wanted = WrapAngle(DAT_10db6ee8[index].targetHeading);
         float difference = WrapAngle(WrapAngle(DAT_10db6ee8[index].heading) - wanted);
-        if (difference != 0.0f && BOSS.state != BS004_STATE_APPROACH_POINT)
+        if (BOSS.state == BS004_STATE_NEVER_SET_SLOW_TURN)
+            difference = difference / 3.5f;
+        else if (difference != 0.0f && BOSS.state != BS004_STATE_APPROACH_POINT)
             difference = difference / 2.5f;
         DAT_10db6ee8[index].targetHeading = DAT_10db6ee8[index].heading - difference;
     }

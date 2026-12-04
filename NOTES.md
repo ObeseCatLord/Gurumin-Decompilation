@@ -1363,3 +1363,15 @@ region_light keep their private Atan2 helpers for now: the plain wrapper doubled
   chain (the later one jumps into the earlier one's tail); written as separate ifs.
 - The aligned diff-line count (scratchpad/fable/objdiff.py) is the useful measure for large drafts; the build's
   positional diff count is not.
+
+## Round AJ: content audit by constants (batch 472)
+- Comparing the multiset of constants (float data, push imm32 floats, integer immediates, division magic) of the
+  original and our object per function finds content errors no layout lever can fix. Fixed this way: Bs002_Update's
+  ending camera drift, wave offset axis, ring-walk angle and ring dive height (7084 -> 6756 aligned diff lines);
+  Enemy_UpdateFighter's sidestep and rain-tilt angles and about 25 compare forms (3307 -> ~2708); a missing wall-search
+  clamp in Camera_Update; Bs004's ground-blast lunge and SLAM pose; Bs001, Bs005, Bs006, Prince, NeoGalaxy, football,
+  Enemy_LeapAndClimb and Npc_RoamZones constants (pi spelled as the original's digits: 3.14159f, 1.57075f, 1.570796f).
+- `!(x < y)` and `x >= y` differ under /Op (NaN), so they compile differently (test 5; jnp vs test 41); the original's
+  test byte tells which one was written.
+- Still missing content: Bs003's 5450/6535 height-offset block (0x100e5ad3) and flame block (0x100e63ed); a
+  `rand % 360` rotate in NeoGalaxy near 0x100ea211; open.tsv rows have the rest.

@@ -48,6 +48,7 @@
 #include "world.h"
 
 #define BS002_PI 3.1415f
+#define BS002_HALF_PI 1.57075f
 #define BS002_TWO_PI 6.283f
 #define BS002_ENDING_MODEL_A 88                 // the three models of the ending (bs_002en.it3, bs_002pa.it3 and the one after)
 #define BS002_ENDING_MODEL_B 89
@@ -652,7 +653,9 @@ int Bs002_Update(int index)
         move.Fill(0.0f);
         move.y += 950.0f;
         move.z -= 200.0f;
-        move.RotateZ(-(atan2f(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y) + BS002_PI));
+        // The pull-back direction drifts by 0.00003 rad per (timer + 30) squared, on top of a fixed 0.04363 rad (2.5 degrees).
+        float shakeFrames = (float)(timer + 0x1e);
+        move.RotateZ(-(atan2f(DAT_10868818.x - DAT_10da9150.x, DAT_10868818.y - DAT_10da9150.y) + BS002_PI) - shakeFrames * shakeFrames * 0.00003f - 0.04363f);
         DAT_10edbd48.Copy(model.matrix.GetTranslation());
         DAT_10edbd48.z += 400.0f;
         DAT_10866d98.Copy(DAT_10edbd48 + move * 1.6f);
@@ -952,7 +955,7 @@ int Bs002_Update(int index)
             DAT_1020b3f0[index].attacking = 1;
             motion = 0;
             DAT_1020b430[index].bs002.targetHeight = -250;
-            DAT_1020b430[index].bs002.angle = DAT_1020b430[index].bs002.direction * 0x1e - (int)(atan2f(-ownPos.y, -ownPos.x) * 1000.0f);
+            DAT_1020b430[index].bs002.angle = DAT_1020b430[index].bs002.direction * 0x1e - (int)((atan2f(-ownPos.y, -ownPos.x) - BS002_PI) * -1000.0f);
             float &radius = DAT_10255160[index][1];
             float ringAngle = (float)DAT_1020b430[index].bs002.angle / 1000.0f;
             goal.Set(cosf(ringAngle) * radius, sinf(ringAngle) * radius, (float)DAT_1020b430[index].bs002.height, 0.0f);
@@ -1155,8 +1158,8 @@ int Bs002_Update(int index)
                     else
                         lateral = wave - 1;
                     pose = RotationZ((float)(roll == 3 ? wave - 1 : wave) * 0.2618f + model.targetHeading);
-                    offset.y = (float)lateral * 100.0f;
-                    offset.RotateZ(model.targetHeading);
+                    offset.x = (float)lateral * 100.0f;
+                    offset.RotateZ(BS002_HALF_PI - model.targetHeading);
                     offset.Copy(offset + model.matrix.GetTranslation());
                     offset.z = 0.0f;
                     pose.SetTranslation(offset);
@@ -1579,7 +1582,7 @@ int Bs002_Update(int index)
                             else if (frames >= 0x95 && frames <= 0x111)
                             {
                                 DAT_1020b430[index].bs002.mode = 0;
-                                DAT_1020b430[index].bs002.height = -200 - (frames - 0x94);
+                                DAT_1020b430[index].bs002.height = -200 - (int)((float)(frames - 0x94) * 2.5f);
                                 DAT_1020b430[index].bs002.targetHeight = DAT_1020b430[index].bs002.height;
                                 if (frames > 0xb8)
                                 {

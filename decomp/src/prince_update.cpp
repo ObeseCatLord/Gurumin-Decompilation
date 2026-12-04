@@ -601,7 +601,7 @@ int Prince_Update(int index)
                         endingA.scale.Fill(0.0f);
                 }
                 timer = DAT_1020b430[index].kind43.age;
-                if (timer > 0x83)
+                if (timer >= 0x84)
                 {
                     if (timer < 0xb8)
                     {
@@ -766,15 +766,23 @@ int Prince_Update(int index)
     DAT_1020344c = 1.0f;
     if (phase / 1000 == 0)
     {
-        DAT_1020b430[index].kind43.heightPhase = phase + 1;
-        if ((phase + 1) % 1000 == 0x32)
-            DAT_1020b430[index].kind43.heightPhase = phase + 0x3e9;
+        phase++;
+        DAT_1020b430[index].kind43.heightPhase = phase;
+        if (phase % 1000 == 0x32)
+        {
+            phase += 1000;
+            DAT_1020b430[index].kind43.heightPhase = phase;
+        }
     }
     else
     {
-        DAT_1020b430[index].kind43.heightPhase = phase - 1;
-        if ((phase - 1) % 1000 == 0)
-            DAT_1020b430[index].kind43.heightPhase = phase - 0x3e9;
+        phase--;
+        DAT_1020b430[index].kind43.heightPhase = phase;
+        if (phase % 1000 == 0)
+        {
+            phase -= 1000;
+            DAT_1020b430[index].kind43.heightPhase = phase;
+        }
     }
     // A prince outside any edge of the arena triangle is sent back by the teleport state.
     if (DAT_1020b430[index].kind43.state != PRINCE_STATE_TELEPORT)
@@ -874,7 +882,7 @@ int Prince_Update(int index)
             DAT_1020b430[index].kind43.wobble = 1;
         wantMotion = PRINCE_MOTION_IDLE;
         DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
-        if (FUN_1013f880() % DAT_1020b430[index].kind43.frames < 0x97)
+        if (FUN_1013f880() % DAT_1020b430[index].kind43.frames <= 0x96)
         {
             Vec4 away = playerPos - ownPos;
             if (away.Length() >= 500.0f)
@@ -1205,17 +1213,20 @@ int Prince_Update(int index)
             move.Copy(DAT_10802bf8[index].step * blend);
         }
         DAT_1020b430[index].kind43.frames++;
-        if (DAT_1020b430[index].kind43.frames < 0x2e)
+        if (DAT_1020b430[index].kind43.frames > 0x2d)
+        {
+            wantMotion = 0xf;
+            if (DAT_1020b430[index].kind43.frames % 4 == 0)
+            {
+                FireGatling(index, 1, DAT_10255160[index][0]);
+            }
+            DAT_1020b430[index].kind43.counter++;
+        }
+        else
         {
             wantMotion = PRINCE_MOTION_IDLE;
             goto finish;
         }
-        wantMotion = 0xf;
-        if (DAT_1020b430[index].kind43.frames % 4 == 0)
-        {
-            FireGatling(index, 1, DAT_10255160[index][0]);
-        }
-        DAT_1020b430[index].kind43.counter++;
     }
     else if (DAT_1020b430[index].kind43.state == PRINCE_STATE_SWING)
     {
@@ -1715,7 +1726,7 @@ int Prince_Update(int index)
         if (DAT_10db6ee8[index].motionFrame == 0xac)
         {
             DAT_10db6ee8[index].holding = 1;
-            FUN_100b9bb0(index, (FUN_1013f880() & 3) + 0x47, 0, 0);
+            FUN_100b9bb0(index, FUN_1013f880() % 4 + 0x47, 0, 0);
         }
         int mf = DAT_10db6ee8[index].motionFrame;
         if ((mf > 0xae && mf < 0xca) || (mf > 0xd5 && mf < 0xf8))
@@ -1934,7 +1945,7 @@ int Prince_Update(int index)
                 int picked;
                 do
                 {
-                    picked = FUN_1013f880() & 3;
+                    picked = FUN_1013f880() % 4;
                 } while (picked == oldWeapon);
                 DAT_1020b430[index].kind43.weapon = picked;
                 if (picked == 1)
@@ -2055,7 +2066,7 @@ int Prince_Update(int index)
             {
                 DAT_10802bf8[index].step.Fill(0.0f);
                 DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_TWO;
-                FUN_100b9bb0(index, (FUN_1013f880() & 1) + 0x47, 0, 0);
+                FUN_100b9bb0(index, FUN_1013f880() % 2 + 0x47, 0, 0);
             }
             if (layer == 0x2a)
             {
@@ -2367,7 +2378,7 @@ int Prince_Update(int index)
             }
         }
         if (DifficultyIsHard())
-            weight[2] = (unsigned int)weight[2] / 10;
+            weight[2] = weight[2] / 10;
         int total = 1;
         for (int at = 1; at < PRINCE_STATE_COUNT; at++)
             total += weight[at];
@@ -2385,7 +2396,7 @@ int Prince_Update(int index)
         } while (picked < PRINCE_STATE_COUNT);
         if (closeBy &&
             (((picked != 0xb && picked != 0xc && picked != 0x10 && picked != 9 && picked != 10) ||
-              (FUN_1013f880() % 10000 < 0x65 && FUN_1013f880() % 10000 < 0x65)) &&
+              (FUN_1013f880() % 10000 <= 100 && FUN_1013f880() % 10000 <= 100)) &&
              (!DifficultyIsHard() || FUN_1013f880() % 100 < 10)))
         {
             picked = PRINCE_STATE_STRAFE;

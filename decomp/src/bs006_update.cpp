@@ -1900,7 +1900,7 @@ int Bs006_Update(int index)
                     DAT_10daaa80.RemoveOwnedBy(index + BS006_EFFECT_OWNER_BASE);
                     FUN_1001c4c0(1, 1);
                 }
-                if (DAT_1020b430[index].bs006.frames > 0x7de && DAT_1020b430[index].bs006.frames < 0x7f8)
+                if (DAT_1020b430[index].bs006.frames >= 0x7df && DAT_1020b430[index].bs006.frames < 0x7f8)
                 {
                     int frame = DAT_10db6ee8[index].motionFrame;
                     DAT_1020b430[index].bs006.frames = 0x7df;

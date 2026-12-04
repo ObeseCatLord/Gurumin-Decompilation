@@ -1124,7 +1124,11 @@ int Map18_UpdateFootballGame()
         }
         float carried = DAT_10803ab8[0].Length() * 0.75f;
         float blend = velocity.Length() + carried;
-        if (1.0f <= blend)
+        if (blend < 1.0f)
+        {
+            DAT_10803ab8[0].Copy(DAT_10803ab8[0] * 0.15f + velocity * 0.85f);
+        }
+        else
         {
             float shotHeading = atan2f(velocity.x, velocity.y);
             float aimHeading = atan2f(DAT_10803ab8[0].x, DAT_10803ab8[0].y);
@@ -1138,10 +1142,6 @@ int Map18_UpdateFootballGame()
             DAT_10803ab8[0].y = -DAT_10803ab8[0].Length2D();
             DAT_10803ab8[0].x = 0.0f;
             DAT_10803ab8[0].RotateZ(FB_PI - shotHeading);
-        }
-        else
-        {
-            DAT_10803ab8[0].Copy(DAT_10803ab8[0] * 0.15f + velocity * 0.85f);
         }
         DAT_1020c2fc += (int)velocity.z;
         if (DAT_1020c2fc < FB_SPIN_LIMIT + 1)
@@ -1480,7 +1480,11 @@ int Map18_UpdateFootballGame()
         }
         float carried = DAT_10803ab8[0].Length() * 0.75f;
         float blend = velocity.Length() + carried;
-        if (1.0f <= blend)
+        if (blend < 1.0f)
+        {
+            DAT_10803ab8[0].Copy(DAT_10803ab8[0] * 0.15f + velocity * 0.85f);
+        }
+        else
         {
             float shotHeading = atan2f(velocity.x, velocity.y);
             float aimHeading = atan2f(DAT_10803ab8[0].x, DAT_10803ab8[0].y);
@@ -1490,10 +1494,6 @@ int Map18_UpdateFootballGame()
             DAT_10803ab8[0].y = -DAT_10803ab8[0].Length2D();
             DAT_10803ab8[0].x = 0.0f;
             DAT_10803ab8[0].RotateZ(FB_PI - shotHeading);
-        }
-        else
-        {
-            DAT_10803ab8[0].Copy(DAT_10803ab8[0] * 0.15f + velocity * 0.85f);
         }
         DAT_1020c2fc += (int)velocity.z;
         if (DAT_1020c2fc < FB_CPU_SPIN_LIMIT + 1)

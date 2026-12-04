@@ -33,7 +33,7 @@ Matrix4 RotationX(float angle);   // 0x101b1ad0
 #define LEAP_MARKER_NODE "Dummy05"
 #define LEAP_PI 3.1415f
 #define LEAP_TWO_PI 6.28319f
-#define LEAP_HALF_PI 1.5708f
+#define LEAP_HALF_PI 1.570796f
 #define LEAP_STATE_STAND 0              // strolls about, turns, picks a leap or a climb
 #define LEAP_STATE_TURN 1               // turns on the spot by the angle in DAT_10255160[index][0]
 #define LEAP_STATE_CROUCH 2             // winds up for 30 frames, then bursts into dust

@@ -280,18 +280,6 @@ static __forceinline void ActivateMinionState(int slot, int fan)
     }
 }
 
-// Sets the target heading to face the player (the creature's model faces backwards: turned by pi).
-static __forceinline void FacePlayer(AnimModel &model, const Vec4 &ownPos, const Vec4 &playerPos)
-{
-    model.targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI;
-}
-
-// Sets the target heading to face the way the creature moves (backwards model, turned by pi).
-static __forceinline void FaceMove(AnimModel &model, const Vec4 &move)
-{
-    model.targetHeading = atan2f(move.x, move.y) + BS004_PI;
-}
-
 // Turns an angle into -pi..pi.
 static __forceinline float WrapAngle(float angle)
 {
@@ -910,7 +898,7 @@ int Bs004_Update(int index)
                 DAT_1020b494[index].value = 0;
                 BOSS.hits = 0;
             }
-            FacePlayer(DAT_10db6ee8[index], ownPos, playerPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI;
             break;
         case BS004_STATE_FOLLOW_PATH:
         {
@@ -1004,7 +992,7 @@ int Bs004_Update(int index)
             }
             if (BOSS.frames > 0x1e)
                 DAT_10daaae8[index].held = 1;
-            FacePlayer(DAT_10db6ee8[index], ownPos, playerPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI;
             break;
         case BS004_STATE_RECOIL:
             DAT_10daaae8[index].held = 0;
@@ -1129,7 +1117,7 @@ int Bs004_Update(int index)
                 BOSS.lastState = 6;
                 BOSS.minionsDown = 0;
             }
-            FacePlayer(DAT_10db6ee8[index], ownPos, playerPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI;
             for (int spectator = BS004_SPECTATOR_FIRST; spectator < BS004_SPECTATOR_END; spectator++)
             {
                 AnimModel &watcher = DAT_10db6ee8[spectator];
@@ -1237,7 +1225,7 @@ int Bs004_Update(int index)
             }
             BOSS.motion = 0;
             moveMode = BS004_MOVE_WALK;
-            FaceMove(DAT_10db6ee8[index], move);
+            DAT_10db6ee8[index].targetHeading = atan2f(move.x, move.y) + BS004_PI;
             if ((BOSS.frames & 1) != 0)
             {
                 Vec4 where;
@@ -1264,7 +1252,7 @@ int Bs004_Update(int index)
             }
             BOSS.motion = 0;
             moveMode = BS004_MOVE_WALK;
-            FaceMove(DAT_10db6ee8[index], move);
+            DAT_10db6ee8[index].targetHeading = atan2f(move.x, move.y) + BS004_PI;
             if (BOSS.frames % 0xf == 0)
             {
                 Matrix4 poseA;
@@ -1341,7 +1329,7 @@ int Bs004_Update(int index)
             move.Copy(move * 5.0f);
             BlendMove(index, move, move, 0.7f, 0.3f);
             moveMode = BS004_MOVE_WALK;
-            FaceMove(DAT_10db6ee8[index], move);
+            DAT_10db6ee8[index].targetHeading = atan2f(move.x, move.y) + BS004_PI;
             if (BOSS.frames > 0x14 && DAT_10db6ee8[index].motionFrame == 0x116)
             {
                 BOSS.state = BS004_STATE_PICK;
@@ -1438,7 +1426,7 @@ int Bs004_Update(int index)
             }
             BlendMove(index, move, move, 0.8f, 0.2f);
             moveMode = BS004_MOVE_WALK;
-            FacePlayer(DAT_10db6ee8[index], ownPos, playerPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI;
             int frame = DAT_10db6ee8[index].motionFrame;
             if (frame == 0x134)
                 BOSS.state = BS004_STATE_PICK;
@@ -1486,7 +1474,7 @@ int Bs004_Update(int index)
                     BOSS.frames = 0;
                 }
             }
-            FacePlayer(DAT_10db6ee8[index], ownPos, playerPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI;
             break;
         case BS004_STATE_PLUNGE_A:
         {
@@ -1542,7 +1530,7 @@ int Bs004_Update(int index)
                 move.Fill(0.0f);
                 move.z = -2.0f;
                 BlendMove(index, move, move, 0.8f, 0.2f);
-                FacePlayer(DAT_10db6ee8[index], ownPos, playerPos);
+                DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI;
                 break;
             }
             if (BOSS.frames == BS004_RISE_SETTLE_FRAMES)
@@ -1557,7 +1545,7 @@ int Bs004_Update(int index)
                 BOSS.lastState = BS004_STATE_PLUNGE_B;
                 BOSS.frames = 0;
             }
-            FacePlayer(DAT_10db6ee8[index], ownPos, playerPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI;
             break;
         case BS004_STATE_PLUNGE_B:
         {
@@ -1690,7 +1678,7 @@ int Bs004_Update(int index)
             if (BOSS.frames < 0x79)
             {
                 if (BOSS.frames < 0x73)
-                    FacePlayer(DAT_10db6ee8[index], ownPos, playerPos);
+                    DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI;
             }
             else
                 BOSS.motion = 0x15;
@@ -1730,7 +1718,7 @@ int Bs004_Update(int index)
                 BOSS.state = BS004_STATE_PICK;
             if (BOSS.frames % 3 == 0)
                 StartBoneSpark(index);
-            FacePlayer(DAT_10db6ee8[index], ownPos, playerPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + BS004_PI;
             break;
         case BS004_STATE_PICK:
         {

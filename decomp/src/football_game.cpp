@@ -232,12 +232,10 @@ static __forceinline void FootballSayCut(int slot)
 // Turns `angle` into -pi..pi.
 static __forceinline void FootballWrapAngle(float &angle)
 {
-    for (; FB_PI < angle; angle -= FB_TWO_PI)
-    {
-    }
-    for (; angle < -FB_PI; angle += FB_TWO_PI)
-    {
-    }
+    while (FB_PI < angle)
+        angle -= FB_TWO_PI;
+    while (angle < -FB_PI)
+        angle += FB_TWO_PI;
 }
 
 // Resets the components of `v` that ran away (beyond +-FB_SANE_LIMIT) to 0.
@@ -301,10 +299,12 @@ int Map18_UpdateFootballGame()
 {
     if (DAT_1020c2e0 == 0)
     {
-        for (int slot = FB_SCENERY_FIRST_SLOT; slot < FB_SCENERY_END_SLOT; slot++)
+        int slot = FB_SCENERY_FIRST_SLOT;
+        while (slot < FB_SCENERY_END_SLOT)
         {
             if (DAT_1021f3c0[slot] == FB_SCENERY_KIND_A || DAT_1021f3c0[slot] == FB_SCENERY_KIND_B)
                 DAT_10db6ee8[slot].root->M_10194730(0x20, 0x200);
+            slot++;
         }
         DAT_1020c2e0 = 1;
     }
@@ -397,7 +397,8 @@ int Map18_UpdateFootballGame()
 
     if (DAT_1020c270 > 0)
         DAT_1020c270--;
-    for (int member = FOOTBALL_ROSTER_HUMAN; member < FB_ROSTER_END; member++)
+    int member = FOOTBALL_ROSTER_HUMAN;
+    while (member < FB_ROSTER_END)
     {
         if (member == FOOTBALL_ROSTER_HUMAN)
         {
@@ -415,6 +416,7 @@ int Map18_UpdateFootballGame()
             DAT_1020b430[slot].soccer.roleOwner[1] = 0;
             DAT_1020b430[slot].soccer.roleOwner[2] = 0;
         }
+        member++;
     }
     if (DAT_1020c270 != 0)
     {
@@ -833,9 +835,8 @@ int Map18_UpdateFootballGame()
     DAT_10db6ee8[FOOTBALL_BALL_SLOT].heading = atan2f(velocity.x, velocity.y);
     DAT_10db6ee8[FOOTBALL_BALL_SLOT].targetHeading = DAT_10db6ee8[FOOTBALL_BALL_SLOT].heading;
     DAT_10255514 = velocity.Length() / 30.0f + DAT_10255514;
-    for (; FB_TWO_PI < DAT_10255514; DAT_10255514 -= FB_TWO_PI)
-    {
-    }
+    while (FB_TWO_PI < DAT_10255514)
+        DAT_10255514 -= FB_TWO_PI;
     {
         Matrix4 lift = TranslationMatrix(0.0f, 0.0f, FB_BALL_RADIUS);
         Matrix4 roll = RotationX(DAT_10255514);

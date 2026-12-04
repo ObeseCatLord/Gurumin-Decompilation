@@ -106,11 +106,8 @@
 #define PRINCE_MOTION_IDLE 4
 #define PRINCE_MOTION_BLEND 5                    // Kind43 passes 5 as the blend length of PlayMotion
 
-// The heading that faces the player.
-static __forceinline float FacePlayer(const Vec4 &playerPos, const Vec4 &ownPos)
-{
-    return atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
-}
+// The heading towards the player is written out at each site: `atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) +
+// PRINCE_PI`.
 
 static __forceinline int DifficultyIsHard()
 {
@@ -196,21 +193,6 @@ static __forceinline void WrapAngle(float &angle)
         angle -= PRINCE_TWO_PI;
     while (angle < -PRINCE_PI)
         angle += PRINCE_TWO_PI;
-}
-
-// One edge of the arena triangle: 1 when the position and the arena centre lie on different sides of the edge that
-// starts at `corner` and runs along `edge` (the angles from the edge to the position and to the centre have opposite
-// signs). `delta` is the scratch vector.
-static __forceinline int SeparatedByEdge(const Vec4 &position, const Vec4 &corner, const Vec4 &edge, Vec4 &delta)
-{
-    float edgeAngle = atan2f(edge.x, edge.y);
-    delta.Copy(position - corner);
-    float positionSide = atan2f(delta.x, delta.y) - edgeAngle;
-    delta.Copy(corner * -1.0f);
-    float centreSide = atan2f(delta.x, delta.y) - edgeAngle;
-    WrapAngle(positionSide);
-    WrapAngle(centreSide);
-    return (positionSide < 0.0f && centreSide >= 0.0f) || (positionSide >= 0.0f && centreSide < 0.0f);
 }
 
 // The glow rings of the weapon: effect `effect` at the end node of the weapon (or its hand, or the root) every
@@ -812,12 +794,41 @@ int Prince_Update(int index)
         edgeAB.Copy(cornerB - cornerA);
         edgeBC.Copy(cornerC - cornerB);
         edgeCA.Copy(cornerA - cornerC);
-        if (SeparatedByEdge(ownPos, cornerA, edgeAB, delta))
-            separated = 1;
-        if (SeparatedByEdge(ownPos, cornerB, edgeBC, delta))
-            separated++;
-        if (SeparatedByEdge(ownPos, cornerC, edgeCA, delta))
-            separated++;
+        // Per edge of the arena triangle: the angles from the edge to the position and to the arena centre have opposite
+        // signs when the two lie on different sides of the edge.
+        {
+            float edgeAngle = atan2f(edgeAB.x, edgeAB.y);
+            delta.Copy(ownPos - cornerA);
+            float positionSide = atan2f(delta.x, delta.y) - edgeAngle;
+            delta.Copy(cornerA * -1.0f);
+            float centreSide = atan2f(delta.x, delta.y) - edgeAngle;
+            WrapAngle(positionSide);
+            WrapAngle(centreSide);
+            if ((positionSide < 0.0f && centreSide >= 0.0f) || (positionSide >= 0.0f && centreSide < 0.0f))
+                separated = 1;
+        }
+        {
+            float edgeAngle = atan2f(edgeBC.x, edgeBC.y);
+            delta.Copy(ownPos - cornerB);
+            float positionSide = atan2f(delta.x, delta.y) - edgeAngle;
+            delta.Copy(cornerB * -1.0f);
+            float centreSide = atan2f(delta.x, delta.y) - edgeAngle;
+            WrapAngle(positionSide);
+            WrapAngle(centreSide);
+            if ((positionSide < 0.0f && centreSide >= 0.0f) || (positionSide >= 0.0f && centreSide < 0.0f))
+                separated++;
+        }
+        {
+            float edgeAngle = atan2f(edgeCA.x, edgeCA.y);
+            delta.Copy(ownPos - cornerC);
+            float positionSide = atan2f(delta.x, delta.y) - edgeAngle;
+            delta.Copy(cornerC * -1.0f);
+            float centreSide = atan2f(delta.x, delta.y) - edgeAngle;
+            WrapAngle(positionSide);
+            WrapAngle(centreSide);
+            if ((positionSide < 0.0f && centreSide >= 0.0f) || (positionSide >= 0.0f && centreSide < 0.0f))
+                separated++;
+        }
         if (separated != 0)
         {
             DAT_1020b430[index].kind43.state = PRINCE_STATE_TELEPORT;
@@ -862,7 +873,7 @@ int Prince_Update(int index)
         if (DAT_1020b430[index].kind43.wobble == 0)
             DAT_1020b430[index].kind43.wobble = 1;
         wantMotion = PRINCE_MOTION_IDLE;
-        DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+        DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
         if (FUN_1013f880() % DAT_1020b430[index].kind43.frames < 0x97)
         {
             Vec4 away = playerPos - ownPos;
@@ -884,7 +895,7 @@ int Prince_Update(int index)
             DAT_10802bf8[index].step.z = PRINCE_FLOOR_HEIGHT - ownPos.z;
             DAT_10802bf8[index].step.Normalized3();
             DAT_10802bf8[index].step.Copy(DAT_10802bf8[index].step * 80.0f);
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             DAT_10db6ee8[index].root->matrix.SetIdentity();
             FUN_10065b10(index, 0x140, 1, 0);
             DAT_1020b430[index].kind43.frames++;
@@ -924,7 +935,7 @@ int Prince_Update(int index)
         float elevation = 0.0f;
         int reached = 0;
         DAT_1020b430[index].kind43.engaged = 1;
-        DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+        DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
         // The lean of the body while it punches: the tilt (DAT_10255160[slot][0]) follows the
         // elevation of the player at 0.06 per frame. Sets `reached` once the tilt has reached it.
         if (DAT_1020b430[index].kind43.frames < PRINCE_FRAMES_PART_THREE)
@@ -1029,7 +1040,7 @@ int Prince_Update(int index)
     else if (DAT_1020b430[index].kind43.state == PRINCE_STATE_PUNCH)
     {
         DAT_1020b430[index].kind43.engaged = 1;
-        DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+        DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
         DAT_10db6ee8[index].mode = 1;
         if (DAT_1020b430[index].kind43.frames < PRINCE_FRAMES_PART_TWO)
         {
@@ -1101,7 +1112,7 @@ int Prince_Update(int index)
         if (DAT_1020b430[index].kind43.frames < 10000)
         {
             DAT_1020b430[index].kind43.frames = DAT_1020b430[index].kind43.frames % 9 + 1;
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             if (DAT_10db6ee8[index].motionFrame == 0x13a)
             {
                 DAT_1020b430[index].kind43.counter++;
@@ -1158,7 +1169,7 @@ int Prince_Update(int index)
         LeanBody(index, DAT_10255160[index][0]);
         if (DAT_1020b430[index].kind43.frames < PRINCE_FRAMES_PART_TWO)
         {
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             if (ownPos.z >= 300.0f)
             {
                 if (ownPos.z <= 350.0f)
@@ -1215,7 +1226,7 @@ int Prince_Update(int index)
         if (frames < PRINCE_FRAMES_PART_TWO)
         {
             wantMotion = 2;
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             if (DAT_10db6ee8[index].m_238c != 0)
             {
                 DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_TWO;
@@ -1232,7 +1243,7 @@ int Prince_Update(int index)
         wantMotion = 0x1b;
         if (DAT_10db6ee8[index].motionFrame == 0x248 || DAT_10db6ee8[index].motionFrame == 0x256)
         {
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             DAT_1020b430[index].kind43.counter++;
             if (FUN_1013f880() % 1000 < DAT_1020b430[index].kind43.counter * 0x96)
                 DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_THREE;
@@ -1264,7 +1275,7 @@ int Prince_Update(int index)
         {
             DAT_1020b430[index].kind43.counter = 0x3c;
             wantMotion = PRINCE_MOTION_IDLE;
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             DAT_1020b430[index].kind43.frames++;
             goto finish;
         }
@@ -1277,7 +1288,7 @@ int Prince_Update(int index)
             move.z = (float)DAT_1020b430[index].kind43.counter;
             moveMode = PRINCE_MOVE_PLACE;
             LeanBody(index, DAT_10255160[index][0]);
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             DAT_1020b430[index].kind43.frames++;
             goto finish;
         }
@@ -1292,7 +1303,7 @@ int Prince_Update(int index)
             }
             if (DAT_10db6ee8[index].motionFrame == 0x248 || DAT_10db6ee8[index].motionFrame == 0x256)
             {
-                DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+                DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
                 DAT_1020b430[index].kind43.counter++;
                 if (FUN_1013f880() % 1000 < 700)
                     DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_THREE;
@@ -1333,7 +1344,7 @@ int Prince_Update(int index)
             wantMotion = 2;
             DAT_1020b430[index].kind43.wobble = 0;
             DAT_10db6ee8[index].mode = 1;
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             DAT_10db6ee8[index].m_238c = 0;
             FUN_100b9bb0(index, 0x4b, 0, 0);
         }
@@ -1348,14 +1359,14 @@ int Prince_Update(int index)
                 DAT_1020b430[index].kind43.wobble = 1;
                 FUN_10065b10(index, 0x147, 1, 0);
             }
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
         }
         else if (frames < PRINCE_FRAMES_PART_THREE)
         {
             wantMotion = 0x20;
             DAT_10db6ee8[index].holding = 1;
             DAT_10db6ee8[index].motionFrame = (frames - PRINCE_FRAMES_PART_TWO) / 3 + 0x406;
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             if (DAT_10db6ee8[index].motionFrame == 0x410)
             {
                 DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_THREE;
@@ -1446,7 +1457,7 @@ int Prince_Update(int index)
     {
         if (DAT_1020b430[index].kind43.frames == 0)
         {
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             if (distance2D > 600.0f)
             {
                 DAT_1020b430[index].kind43.frames = -1;
@@ -1558,7 +1569,7 @@ int Prince_Update(int index)
     {
         if (DAT_1020b430[index].kind43.frames == 0)
         {
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             if (distance2D > 500.0f)
             {
                 DAT_1020b430[index].kind43.frames = -1;
@@ -1676,7 +1687,7 @@ int Prince_Update(int index)
                 FUN_10065b10(index, 0x14b, 1, 0);
                 FUN_100b9bb0(index, 0x4b, 1, 0);
             }
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             DAT_1020b430[index].kind43.frames++;
             goto finish;
         }
@@ -1693,7 +1704,7 @@ int Prince_Update(int index)
             {
                 wantMotion = 0xb;
                 DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_TWO;
-                DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+                DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
                 DAT_10802bf8[index].step.Fill(0.0f);
             }
             StartLinkedSparks(index, 0x7c5, 0x7c7, 0x3715, 1.75f);
@@ -1713,7 +1724,7 @@ int Prince_Update(int index)
         int arc = 0;
         if (mf == 0xaf)
         {
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             SayRandomLine(index);
         }
         else if (mf > 0xaf && mf < 0xc6)
@@ -1726,7 +1737,7 @@ int Prince_Update(int index)
         }
         else if (mf > 0xcc && mf < 0xd8)
         {
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             if (DAT_10db6ee8[index].motionFrame == 0xd2)
                 SayRandomLine(index);
         }
@@ -1780,7 +1791,7 @@ int Prince_Update(int index)
             DAT_1020b430[index].kind43.counter = -3;
             DAT_1020b430[index].kind43.wobble = 0;
             DAT_10db6ee8[index].mode = 1;
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             DAT_1020b430[index].kind43.frames++;
             goto finish;
         }
@@ -1789,7 +1800,7 @@ int Prince_Update(int index)
             DAT_1020b430[index].kind43.wobble = 0;
             DAT_10db6ee8[index].mode = 1;
             wantMotion = 2;
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             if (DAT_10db6ee8[index].m_238c != 0)
             {
                 DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_TWO;
@@ -1801,7 +1812,7 @@ int Prince_Update(int index)
         if (DAT_1020b430[index].kind43.frames < PRINCE_FRAMES_PART_THREE)
         {
             wantMotion = 0x16;
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             if (DAT_10db6ee8[index].motionFrame == 0x1b8)
             {
                 // The burst at the right hand (effect 0x7ca) and its twin on a pose that leans with the body (0x3713).
@@ -2026,7 +2037,7 @@ int Prince_Update(int index)
         {
             DAT_1020b430[index].kind43.wobble = 1;
             DAT_1020b430[index].kind43.counter = -5;
-            DAT_10db6ee8[index].targetHeading = FacePlayer(playerPos, ownPos);
+            DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
             FUN_10065b10(index, 0x14a, 1, 0);
             DAT_1020b430[index].kind43.frames++;
             goto finish;

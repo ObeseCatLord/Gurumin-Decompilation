@@ -1314,3 +1314,16 @@ region_light keep their private Atan2 helpers for now: the plain wrapper doubled
   table but adds one store; no honest source found without a guard in the shared matrix4.h.
 - Idea 15 (ListBank::ReadToken): direct token[length] reads instead of `op` made it longer (726 -> 861); most residue
   is register roles and the loop head.
+
+## Round AC: idea 2 on vector constructors, local helpers (batch 465, +2)
+- ModelBank::LightForRoot matched when its model search loop became `while (i < N) { ... i++; }` instead of a stepped
+  `for`: the stepped loop rated the default-light block after it hot, and cl expanded the two one-element Vec4 array
+  constructors instead of calling the vector-constructor iterator 0x10004650 as the original does. Idea 2 also
+  decides call vs expand for the vector-constructor iterator, not only for math wrappers.
+- FUN_10019670 (Camera_ShiftOrbit) matched with the four height members copied into named float locals before the
+  height-ahead values (order: position, target, position goal, target goal) plus the per-arm offset copies.
+- A math wrapper inside a local (forceinline) helper is rated inside that helper and expanded; writing `atan2f(...)`
+  at each use instead gave the original's call pattern in Bs004_Update, Script_ValueCommand, Prince_Update and
+  Bs002_Update (all four now at or below their counts from before the wrapper sweep).
+- Idea 11 under the ruling: enemy_barrage.cpp already includes every real header it needs; only filler declarations
+  make Enemy_AimedShots match, so it stays open (tie-break, fragile under declaration entropy).

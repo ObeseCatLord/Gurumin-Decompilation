@@ -141,12 +141,6 @@ static __forceinline void StartResultEffect(int effect, int frame)
     DAT_10daaa80.Start(effect, position, -1, -1, 0, 0, frame, &placement, 0, 0);
 }
 
-// The angle (radians) of the step from `from` to `to`, turned so that 0 looks along -y.
-static __forceinline float HeadingBetween(const Vec4 &from, const Vec4 &to)
-{
-    return atan2f(to.x - from.x, from.y - to.y);
-}
-
 // 0x101011b0 (Script_ValueCommand). Runs value command `id` with `value` (see ValueCommand in value_command.h). The
 // commands from 30000 on are passed to the scene commands, and from 40000 on to Script_SystemCommand first. The
 // commands read and write the registers DAT_10c6356c.. directly. Unknown numbers do nothing. Returns 0.
@@ -1004,7 +998,7 @@ int Script_ValueCommand(int id, int value)
         Vec4 pointA;
         pointB.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
         pointA.Copy(DAT_118e69e8);
-        DAT_10db6ee8[0].targetHeading = -HeadingBetween(pointB, pointA);
+        DAT_10db6ee8[0].targetHeading = -atan2f(pointA.x - pointB.x, pointB.y - pointA.y);
         DAT_10db6ee8[0].heading = DAT_10db6ee8[0].targetHeading;
         DAT_10db6ee8[0].PlayMotion(0x58, 1, 5, 1.0f);
     }
@@ -1018,7 +1012,7 @@ int Script_ValueCommand(int id, int value)
         Vec4 pointA;
         pointB.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
         pointA.Copy(DAT_118e69e8);
-        DAT_10db6ee8[0].targetHeading = (float)value * PI_APPROX / DEGREES_HALF_TURN - HeadingBetween(pointB, pointA);
+        DAT_10db6ee8[0].targetHeading = (float)value * PI_APPROX / DEGREES_HALF_TURN - atan2f(pointA.x - pointB.x, pointB.y - pointA.y);
         DAT_10db6ee8[0].heading = DAT_10db6ee8[0].targetHeading;
     }
     else if (id == VALUE_PLAYER_MOTION)
@@ -1153,7 +1147,7 @@ int Script_ValueCommand(int id, int value)
         Vec4 pointA;
         pointB.Copy(DAT_10db6ee8[value].matrix.GetTranslation());
         pointA.Copy(DAT_118e69e8);
-        DAT_10db6ee8[value].targetHeading = -HeadingBetween(pointB, pointA);
+        DAT_10db6ee8[value].targetHeading = -atan2f(pointA.x - pointB.x, pointB.y - pointA.y);
         DAT_10db6ee8[value].heading = DAT_10db6ee8[value].targetHeading;
     }
     else if (id == VALUE_REMOVE_EFFECT_HOLD)
@@ -1175,7 +1169,7 @@ int Script_ValueCommand(int id, int value)
         pointB.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
         pointA.x = (float)DAT_10c6356c;
         pointA.y = (float)DAT_10c63570;
-        DAT_10db6ee8[0].targetHeading = (float)value * PI_APPROX / DEGREES_HALF_TURN - HeadingBetween(pointB, pointA);
+        DAT_10db6ee8[0].targetHeading = (float)value * PI_APPROX / DEGREES_HALF_TURN - atan2f(pointA.x - pointB.x, pointB.y - pointA.y);
         DAT_10db6ee8[0].heading = DAT_10db6ee8[0].targetHeading;
     }
     else if (id == VALUE_AND_REGISTER)

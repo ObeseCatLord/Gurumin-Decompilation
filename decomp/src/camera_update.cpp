@@ -219,7 +219,7 @@ static __forceinline void StepPathEye(const Vec4 &sample, float fraction, float 
     move.Copy((sample - DAT_11af3e28) * fraction);
     float moveLength = move.Length();
     look.Copy(sample - DAT_118e6c78);
-    if (fabs(atan2f(look.x, look.y) - heading) > PATH_EYE_TURN_LIMIT && DAT_1101d88c == 0)
+    if (fabs(atan2(look.x, look.y) - heading) > PATH_EYE_TURN_LIMIT && DAT_1101d88c == 0)
         StartCutBlend(previousEye, previousTarget, cutFlagged);
     if (moveLength > PATH_EYE_SPEED_THRESHOLD)
     {
@@ -262,7 +262,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
     DAT_10203440 = 1;
     Vec4 toEye;
     toEye.Copy(DAT_11af3e28 - DAT_118e6c78);
-    float heading = atan2f(toEye.x, toEye.y);
+    float heading = atan2(toEye.x, toEye.y);
     if (DAT_1101d88c != 0 && ++DAT_1101d88c >= CUT_BLEND_FRAMES)
         DAT_1101d88c = 0;
 
@@ -483,7 +483,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                         float length = (float)sqrt(DAT_11af3f58.x * DAT_11af3f58.x + DAT_11af3f58.y * DAT_11af3f58.y);
                         float ratio = DAT_11af3f58.x / length;
                         DAT_118e6cd8.RotateX(DAT_1101de18);
-                        angle = atan2f(heading2.x, -heading2.y) - ratio * FOLLOW_PUSH_TURN;
+                        angle = (float)atan2(heading2.x, -heading2.y) - ratio * FOLLOW_PUSH_TURN;
                     }
                     else
                     {

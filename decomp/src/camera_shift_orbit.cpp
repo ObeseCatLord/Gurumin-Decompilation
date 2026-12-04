@@ -41,6 +41,9 @@ extern "C" int FUN_10019670(void)
     {
         DAT_108393d8.Copy(DAT_108393d8 * SHIFT_FADE);
         DAT_10da93f0.Copy(DAT_10da93f0 * SHIFT_FADE);
+        // The offsets reach the camera copies at the end of each branch.
+        DAT_10866d98.Copy(DAT_108393d8);
+        DAT_10edbd48.Copy(DAT_10da93f0);
     }
     else
     {
@@ -83,8 +86,13 @@ extern "C" int FUN_10019670(void)
         while (targetTurn < PI_LOWER)
             targetTurn += TWO_PI;
         float targetHeadingAhead = targetTurn / steps + targetHeading;
-        float heightAhead = (DAT_10802be8.z - DAT_10866d98.z) / steps + DAT_10866d98.z;
-        float targetHeightAhead = (DAT_10c67ff0.z - DAT_10edbd48.z) / steps + DAT_10edbd48.z;
+        // Heights of the current points and the goals, read once (the heading steps above have already run).
+        float positionHeight = DAT_10866d98.z;
+        float targetHeight = DAT_10edbd48.z;
+        float positionGoalHeight = DAT_10802be8.z;
+        float targetGoalHeight = DAT_10c67ff0.z;
+        float heightAhead = (positionGoalHeight - positionHeight) / steps + positionHeight;
+        float targetHeightAhead = (targetGoalHeight - targetHeight) / steps + targetHeight;
         positionPoint.Fill(0.0f);
         targetPoint.Fill(0.0f);
         positionPoint.y = -radiusAhead;
@@ -99,9 +107,9 @@ extern "C" int FUN_10019670(void)
         targetPoint.Copy(targetPoint - DAT_10edbd48);
         DAT_108393d8.Copy(DAT_108393d8 * SHIFT_KEEP + positionPoint * SHIFT_STEP);
         DAT_10da93f0.Copy(DAT_10da93f0 * SHIFT_KEEP + targetPoint * SHIFT_STEP);
+        DAT_10866d98.Copy(DAT_108393d8);
+        DAT_10edbd48.Copy(DAT_10da93f0);
     }
-    DAT_10866d98.Copy(DAT_108393d8);
-    DAT_10edbd48.Copy(DAT_10da93f0);
     DAT_118e6cb8.Copy(DAT_118e6cb8 + DAT_10edbd48 * SHIFT_FROM_PREVIOUS +
                       (DAT_10f08aa0 - DAT_118e6cb8) * SHIFT_FROM_PREVIOUS);
     DAT_118e69e8.Copy(DAT_118e69e8 + DAT_10866d98 * SHIFT_FROM_PREVIOUS +

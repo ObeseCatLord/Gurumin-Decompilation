@@ -155,7 +155,8 @@ static __forceinline void StartEffect(int index, int effect, const Vec4 &where, 
     FUN_1001d8b0(index, effect, where, -1, -1, owner, value, frame, pose, options);
 }
 
-// The goal on the ring round the arena's middle: (cos, sin) of `angle` times `radius` at `height`.
+// The goal on the ring round the arena's middle: (cos, sin) of `angle` times `radius` at `height`. Only the ring-fall
+// arm uses it; the other arms set the goal inline with `goal.Set(cosf(..) * r, sinf(..) * r, ..)`.
 static __forceinline void RingGoal(Vec4 &goal, float angle, float radius, int height)
 {
     goal.Set(cosf(angle) * radius, sinf(angle) * radius, (float)height, 0.0f);
@@ -331,38 +332,6 @@ static __forceinline void ChooseFollowUp(Bs002State &st, CharSlot &slot, float d
     }
     else
         st.state = BS002_STATE_PICK;
-}
-
-// The trail of the claw run: every third frame three effects (0x6a2..0x6a4) at the claw side, every sixth a dust cloud
-// (0xbca) and a floor effect (0x714), and the balloons are blasted every frame.
-static __forceinline void ClawTrail(int index, AnimModel &model, CharSlot &slot, Bs002State &st, Vec4 &ownPos, const Vec4 &playerPos)
-{
-    EffectOptions options;
-    options.flags |= 2;
-    if (st.frames % 3 == 0)
-    {
-        Matrix4 pose;
-        Vec4 where;
-        Vec4 side;
-        side.Fill(0.0f);
-        side.x = (float)(st.direction * 100);
-        side.RotateZ(model.heading);
-        where.Copy(model.matrix.GetTranslation() + side);
-        pose.SetIdentity();
-        pose = RotationZ(atan2f(playerPos.x - where.x, playerPos.y - where.y) + BS002_PI);
-        pose.SetTranslation(where);
-        StartEffect(index, 0x6a2, where, 0, 0, 0, &pose, &options);
-        StartEffect(index, 0x6a3, where, 0, 0, 0, &pose, &options);
-        StartEffect(index, 0x6a4, where, 0, 0, 0, &pose, &options);
-        if (st.frames % 6 == 0)
-        {
-            StartEffect(index, 0xbca, where, 0, 0, 0, &pose, &options);
-            FUN_10065b10(index, 0x293, 1, 0);
-        }
-        pose._43 = DAT_104bfe24 + 5.0f;
-        StartEffect(index, 0x714, where, 0, 0, 0, &pose, &options);
-    }
-    FUN_100543a0(ownPos);
 }
 
 // Brings a bystander slot (0x3c..0x40) that was gone for a while back: a random place on the ring of 1000, full health
@@ -903,7 +872,7 @@ int Bs002_Update(int index)
             if (frames == 0)
                 DAT_1020b430[index].bs002.radiusBoost = 0;
             DAT_1020b430[index].bs002.radiusBoost += ((0x25 - frames) * 8) / 0x25;
-            RingGoal(goal, angle, (float)DAT_1020b430[index].bs002.radiusBoost + 1000.0f, DAT_1020b430[index].bs002.height);
+            goal.Set(cosf(angle) * ((float)DAT_1020b430[index].bs002.radiusBoost + 1000.0f), sinf(angle) * ((float)DAT_1020b430[index].bs002.radiusBoost + 1000.0f), (float)DAT_1020b430[index].bs002.height, 0.0f);
             scratch.Copy(goal - ownPos);
             moveMode = BS002_MOVE_TOWARDS;
             model.targetHeading = atan2f(scratch.x, scratch.y) + BS002_PI;
@@ -927,7 +896,7 @@ int Bs002_Update(int index)
             if (frames == 0)
                 DAT_1020b430[index].bs002.radiusBoost = 0;
             DAT_1020b430[index].bs002.radiusBoost += ((0x25 - frames) * 8) / 0x25;
-            RingGoal(goal, angle, (float)DAT_1020b430[index].bs002.radiusBoost + 1000.0f, DAT_1020b430[index].bs002.height);
+            goal.Set(cosf(angle) * ((float)DAT_1020b430[index].bs002.radiusBoost + 1000.0f), sinf(angle) * ((float)DAT_1020b430[index].bs002.radiusBoost + 1000.0f), (float)DAT_1020b430[index].bs002.height, 0.0f);
             scratch.Copy(goal - ownPos);
             moveMode = BS002_MOVE_TOWARDS;
             model.targetHeading = atan2f(scratch.x, scratch.y) + BS002_PI;
@@ -951,13 +920,15 @@ int Bs002_Update(int index)
             DAT_1020b430[index].bs002.frames++;
             if (DAT_1020b430[index].bs002.frames > 5)
             {
-                RingGoal(goal, (float)(DAT_1020b430[index].bs002.angle + DAT_1020b430[index].bs002.direction * 0x14) / 1000.0f, 1000.0f, DAT_1020b430[index].bs002.height);
+                float ringAngle = (float)(DAT_1020b430[index].bs002.angle + DAT_1020b430[index].bs002.direction * 0x14) / 1000.0f;
+                goal.Set(cosf(ringAngle) * 1000.0f, sinf(ringAngle) * 1000.0f, (float)DAT_1020b430[index].bs002.height, 0.0f);
                 scratch.Copy(goal - ownPos);
                 model.targetHeading = atan2f(scratch.x, scratch.y) + BS002_PI;
                 if (DAT_1020b430[index].bs002.frames > 0x14)
                 {
                     DAT_1020b430[index].bs002.angle += DAT_1020b430[index].bs002.direction * -8;
-                    RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, 1000.0f, DAT_1020b430[index].bs002.height);
+                    float steppedAngle = (float)DAT_1020b430[index].bs002.angle / 1000.0f;
+                    goal.Set(cosf(steppedAngle) * 1000.0f, sinf(steppedAngle) * 1000.0f, (float)DAT_1020b430[index].bs002.height, 0.0f);
                 }
                 else
                     goal.Set(ownPos.x, ownPos.y, (float)DAT_1020b430[index].bs002.height, 0.0f);
@@ -988,7 +959,7 @@ int Bs002_Update(int index)
             DAT_1020b430[index].bs002.angle = DAT_1020b430[index].bs002.direction * 0x1e - (int)(atan2f(-ownPos.y, -ownPos.x) * 1000.0f);
             float &radius = DAT_10255160[index][1];
             float ringAngle = (float)DAT_1020b430[index].bs002.angle / 1000.0f;
-            RingGoal(goal, ringAngle, radius, DAT_1020b430[index].bs002.height);
+            goal.Set(cosf(ringAngle) * radius, sinf(ringAngle) * radius, (float)DAT_1020b430[index].bs002.height, 0.0f);
             scratch.Copy(goal - ownPos);
             moveMode = BS002_MOVE_BLEND;
             model.targetHeading = atan2f(scratch.x, scratch.y) + BS002_PI;
@@ -1288,8 +1259,8 @@ int Bs002_Update(int index)
                 }
             }
             DAT_1020b430[index].bs002.angle += DAT_1020b430[index].bs002.direction * (DAT_1020b430[index].bs002.frames / 0xf);
-            RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, 1000.0f, DAT_1020b430[index].bs002.height);
-            goal.w = 1.0f;
+            float ringAngle = (float)DAT_1020b430[index].bs002.angle / 1000.0f;
+            goal.Set(cosf(ringAngle) * 1000.0f, sinf(ringAngle) * 1000.0f, (float)DAT_1020b430[index].bs002.height, 1.0f);
             scratch.Copy(goal - ownPos);
             moveMode = BS002_MOVE_TOWARDS;
             model.targetHeading = atan2f(scratch.x, scratch.y) + BS002_PI;
@@ -1412,8 +1383,8 @@ int Bs002_Update(int index)
                 DAT_1020b430[index].bs002.mode = 2;
                 if (frames < 0x1e)
                     DAT_1020b430[index].bs002.angle += ((0x1e - frames) * direction) / 2;
-                RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, 900.0f, DAT_1020b430[index].bs002.height);
-                goal.w = 1.0f;
+                float ringAngle = (float)DAT_1020b430[index].bs002.angle / 1000.0f;
+                goal.Set(cosf(ringAngle) * 900.0f, sinf(ringAngle) * 900.0f, (float)DAT_1020b430[index].bs002.height, 1.0f);
                 scratch.Copy(goal - ownPos);
                 moveMode = BS002_MOVE_TOWARDS;
                 if (DAT_1020b430[index].bs002.frames < 0x19)
@@ -1442,8 +1413,8 @@ int Bs002_Update(int index)
                     DAT_1020b430[index].bs002.mode = 0;
                 }
                 ringRadius -= (float)(frames - BS002_FRAMES_PART_TWO) * 1.5f;
-                RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, ringRadius, DAT_1020b430[index].bs002.height);
-                goal.w = 1.0f;
+                float ringAngle = (float)DAT_1020b430[index].bs002.angle / 1000.0f;
+                goal.Set(cosf(ringAngle) * ringRadius, sinf(ringAngle) * ringRadius, (float)DAT_1020b430[index].bs002.height, 1.0f);
                 scratch.Copy(goal - ownPos);
                 moveMode = BS002_MOVE_TOWARDS;
                 FUN_100543a0(goal);
@@ -1459,8 +1430,8 @@ int Bs002_Update(int index)
             {
                 DAT_1020b430[index].bs002.targetHeight = 0;
                 ringRadius -= 20.0f;
-                RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, ringRadius, DAT_1020b430[index].bs002.height);
-                goal.w = 1.0f;
+                float ringAngle = (float)DAT_1020b430[index].bs002.angle / 1000.0f;
+                goal.Set(cosf(ringAngle) * ringRadius, sinf(ringAngle) * ringRadius, (float)DAT_1020b430[index].bs002.height, 1.0f);
                 scratch.Copy(goal - ownPos);
                 moveMode = BS002_MOVE_TOWARDS;
                 if (ringRadius < -500.0f)
@@ -1686,7 +1657,8 @@ int Bs002_Update(int index)
             motion = 0x21;
             DAT_1020b430[index].bs002.angle += DAT_1020b430[index].bs002.direction * 0xf;
             DAT_1020b430[index].bs002.targetHeight = (int)(DAT_104bfe24 * 0.0f);
-            RingGoal(goal, (float)DAT_1020b430[index].bs002.angle / 1000.0f, DAT_10255160[index][1], DAT_1020b430[index].bs002.height);
+            float ringAngle = (float)DAT_1020b430[index].bs002.angle / 1000.0f;
+            goal.Set(cosf(ringAngle) * DAT_10255160[index][1], sinf(ringAngle) * DAT_10255160[index][1], (float)DAT_1020b430[index].bs002.height, 0.0f);
             scratch.Copy(goal - ownPos);
             moveMode = BS002_MOVE_TOWARDS;
             model.targetHeading = atan2f(scratch.x, scratch.y) + BS002_PI - (float)DAT_1020b430[index].bs002.direction * 0.6f;
@@ -1709,7 +1681,36 @@ int Bs002_Update(int index)
                 DAT_1020b430[index].bs002.lunging = 1;
             }
             if ((float)DAT_1020b430[index].bs002.height > DAT_104bfe24 - 150.0f && DAT_1020b430[index].bs002.frames > 10)
-                ClawTrail(index, model, slot, DAT_1020b430[index].bs002, ownPos, playerPos);
+                // The trail of the claw run: every third frame three effects (0x6a2..0x6a4) at the claw side, every
+                // sixth a dust cloud (0xbca) and a floor effect (0x714), and the balloons are blasted every frame.
+                {
+                EffectOptions options;
+                options.flags |= 2;
+                if (DAT_1020b430[index].bs002.frames % 3 == 0)
+                {
+                    Matrix4 pose;
+                    Vec4 where;
+                    Vec4 side;
+                    side.Fill(0.0f);
+                    side.x = (float)(DAT_1020b430[index].bs002.direction * 100);
+                    side.RotateZ(model.heading);
+                    where.Copy(model.matrix.GetTranslation() + side);
+                    pose.SetIdentity();
+                    pose = RotationZ(atan2f(playerPos.x - where.x, playerPos.y - where.y) + BS002_PI);
+                    pose.SetTranslation(where);
+                    StartEffect(index, 0x6a2, where, 0, 0, 0, &pose, &options);
+                    StartEffect(index, 0x6a3, where, 0, 0, 0, &pose, &options);
+                    StartEffect(index, 0x6a4, where, 0, 0, 0, &pose, &options);
+                    if (DAT_1020b430[index].bs002.frames % 6 == 0)
+                    {
+                        StartEffect(index, 0xbca, where, 0, 0, 0, &pose, &options);
+                        FUN_10065b10(index, 0x293, 1, 0);
+                    }
+                    pose._43 = DAT_104bfe24 + 5.0f;
+                    StartEffect(index, 0x714, where, 0, 0, 0, &pose, &options);
+                }
+                FUN_100543a0(ownPos);
+                }
         }
         else if (DAT_1020b430[index].bs002.state == BS002_STATE_SWIPE)
         {

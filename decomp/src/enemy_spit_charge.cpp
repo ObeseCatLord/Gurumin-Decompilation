@@ -330,10 +330,10 @@ int Enemy_SpitAndCharge(int index)
         from.Copy(from + place);
         from.z = from.z + SPITCHARGE_AHEAD_LIFT;
         to.Copy(from);
-        if (DAT_10db6ee8[index].m_238c == 0)
-            to.z = to.z - SPITCHARGE_AHEAD_DROP;
-        else
+        if (DAT_10db6ee8[index].m_238c != 0)
             to.z = to.z - SPITCHARGE_AHEAD_DROP_LOW;
+        else
+            to.z = to.z - SPITCHARGE_AHEAD_DROP;
         DAT_11b002c0 = DAT_10db6ee8[index].collisionFilter;
         if (DAT_10255f08 == 0 || DAT_10255f08->Collide(0, 0x4000000, &from, &to, &hit) == 0)
             ledgeAhead = 1;
@@ -477,14 +477,17 @@ int Enemy_SpitAndCharge(int index)
         if ((DAT_1020b430[index].approachFrames > SPITCHARGE_APPROACH_FRAMES && FUN_1013f880() % 200 == 0) ||
             (diff.Length2D() < SPITCHARGE_APPROACH_NEAR && FUN_1013f880() % 50 < 2) || blocked != 0)
         {
-            if (DAT_10db6ee8[index].m_238c == 0)
+            if (DAT_10db6ee8[index].m_238c != 0)
             {
-                if (drop <= SPITCHARGE_LEDGE_DROP)
-                {
-                    DAT_10db6ee8[index].m_238c = 1;
-                    DAT_1020b430[index].modeLocked = 1;
-                }
-                else
+                DAT_1020b430[index].actionStep = SPITCHARGE_STEP_SPIT;
+                DAT_1020b430[index].state = SPITCHARGE_GAIT_WALKING;
+                DAT_1020b430[index].gaitHold = 0;
+                DAT_1020b430[index].gaitFrames = 0;
+                DAT_1020b430[index].actionFrames = 0;
+            }
+            else
+            {
+                if (drop > SPITCHARGE_LEDGE_DROP)
                 {
                     DAT_1020b430[index].actionStep = SPITCHARGE_STEP_SPIT;
                     DAT_1020b430[index].state = SPITCHARGE_GAIT_WALKING;
@@ -492,14 +495,11 @@ int Enemy_SpitAndCharge(int index)
                     DAT_1020b430[index].gaitFrames = SPITCHARGE_SHORT_PAUSE;
                     DAT_1020b430[index].actionFrames = SPITCHARGE_SHORT_PAUSE;
                 }
-            }
-            else
-            {
-                DAT_1020b430[index].actionStep = SPITCHARGE_STEP_SPIT;
-                DAT_1020b430[index].state = SPITCHARGE_GAIT_WALKING;
-                DAT_1020b430[index].gaitHold = 0;
-                DAT_1020b430[index].gaitFrames = 0;
-                DAT_1020b430[index].actionFrames = 0;
+                else
+                {
+                    DAT_10db6ee8[index].m_238c = 1;
+                    DAT_1020b430[index].modeLocked = 1;
+                }
             }
         }
         if (DAT_1020b430[index].state == SPITCHARGE_GAIT_RECOVERING && DAT_1020b430[index].gaitHold == 1)
@@ -575,13 +575,7 @@ int Enemy_SpitAndCharge(int index)
             }
             DAT_1020b430[index].actionFrames = 0;
             DAT_1020b430[index].state = SPITCHARGE_GAIT_STILL;
-            if (flatRange >= SPITCHARGE_CHARGE_RANGE)
-            {
-                DAT_1020b430[index].actionStep = SPITCHARGE_STEP_APPROACH;
-                DAT_1020b430[index].gaitFrames = 0;
-                DAT_1020b430[index].gaitMotion = 0;
-            }
-            else
+            if (flatRange < SPITCHARGE_CHARGE_RANGE)
             {
                 DAT_1020b430[index].actionStep = SPITCHARGE_STEP_CHARGE;
                 DAT_1020b430[index].gaitMotion = 0;
@@ -599,6 +593,12 @@ int Enemy_SpitAndCharge(int index)
                 dustOptions.owner = index;
                 FUN_1001d8b0(index, SPITCHARGE_DUST_EFFECT, origin, -1, -1, &DAT_1021bdf8[index][1]->worldMatrix, 0,
                              0, &rotation, &dustOptions);
+            }
+            else
+            {
+                DAT_1020b430[index].actionStep = SPITCHARGE_STEP_APPROACH;
+                DAT_1020b430[index].gaitFrames = 0;
+                DAT_1020b430[index].gaitMotion = 0;
             }
         }
     }
@@ -630,7 +630,13 @@ int Enemy_SpitAndCharge(int index)
             DAT_1020b430[index].actionFrames < SPITCHARGE_CHARGE_HIT_TO)
             DAT_1021f6c0[index] = 1;
         DAT_1020b430[index].actionFrames++;
-        if (DAT_1020b430[index].actionFrames <= SPITCHARGE_CHARGE_END)
+        if (DAT_1020b430[index].actionFrames > SPITCHARGE_CHARGE_END)
+        {
+            DAT_1020b430[index].actionFrames = 0;
+            DAT_1020b430[index].actionStep = SPITCHARGE_STEP_APPROACH;
+            DAT_1020b430[index].turnsRight = 0;
+        }
+        else
         {
             if (DAT_1020b430[index].actionFrames == SPITCHARGE_CHARGE_REST)
             {
@@ -639,12 +645,6 @@ int Enemy_SpitAndCharge(int index)
             }
             else if (DAT_1020b430[index].actionFrames < SPITCHARGE_CHARGE_REST)
                 motion = SPITCHARGE_MOTION_CHARGE;
-        }
-        else
-        {
-            DAT_1020b430[index].actionFrames = 0;
-            DAT_1020b430[index].actionStep = SPITCHARGE_STEP_APPROACH;
-            DAT_1020b430[index].turnsRight = 0;
         }
     }
     else if (actionStep == SPITCHARGE_STEP_IDLE || actionStep == SPITCHARGE_STEP_TURN)
@@ -701,7 +701,15 @@ int Enemy_SpitAndCharge(int index)
         if (drop < SPITCHARGE_LIFT_NEAR_GROUND && DAT_1020b430[index].gaitFrames > SPITCHARGE_STRIDE_START)
             DAT_1020b430[index].gaitFrames = SPITCHARGE_STRIDE_END;
         DAT_1020b430[index].gaitFrames++;
-        if (DAT_1020b430[index].gaitFrames <= SPITCHARGE_STRIDE_END)
+        if (DAT_1020b430[index].gaitFrames > SPITCHARGE_STRIDE_END)
+        {
+            DAT_1020b430[index].gaitFrames = 0;
+            DAT_1020b430[index].state = SPITCHARGE_GAIT_RECOVERING;
+            DAT_1020b430[index].gaitHold = SPITCHARGE_PAUSE_FRAMES;
+            DAT_10db6ee8[index].verticalSpeed = DAT_10255160[index][0];
+            DAT_1020b430[index].gaitMotion = 3;
+        }
+        else
         {
             if (DAT_10db6ee8[index].m_238c == 1)
             {
@@ -716,9 +724,7 @@ int Enemy_SpitAndCharge(int index)
             {
                 if (DAT_10daaae8[index].stats[STAT_HEALTH] > 0)
                     DAT_10db6ee8[index].mode = 0;
-                if (DAT_10255160[index][0] >= SPITCHARGE_LIFT_LIMIT)
-                    DAT_10255160[index][0] = DAT_10255160[index][0] - SPITCHARGE_LIFT_STEP;
-                else
+                if (DAT_10255160[index][0] < SPITCHARGE_LIFT_LIMIT)
                 {
                     DAT_10255160[index][0] = SPITCHARGE_LIFT_FLOOR;
                     if (DAT_10db6ee8[index].m_237c > SPITCHARGE_LIFT_SCALE_LIMIT)
@@ -726,6 +732,8 @@ int Enemy_SpitAndCharge(int index)
                     if (DAT_10db6ee8[index].m_237c < SPITCHARGE_LIFT_SCALE_LIMIT)
                         DAT_10db6ee8[index].m_237c = SPITCHARGE_LIFT_SCALE_LIMIT;
                 }
+                else
+                    DAT_10255160[index][0] = DAT_10255160[index][0] - SPITCHARGE_LIFT_STEP;
                 if (drop < SPITCHARGE_LIFT_SKIP_GROUND)
                     DAT_1020b430[index].gaitFrames = SPITCHARGE_STRIDE_SKIP;
             }
@@ -735,14 +743,6 @@ int Enemy_SpitAndCharge(int index)
                 if (DAT_1020b430[index].gaitHold == 0)
                     DAT_10255160[index][0] = DAT_10db6ee8[index].verticalSpeed - SPITCHARGE_LIFT_RELEASE;
             }
-        }
-        else
-        {
-            DAT_1020b430[index].gaitFrames = 0;
-            DAT_1020b430[index].state = SPITCHARGE_GAIT_RECOVERING;
-            DAT_1020b430[index].gaitHold = SPITCHARGE_PAUSE_FRAMES;
-            DAT_10db6ee8[index].verticalSpeed = DAT_10255160[index][0];
-            DAT_1020b430[index].gaitMotion = 3;
         }
         if (DAT_10db6ee8[index].m_238c == 1)
             DAT_1020b430[index].gaitMotion = 0;

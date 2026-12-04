@@ -551,7 +551,17 @@ int Node::ParseChunks(GameFile *file, int a, int b, int keySum, unsigned int key
             else
             {
                 int found = FUN_10169840(node->folder, node->name, &vpacSlot);
-                if (found < 0)
+                if (found >= 0)
+                {
+                    node->mesh = DAT_10fa7478[found];
+                    node->packs = (VertexPack *)DAT_10ff2ff8[found];
+                    node->indexLists = (IndexList *)DAT_10fe01d8[found];
+                    node->packCount = DAT_10fee5e0[found];
+                    FUN_10169970(node->mesh);
+                    file->Seek(chunkSize, 1);
+                    node->ComputeBounds();
+                }
+                else
                 {
                     file->Read(&node->packCount, 1, 4);
                     node->packs = (VertexPack *)DAT_11b0b938(node->packCount * sizeof(VertexPack), "tmp[i]->m_vpack");
@@ -596,16 +606,6 @@ int Node::ParseChunks(GameFile *file, int a, int b, int keySum, unsigned int key
                         DAT_10fee5e0[vpacSlot] = node->packCount;
                         FUN_10169970(node->mesh);
                     }
-                    node->ComputeBounds();
-                }
-                else
-                {
-                    node->mesh = DAT_10fa7478[found];
-                    node->packs = (VertexPack *)DAT_10ff2ff8[found];
-                    node->indexLists = (IndexList *)DAT_10fe01d8[found];
-                    node->packCount = DAT_10fee5e0[found];
-                    FUN_10169970(node->mesh);
-                    file->Seek(chunkSize, 1);
                     node->ComputeBounds();
                 }
             }

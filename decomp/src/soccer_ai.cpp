@@ -43,10 +43,10 @@
 #define SOCCER_PROBE_LIFT 5.0f
 
 // True when `p` lies in the zone the team's players keep to (rows 2*team and 2*team + 1 of the pitch, doubled).
-static inline bool InTeamZone(const Vec4 &p, int team)
+static __forceinline bool InTeamZone(const Vec4 &p, int team)
 {
-    return (float)(DAT_10211000[team * 2].x << 1) < p.x && p.x < (float)(DAT_10211000[team * 2 + 1].x << 1) &&
-           (float)(DAT_10211000[team * 2].code << 1) < p.y && p.y < (float)(DAT_10211000[team * 2 + 1].code << 1);
+    return p.x > (float)(DAT_10211000[team * 2].x << 1) && p.x < (float)(DAT_10211000[team * 2 + 1].x << 1) &&
+           p.y > (float)(DAT_10211000[team * 2].code << 1) && p.y < (float)(DAT_10211000[team * 2 + 1].code << 1);
 }
 
 // Links the player `index` and its team mate `mate` in each other's role tables (who holds which role).
@@ -134,7 +134,7 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
         else
         {
             step.y -= SOCCER_AIM_SHORT;
-            if (SOCCER_CHASE_BALL_Y < ball.y && InTeamZone(pos, team))
+            if (ball.y > SOCCER_CHASE_BALL_Y && InTeamZone(pos, team))
                 me.pursuing = 1;
         }
         step.Copy(step - pos);
@@ -201,13 +201,13 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
             float lowX = (float)(DAT_10211000[team * 2].x << 1);
             if (nextX < lowX)
                 step.x = lowX - pos.x;
-            else if ((float)(DAT_10211000[team * 2 + 1].x << 1) < nextX)
+            else if (nextX > (float)(DAT_10211000[team * 2 + 1].x << 1))
                 step.x = (float)(DAT_10211000[team * 2 + 1].x << 1) - pos.x;
             float nextY = pos.y + step.y;
             float lowY = (float)DAT_10211000[team * 2].code;
             if (nextY < lowY)
                 step.y = lowY - pos.y;
-            else if ((float)DAT_10211000[team * 2 + 1].code < nextY)
+            else if (nextY > (float)DAT_10211000[team * 2 + 1].code)
                 step.y = (float)DAT_10211000[team * 2 + 1].code - pos.y;
             float angle = atan2f(dir.x, dir.y) + SOCCER_PI;
             DAT_10db6ee8[index].targetHeading = angle;
@@ -236,7 +236,7 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
             if ((pos - ball).Length2D() < SOCCER_JUMP_REACH && pos.z < ball.z - SOCCER_JUMP_HEIGHT &&
                 DAT_10db6ee8[index].m_238c != 0 && me.jumpCooldown == 0)
             {
-                if (DAT_10803ac0 >= 4.0f || (pos - ball).Length2D() <= 50.0f)
+                if (!(DAT_10803ac0 < 4.0f && (pos - ball).Length2D() > 50.0f))
                 {
                     DAT_10db6ee8[index].m_238c = 0;
                     me.jumpSpeed = SOCCER_JUMP_SPEED;
@@ -257,17 +257,17 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
                 turn = turn + SOCCER_TWO_PI;
             while (turn > SOCCER_PI)
                 turn = turn - SOCCER_TWO_PI;
-            if (fabsf(turn) >= SOCCER_TURN_DONE)
-            {
-                me.idleDelay = SOCCER_IDLE_DELAY;
-                DAT_10db6ee8[index].PlayMotion(SOCCER_MOTION_WALK, 0, 5, 1.0f);
-            }
-            else
+            if (fabsf(turn) < SOCCER_TURN_DONE)
             {
                 if (me.idleDelay == 0)
                     DAT_10db6ee8[index].PlayMotion(SOCCER_MOTION_IDLE, 0, 5, 1.0f);
                 if (me.idleDelay > 0)
                     me.idleDelay--;
+            }
+            else
+            {
+                me.idleDelay = SOCCER_IDLE_DELAY;
+                DAT_10db6ee8[index].PlayMotion(SOCCER_MOTION_WALK, 0, 5, 1.0f);
             }
             step.Fill(0.0f);
         }
@@ -277,42 +277,42 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
         int mode = 1;
         if (me.role == SOCCER_ROLE_FORWARD)
         {
-            if (team == 0)
+            if (team != 0)
             {
-                if (-SOCCER_ROLE_HOLD_Y < ball.y)
+                if (ball.y < SOCCER_ROLE_HOLD_Y)
                     mode = 1;
                 else
                 {
-                    dir.y = (float)DAT_10211000[8].y;
+                    dir.y = (float)-DAT_10211000[8].y;
                     dir.x = 0.0f;
                     mode = 2;
                 }
             }
-            else if (ball.y < SOCCER_ROLE_HOLD_Y)
+            else if (ball.y > -SOCCER_ROLE_HOLD_Y)
                 mode = 1;
             else
             {
-                dir.y = (float)-DAT_10211000[8].y;
+                dir.y = (float)DAT_10211000[8].y;
                 dir.x = 0.0f;
                 mode = 2;
             }
         }
-        else if (team == 0)
+        else if (team != 0)
         {
-            if (ball.y < SOCCER_ROLE_HOLD_Y)
+            if (ball.y > -SOCCER_ROLE_HOLD_Y)
                 mode = 1;
             else
             {
-                dir.y = (float)DAT_10211000[8].x;
+                dir.y = (float)-DAT_10211000[8].x;
                 dir.x = 0.0f;
                 mode = 2;
             }
         }
-        else if (-SOCCER_ROLE_HOLD_Y < ball.y)
+        else if (ball.y < SOCCER_ROLE_HOLD_Y)
             mode = 1;
         else
         {
-            dir.y = (float)-DAT_10211000[8].x;
+            dir.y = (float)DAT_10211000[8].x;
             dir.x = 0.0f;
             mode = 2;
         }
@@ -377,10 +377,10 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
                 int side = me.netSide;
                 if (side == 0 || side > 2)
                 {
-                    if (dir.y <= 0.0f)
-                        me.netSide = 2;
-                    else
+                    if (dir.y > 0.0f)
                         me.netSide = 1;
+                    else
+                        me.netSide = 2;
                 }
                 else
                 {
@@ -401,10 +401,10 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
                 int side = me.netSide;
                 if (side < 3)
                 {
-                    if (dir.x <= 0.0f)
-                        me.netSide = 4;
-                    else
+                    if (dir.x > 0.0f)
                         me.netSide = 3;
+                    else
+                        me.netSide = 4;
                 }
                 else
                 {
@@ -431,7 +431,7 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
                                        0, 5, 1.0f);
     }
 
-    if (goal.y < 0.0f && -SOCCER_CHASE_BALL_Y < ball.y)
+    if (goal.y < 0.0f && ball.y > -SOCCER_CHASE_BALL_Y)
     {
         Vec4 toGoal;
         Vec4 mateAToGoal;
@@ -479,7 +479,7 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
         }
     }
 
-    if (team == 0 && SOCCER_ROLE_PICK_BALL_Y < ball.y && me.role != SOCCER_ROLE_CHASER)
+    if (team == 0 && ball.y > SOCCER_ROLE_PICK_BALL_Y && me.role != SOCCER_ROLE_CHASER)
     {
         Vec4 selfPos;
         Vec4 mateAPos;
@@ -548,10 +548,10 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
                         relative = relative + SOCCER_SIDESTEP_ANGLE;
                     else if (me.sidestep == 2)
                         relative = relative - SOCCER_SIDESTEP_ANGLE;
-                    if (angleOfStep - angleToOther <= 0.0f)
-                        me.sidestep = 2;
-                    else
+                    if (angleOfStep - angleToOther > 0.0f)
                         me.sidestep = 1;
+                    else
+                        me.sidestep = 2;
                     step.y = -step.Length2D();
                     step.x = 0.0f;
                     step.RotateZ(-relative);
@@ -583,7 +583,7 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
         }
     }
 
-    if (step.Length2D() >= 1.0f)
+    if (!(step.Length2D() < 1.0f))
     {
         Matrix4 probe;
         Vec4 probePoint;

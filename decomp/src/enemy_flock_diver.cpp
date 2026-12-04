@@ -134,7 +134,7 @@ Matrix4 Scaling(float x, float y, float z);   // 0x101b13c0
 #define STRIKE_BOUNCE_LIMIT 25.0f
 #define STRIKE_MIN_FRAMES 100
 #define RISE_GAIN 1.1f
-#define STRIKE_PITCH -1.5708f      // 0xbfc90fb6 as a float
+#define STRIKE_PITCH -1.570792f
 #define STREAK_PERIOD 3
 #define FLASH_SOUND 0x2ad
 #define HURL_SOUND 0x2ae
@@ -298,17 +298,7 @@ int Enemy_FlockDiver(int index)
                     angle -= FLOCK_TWO_PI;
                 while (angle < -FLOCK_PI)
                     angle += FLOCK_TWO_PI;
-                if (fabsf(angle) >= RING_FAR_ANGLE)
-                {
-                    float ringAngle;
-                    if (angle > 0.0f)
-                        ringAngle = atan2f(selfPosition.y, selfPosition.x) + RING_FAR_SIDE;
-                    else
-                        ringAngle = atan2f(selfPosition.y, selfPosition.x) - RING_FAR_SIDE;
-                    move.Set(cosf(ringAngle) * RING_RADIUS_FREE, sinf(ringAngle) * RING_RADIUS_FREE, centre.z, 1.0f);
-                    moveMode = MOVE_FOLLOW;
-                }
-                else
+                if (fabsf(angle) < RING_FAR_ANGLE)
                 {
                     switch (index)
                     {
@@ -344,6 +334,16 @@ int Enemy_FlockDiver(int index)
                     if (move.Length2D() > RING_TURN_RANGE)
                         DAT_10db6ee8[index].targetHeading = atan2f(move.x, move.y) + FLOCK_PI;
                 }
+                else
+                {
+                    float ringAngle;
+                    if (angle > 0.0f)
+                        ringAngle = atan2f(selfPosition.y, selfPosition.x) + RING_FAR_SIDE;
+                    else
+                        ringAngle = atan2f(selfPosition.y, selfPosition.x) - RING_FAR_SIDE;
+                    move.Set(cosf(ringAngle) * RING_RADIUS_FREE, sinf(ringAngle) * RING_RADIUS_FREE, centre.z, 1.0f);
+                    moveMode = MOVE_FOLLOW;
+                }
             }
             else if (formation == FORMATION_PULL || (formation > FORMATION_BAND_LAST && formation < FORMATION_WIDE_END))
             {
@@ -355,22 +355,12 @@ int Enemy_FlockDiver(int index)
                     angle -= FLOCK_TWO_PI;
                 while (angle < -FLOCK_PI)
                     angle += FLOCK_TWO_PI;
-                if ((float)fabs(angle) >= RING_NEAR_ANGLE)
-                {
-                    float ringAngle;
-                    if (angle > 0.0f)
-                        ringAngle = atan2f(selfPosition.y, selfPosition.x) + RING_NEAR_SIDE;
-                    else
-                        ringAngle = atan2f(selfPosition.y, selfPosition.x) - RING_NEAR_SIDE;
-                    move.Set(cosf(ringAngle) * RING_RADIUS_FAR, sinf(ringAngle) * RING_RADIUS_FAR, FORMATION_SPOT_Y, 1.0f);
-                    moveMode = MOVE_FOLLOW;
-                }
-                else
+                if ((float)fabs(angle) < RING_NEAR_ANGLE)
                 {
                     float spread =
                         (float)((index - FLOCK_MIDDLE) * RING_SLOT_SPACING + DAT_1020b430[FLOCK_FORMATION_SLOT].flockClock);
                     float slotAngle = spread / RING_CLOCK_SCALE;
-                    move.Set(cosf(slotAngle) * RING_RADIUS_NEAR, sinf(slotAngle) * RING_RADIUS_NEAR, FORMATION_SPOT_Y, 1.0f);
+                    move.Set(cosf(slotAngle) * RING_RADIUS_NEAR, sinf(slotAngle) * RING_RADIUS_NEAR, RING_FLOOR_NEAR, 1.0f);
                     move.Copy(move - selfPosition);
                     speed = move.Length() * RING_SPEED_FACTOR;
                     if (speed > RING_SPEED_LIMIT_NEAR)
@@ -379,20 +369,30 @@ int Enemy_FlockDiver(int index)
                     move.Copy(move * speed);
                     moveMode = MOVE_STEP;
                     holdFlag = 0;
-                    if (speed >= RING_SPEED_SLOW)
-                        DAT_10db6ee8[index].targetHeading = atan2f(move.x, move.y) + FLOCK_PI;
-                    else
+                    if (speed < RING_SPEED_SLOW)
                         DAT_10db6ee8[index].targetHeading =
                             atan2f(playerPosition.x - selfPosition.x, playerPosition.y - selfPosition.y) + FLOCK_PI;
+                    else
+                        DAT_10db6ee8[index].targetHeading = atan2f(move.x, move.y) + FLOCK_PI;
+                }
+                else
+                {
+                    float ringAngle;
+                    if (angle > 0.0f)
+                        ringAngle = atan2f(selfPosition.y, selfPosition.x) + RING_NEAR_SIDE;
+                    else
+                        ringAngle = atan2f(selfPosition.y, selfPosition.x) - RING_NEAR_SIDE;
+                    move.Set(cosf(ringAngle) * RING_RADIUS_FAR, sinf(ringAngle) * RING_RADIUS_FAR, RING_FLOOR_FAR, 1.0f);
+                    moveMode = MOVE_FOLLOW;
                 }
             }
             else
             {
                 float ringAngle = atan2f(selfPosition.y, selfPosition.x);
-                if (state.flockSide == 0)
-                    ringAngle -= RING_ANGLE_STEP;
-                else
+                if (state.flockSide != 0)
                     ringAngle += RING_ANGLE_STEP;
+                else
+                    ringAngle -= RING_ANGLE_STEP;
                 if (FUN_1013f880() % RING_FLIP_PERIOD < RING_FLIP_BELOW)
                     state.flockSide = (state.flockSide == 0);
                 move.Set(cosf(ringAngle) * RING_RADIUS_FREE, sinf(ringAngle) * RING_RADIUS_FREE, RING_FLOOR, 1.0f);
@@ -426,27 +426,27 @@ int Enemy_FlockDiver(int index)
                 state.flockFrames = 0;
             }
         }
-        else if (index != FLOCK_FIRST)
+        else if (index == FLOCK_FIRST)
         {
-            float ringAngle = atan2f(DAT_10db6ee8[index - 1].matrix.translation.y,
-                                     DAT_10db6ee8[index - 1].matrix.translation.x);
-            state.flockSide = DAT_1020b430[index - 1].flockSide;
-            if (state.flockSide == 0)
-                ringAngle += 1.256637f;
+            float ringAngle = atan2f(selfPosition.y, selfPosition.x);
+            if (DAT_1020b430[FLOCK_FIRST].flockSide != 0)
+                ringAngle += RING_ANGLE_STEP_SMALL;
             else
-                ringAngle -= 1.256637f;
+                ringAngle -= RING_ANGLE_STEP_SMALL;
+            if (FUN_1013f880() % RING_LEADER_FLIP_PERIOD < RING_FLIP_BELOW)
+                DAT_1020b430[FLOCK_FIRST].flockSide = (DAT_1020b430[FLOCK_FIRST].flockSide == 0);
             move.Set(cosf(ringAngle) * RING_RADIUS_TURN, sinf(ringAngle) * RING_RADIUS_TURN, RING_FLOOR, 1.0f);
             moveMode = MOVE_FOLLOW;
         }
         else
         {
-            float ringAngle = atan2f(selfPosition.y, selfPosition.x);
-            if (DAT_1020b430[FLOCK_FIRST].flockSide == 0)
-                ringAngle -= RING_ANGLE_STEP_SMALL;
+            float ringAngle = atan2f(DAT_10db6ee8[index - 1].matrix.translation.y,
+                                     DAT_10db6ee8[index - 1].matrix.translation.x);
+            state.flockSide = DAT_1020b430[index - 1].flockSide;
+            if (state.flockSide != 0)
+                ringAngle -= 1.256637f;
             else
-                ringAngle += RING_ANGLE_STEP_SMALL;
-            if (FUN_1013f880() % RING_LEADER_FLIP_PERIOD < RING_FLIP_BELOW)
-                DAT_1020b430[FLOCK_FIRST].flockSide = (DAT_1020b430[FLOCK_FIRST].flockSide == 0);
+                ringAngle += 1.256637f;
             move.Set(cosf(ringAngle) * RING_RADIUS_TURN, sinf(ringAngle) * RING_RADIUS_TURN, RING_FLOOR, 1.0f);
             moveMode = MOVE_FOLLOW;
         }
@@ -549,15 +549,15 @@ int Enemy_FlockDiver(int index)
                 motion = FLOCK_MOTION_LAND;
                 move.z = DAT_10802bf8[index].position.z * LAND_SCALE;
             }
-            else if (DAT_10db6ee8[index].motionFrame == FLOCK_MOTION_END_FRAME)
-            {
-                state.state = FLOCK_STATE_CIRCLE;
-                state.flockFrames = 0;
-            }
-            else
+            else if (DAT_10db6ee8[index].motionFrame != FLOCK_MOTION_END_FRAME)
             {
                 motion = FLOCK_MOTION_DROP;
                 move.z = DAT_10802bf8[index].position.z / LAND_SPEED_DIVISOR;
+            }
+            else
+            {
+                state.state = FLOCK_STATE_CIRCLE;
+                state.flockFrames = 0;
             }
         }
         if (state.flockFrames - lead == RISE_PHASE_FLASH && selfPosition.z > DAT_104bfe24 - CEILING_MARGIN)
@@ -573,7 +573,7 @@ int Enemy_FlockDiver(int index)
                 pitch = acosf((effectPosition - playerPosition).Length2D() / (effectPosition - playerPosition).Length());
             else
                 pitch = 0.0f;
-            if (playerPosition.z < effectPosition.z)
+            if (effectPosition.z > playerPosition.z)
                 pitch = pitch * -1.0f;
             float zero = 0.0f;
             effectPosition.Fill(zero);
@@ -664,7 +664,9 @@ int Enemy_FlockDiver(int index)
             {
                 DAT_10802bf8[index].step.z = DAT_10802bf8[index].step.z - STRIKE_DRAG;
                 motion = FLOCK_MOTION_STRIKE;
-                if (FUN_100242c0(index, 0, DAT_10802bf8[index].step.Length2D(), 1, 1, 0) == 0)
+                if (FUN_100242c0(index, 0, DAT_10802bf8[index].step.Length2D(), 1, 1, 0) != 0)
+                    state.flockFrames = lead + SWOOP_WINDOW;
+                else
                 {
                     if (selfPosition.z < STRIKE_RANGE_FLOOR && selfPosition.Length2D() < STRIKE_RANGE)
                     {
@@ -681,8 +683,6 @@ int Enemy_FlockDiver(int index)
                     else
                         move.Copy(DAT_10802bf8[index].step);
                 }
-                else
-                    state.flockFrames = lead + SWOOP_WINDOW;
                 Matrix4 pose;
                 EffectOptions options;
                 Vec4 effectPosition;
@@ -828,12 +828,16 @@ int Enemy_FlockDiver(int index)
             else if (phase < SWOOP_PROBE_END)
             {
                 motion = FLOCK_MOTION_STRIKE;
-                if (FUN_100242c0(index, 0, DAT_10802bf8[index].step.Length2D(), 1, 1, 0) != 0 ||
-                    (selfPosition.z < DAT_104bfe24 && state.flockFrames - lead > STRIKE_MIN_FRAMES))
+                if (FUN_100242c0(index, 0, DAT_10802bf8[index].step.Length2D(), 1, 1, 0) != 0)
                 {
-                    float last = DAT_10802bf8[index].step.z;
                     state.flockFrames = lead + SWOOP_WINDOW;
-                    if (last > -1.0f)
+                    if (DAT_10802bf8[index].step.z > -1.0f)
+                        DAT_10802bf8[index].step.z = -1.0f;
+                }
+                else if (selfPosition.z < DAT_104bfe24 && state.flockFrames - lead > STRIKE_MIN_FRAMES)
+                {
+                    state.flockFrames = lead + SWOOP_WINDOW;
+                    if (DAT_10802bf8[index].step.z > -1.0f)
                         DAT_10802bf8[index].step.z = -1.0f;
                 }
                 else
@@ -884,7 +888,7 @@ int Enemy_FlockDiver(int index)
         motion = FLOCK_MOTION_FALL;
         move.z = CHAIN_CHASE_FALL;
         moveMode = MOVE_STEP;
-        if (selfPosition.z < DAT_104bfe24)
+        if (DAT_104bfe24 > selfPosition.z)
         {
             move.z = DAT_10802bf8[index].position.z * 0.95f;
             motion = FLOCK_MOTION_DROP;
@@ -967,20 +971,20 @@ int Enemy_FlockDiver(int index)
             if (index == 0x3d)
             {
                 angle = atan2f(selfPosition.y - playerPosition.y, selfPosition.x - playerPosition.x);
-                if (DAT_1020b430[0x3d].flockSide == 0)
-                    angle = angle - CHAIN_ANGLE_BASE - (float)DAT_1020b430[0x3d].flockFrames * CHAIN_WIDTH;
-                else
+                if (DAT_1020b430[0x3d].flockSide != 0)
                     angle = (float)DAT_1020b430[0x3d].flockFrames * CHAIN_WIDTH + angle + CHAIN_ANGLE_BASE;
+                else
+                    angle = angle - CHAIN_ANGLE_BASE - (float)DAT_1020b430[0x3d].flockFrames * CHAIN_WIDTH;
             }
             else
             {
                 angle = atan2f(DAT_10db6ee8[index - 2].matrix.translation.y - playerPosition.y,
                                DAT_10db6ee8[index - 2].matrix.translation.x - playerPosition.x);
                 state.flockSide = DAT_1020b430[index - 1].flockSide;
-                if (state.flockSide == 0)
-                    angle = angle + FLOCK_PI;
-                else
+                if (state.flockSide != 0)
                     angle = angle - FLOCK_PI;
+                else
+                    angle = angle + FLOCK_PI;
             }
             move.Set(cosf(angle) * CHAIN_ORBIT_RADIUS, sinf(angle) * CHAIN_ORBIT_RADIUS, 0.0f, 0.0f);
             move.Copy(move + playerPosition);
@@ -1007,10 +1011,10 @@ int Enemy_FlockDiver(int index)
         else if (step < CHAIN_END)
         {
             float angle = atan2f(selfPosition.y - playerPosition.y, selfPosition.x - playerPosition.x);
-            if (state.flockSide == 0)
-                angle = angle - CHAIN_ANGLE_BASE - (float)(state.flockFrames - CHAIN_FRAMES) * CHAIN_SPIRAL_ANGLE;
-            else
+            if (state.flockSide != 0)
                 angle = (float)(state.flockFrames - CHAIN_FRAMES) * CHAIN_SPIRAL_ANGLE + angle + CHAIN_ANGLE_BASE;
+            else
+                angle = angle - CHAIN_ANGLE_BASE - (float)(state.flockFrames - CHAIN_FRAMES) * CHAIN_SPIRAL_ANGLE;
             move.Set(cosf(angle) * CHAIN_ORBIT_RADIUS, sinf(angle) * CHAIN_ORBIT_RADIUS, 0.0f, 0.0f);
             move.Copy(move + playerPosition);
             moveMode = MOVE_FOLLOW;
@@ -1029,10 +1033,10 @@ int Enemy_FlockDiver(int index)
             }
             if (state.flockFrames == CHAIN_SPIRAL_FRAMES)
             {
-                if (move.z >= CHAIN_SPIRAL_LOW)
-                    state.flockFrames = CHAIN_SPIRAL_END;
-                else
+                if (move.z < CHAIN_SPIRAL_LOW)
                     state.flockFrames = CHAIN_SPIRAL_START;
+                else
+                    state.flockFrames = CHAIN_SPIRAL_END;
                 DAT_10802bf8[index].step.Copy(playerPosition);
             }
         }
@@ -1040,10 +1044,10 @@ int Enemy_FlockDiver(int index)
         {
             float angle = atan2f(selfPosition.y - DAT_10802bf8[index].position.y,
                                  selfPosition.x - DAT_10802bf8[index].position.x);
-            if (state.flockSide == 0)
-                angle = angle - CHAIN_ANGLE_BASE - (float)(state.flockFrames - 0x776) * CHAIN_SPIRAL_ANGLE;
-            else
+            if (state.flockSide != 0)
                 angle = (float)(state.flockFrames - 0x776) * CHAIN_SPIRAL_ANGLE + angle + CHAIN_ANGLE_BASE;
+            else
+                angle = angle - CHAIN_ANGLE_BASE - (float)(state.flockFrames - 0x776) * CHAIN_SPIRAL_ANGLE;
             if (state.flockFrames == CHAIN_SPIRAL_PHASE_COUNT)
                 FUN_10065b10(index, LAND_SOUND, 0, 0);
             move.Set(cosf(angle) * CHAIN_ORBIT_RADIUS, sinf(angle) * CHAIN_ORBIT_RADIUS, 0.0f, 0.0f);

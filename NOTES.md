@@ -1403,3 +1403,17 @@ from the compiler. Seven scratch matches applied:
   The joystick order was found by a swap/move hill climb from the cycle-derived candidates (a few dozen compiles).
 - Earlier attempts ("the original block order is not reachable by reordering cases alone") used the layout order of the
   surviving blocks, which leaves the merged arms out of the cycle.
+
+## Round AN: missing content, constant audit of mid drafts (batch 476)
+- Bs003_Update: the beam marker block (5450/6535 offsets, 0x100e5ad3), the laser block and the flame block (eye-root
+  origin, RotateX(1.5708), RotateZ(1.57075 - heading)) written from the asm; the health step divides by -3 on forms 1
+  and 2, form 3 sets health to 0. Masked instruction match 3734 -> 4090 of 4813; the aligned diff count rises because
+  the frame (0x3b0 vs 0x380) shifts every esp offset. NeoGalaxy state 0x20 rotates by rand() % 360 degrees. Bs004's
+  minion ring reads the counter before `tries++`/`fan++`.
+- Constant audit of 3-12 KB drafts: compare directions, swapped arms and constants fixed in FlockDiver (1949 -> ~1213),
+  Node::ParseChunks (2500 -> 2130), soccer AI, spit-charge enemy, field item menu, main menu, char update.
+- Case-order sweep: every other switch in open functions is already in the original's order; the lever needs arms
+  that are identical apart from registers in an otherwise matching function.
+- FUN_1000fd50: the sprite/arrow/pointer arms share a 21-byte run (push edx, mov, imul, add, call) and merge; the
+  original's sprite arm would share exactly 20 (no merge). No spelling found that cuts one byte without moving
+  registers.

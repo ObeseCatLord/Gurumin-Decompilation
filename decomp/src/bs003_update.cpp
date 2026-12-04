@@ -53,12 +53,16 @@
 #define BS003_PI 3.1415f
 #define BS003_TWO_PI 6.283f
 #define BS003_HALF_PI 1.57075f
+#define BS003_FLAME_PITCH 1.5708f           // the flame leaves the mouth rotated a quarter turn about x
 #define BS003_LEVEL_ANGLE 0.01745f          // a turn below this (one degree) counts as no turn
 #define BS003_TURN_PERIOD 30                // frames of a turning motion
 #define BS003_SHARD_COUNT 6
 #define BS003_THROWN_SHARDS 3
 #define BS003_ARENA_X 2075.0f               // x of the arena's centre line (the effects mirror around it)
 #define BS003_SOUND_VOLUME 1.0f
+#define BS003_GROUND_Z 5450.0f              // height of the ground the beam marker is projected onto
+#define BS003_MARKER_Z 6535.0f              // height of the beam marker (the eye height of the laser)
+#define BS003_BEAM_Z 6538.0f                // height the laser aims at
 
 // The sound/effect ids of the boss.
 #define BS003_SOUND_STEP 0x2ec
@@ -319,7 +323,7 @@ int Bs003_Update(int index)
             state.state = BS003_STATE_FIRST_FORM;
             state.bossFrame = 0x8fc;
             ResetBossRotation(index);
-            DAT_10daaae8[index].stats[STAT_HEALTH] += DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 3;
+            DAT_10daaae8[index].stats[STAT_HEALTH] += DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / -3;
         }
     }
     else if (state.state == BS003_STATE_FIRST_FORM)
@@ -384,7 +388,7 @@ int Bs003_Update(int index)
             DAT_10db6ee8[0].SetPosition(2587.0f, 0.0f, 6525.0f);
             DAT_104c00c8 = 0;
             DAT_10db6ee8[index].PlayMotion(10, 1, 0, 1.0f);
-            DAT_10daaae8[index].stats[STAT_HEALTH] += DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 3;
+            DAT_10daaae8[index].stats[STAT_HEALTH] += DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / -3;
             DAT_10db6ee8[index].m_0294 = 0;
             state.bossFrame++;
         }
@@ -430,8 +434,7 @@ int Bs003_Update(int index)
     {
         Bs003ApplyVariant(index, 3);
         RestartFrameTimer();
-        DAT_10daaae8[index].stats[STAT_HEALTH] += DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 3;
-        state.bossFrame = 0;
+        DAT_10daaae8[index].stats[STAT_HEALTH] = 0;
     }
 
     if (DAT_104bfe6c == 0)
@@ -530,49 +533,62 @@ int Bs003_Update(int index)
         DAT_10db6ee8[index].PlayMotion(motion, 0, 5, 1.0f);
     }
 
+#define BEAM_SLOT DAT_10f08880[state.bossBeamSlot]  // re-read at every use, as the original does
     if (HasKey(index, BS003_NODE_LASER, state.bossFrame) && state.bossFrame > 0 && state.bossBreathHeld == 0)
     {
+        // The laser leaves the eye root and aims at the boss's own position, raised to the beam height.
         Matrix4 muzzle;
         Vec4 mouth;
+        Vec4 eyeAt;
         Vec4 aim;
-        Vec4 target;
         EffectOptions options;
-        mouth.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
-        Vec4 eyeAt = Bs003Bone(BS003_BONE_EYE_ROOT)->worldMatrix.GetTranslation();
-        target.z = 6538.0f;
-        target.Copy(eyeAt);
-        float aimHeading = atan2f(target.x - mouth.x, target.y - mouth.y);
-        if (6538.0f <= target.z)
-            muzzle = RotationX((float)acosf(mouth.Length2D() / mouth.Length())) * RotationZ(aimHeading + BS003_PI);
+        mouth.Copy(bossPos);
+        mouth.z = BS003_BEAM_Z;
+        eyeAt.Copy(Bs003Bone(BS003_BONE_EYE_ROOT)->worldMatrix.GetTranslation());
+        aim.Copy(bossPos - eyeAt);
+        if (eyeAt.z < mouth.z)
+            muzzle = RotationX(acosf(aim.Length2D() / aim.Length())) * RotationZ(atan2f(aim.x, aim.y) + BS003_PI);
         else
-            muzzle = RotationX(-acosf(mouth.Length2D() / mouth.Length())) * RotationZ(aimHeading + BS003_PI);
-        muzzle.SetTranslation(target);
+            muzzle = RotationX(-acosf(aim.Length2D() / aim.Length())) * RotationZ(atan2f(aim.x, aim.y) + BS003_PI);
+        muzzle.SetTranslation(eyeAt);
         options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
         options.m_0000 = 0;
-        int beam = FUN_10034f70(&DAT_10db6ee8[0].matrix, 0.0f, 0.0f, -(DAT_10db6ee8[0].matrix._43 - 6538.0f), 0x32);
-        target.Fill(0.0f);
-        FUN_1001d8b0(index, 0x606, aim, -1, -1, &Bs003Bone(BS003_BONE_EYE_ROOT)->worldMatrix,
-                     (int)&DAT_10f08880[beam], 0, &muzzle, 0);
+        int beam = FUN_10034f70(&DAT_10db6ee8[0].matrix, 0.0f, 0.0f, -(DAT_10db6ee8[0].matrix._43 - mouth.z), 0x32);
+        aim.Fill(0.0f);
+        mouth.z = BS003_BEAM_Z;
+        FUN_1001d8b0(index, 0x606, aim, -1, -1, &Bs003Bone(BS003_BONE_EYE_ROOT)->worldMatrix, (int)&DAT_10f08880[beam], 0,
+                     &muzzle, 0);
         if (state.state < 7)
         {
-            FUN_1001d8b0(index, 0x608, target, -1, -1, 0, 0, 0, 0, &options);
+            FUN_1001d8b0(index, 0x608, mouth, -1, -1, 0, 0, 0, 0, &options);
             FUN_10054550(BS003_SOUND_BREATH_HEAD, 0xf, &mouth);
         }
         else
         {
+            // The third form's beam is a slot that sweeps: its marker starts at the eye, its step points away from
+            // the boss's side of the eye (40 units a frame) and the marker lives 50 frames.
+            Vec4 eye;
+            Vec4 from;
             Vec4 step;
-            Vec4 side;
             state.bossBeamSlot = beam;
-            Matrix4 &slot = DAT_10f08880[beam];
-            step.Copy(slot.GetTranslation());
-            step = step.Normalized3();
-            side = step * -1.0f;
-            slot.m[12] = target.x;
-            slot.m[13] = target.y;
-            slot.m[14] = 6550.0f;
-            slot.m[15] = 50.0f;
-            slot.m[0] = side.x;
-            slot.m[1] = side.y;
+            eye.Copy(Bs003Bone(BS003_BONE_EYE_ROOT)->worldMatrix.GetTranslation());
+            from.Copy(bossPos);
+            step.x = from.x - eye.x;
+            step.z = 0.0f;
+            step.y = from.y - eye.y;
+            step.Normalized3();
+            float distance = (eye - from).Length2D();
+            if (((eye - from) - step).Length2D() < distance)
+                step.Copy(step * -1.0f);
+            step.Copy(step * 40.0f);
+            BEAM_SLOT._11 = eye.x;
+            BEAM_SLOT._12 = eye.y;
+            BEAM_SLOT._13 = BS003_MARKER_Z;
+            eye.z = BS003_MARKER_Z;
+            BEAM_SLOT.SetTranslation(eye);
+            BEAM_SLOT._14 = 50.0f;
+            BEAM_SLOT._21 = step.x;
+            BEAM_SLOT._22 = step.y;
         }
         FUN_1003ad20(BS003_SOUND_BEAM, &mouth, BS003_SOUND_VOLUME);
     }
@@ -678,29 +694,53 @@ int Bs003_Update(int index)
         }
     }
 
-    if (state.bossBeamSlot >= 0)
+    if (state.bossBeamSlot > -1)
     {
-        Matrix4 &slot = DAT_10f08880[state.bossBeamSlot];
-        Vec4 playerHere = DAT_10db6ee8[0].matrix.GetTranslation();
-        slot.m[12] += slot.m[4];
-        slot.m[13] += slot.m[5];
-        Vec4 tip(slot.m[12], slot.m[13], slot.m[14], 0.0f);
-        float closeness = (playerHere - tip).Length2D();
-        if (closeness < 500.0f && FUN_1013f880() % 5 == 0)
+        // The slot's first row holds the beam marker (x, y, z and the frames left), its second row the marker's step.
+        // The beam's marker advances along its heading; the slot's translation is where the line from the eye
+        // through the marker meets the ground (BS003_GROUND_Z), and the marker itself decides the rock effects.
+        Vec4 previous;
+        Vec4 marker;
+        Vec4 ground;
+        Vec4 eye;
+        eye.Copy(Bs003Bone(BS003_BONE_EYE_ROOT)->worldMatrix.GetTranslation());
+        previous.Copy(BEAM_SLOT.GetTranslation());
+        marker.z = BEAM_SLOT._13;
+        BEAM_SLOT._11 = marker.x = BEAM_SLOT._21 + BEAM_SLOT._11;
+        ground.z = BS003_GROUND_Z;
+        BEAM_SLOT._12 = marker.y = BEAM_SLOT._22 + BEAM_SLOT._12;
+        float reach = (eye.z - BS003_GROUND_Z) / (eye.z - BS003_MARKER_Z);
+        ground.x = (eye.x - marker.x) * reach;
+        ground.y = (eye.y - marker.y) * reach;
+        ground.x = eye.x - ground.x;
+        ground.y = eye.y - ground.y;
+        BEAM_SLOT.SetTranslation(ground);
+        marker.x = marker.x - BS003_ARENA_X;
+        ground.Copy(marker);
+        if (ground.Length2D() < 500.0f && (int)BEAM_SLOT._14 % 5 == 0)
         {
-            Vec4 here(tip.x + BS003_ARENA_X, tip.y, 6600.0f, 0.0f);
+            Matrix4 pose;
             EffectOptions options;
+            ground.x = ground.x + BS003_ARENA_X;
             options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
             options.m_0000 = 0;
-            FUN_1001d8b0(index, 0x69d, here, -1, -1, 0, 0, 0, &mapPose, &options);
-            for (int delay = 5; delay <= 20; delay += 5)
-                FUN_1001d8b0(index, 0x138a, here, -1, -1, 0, 0, delay, &mapPose, &options);
-            FUN_1003ad20(0x2e6, &here, BS003_SOUND_VOLUME);
+            ground.z = BS003_BEAM_Z;
+            pose.SetIdentity();
+            pose.SetTranslation(ground);
+            ground.Fill(0.0f);
+            FUN_1001d8b0(index, 0x69d, ground, -1, -1, 0, 0, 0, &pose, &options);
+            FUN_1001d8b0(index, 0x138a, ground, -1, -1, 0, 0, 5, &pose, &options);
+            FUN_1001d8b0(index, 0x138a, ground, -1, -1, 0, 0, 10, &pose, &options);
+            FUN_1001d8b0(index, 0x138a, ground, -1, -1, 0, 0, 15, &pose, &options);
+            FUN_1001d8b0(index, 0x138a, ground, -1, -1, 0, 0, 20, &pose, &options);
+            FUN_1001d8b0(index, 0x138a, ground, -1, -1, 0, 0, 20, &pose, &options);
+            FUN_1003ad20(0x2e6, &pose.GetTranslation(), BS003_SOUND_VOLUME);
         }
-        slot.m[3] -= 1.0f;
-        if (slot.m[3] < 1.0f)
+        BEAM_SLOT._14 -= 1.0f;
+        if (BEAM_SLOT._14 < 1.0f)
             state.bossBeamSlot = -1;
     }
+#undef BEAM_SLOT
 
     if (state.bossRockFrames > 0)
     {
@@ -778,16 +818,17 @@ int Bs003_Update(int index)
 
     if (state.bossFlameOn != 0)
     {
+        // The flame leaves the eye root, a little in front of it along the boss's heading, and is stored in the
+        // boss's first effect matrix so the spray follows it.
         Vec4 flameAt;
-        Vec4 mouthAt;
         flameAt.Fill(0.0f);
         flameAt.z = -310.0f;
-        flameAt.RotateX(0.0f);
-        flameAt.RotateZ(DAT_10255160[index][0]);
-        mouthAt.Copy(flameAt + Bs003Bone(BS003_BONE_JAW)->worldMatrix.GetTranslation());
-        Matrix4 flameMatrix;
+        flameAt.RotateX(BS003_FLAME_PITCH);
+        flameAt.RotateZ(BS003_HALF_PI - DAT_10255160[index][0]);
+        flameAt.Copy(flameAt + Bs003Bone(BS003_BONE_EYE_ROOT)->worldMatrix.GetTranslation());
+        Matrix4 &flameMatrix = DAT_10868838[index][0];
         flameMatrix.SetIdentity();
-        flameMatrix.SetTranslation(mouthAt);
+        flameMatrix.SetTranslation(flameAt);
         if (state.bossFrame % 5 == 0)
         {
             Matrix4 spray;
@@ -795,16 +836,18 @@ int Bs003_Update(int index)
             options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
             options.m_0000 = 0;
             options.settings[0] = 1;
-            spray = RotationX(BS003_HALF_PI) * RotationZ(DAT_10255160[index][0] - BS003_HALF_PI);
-            spray.SetTranslation(mouthAt);
-            DAT_10daaa80.Start(0x4e2, mouthAt, -1, -1, &flameMatrix, 0, 0, &spray, &options, &DAT_10219770[index]);
+            spray = RotationX(BS003_FLAME_PITCH) * RotationZ(DAT_10255160[index][0] - BS003_HALF_PI);
+            spray.SetTranslation(flameAt);
+            flameAt.Fill(0.0f);
+            DAT_10daaa80.Start(0x4e2, flameAt, -1, -1, &flameMatrix, 0, 0, &spray, &options, &DAT_10219770[index]);
         }
         EffectOptions options;
         options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
         options.m_0000 = 0;
         options.m_000e = 5;
-        DAT_10daaa80.Start(0x4e7, mouthAt, -1, -1, &DAT_10db6ee8[index].root->Find("Bip01", 0)->worldMatrix, 0, 0, 0,
-                           &options, &DAT_10219770[index]);
+        flameAt.Fill(0.0f);
+        Node *bodyRoot = DAT_10db6ee8[index].root->Find("Bip01", 0);
+        DAT_10daaa80.Start(0x4e7, flameAt, -1, -1, &bodyRoot->worldMatrix, 0, 0, 0, &options, &DAT_10219770[index]);
     }
 
     if (state.state > 4)

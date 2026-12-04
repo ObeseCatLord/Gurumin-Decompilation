@@ -102,6 +102,9 @@
 #define COLOUR_ITEM_STACKS 0xffcccc
 #define COLOUR_ITEM_USABLE 0xffffcc
 #define COLOUR_ITEM_OTHER 0xccccff
+// The name of an item in the list, in the colour of its kind.
+#define DRAW_ITEM_NAME(colour)                                                                                         \
+    DAT_1020e538.DrawOutlinedIn(BAR_RIGHT, y + 2, DAT_1088e650[item].caption, colour, 0, fade, TEXT_SCALE, TEXT_OUTLINE)
 
 // The label of what the pointer is over (a frame at the lower right, fading in with DAT_104c0099).
 #define LABEL_FADE_FRAMES 15.0f
@@ -432,23 +435,20 @@ int FieldItemMenu_Draw()
                                     DAT_118d0ba8[DAT_104b7200.texWaku01].DrawTinted(0x1f6, y, 0x20a, y + BAR_HEIGHT,
                                                                                     0.75f, 0.125f, 0.875f, 0.25f, 0,
                                                                                     fade, 0, 0);
-                                int colour;
                                 int type = DAT_1088e6b0[item].type;
                                 if (type == 0)
                                 {
                                     if (DAT_108f667c[item].keepOnUse == 0)
-                                        colour = COLOUR_ITEM;
+                                        DRAW_ITEM_NAME(COLOUR_ITEM);
                                     else
-                                        colour = COLOUR_ITEM_KEPT;
+                                        DRAW_ITEM_NAME(COLOUR_ITEM_KEPT);
                                 }
                                 else if (type == ITEM_TYPE_STACKS)
-                                    colour = COLOUR_ITEM_STACKS;
+                                    DRAW_ITEM_NAME(COLOUR_ITEM_STACKS);
                                 else if (type == 2 || type == 3)
-                                    colour = COLOUR_ITEM_USABLE;
+                                    DRAW_ITEM_NAME(COLOUR_ITEM_USABLE);
                                 else
-                                    colour = COLOUR_ITEM_OTHER;
-                                DAT_1020e538.DrawOutlinedIn(BAR_RIGHT, y + 2, DAT_1088e650[item].caption, colour, 0, fade,
-                                                            TEXT_SCALE, TEXT_OUTLINE);
+                                    DRAW_ITEM_NAME(COLOUR_ITEM_OTHER);
                                 if (DAT_104bfe90 == shown)
                                 {
                                     FUN_1013f070(RENDER_BLEND_MODE, BLEND_ADD, 0);

@@ -349,7 +349,7 @@ extern "C" int FUN_10112140(void)
         DAT_104bf8f0 = FADE_FULL;
         DAT_104bf8e8 = 0;
         DAT_104bf8ec = 0;
-        DAT_1032d4b0 = -10.0f / 3.0f;
+        DAT_1032d4b0 = -20.0f / 3.0f;
         DAT_104bf8e4 = 0xf;
         MessageWindow_SetTitle(0);
         FUN_1000cb90("");
@@ -1091,7 +1091,7 @@ extern "C" int FUN_10112140(void)
     DAT_1021cff8 = 1;
     DAT_103086a8 = 0;
     DAT_1030c900 = 0;
-    DAT_1032d4b0 = -10.0f / 3.0f;
+    DAT_1032d4b0 = -20.0f / 3.0f;
     DAT_1042de20 = DAT_10c62ed0;
     DAT_104bf8bc = 0;
     DAT_104bf8c0 = 1;

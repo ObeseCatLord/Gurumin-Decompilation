@@ -956,10 +956,10 @@ int Bs004_Update(int index)
                         target.Copy(target + ownPos);
                         while (target.Length2D() > 1450.0f && tries < 30)
                         {
-                            fan++;
-                            tries++;
                             target.Fill(0.0f);
                             target.z = 300.0f - (float)(tries * 10);
+                            fan++;
+                            tries++;
                             target.RotateY((float)fan / 2.5f * BS004_PI);
                             target.Copy(target + ownPos);
                         }

@@ -1324,7 +1324,7 @@ int NeoGalaxy_Update(int index)
         {
             Vec4 spot;
             spot.y = (float)(FUN_1013f880() % 0x640);
-            spot.RotateZ((float)FUN_1013f880());
+            spot.RotateZ((float)(FUN_1013f880() % 0x168) * GALAXY_PI / 180.0f);
             spot.z = GALAXY_RING_HEIGHT;
             if (DAT_10db6ee8[index].matrix.translation.x > GALAXY_OFF_SCENE)
                 DAT_10db6ee8[index].SetPosition(spot.x, spot.y, spot.z);

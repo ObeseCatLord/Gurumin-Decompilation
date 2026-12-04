@@ -454,14 +454,14 @@ int Char_UpdateByKind(int index)
             if (DAT_1020b430[index].words[WORD_FLAG_A] == 0 && index >= ENEMY_SLOT_FIRST)
             {
                 DAT_1020b430[index].words[WORD_HIT] = 1;
-                DAT_1020b430[index].words[WORD_BEHAVIOUR] = DAT_10c635f8 != 2 ? -0x3c : -0x1e;
+                DAT_1020b430[index].words[WORD_BEHAVIOUR] = DAT_10c635f8 == 2 ? -0x1e : -0x3c;
             }
             break;
         case 0x33:
             if (DAT_1020b430[index].words[WORD_COUNTER] != 0 && DAT_1020b430[index].words[WORD_FLAG_A] == 0)
             {
                 DAT_1020b430[index].words[WORD_HIT] = 1;
-                DAT_1020b430[index].words[WORD_BEHAVIOUR] = DAT_10c635f8 != 2 ? -0x3c : -0x1e;
+                DAT_1020b430[index].words[WORD_BEHAVIOUR] = DAT_10c635f8 == 2 ? -0x1e : -0x3c;
             }
             break;
         case 0x34:

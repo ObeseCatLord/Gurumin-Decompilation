@@ -36,12 +36,12 @@ reading it, then `AGENTS.md`.
   stops past ~2200 blocks (F1; DrawLit still ~240 blocks short, clamp helpers ruled out).
 - Ruled out: original TU grouping, EH empty states, EN twins for big drafts, cl inline budget (it was missing source).
 
-## Progress (batch 479, `progress/jp/report.json`)
+## Progress (batch 483, `progress/jp/report.json`)
 | Measure | Value |
 |---|---|
-| Matched | 29.38% of code, 1265 of 1514 functions (APP + Packs + SoundArc + sound3d) |
-| Matched under the rules | 29.34% of code, 1264 of the 1265 matched functions |
-| Fuzzy match | 56.59% |
+| Matched | 30.07% of code, 1271 of 1514 functions (APP + Packs + SoundArc + sound3d) |
+| Matched under the rules | 30.04% of code, 1270 of the 1271 matched functions |
+| Fuzzy match | 56.68% |
 | Packs / SoundArc / sound3d | 38 of 51 / 11 of 11 / 148 of 159 |
 
 "Matched under the rules": a matched function counts only when its file declares no struct/class/union and no

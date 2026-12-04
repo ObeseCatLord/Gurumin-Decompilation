@@ -540,3 +540,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 476 | 48 | fable | round AN: Bs003 beam/laser/flame blocks and -3 health step, NeoGalaxy rand % 360 rotate, Bs004 ring counter; constant audit of 7 mid drafts (FlockDiver 1949 -> 1213, ParseChunks 2500 -> 2130, ...); case-order sweep found no other site; fuzzy 56.38% |
 | 477 | 49 | fable | round AO: +3 Char_DropEquipment, FUN_10026d80 (Fill(0.0f) instead of a zero local), Npc_PerchOnNeighbour (temporaries in one expression); constant audit of 9 more drafts |
 | 478 | 50 | fable | round AP: +1 Enemy_PerchAndSwoop (heading through the named float instead of a chain assignment); Menu_Main 1821 -> 162 aligned lines (one shared flag store); slot-lever sweep over all unmatched files |
+| 479 | 51 | fable | round AQ: Menu_Main 138 -> 85 marked lines; constant audit of 9 drafts (Enemy_RoamAndSpit 241 -> 145 with a `for` search loop); chain-assignment sweep found no site; fuzzy 56.59% |

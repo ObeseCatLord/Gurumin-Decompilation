@@ -177,7 +177,7 @@ int Script_SystemCommand(int command, int argument)
             if (DAT_1021f3c0[slot] == (char)0xb0 && (DAT_10db6ee8[slot].m_0280 == 0 || DAT_10db6ee8[slot].m_0280 == 1))
             {
                 int bit = slot - ROOM_BITS_FIRST_SLOT;
-                if (slot < ROOM_BITS_FIRST_SLOT + ROOM_BITS_BITS_PER_WORD)
+                if (slot <= ROOM_BITS_FIRST_SLOT + ROOM_BITS_BITS_PER_WORD - 1)
                     lowWord |= 1 << bit;
                 else
                     highWord |= 1 << (bit - ROOM_BITS_BITS_PER_WORD);
@@ -313,7 +313,7 @@ int Script_SystemCommand(int command, int argument)
         }
         if (first > -1 || second > -1)
         {
-            if (argument >= SHAGA_KIND_PAIRED_FIRST)
+            if (argument > SHAGA_KIND_PAIRED_FIRST - 1)
             {
                 if (first > -1)
                 {
@@ -491,7 +491,7 @@ int Script_SystemCommand(int command, int argument)
             DAT_10c64f2c[5] = 1;
         for (int flag = 1; flag < 4000; flag++)
         {
-            if (flag != 0x12a && flag != 0x9c2 && (flag < 0xc9a || flag > 0xcb2) && flag != 0xe0c && flag != 0x6fd &&
+            if (flag != 0x12a && flag != 0x9c2 && (flag <= 0xc99 || flag >= 0xcb3) && flag != 0xe0c && flag != 0x6fd &&
                 flag != 0x7d5 && flag != 0x7d4 && flag != 0x7db && flag != 0x7e0 && flag != 0x7e3 && flag != 0x7e5 &&
                 flag != 0x7eb && flag != 0x7ed && flag != 0x7ef && flag != 0x7f1 && flag != 0x807 && flag != 0x810 &&
                 flag != 0x811 && flag != 0x812 && flag != 0x814 && flag != 0x815 && flag != 0x816 && flag != 0x817 &&
@@ -654,12 +654,18 @@ int Script_SystemCommand(int command, int argument)
     }
     if (command == SYSCMD_UNLOCK_CURRENT_COSTUME)
     {
-        if (DAT_10c635f8 == 0)
+        switch (DAT_10c635f8)
+        {
+        case 0:
             DAT_104c0230 |= 2;
-        else if (DAT_10c635f8 == 1)
+            break;
+        case 1:
             DAT_104c0230 |= 1;
-        else if (DAT_10c635f8 == 2)
+            break;
+        case 2:
             DAT_104c0230 |= 4;
+            break;
+        }
         if (DAT_10c66cc0 == 1)
             DAT_104c0230 |= 0x10;
         if (DAT_10c66cc0 == 2)

@@ -74,7 +74,7 @@ Matrix4 RotationZ(float angle);   // 0x101b1b40
 #define POD_PARTNER_PERIOD 10              // motion frames between looks for partners
 #define POD_RIPE_TIMER 30                  // a pod that is above this is ripe
 #define POD_NEW_CHANCE 20                  // a pod starts ripening with a chance of this times podRipeness in 1000
-#define POD_RIPENING_MAX 3                 // no new pod starts while this many are growing
+#define POD_RIPENING_MAX 2                 // a new pod starts only while at most this many are growing
 #define POD_LOB_PERIOD 20
 #define POD_LOB_PICK 18
 #define POD_LOB_SPEED_SCALE 0.75f
@@ -424,7 +424,7 @@ int Enemy_PodLobber(int index)
                     {
                         if (FUN_1013f880() % 3 == 0)
                         {
-                            if (growing < POD_RIPENING_MAX && FUN_1013f880() % 1000 < state.podRipeness * POD_NEW_CHANCE)
+                            if (growing <= POD_RIPENING_MAX && FUN_1013f880() % 1000 < state.podRipeness * POD_NEW_CHANCE)
                             {
                                 state.words[word] = 1;
                                 state.podRipeness = 0;

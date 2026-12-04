@@ -29,6 +29,9 @@
 #include "hikari_warp.h"
 #include "game_script_flag.h"
 
+// The carried character's vertical reach is only 5: a light 15 above it still carries it, 15 below does not.
+#define WARP_CARRIED_REACH_Z 5.0f
+
 // Puts the light `slot` (route record `record`) on its start point: the first route point of kind HIKARI_START_KIND
 // when its record's script flag is set, else point 0; the position is unpacked from the point (kinds 6, 7 and 9 are
 // relative: negative values are taken modulo HIKARI_RELATIVE_WRAP), the first target is looked up and the light's step
@@ -300,8 +303,8 @@ int Char_HikariWarp(int slot, int variant)
                     DAT_10db6ee8[slot].matrix.m[12] - HIKARI_REACH_XY < DAT_10db6ee8[carried].matrix.m[12] + HIKARI_REACH_XY &&
                     DAT_10db6ee8[slot].matrix.m[13] + HIKARI_REACH_XY > DAT_10db6ee8[carried].matrix.m[13] - HIKARI_REACH_XY &&
                     DAT_10db6ee8[slot].matrix.m[13] - HIKARI_REACH_XY < DAT_10db6ee8[carried].matrix.m[13] + HIKARI_REACH_XY &&
-                    DAT_10db6ee8[slot].matrix.m[14] + HIKARI_REACH_Z > DAT_10db6ee8[carried].matrix.m[14] - HIKARI_REACH_Z &&
-                    DAT_10db6ee8[slot].matrix.m[14] - HIKARI_REACH_Z < DAT_10db6ee8[carried].matrix.m[14] + HIKARI_REACH_Z)
+                    DAT_10db6ee8[slot].matrix.m[14] + HIKARI_REACH_Z > DAT_10db6ee8[carried].matrix.m[14] - WARP_CARRIED_REACH_Z &&
+                    DAT_10db6ee8[slot].matrix.m[14] - HIKARI_REACH_Z < DAT_10db6ee8[carried].matrix.m[14] + WARP_CARRIED_REACH_Z)
                 {
                     DAT_1020b430[slot].hikariFollower = carried;
                     DAT_104bfdd8 = carried;

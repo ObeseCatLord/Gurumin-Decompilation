@@ -562,15 +562,10 @@ extern "C" int FUN_10112140(void)
         {
             DAT_10f65484 = 0;
             if (DAT_104bf8c0 == 1)
-            {
                 Scene_DrawFrame(0);
-                FUN_1013f070(RENDER_FLUSH_SCENE, 0, 0);
-            }
             else
-            {
                 Menu_DrawScene();
-                FUN_1013f070(RENDER_FLUSH_SCENE, 0, 0);
-            }
+            FUN_1013f070(RENDER_FLUSH_SCENE, 0, 0);
             DAT_10f65484 = 1;
         }
         else
@@ -735,7 +730,8 @@ extern "C" int FUN_10112140(void)
             DAT_104b7200.OpenWindow(WINDOW_COMMANDS, 0x94, 0x62, 0x100, 0x9c);
             DAT_104b7200.ConfirmWindow(WINDOW_COMMANDS);
             DAT_104b7200.SetWindowScroll(WINDOW_COMMANDS, 0x16);
-            DAT_104b7200.SetWindowLastItem(WINDOW_COMMANDS, 10);
+            if (DAT_104bfd20 == SHOP_MODE_UPGRADE)
+                DAT_104b7200.SetWindowLastItem(WINDOW_COMMANDS, 10);
         }
         else if (DAT_104bfd20 != SHOP_MODE_LIST)
         {
@@ -769,90 +765,99 @@ extern "C" int FUN_10112140(void)
             DAT_104bfd10 = 0;
             DAT_104b7200.CloseWindow(WINDOW_COMMANDS);
         }
-        else if (DAT_104bfd20 == SHOP_MODE_UPGRADE)
-        {
-            int item = DAT_1042e2a8[DAT_104bfd30];
-            int level = DAT_10874848.TestScriptFlag(DAT_1088e6b0[item].levelFlag + UPGRADE_FLAG_OFFSET);
-            int price = UPGRADE_PRICE_NONE;
-            if (level < 1)
-                price = UPGRADE_PRICE_FIRST;
-            if (level == 1)
-                price = UPGRADE_PRICE_LEVEL_1;
-            else if (level == 2)
-                price = UPGRADE_PRICE_LEVEL_2;
-            else if (level == 3)
-                price = UPGRADE_PRICE_LEVEL_3;
-            else if (level >= UPGRADE_LEVEL_MAX)
-            {
-                DAT_10202350 = 0;
-                FUN_1000ed70(TEXT_UPGRADE_LIMIT, 0, MESSAGE_FRAMES);
-                goto purchaseDone;
-            }
-            if (price <= DAT_10c6670c)
-            {
-                DAT_104c02d0 = item;
-                DAT_104bfd5c = 0;
-                DAT_10202350 = item;
-                DAT_104bfd28 = 3;
-                DAT_104bfd10 = 0;
-                DAT_104b7200.CloseWindow(WINDOW_COMMANDS);
-            }
-            else
-            {
-                DAT_10202350 = 0;
-                FUN_1000ed70(TEXT_NO_JUNK_POINTS, 0, MESSAGE_FRAMES);
-            }
-        }
-        else if (DAT_104bfd20 == SHOP_MODE_BUY)
-        {
-            int item = DAT_1042e2a8[DAT_104bfd30];
-            int price = ShopPrice(DAT_1088e6b0[item].price);
-            if (DAT_10254590 * price <= DAT_10daaae8[0].coins)
-            {
-                DAT_10202350 = item;
-                DAT_104bfd5c = 0;
-                DAT_104bfd28 = 3;
-                DAT_104bfd10 = 0;
-                DAT_104b7200.CloseWindow(WINDOW_COMMANDS);
-            }
-            else
-            {
-                DAT_10202350 = 0;
-                FUN_1000ed70(TEXT_NO_CASH, 0, MESSAGE_FRAMES);
-            }
-        }
         else
         {
-            int item = DAT_1042e2a8[DAT_104bfd30];
-            int price = ShopPrice(DAT_1088e6b0[item].price);
-            int wanted = DAT_10254590;
-            int total = wanted * price;
-            if (total <= DAT_10daaae8[0].coins)
+            int slot = DAT_104bfd30;
+            if (DAT_104bfd20 == SHOP_MODE_UPGRADE)
             {
-                int remaining = wanted;
-                if (FUN_10012130(&item, &remaining) != 0)
+                int item = DAT_1042e2a8[slot];
+                int level = DAT_10874848.TestScriptFlag(DAT_1088e6b0[item].levelFlag + UPGRADE_FLAG_OFFSET);
+                int price = UPGRADE_PRICE_NONE;
+                if (level <= 0)
+                    price = UPGRADE_PRICE_FIRST;
+                if (level == 1)
+                    price = UPGRADE_PRICE_LEVEL_1;
+                else if (level == 2)
+                    price = UPGRADE_PRICE_LEVEL_2;
+                else if (level == 3)
+                    price = UPGRADE_PRICE_LEVEL_3;
+                else if (level >= UPGRADE_LEVEL_MAX)
                 {
-                    DAT_10daaae8[0].coins -= total;
-                    FUN_1003ad20(SOUND_BOUGHT, 0, 1.0f);
-                    DAT_10202350 = DAT_1042e2a8[DAT_104bfd30];
+                    DAT_10202350 = 0;
+                    FUN_1000ed70(TEXT_UPGRADE_LIMIT, 0, MESSAGE_FRAMES);
+                    goto purchaseDone;
+                }
+                if (price <= DAT_10c6670c)
+                {
+                    DAT_104c02d0 = item;
+                    DAT_104bfd5c = 0;
+                    DAT_10202350 = item;
                     DAT_104bfd28 = 3;
                     DAT_104bfd10 = 0;
-                    DAT_104bfd5c = 0;
                     DAT_104b7200.CloseWindow(WINDOW_COMMANDS);
                 }
-                else if (wanted == remaining)
-                    FUN_1000ed70(TEXT_CANNOT_HOLD, 0, MESSAGE_FRAMES);
                 else
                 {
-                    FUN_1003ad20(SOUND_BOUGHT, 0, 1.0f);
-                    sprintf(scratch, TEXT_BOUGHT_ONLY, DAT_10254590 - remaining);
-                    FUN_1000ed70(TEXT_PACK_FULL, scratch, MESSAGE_FRAMES);
-                    DAT_10daaae8[0].coins -= (DAT_10254590 - remaining) * price;
+                    DAT_10202350 = 0;
+                    FUN_1000ed70(TEXT_NO_JUNK_POINTS, 0, MESSAGE_FRAMES);
+                }
+            }
+            else if (DAT_104bfd20 == SHOP_MODE_BUY)
+            {
+                int item = DAT_1042e2a8[slot];
+                int price = ShopPrice(DAT_1088e6b0[item].price);
+                if (DAT_10254590 * price <= DAT_10daaae8[0].coins)
+                {
+                    DAT_10202350 = item;
+                    DAT_104bfd5c = 0;
+                    DAT_104bfd28 = 3;
+                    DAT_104bfd10 = 0;
+                    DAT_104b7200.CloseWindow(WINDOW_COMMANDS);
+                }
+                else
+                {
+                    DAT_10202350 = 0;
+                    FUN_1000ed70(TEXT_NO_CASH, 0, MESSAGE_FRAMES);
                 }
             }
             else
-                FUN_1000ed70(TEXT_NO_CASH, 0, MESSAGE_FRAMES);
-            FUN_1000e750();
+            {
+                int item = DAT_1042e2a8[slot];
+                int price = ShopPrice(DAT_1088e6b0[item].price);
+                int wanted = DAT_10254590;
+                int total = wanted * price;
+                if (total <= DAT_10daaae8[0].coins)
+                {
+                    int given = item;
+                    int count = wanted;
+                    if (FUN_10012130(&given, &count) != 0)
+                    {
+                        DAT_10daaae8[0].coins -= total;
+                        FUN_1003ad20(SOUND_BOUGHT, 0, 1.0f);
+                        DAT_10202350 = DAT_1042e2a8[DAT_104bfd30];
+                        DAT_104bfd28 = 3;
+                        DAT_104bfd10 = 0;
+                        DAT_104bfd5c = 0;
+                        DAT_104b7200.CloseWindow(WINDOW_COMMANDS);
+                    }
+                    else
+                    {
+                        int remaining = count;
+                        if (wanted == remaining)
+                            FUN_1000ed70(TEXT_CANNOT_HOLD, 0, MESSAGE_FRAMES);
+                        else
+                        {
+                            FUN_1003ad20(SOUND_BOUGHT, 0, 1.0f);
+                            sprintf(scratch, TEXT_BOUGHT_ONLY, DAT_10254590 - remaining);
+                            FUN_1000ed70(TEXT_PACK_FULL, scratch, MESSAGE_FRAMES);
+                            DAT_10daaae8[0].coins -= (DAT_10254590 - remaining) * price;
+                        }
+                    }
+                }
+                else
+                    FUN_1000ed70(TEXT_NO_CASH, 0, MESSAGE_FRAMES);
+                FUN_1000e750();
+            }
         }
     purchaseDone:
         DAT_104bfd5c = 0;
@@ -912,7 +917,6 @@ extern "C" int FUN_10112140(void)
         DAT_1030c6bc = 0;
         DAT_104b7200.CloseWindow(WINDOW_MAIN_MENU);
     }
-    if (DAT_1030c7e0 != 0 || DAT_1030c7e4 != 0)
     {
         if (DAT_1030c7e0 != 0)
         {
@@ -921,6 +925,8 @@ extern "C" int FUN_10112140(void)
             FUN_1000cb90(TEXT_PICK_SAVE);
             DAT_1030c7e0 = 0;
         }
+        else if (DAT_1030c7e4 == 0)
+            goto skipLoadList;
         DAT_104bff00 = 1;
         DAT_1030c7e4 = 0;
         DAT_104b7200.CloseWindow(WINDOW_LOAD_FRAME);
@@ -961,6 +967,7 @@ extern "C" int FUN_10112140(void)
             DAT_104b7200.AddFlagEntry(WINDOW_SLOTS, text, picked);
         }
     }
+skipLoadList:
     if (DAT_1030c7ec != 0)
     {
         DAT_104b7200.CloseWindow(WINDOW_YESNO_PAGE);
@@ -1029,17 +1036,18 @@ extern "C" int FUN_10112140(void)
     CloseWindowInline(WINDOW_PAGE_B);
     MessageWindow_SetTitle(0);
     DAT_1030c7f0 = 0;
-    sprintf(DAT_1032d6a8, SAVE_NAME_FORMAT, DAT_104c02c0 * SLOTS_PER_PAGE + DAT_104bff04);
+    int picked = DAT_104bff04;
+    sprintf(DAT_1032d6a8, SAVE_NAME_FORMAT, DAT_104c02c0 * SLOTS_PER_PAGE + picked);
     FUN_1005cdc0(DAT_1032d6a8, 0);
-    DAT_104c02e8 = DAT_104c02c0 * SLOTS_PER_PAGE + 1 + DAT_104bff04;
     DAT_104bfd18 = 1;
+    DAT_104c02e8 = DAT_104c02c0 * SLOTS_PER_PAGE + 1 + picked;
     FUN_1015fe20(DAT_10f65370, "CONFIG", "LSF", DAT_104c02e8);
     DAT_104c02ec = 1;
     rand();
     if (DAT_10c62ed0 == MAP_STAGE)
     {
-        DAT_1030c500[0] = 1;
         DAT_104c0308 = 1;
+        DAT_1030c500[0] = 1;
         return 0;
     }
     Script_ValueCommand(0x1868b, 0);
@@ -1064,7 +1072,7 @@ extern "C" int FUN_10112140(void)
         DAT_10c63518 = 0;
         return 0;
     }
-    if (DAT_10c62ed0 == 2 || DAT_10c62ed0 == 4 || DAT_10c62ed0 == 5)
+    if (DAT_10c62ed0 == 2 || DAT_10c62ed0 == 4 || DAT_10c62ed0 == 5 || DAT_10c62ed0 == 6)
     {
         DAT_10db9240 = 0;
         DAT_10db9244 = 0;
@@ -1087,18 +1095,18 @@ extern "C" int FUN_10112140(void)
     }
     if (DAT_10c62ed0 == 3 || DAT_10c62ed0 == 0xc || DAT_10c62ed0 == DEBUG_MAP_SECOND)
         DAT_10db9248 = 0;
-    DAT_1021cff8 = 1;
-    DAT_103086a8 = 0;
-    DAT_1030c900 = 0;
-    DAT_1032d4b0 = -20.0f / 3.0f;
-    DAT_1042de20 = DAT_10c62ed0;
-    DAT_104bf8bc = 0;
-    DAT_104bf8c0 = 1;
-    DAT_104bf8e4 = 0xf;
+    DAT_104bf8f0 = FADE_FULL;
     DAT_104bf8e8 = 0;
     DAT_104bf8ec = 0;
-    DAT_104bf8f0 = FADE_FULL;
+    DAT_1032d4b0 = -20.0f / 3.0f;
+    DAT_104bf8e4 = 0xf;
+    DAT_1021cff8 = 1;
+    DAT_1042de20 = DAT_10c62ed0;
+    DAT_1030c900 = 0;
+    DAT_103086a8 = 0;
     DAT_104bfd50 = 1;
     DAT_104c00d0 = 0;
+    DAT_104bf8c0 = 1;
+    DAT_104bf8bc = 0;
     return 0;
 }

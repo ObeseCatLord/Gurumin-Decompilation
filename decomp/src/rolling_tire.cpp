@@ -469,11 +469,8 @@ int Enemy_RollingTire(int index, char hitFlag)
         while (DAT_10255160[index][1] > TIRE_TWO_PI)
             DAT_10255160[index][1] -= TIRE_TWO_PI;
     }
-    if (DAT_10255160[index][1] < 0.0f)
-    {
-        while (DAT_10255160[index][1] < 0.0f)
-            DAT_10255160[index][1] += TIRE_TWO_PI;
-    }
+    while (DAT_10255160[index][1] < 0.0f)
+        DAT_10255160[index][1] += TIRE_TWO_PI;
     if (DAT_1021bdf8[index][0] != 0)
     {
         DAT_1021bdf8[index][0]->matrix =

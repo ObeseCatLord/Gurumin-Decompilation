@@ -382,10 +382,10 @@ int Enemy_WanderHopAndSpit(int index)
                     DAT_1020b430[index].stepFrames = 0;
                     if (DAT_1020b430[index].alerted == 0)
                         DAT_1020b430[index].swoopStep = FUN_1013f880() % 3;
-                    else if (range >= HOPSPIT_NEAR_RANGE || DAT_1030b8f8[index] == 0)
-                        DAT_1020b430[index].swoopStep = HOPSPIT_STEP_HOP;
-                    else
+                    else if (range < HOPSPIT_NEAR_RANGE && DAT_1030b8f8[index] != 0)
                         DAT_1020b430[index].swoopStep = HOPSPIT_STEP_SPIT;
+                    else
+                        DAT_1020b430[index].swoopStep = HOPSPIT_STEP_HOP;
                     DAT_10802bf8[index].step.z = 0.0f;
                     DAT_10db6ee8[index].PlayMotion(HOPSPIT_WALK, 0, HOPSPIT_BLEND, HOPSPIT_MOTION_SPEED);
                 }
@@ -460,10 +460,10 @@ int Enemy_WanderHopAndSpit(int index)
                     if (pick == 2)
                         DAT_1020b430[index].alerted = 1;
                 }
-                else if (range >= HOPSPIT_NEAR_RANGE || DAT_1030b8f8[index] == 0)
-                    DAT_1020b430[index].swoopStep = HOPSPIT_STEP_HOP;
-                else
+                else if (range < HOPSPIT_NEAR_RANGE && DAT_1030b8f8[index] != 0)
                     DAT_1020b430[index].swoopStep = HOPSPIT_STEP_SPIT;
+                else
+                    DAT_1020b430[index].swoopStep = HOPSPIT_STEP_HOP;
                 if (DAT_1020b430[index].swoopStep == HOPSPIT_STEP_HOP)
                 {
                     FUN_10065b10(index, HOPSPIT_ALERT_SOUND, 0, 0);
@@ -502,10 +502,10 @@ int Enemy_WanderHopAndSpit(int index)
                 DAT_1020b430[index].stepFrames = 0;
                 if (DAT_1020b430[index].alerted == 0)
                     DAT_1020b430[index].swoopStep = FUN_1013f880() % 2;
-                else if (range >= HOPSPIT_NEAR_RANGE || DAT_1030b8f8[index] == 0)
-                    DAT_1020b430[index].swoopStep = HOPSPIT_STEP_HOP;
-                else
+                else if (range < HOPSPIT_NEAR_RANGE && DAT_1030b8f8[index] != 0)
                     DAT_1020b430[index].swoopStep = HOPSPIT_STEP_SPIT;
+                else
+                    DAT_1020b430[index].swoopStep = HOPSPIT_STEP_HOP;
                 DAT_10db6ee8[index].PlayMotion(HOPSPIT_WALK, 0, HOPSPIT_BLEND, HOPSPIT_MOTION_SPEED);
                 if (DAT_1020b430[index].alerted == 0)
                     FUN_1000d620(index, HOPSPIT_QUESTION_PROMPT, HOPSPIT_PROMPT_FRAMES);
@@ -574,8 +574,8 @@ int Enemy_WanderHopAndSpit(int index)
     }
     if (DAT_10255160[index][0] < 0.0f)
         DAT_10255160[index][0] = 0.0f;
-    float limit = step == HOPSPIT_STEP_REST ? HOPSPIT_REST_LOW : HOPSPIT_HOVER_LIMIT;
-    if (limit - aboveGround <= 0.0f)
+    float heightBelowLimit = (step == HOPSPIT_STEP_REST ? HOPSPIT_REST_LOW : HOPSPIT_HOVER_LIMIT) - aboveGround;
+    if (heightBelowLimit <= 0.0f)
         DAT_10db6ee8[index].move.z =
             DAT_10db6ee8[index].move.z + DAT_10255160[index][0] + DAT_10802bf8[index].step.z;
     else

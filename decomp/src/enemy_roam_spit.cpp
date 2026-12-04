@@ -297,15 +297,12 @@ int Enemy_RoamAndSpit(int index)
                 }
             }
         }
-        slot = ROAM_FIRST_FRIEND_SEARCH;
-        do
-        {
-            if (DAT_1021f3c0[slot] == ROAM_FRIEND_KIND)
+        int friendSlot;
+        for (friendSlot = ROAM_FIRST_FRIEND_SEARCH; friendSlot < ROAM_SLOT_END; friendSlot++)
+            if (DAT_1021f3c0[friendSlot] == ROAM_FRIEND_KIND)
                 break;
-            slot++;
-        } while (slot < ROAM_SLOT_END);
-        int end = slot + ROAM_CROWD_SLOTS;
-        for (; slot < end && slot < ROAM_SLOT_END; slot++)
+        int end = friendSlot + ROAM_CROWD_SLOTS;
+        for (slot = friendSlot; slot < end && slot < ROAM_SLOT_END; slot++)
         {
             pos.Copy(DAT_10db6ee8[slot].matrix.GetTranslation());
             if ((slot > ROAM_PLAYER_SLOTS && self.z < ROAM_HIGH_FLIGHT) || self.z < ROAM_LOW_FLIGHT)

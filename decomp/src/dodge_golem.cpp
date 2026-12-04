@@ -55,8 +55,9 @@
 #define SPIN_STEP_X 0.01f
 #define SPIN_STEP_Z 0.02f
 #define WOBBLE_PERIOD 0x3c
-#define WOBBLE_RISE_END 0xf
-#define WOBBLE_FALL_START 0x2d
+#define WOBBLE_RISE_LAST 0xe       // the rising half of the cycle is steps 0..0xe
+#define WOBBLE_FALL_START 0x2d     // steps from 0x2d up are the falling half
+#define WOBBLE_FALL_LAST 0x2c
 #define WOBBLE_MIDDLE 0x1e
 
 // Snapping (PIECE_SNAPPING) lasts SNAP_FRAMES frames.
@@ -295,9 +296,9 @@ int DodgeGame_UpdateGolemPiece(int index)
             position.RotateZ(0.01f);
             position.y += RING_RADIUS;
             int step = DAT_1020b430[index].wait % WOBBLE_PERIOD;
-            if (step >= WOBBLE_RISE_END && step < WOBBLE_FALL_START)
+            if (step > WOBBLE_RISE_LAST && step < WOBBLE_FALL_START)
                 step = WOBBLE_MIDDLE - step;
-            else if (step >= WOBBLE_FALL_START)
+            else if (step > WOBBLE_FALL_LAST)
                 step -= WOBBLE_PERIOD;
             position.z += (float)step;
             DAT_10868838[index][0].SetTranslation(position);

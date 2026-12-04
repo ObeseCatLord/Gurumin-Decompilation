@@ -1450,3 +1450,11 @@ from the compiler. Seven scratch matches applied:
 - Round AP also: Menu_Main's background-redraw flag stored once after the if/else (aligned diff lines 1821 -> 162);
   Npc_ShockByLink `spark.Fill(0.0f)` (115 -> 56); Char_SpiritUpdate without the reused `speed` local (83 -> 79).
   The packer's slot sort replays offline from one slots.py dump (session scratchpad lane_p3/psim.py).
+
+## Round AQ: Menu_Main, constant audit (batch 479)
+- Menu_Main (FUN_10112140) 138 -> 85 marked diff lines, still DIFF. Honest changes that moved the layout: the shop else-chain loads DAT_104bfd30 into one local; the UPGRADE arm re-tests the shop mode after its window calls (jump threading across calls that may write the global is blocked, so the re-test stays); the c7e0/c7e4 join is one body with a skip label (original layout is A ? X : (B ? skip)); the background redraw then-arm shares one flush with the store after it; the buy-multiple arm has escaped copies (given/count) and a plain register copy (remaining); store order at the map-start tail, MAP_STAGE and save load; costumes == 6. Calling AddFlagEntry directly (dropping the text/picked locals) or duplicating the load-list body both lose (size 10048 / 10896). Remaining diffs are register-only and follow the key order of the constant webs (key(1) vs key(-1) differ by 1 in blocks with C=2); whatkey AUTO found no improving swap.
+- Constant audit of nine more drafts: compare limits and constants in DodgeGame_UpdateGolemPiece, Enemy_StalkAndClaw,
+  Script_SystemCommand, Char_HikariWarp, Enemy_PodLobber, Enemy_WanderHopAndSpit (407 -> 381), Enemy_RollingTire,
+  FieldItemMenu_Update. Enemy_RoamAndSpit 241 -> 145: the friend search as a `for` over slots 0x5c..0x7b with its own
+  counter (the original unrolls it 8x; the do-while on the shared slot variable did not unroll).
+- Chain-assignment sweep: no unmatched function has a named local already carrying the chained value.

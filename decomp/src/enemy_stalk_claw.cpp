@@ -146,7 +146,7 @@ Matrix4 RotationX(float angle);   // 0x101b1ad0
 #define CLAW_DOUBLE_LUNGE (-12.0f)
 #define CLAW_DOUBLE_FLARE_FRAME 0x6f
 #define CLAW_DOUBLE_END 0x95
-#define CLAW_DOUBLE_WALK (-5.0f)
+#define CLAW_DOUBLE_WALK (-4.0f)
 // Slam (step 6)
 #define CLAW_SLAM_SOUND 0x1d1
 #define CLAW_SLAM_TURN_END 0x17c

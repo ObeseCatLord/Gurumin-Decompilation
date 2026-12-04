@@ -321,7 +321,7 @@ int FieldItemMenu_Update()
                         }
                     }
                     else if (DAT_104b7200.IsAnyWindowBusy() == 0 && left == BUTTON_PRESSED && DAT_104bfe1c != 0 &&
-                             DAT_104c0099 > 14)
+                             DAT_104c0099 >= MENU_ANIM_FRAMES)
                     {
                         int clickX = mouse[0];
                         int clickY = mouse[1];
@@ -353,7 +353,7 @@ int FieldItemMenu_Update()
                         }
                     }
                 }
-                if (DAT_104c0148 == 0 && DAT_104bfe1c != 0 && DAT_104c0099 > 14 && DAT_1032d69c != 0 &&
+                if (DAT_104c0148 == 0 && DAT_104bfe1c != 0 && DAT_104c0099 >= MENU_ANIM_FRAMES && DAT_1032d69c != 0 &&
                     DAT_104b7200.IsAnyWindowBusy() == 0)
                 {
                     if (DAT_1065cb30 == 0)
@@ -490,7 +490,7 @@ int FieldItemMenu_Update()
         DAT_1020c2d8 = 0;
         if (DAT_104c03c8 != 0)
             goto frame_end;
-        if (DAT_104c0148 == 0 && DAT_104c0099 > 14 && DAT_104bfe1c != 0 && DAT_104b7200.IsAnyWindowBusy() == 0 &&
+        if (DAT_104c0148 == 0 && DAT_104c0099 >= MENU_ANIM_FRAMES && DAT_104bfe1c != 0 && DAT_104b7200.IsAnyWindowBusy() == 0 &&
             DAT_104c0028 == 0)
         {
             if (stickY == 0 && stickX == 0)

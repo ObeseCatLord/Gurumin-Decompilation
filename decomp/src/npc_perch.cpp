@@ -250,10 +250,16 @@ int Npc_PerchOnNeighbour(int index)
              DAT_10db6ee8[DAT_1020b430[index].neighbour].matrix.GetTranslation()).LengthSquared3() <
                 PERCH_HEAD_REACH_SQUARED &&
             DAT_10db6ee8[DAT_1020b430[index].neighbour].matrix.translation.x > PERCH_UNPLACED_X)
+        {
+            // Seat on the neighbour's head model when it is near and placed, else on the neighbour itself.
             seat.Copy(DAT_1021bdf8[DAT_1020b430[index].neighbour][0]->worldMatrix.GetTranslation());
+            DAT_10db6ee8[index].SetPosition(seat.x, seat.y, seat.z + PERCH_SEAT_HEIGHT);
+        }
         else
+        {
             seat.Copy(DAT_10db6ee8[DAT_1020b430[index].neighbour].matrix.GetTranslation());
-        DAT_10db6ee8[index].SetPosition(seat.x, seat.y, seat.z + PERCH_SEAT_HEIGHT);
+            DAT_10db6ee8[index].SetPosition(seat.x, seat.y, seat.z + PERCH_SEAT_HEIGHT);
+        }
         DAT_10254598[DAT_1020b430[index].neighbour] = 0;
     }
     return 0;

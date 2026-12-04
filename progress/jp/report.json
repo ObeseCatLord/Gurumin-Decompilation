@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 56.245,
+  "fuzzy_match_percent": 56.3274,
   "total_code": "1835281",
   "matched_code": "524130",
   "matched_code_percent": 28.5586,
@@ -19385,7 +19385,7 @@
   {
    "name": "app/npc_perch",
    "measures": {
-    "fuzzy_match_percent": 46.7391,
+    "fuzzy_match_percent": 98.0,
     "total_code": "2948",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -19410,14 +19410,14 @@
     {
      "name": ".text",
      "size": "2948",
-     "fuzzy_match_percent": 46.7391
+     "fuzzy_match_percent": 98.0
     }
    ],
    "functions": [
     {
      "name": "?Npc_PerchOnNeighbour@@YAHH@Z",
      "size": "2948",
-     "fuzzy_match_percent": 46.7391,
+     "fuzzy_match_percent": 98.0,
      "metadata": {
       "virtual_address": "269170544"
      }

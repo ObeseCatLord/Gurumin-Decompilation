@@ -22,45 +22,46 @@ extern "C" int FUN_100b9bb0(int index, int sound, int reset, int limited)
 {
     if (DAT_10c66cc0 == 0 && limited != 0)
         return 0;
-    int kind = DAT_10daaae8[index].kind;
     int slot;
-    if (kind == 100)
+    if (DAT_10daaae8[index].kind == 100)
         slot = 10;
-    else if (kind == 0x46)
+    else if (DAT_10daaae8[index].kind == 0x46)
         slot = 11;
-    else if (kind == 0x69)
+    else if (DAT_10daaae8[index].kind == 0x69)
         slot = 8;
-    else if (kind == 0x2d)
+    else if (DAT_10daaae8[index].kind == 0x2d)
         slot = 1;
-    else if (kind == 0x3f)
+    else if (DAT_10daaae8[index].kind == 0x3f)
         slot = 9;
-    else if (kind == 0x43)
+    else if (DAT_10daaae8[index].kind == 0x43)
         slot = 15;
     else
         return 0;
     if (reset != 0)
     {
-        if (kind == 0x69)
+        if (DAT_10daaae8[index].kind == 0x69)
             DAT_1020b430[index - 1].words[slot] = 0;
-        else if (kind == 0x2d)
+        else if (DAT_10daaae8[index].kind == 0x2d)
             DAT_1020b430[index + 2].words[slot] = 0;
-        else if (kind == 0x3f || kind == 0x43)
+        else if (DAT_10daaae8[index].kind == 0x3f || DAT_10daaae8[index].kind == 0x43)
             DAT_1020b430[index].words[slot] = 0;
         else
             DAT_1020b430[index + 1].words[slot] = 0;
     }
-    if ((kind == 0x3f || kind == 0x43) && DAT_1020b430[index].words[slot] == 0)
+    if ((DAT_10daaae8[index].kind == 0x3f || DAT_10daaae8[index].kind == 0x43) &&
+        DAT_1020b430[index].words[slot] == 0)
     {
     }
-    else if (kind == 0x2d && DAT_1020b430[index + 2].words[slot] == 0)
+    else if (DAT_10daaae8[index].kind == 0x2d && DAT_1020b430[index + 2].words[slot] == 0)
     {
     }
-    else if (kind == 0x69 && DAT_1020b430[index - 1].words[slot] == 0)
+    else if (DAT_10daaae8[index].kind == 0x69 && DAT_1020b430[index - 1].words[slot] == 0)
     {
     }
     else
     {
-        if (kind == 0x69 || kind == 0x2d || kind == 0x3f || kind == 0x43)
+        if (DAT_10daaae8[index].kind == 0x69 || DAT_10daaae8[index].kind == 0x2d ||
+            DAT_10daaae8[index].kind == 0x3f || DAT_10daaae8[index].kind == 0x43)
             return 0;
         if (DAT_1020b430[index + 1].words[slot] != 0)
             return 0;

@@ -1285,3 +1285,12 @@ region_light keep their private Atan2 helpers for now: the plain wrapper doubled
   FUN_1016b6c0), or does not jump-thread after a call (FUN_1007ad20). Ideas 3 and 4 do not reach these.
 - Many files still write `floorf` where the original calls 0x10001fd0 (fabs); compare_obj masks call targets, so these
   compare equal while naming the wrong function. Fix them when a unit is touched.
+
+## Round Y: ideas 6, 8 and 9 (batch 461, no match)
+- Idea 6 (re-read the memory operand): Enemy_PlayVoice 626 -> 350 with `DAT_10daaae8[index].kind` read in every test
+  instead of a local copy; prologue, constant registers and the cooldown chain now equal the original. Left: the
+  original pushes esi at the join after the kind chain, ours at entry.
+- Idea 8 (place of a callee-saved push): no real lever found in 10 functions. Where pushes differ, the original often
+  has separate epilogues for early returns (two-pop and four-pop, three levels in FUN_100d2110) where ours merges them.
+- Idea 9 (x87 operand order): of 16 X87-tagged functions only Plane::IntersectRay and FieldHud_Draw have a real operand
+  order difference; the rest is scheduling, SIB order, registers or stack slots that the classifier tagged X87.

@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 55.9457,
+  "fuzzy_match_percent": 55.9607,
   "total_code": "1835281",
   "matched_code": "514580",
   "matched_code_percent": 28.0382,
@@ -9505,7 +9505,7 @@
   {
    "name": "app/enemy_voice",
    "measures": {
-    "fuzzy_match_percent": 46.4041,
+    "fuzzy_match_percent": 70.0342,
     "total_code": "1168",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -9530,14 +9530,14 @@
     {
      "name": ".text",
      "size": "1168",
-     "fuzzy_match_percent": 46.4041
+     "fuzzy_match_percent": 70.0342
     }
    ],
    "functions": [
     {
      "name": "_FUN_100b9bb0",
      "size": "1168",
-     "fuzzy_match_percent": 46.4041,
+     "fuzzy_match_percent": 70.0342,
      "metadata": {
       "virtual_address": "269196208"
      }

@@ -1458,3 +1458,13 @@ from the compiler. Seven scratch matches applied:
   FieldItemMenu_Update. Enemy_RoamAndSpit 241 -> 145: the friend search as a `for` over slots 0x5c..0x7b with its own
   counter (the original unrolls it 8x; the do-while on the shared slot variable did not unroll).
 - Chain-assignment sweep: no unmatched function has a named local already carrying the chained value.
+
+## Round AR: loop forms, closest-function what-ifs (batch 480)
+- A loop of constant trip count is unrolled by cl itself (8x for small bodies, 10x for the mesh scans), so a body written out by hand with a stepping index (`LIST_ITEM(0)..(7)`, `i += 8`) is the same code as the plain `for`: item_dictionary, map_place_characters, frame_step and game_main are byte-identical with plain loops; mesh_buffers (two scans, hand-unrolled by 10) 761 -> 748 byte diffs, Script_GameBuiltin (two helmet lists) 6443 -> 6441.
+- Enemy_RollingTire: the five-ray nearest search is one `for` over the state words (ray length word r, player gap word r + 9, each read where it is used, no cached gap local): 194 -> 157 aligned diff lines, first byte diff 23 -> 2225.
+- Field_Update: every `for (i = ...)` declares its own counter and the shared `int i;` is gone: 8010 -> 7986 byte diffs. The same change in map_setup_field/map_setup_entry, char_effects, debris_update, debug_shape, hikari_*, homing_shots, mesh_build, node_mesh_cells, enemy_roam_spit and others is code-neutral.
+- Not kept: the hand-written 8-test count in Map15_UpdateTargetRace and the six-test count in Enemy_PodLobber as loops (aligned diff 174 -> 165 but byte diff doubles from a stack-slot shift / neutral), the Node pose copy in ParseChunks (plain loop becomes a copy loop: 5623 -> 7955), the EaseBar bands in Bgm_Update (496 -> 528), the field item list (5941 -> 5950), the PrepareFrame light clears and the football roster block (the original is written out; loops shrink the function away from 19652 / 2993 bytes), the visibility cell loop with its own counter (5 -> 25).
+- Round AR also: Gimmick_Use's voice lines as helpers (375 -> ~278 aligned lines; the seen-bit store through a second
+  name for the same flag array was steering and was reverted); Char_StepRouteTarget unpacks the route words into
+  locals first (one idiv per pair). What-ifs on the ten closest open functions found no move; DrawWindowMarks
+  100092c0 reaches 1 line with a flat `char (*labels)[0x36]` view but cl then folds the +1 into the lea.

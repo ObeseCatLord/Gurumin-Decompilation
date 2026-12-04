@@ -39,7 +39,6 @@
 
 
 #define MODEL_TABLE_COUNT 0x100
-#define MODEL_TABLE_UNROLL 8
 #define FIRST_CHARACTER_SLOT 0x3a           // slots 58.. are the map's characters; below are the fixed cast
 #define END_MODEL_SLOT 0x7c
 #define FAR_AWAY 200000.0f                  // parked models stand this far out
@@ -137,24 +136,10 @@ extern "C" int FUN_1005def0(void)
         FUN_10012510(1, 0);
     else
         FUN_10012510(0, 0);
-    for (int i = 0; i < MODEL_TABLE_COUNT; i += MODEL_TABLE_UNROLL)
+    for (int i = 0; i < MODEL_TABLE_COUNT; i++)
     {
         if (DAT_10faaa88[i] != 0)
             DAT_10faaa88[i]->hasCollision = 0;
-        if (DAT_10faaa88[i + 1] != 0)
-            DAT_10faaa88[i + 1]->hasCollision = 0;
-        if (DAT_10faaa88[i + 2] != 0)
-            DAT_10faaa88[i + 2]->hasCollision = 0;
-        if (DAT_10faaa88[i + 3] != 0)
-            DAT_10faaa88[i + 3]->hasCollision = 0;
-        if (DAT_10faaa88[i + 4] != 0)
-            DAT_10faaa88[i + 4]->hasCollision = 0;
-        if (DAT_10faaa88[i + 5] != 0)
-            DAT_10faaa88[i + 5]->hasCollision = 0;
-        if (DAT_10faaa88[i + 6] != 0)
-            DAT_10faaa88[i + 6]->hasCollision = 0;
-        if (DAT_10faaa88[i + 7] != 0)
-            DAT_10faaa88[i + 7]->hasCollision = 0;
     }
     for (int parked = 1; parked < END_MODEL_SLOT; parked++)
         DAT_10db6ee8[parked].Teleport((float)parked * PARK_SPACING - FAR_AWAY, FAR_AWAY, FAR_AWAY);

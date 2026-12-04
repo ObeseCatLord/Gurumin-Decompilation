@@ -223,10 +223,14 @@ extern "C" int FUN_100286d0(int slot, int *lastPoint, int point, int *nextPoint,
             }
         }
         row = rowBase + point;
-        float nextX = (float)FUN_100286b0(DAT_10210fc0[0].points[row].x / 10000);
-        float nextY = (float)FUN_100286b0(DAT_10210fc0[0].points[row].x % 10000);
-        float nextZ = (float)FUN_100286b0(DAT_10210fc0[0].points[row].y / 10000);
-        *extra = FUN_100286b0(DAT_10210fc0[0].points[row].y % 10000);
+        int rawX = DAT_10210fc0[0].points[row].x / 10000;
+        int rawY = DAT_10210fc0[0].points[row].x % 10000;
+        float nextX = (float)FUN_100286b0(rawX);
+        float nextY = (float)FUN_100286b0(rawY);
+        int rawZ = DAT_10210fc0[0].points[row].y / 10000;
+        int rawExtra = DAT_10210fc0[0].points[row].y % 10000;
+        float nextZ = (float)FUN_100286b0(rawZ);
+        *extra = FUN_100286b0(rawExtra);
         x = nextX;
         y = nextY;
         z = nextZ;

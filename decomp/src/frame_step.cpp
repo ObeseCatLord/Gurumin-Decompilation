@@ -57,27 +57,12 @@ int TitleScreen_Update();                    // 0x10114950 (title_screen.cpp)
 #include "name_entry.h"
 #include "field_update.h"
 
-// Sets the quit flag when any entry of the anti-tamper noise table DAT_104c0270 (16 entries, scanned in two rows of
-// eight) is non-zero.
+// Sets the quit flag when any entry of the anti-tamper noise table DAT_104c0270 (16 entries) is non-zero.
 static __forceinline void QuitIfNoiseTableUsed()
 {
-    for (int first = 0; first < 16; first += 8)
+    for (int entry = 0; entry < 16; entry++)
     {
-        if (DAT_104c0270[first + 0] != 0)
-            DAT_10f6552c = 1;
-        if (DAT_104c0270[first + 1] != 0)
-            DAT_10f6552c = 1;
-        if (DAT_104c0270[first + 2] != 0)
-            DAT_10f6552c = 1;
-        if (DAT_104c0270[first + 3] != 0)
-            DAT_10f6552c = 1;
-        if (DAT_104c0270[first + 4] != 0)
-            DAT_10f6552c = 1;
-        if (DAT_104c0270[first + 5] != 0)
-            DAT_10f6552c = 1;
-        if (DAT_104c0270[first + 6] != 0)
-            DAT_10f6552c = 1;
-        if (DAT_104c0270[first + 7] != 0)
+        if (DAT_104c0270[entry] != 0)
             DAT_10f6552c = 1;
     }
 }

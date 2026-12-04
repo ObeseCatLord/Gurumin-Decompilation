@@ -754,16 +754,9 @@ void Script_GameBuiltin(int id, ScriptArgument *args, ListBank *bank)
             DAT_104bfd20 = 3;
             DAT_104c02d0 = 0;
             int count = 0;
-            for (int item = 0; item < GAME_BUILTIN_MAX_ITEMS; item += GAME_BUILTIN_ITEMS_PER_BLOCK)
+            for (int item = 0; item < GAME_BUILTIN_MAX_ITEMS; item++)
             {
                 LIST_HELMET(item)
-                LIST_HELMET(item + 1)
-                LIST_HELMET(item + 2)
-                LIST_HELMET(item + 3)
-                LIST_HELMET(item + 4)
-                LIST_HELMET(item + 5)
-                LIST_HELMET(item + 6)
-                LIST_HELMET(item + 7)
             }
             qsort(DAT_1042e2a8, count, 4, FUN_10017a60);
             DAT_104bfd24 = count;
@@ -802,16 +795,9 @@ void Script_GameBuiltin(int id, ScriptArgument *args, ListBank *bank)
         if (*args[0].i == 0)
         {
             int count = 0;
-            for (int item = 0; item < GAME_BUILTIN_MAX_ITEMS; item += GAME_BUILTIN_ITEMS_PER_BLOCK)
+            for (int item = 0; item < GAME_BUILTIN_MAX_ITEMS; item++)
             {
                 LIST_HELMET(item)
-                LIST_HELMET(item + 1)
-                LIST_HELMET(item + 2)
-                LIST_HELMET(item + 3)
-                LIST_HELMET(item + 4)
-                LIST_HELMET(item + 5)
-                LIST_HELMET(item + 6)
-                LIST_HELMET(item + 7)
             }
             bank->resultType = SCRIPT_TYPE_INT;
             *bank->result = count;

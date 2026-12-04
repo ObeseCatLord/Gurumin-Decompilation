@@ -10,46 +10,24 @@
 #include "mesh_lit_vars.h"
 
 #define MESH_SLOT_COUNT 0x5a0
-#define MESH_SCAN_STEP 10
 #define MESH_VIDEO_USAGE 0x208
 #define MESH_INDEX_FORMAT_16 0x65
 #define LOCK_DISCARD 0x2000
 #define MESH_OVER_BUDGET(slot) (DAT_10f1e670[slot] + DAT_10f628e8[slot] + DAT_10f1a86c > DAT_10203410)
-
-#define CHECK_OLDEST_SKIPPING(k)                                                                  \
-    if (DAT_10f0d5e0[i + (k)] != 0 && DAT_10f181e0[i + (k)] >= oldestAge && i + (k) != skipSlot) \
-    {                                                                                             \
-        oldestAge = DAT_10f181e0[i + (k)];                                                        \
-        oldest = i + (k);                                                                         \
-    }
-
-#define CHECK_OLDEST(k)                                                  \
-    if (DAT_10f0d5e0[i + (k)] != 0 && DAT_10f181e0[i + (k)] > oldestAge) \
-    {                                                                    \
-        oldestAge = DAT_10f181e0[i + (k)];                               \
-        oldest = i + (k);                                                \
-    }
 
 // Index of the oldest resident video copy other than `skipSlot` (ties go to the later slot), or -1.
 static __forceinline int FindOldestVideoCopySkipping(int skipSlot)
 {
     int oldestAge = DAT_10f181e0[skipSlot];
     int oldest = -1;
-    int i = 0;
-    do
+    for (int i = 0; i < MESH_SLOT_COUNT; i++)
     {
-        CHECK_OLDEST_SKIPPING(0)
-        CHECK_OLDEST_SKIPPING(1)
-        CHECK_OLDEST_SKIPPING(2)
-        CHECK_OLDEST_SKIPPING(3)
-        CHECK_OLDEST_SKIPPING(4)
-        CHECK_OLDEST_SKIPPING(5)
-        CHECK_OLDEST_SKIPPING(6)
-        CHECK_OLDEST_SKIPPING(7)
-        CHECK_OLDEST_SKIPPING(8)
-        CHECK_OLDEST_SKIPPING(9)
-        i += MESH_SCAN_STEP;
-    } while (i < MESH_SLOT_COUNT);
+        if (DAT_10f0d5e0[i] != 0 && DAT_10f181e0[i] >= oldestAge && i != skipSlot)
+        {
+            oldestAge = DAT_10f181e0[i];
+            oldest = i;
+        }
+    }
     return oldest;
 }
 
@@ -58,21 +36,14 @@ static __forceinline int FindOldestVideoCopy(int slot)
 {
     int oldestAge = DAT_10f181e0[slot];
     int oldest = -1;
-    int i = 0;
-    do
+    for (int i = 0; i < MESH_SLOT_COUNT; i++)
     {
-        CHECK_OLDEST(0)
-        CHECK_OLDEST(1)
-        CHECK_OLDEST(2)
-        CHECK_OLDEST(3)
-        CHECK_OLDEST(4)
-        CHECK_OLDEST(5)
-        CHECK_OLDEST(6)
-        CHECK_OLDEST(7)
-        CHECK_OLDEST(8)
-        CHECK_OLDEST(9)
-        i += MESH_SCAN_STEP;
-    } while (i < MESH_SLOT_COUNT);
+        if (DAT_10f0d5e0[i] != 0 && DAT_10f181e0[i] > oldestAge)
+        {
+            oldestAge = DAT_10f181e0[i];
+            oldest = i;
+        }
+    }
     return oldest;
 }
 

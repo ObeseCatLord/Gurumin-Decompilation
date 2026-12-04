@@ -447,14 +447,13 @@ static __forceinline void PlaceStartCamera(const Vec4 &target, float scale)
 // draws the menu scene. Returns 0.
 int Field_Update()
 {
-    int i;
     int closeOverlay = 0;
     if (DAT_104bfd84 != 0)
         return 0;
     if (DAT_104bf8bc == 0)
     {
         DAT_10c64f10 = 0;
-        for (i = 0; i < HUD_TEXTURE_SLOT_COUNT; i++)
+        for (int i = 0; i < HUD_TEXTURE_SLOT_COUNT; i++)
         {
             if (DAT_10202808[i] >= 0)
                 FUN_10174c70(DAT_10202808[i], 0);
@@ -463,7 +462,7 @@ int Field_Update()
         DAT_102028e4 = LoadTexture("moyabase.iti", 0);
         if (DAT_104c03c0 != 0)
         {
-            for (i = 0; i < DAT_102564a0; i++)
+            for (int i = 0; i < DAT_102564a0; i++)
             {
                 DAT_11b1ba40(DAT_104c03c0[i].vertices);
                 DAT_11b1ba40(DAT_104c03c0[i].points);
@@ -485,7 +484,7 @@ int Field_Update()
                 DAT_102564a0 = water->packCount;
                 DAT_104c03c0 = (MapRegion *)DAT_11b0b938(water->packCount * REGION_RECORD_SIZE, "tsm_moyavpac");
                 memset(DAT_104c03c0, 0, water->packCount * REGION_RECORD_SIZE);
-                for (i = 0; i < DAT_102564a0; i++)
+                for (int i = 0; i < DAT_102564a0; i++)
                 {
                     DAT_104c03c0[i].vertices = (RegionVertex *)DAT_11b0b938(water->packs[i].vertexCount * sizeof(RegionVertex), "tsm_moyavertex[i]");
                     DAT_104c03c0[i].points = (RegionPoint *)DAT_11b0b938(water->packs[i].vertexCount * sizeof(RegionPoint), "tsm_moyasenixyz[i]");
@@ -495,7 +494,7 @@ int Field_Update()
                     for (int v = 0; v < water->packs[i].vertexCount; v++)
                         memcpy(&DAT_104c03c0[i].vertices[v], &water->packs[i].vertices[v], sizeof(RegionVertex));
                 }
-                for (i = 0; i < DAT_102564a0; i++)
+                for (int i = 0; i < DAT_102564a0; i++)
                 {
                     DAT_104c03c0[i].buffer0004 = DAT_11b0b938(water->indexLists[i].count * 2, "tsm_moyaindex[i]");
                     memset(DAT_104c03c0[i].buffer0004, 0, water->indexLists[i].count * 2);
@@ -645,7 +644,7 @@ int Field_Update()
             DAT_104c03a0 = (Playback *)DAT_11b0b938(PLAYBACK_ALLOC_SIZE, "tsm_ani");
             DAT_104c03a0->Init();
             DAT_104c03a0->BindNode(DAT_104c039c);
-            for (i = 0; i < DAT_10b35ff8; i++)
+            for (int i = 0; i < DAT_10b35ff8; i++)
             {
                 if (strncmp(DAT_10b3602c[i], "SET", 3) == 0)
                     DAT_104c03a0->SetLayer(DAT_10b3792c[i][0], DAT_10b3792c[i][1], DAT_10b3792c[i][2], DAT_10b3792c[i][3],
@@ -779,7 +778,7 @@ int Field_Update()
         memset(DAT_104686b0, 0, sizeof(DAT_104686b0));
         memset(DAT_10210d30, 0, sizeof(DAT_10210d30));
         memset(DAT_1030c278, 0, sizeof(DAT_1030c278));
-        for (i = 1; i < CHAR_SLOT_COUNT; i++)
+        for (int i = 1; i < CHAR_SLOT_COUNT; i++)
             DAT_10daaae8[i].stats[STAT_HEALTH] = DAT_10daaae8[i].stats[STAT_MAX_HEALTH];
         DAT_104b7210 = -1;
         memset(DAT_1030bbf8, 0, sizeof(DAT_1030bbf8));
@@ -1032,7 +1031,7 @@ int Field_Update()
         DAT_10f6554c = 0;
 
         // The two light shafts slide across the screen and fade in and out.
-        for (i = 0; i < 2; i++)
+        for (int i = 0; i < 2; i++)
         {
             Vec4 &shaft = DAT_10f65848[i];
             if (shaft.x > SHAFT_LIMIT || shaft.y > SHAFT_LIMIT)
@@ -1091,7 +1090,7 @@ int Field_Update()
             if (DAT_10f08ab0.m_004b == 0)
                 DAT_104bfe70 = 0;
         }
-        for (i = 0; i < DAT_1020b22c; i++)
+        for (int i = 0; i < DAT_1020b22c; i++)
         {
             EffectHold &hold = DAT_1020dcf8[i];
             hold.age = hold.age + 1;
@@ -1140,7 +1139,7 @@ int Field_Update()
             DAT_10db6ee8[0].UpdateFrame(&DAT_108392d8, 1, 0, 0, 0);
             if (DAT_10c63384 == 0)
             {
-                for (i = 1; i < CHAR_SLOT_COUNT; i++)
+                for (int i = 1; i < CHAR_SLOT_COUNT; i++)
                 {
                     AnimModel &model = DAT_10db6ee8[i];
                     if (model.root != 0 && model.matrix._41 > OBJECT_VISIBLE_X)
@@ -1195,7 +1194,7 @@ int Field_Update()
             DAT_1020c318 = (int)screen.x;
             DAT_1020c31c = (int)screen.y;
             Node *kumo[CLOUD_COUNT] = { DAT_1021c624, DAT_1021c628, DAT_1021c62c };
-            for (i = 0; i < CLOUD_COUNT; i++)
+            for (int i = 0; i < CLOUD_COUNT; i++)
             {
                 Vec4 &cloud = DAT_10803ab8[i % 2 + i / 2 * 4];
                 cloud.x = cloud.x - CLOUD_SPEED;
@@ -1215,7 +1214,7 @@ int Field_Update()
         FUN_10021c80();
         FUN_1008fea0();
         FUN_10058500();
-        for (i = 0; i < KEY_PROMPT_SLOTS; i++)
+        for (int i = 0; i < KEY_PROMPT_SLOTS; i++)
         {
             if (DAT_104bf8f8[i] != 0)
             {
@@ -1227,7 +1226,7 @@ int Field_Update()
         FUN_1015f4e0();
         if (FUN_1013f880() % 200 < 2)
             FUN_1000f360(0, 2);
-        for (i = 0; i < CHAR_SLOT_COUNT; i++)
+        for (int i = 0; i < CHAR_SLOT_COUNT; i++)
         {
             if (DAT_1030c278[i] != 0)
             {
@@ -1309,7 +1308,7 @@ int Field_Update()
             DAT_104c03d8 = 0;
             DAT_104c03e0 = 0;
             DAT_104c03e4 = 0;
-            for (i = 0; i < 0x22; i++)
+            for (int i = 0; i < 0x22; i++)
             {
                 if (DAT_1030b870[i] > -1)
                 {

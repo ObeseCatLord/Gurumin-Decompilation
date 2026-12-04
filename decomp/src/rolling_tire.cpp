@@ -46,6 +46,7 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #define TIRE_STEP_HUNT 2               // the player is within reach of a ray: turns onto the best one
 #define TIRE_RAY_COUNT 5
 #define TIRE_FIRST_RAY_WORD 2          // the ray lengths are words 2..6 of the state
+#define TIRE_RAY_GAP_WORD_OFFSET 9      // the player gap of a ray is the state word 9 after its length
 #define TIRE_PI 3.1415f
 #define TIRE_TWO_PI 6.283f
 #define TIRE_STEER_LIMIT 1.0f
@@ -385,32 +386,16 @@ int Enemy_RollingTire(int index, char hitFlag)
         {
             int nearest = 0;
             float nearestGap = TIRE_NO_RAY;
-            if ((float)DAT_1020b430[index].rayLength0 > distance)
+            for (int ray = TIRE_FIRST_RAY_WORD; ray < TIRE_FIRST_RAY_WORD + TIRE_RAY_COUNT; ray++)
             {
-                nearestGap = (float)DAT_1020b430[index].rayPlayerGap0;
-                nearest = 2;
+                int gapWord = ray + TIRE_RAY_GAP_WORD_OFFSET;
+                if ((float)DAT_1020b430[index].words[ray] > distance &&
+                    (nearest == 0 || nearestGap > (float)DAT_1020b430[index].words[gapWord]))
+                {
+                    nearestGap = (float)DAT_1020b430[index].words[gapWord];
+                    nearest = ray;
+                }
             }
-            if ((float)DAT_1020b430[index].rayLength1 > distance &&
-                (nearest == 0 || nearestGap > (float)DAT_1020b430[index].rayPlayerGap1))
-            {
-                nearestGap = (float)DAT_1020b430[index].rayPlayerGap1;
-                nearest = 3;
-            }
-            if ((float)DAT_1020b430[index].rayLength2 > distance &&
-                (nearest == 0 || nearestGap > (float)DAT_1020b430[index].rayPlayerGap2))
-            {
-                nearestGap = (float)DAT_1020b430[index].rayPlayerGap2;
-                nearest = 4;
-            }
-            if ((float)DAT_1020b430[index].rayLength3 > distance &&
-                (nearest == 0 || nearestGap > (float)DAT_1020b430[index].rayPlayerGap3))
-            {
-                nearestGap = (float)DAT_1020b430[index].rayPlayerGap3;
-                nearest = 5;
-            }
-            if ((float)DAT_1020b430[index].rayLength4 > distance &&
-                (nearest == 0 || nearestGap > (float)DAT_1020b430[index].rayPlayerGap4))
-                nearest = 6;
             if (nearest != 0)
             {
                 DAT_10db6ee8[index].targetHeading =

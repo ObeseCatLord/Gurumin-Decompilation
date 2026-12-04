@@ -57,14 +57,6 @@
 #define CAMERA_X -20.0f
 #define CAMERA_FOCUS_RISE 50.0f
 
-// Adds item `first + n` to the list when it has a dictionary entry and is not hidden.
-#define LIST_ITEM(n)                                                                                \
-    do                                                                                              \
-    {                                                                                               \
-        if (DAT_1088e650[first + (n)].hidden == 0 && DAT_1088e650[first + (n)].caption[0] != 0)     \
-            list[count++] = first + (n);                                                            \
-    } while (0)
-
 // 0x10115cd0 (ItemDictionary_Update). The first frame opens the item window (items sorted by their level flag, the
 // obtained ones from the save, the others as "??????") and sets the scene up. Every frame draws the scrolling
 // background from the orbit camera (which turns with the mouse tilt DAT_104c02fc), and once a new engine tick has
@@ -94,16 +86,10 @@ int ItemDictionary_Update()
         FUN_101603c0(DAT_10256110, SAVE_RECORD_OBTAINED + 1, &obtained[1]);
         FUN_101603c0(DAT_10256110, SAVE_RECORD_OBTAINED + 2, &obtained[2]);
         int count = 0;
-        for (int first = 0; first < ITEM_COUNT; first += 8)
+        for (int item = 0; item < ITEM_COUNT; item++)
         {
-            LIST_ITEM(0);
-            LIST_ITEM(1);
-            LIST_ITEM(2);
-            LIST_ITEM(3);
-            LIST_ITEM(4);
-            LIST_ITEM(5);
-            LIST_ITEM(6);
-            LIST_ITEM(7);
+            if (DAT_1088e650[item].hidden == 0 && DAT_1088e650[item].caption[0] != 0)
+                list[count++] = item;
         }
         qsort(list, count, sizeof(int), FUN_10017a60);
         DAT_104b7200.OpenWindow(ITEM_WINDOW_ID, 0x20, 0x50, 0xb4, 0xf0);

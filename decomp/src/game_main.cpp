@@ -125,23 +125,9 @@ static __forceinline void ClearTargets()
 // Sets the quit flag when any entry of the anti-tamper noise table is non-zero.
 static __forceinline void QuitIfNoiseTableUsed()
 {
-    for (int first = 0; first < NOISE_SLOTS; first += 8)
+    for (int entry = 0; entry < NOISE_SLOTS; entry++)
     {
-        if (DAT_104c0270[first + 0] != 0)
-            DAT_10f6552c = 1;
-        if (DAT_104c0270[first + 1] != 0)
-            DAT_10f6552c = 1;
-        if (DAT_104c0270[first + 2] != 0)
-            DAT_10f6552c = 1;
-        if (DAT_104c0270[first + 3] != 0)
-            DAT_10f6552c = 1;
-        if (DAT_104c0270[first + 4] != 0)
-            DAT_10f6552c = 1;
-        if (DAT_104c0270[first + 5] != 0)
-            DAT_10f6552c = 1;
-        if (DAT_104c0270[first + 6] != 0)
-            DAT_10f6552c = 1;
-        if (DAT_104c0270[first + 7] != 0)
+        if (DAT_104c0270[entry] != 0)
             DAT_10f6552c = 1;
     }
 }

@@ -34,6 +34,33 @@
 #define GIMMICK_ITEM_REPLACEMENT 0x23
 #define GIMMICK_FLAG_SEEN 0x80000000
 
+// Plays a voice line of the player at the chest unless the voices are off. Both arguments are evaluated first.
+static __forceinline void PlayChestVoice(int voice, const Vec4 *position)
+{
+    if (DAT_104c0332 == 0)
+        FUN_1003ad20(voice, position, 1.0f);
+}
+
+// Voice line of the player when the chest gave its items: the face variant picks the bank.
+static __forceinline void PlayFoundVoice()
+{
+    if (DAT_104c033a == 0)
+        PlayChestVoice(FUN_1013f880() % 3 + 0x8a, &CURRENT_GIMMICK.node->worldMatrix.GetTranslation());
+    else
+        PlayChestVoice(FUN_1013f880() % 2 + 0x92 + (unsigned char)DAT_104c033a * 0xf,
+                       &CURRENT_GIMMICK.node->worldMatrix.GetTranslation());
+}
+
+// Voice line of the player after the chest was opened (also played when it was empty or the bag was full).
+static __forceinline void PlayOpenedVoice()
+{
+    if (DAT_104c033a == 0)
+        PlayChestVoice(FUN_1013f880() % 2 + 0x8d, &CURRENT_GIMMICK.node->worldMatrix.GetTranslation());
+    else
+        PlayChestVoice(FUN_1013f880() % 2 + 0x94 + (unsigned char)DAT_104c033a * 0xf,
+                       &CURRENT_GIMMICK.node->worldMatrix.GetTranslation());
+}
+
 // 0x1005ecb0 (Gimmick_Use). Toggles the lever in slot DAT_104bf888: plays its sound at the model, starts its colour
 // plug motion, sets (or clears) its script flag and raises the LEVERON/LEVEROFF events. A chest opens: its script
 // variable holds the packed item and count; the item is added to the inventory, a message tells what was found (or
@@ -147,13 +174,7 @@ invalid_lever:
                 strcpy(name, DAT_1088e650[shown].name);
                 sprintf(message, "\x81w%s\x81x\x82\xf0\x8e\xe8\x82\xc9\x93\xfc\x82\xea\x82\xbd\x81" "B", name, found);
                 FUN_1000ed70(message, "", GIMMICK_MESSAGE_FRAMES);
-                int sound;
-                if (DAT_104c033a == 0)
-                    sound = FUN_1013f880() % 3 + 0x8a;
-                else
-                    sound = FUN_1013f880() % 2 + 0x92 + (unsigned char)DAT_104c033a * 0xf;
-                if (DAT_104c0332 == 0)
-                    FUN_1003ad20(sound, &CURRENT_GIMMICK.node->worldMatrix.GetTranslation(), 1.0f);
+                PlayFoundVoice();
                 int slotVariable = CURRENT_GIMMICK.id;
                 DAT_10c62edc[slotVariable] = 1;
                 DAT_10c62edc[slotVariable] |= GIMMICK_FLAG_SEEN;
@@ -165,13 +186,7 @@ invalid_lever:
             {
                 sprintf(message, "\x81w%s\x81x\x82\xf0\x8e\xe8\x82\xc9\x93\xfc\x82\xea\x82\xbd\x81" "B", name, found - count);
                 FUN_1000ed70(message, "", GIMMICK_MESSAGE_FRAMES);
-                int sound;
-                if (DAT_104c033a == 0)
-                    sound = FUN_1013f880() % 3 + 0x8a;
-                else
-                    sound = FUN_1013f880() % 2 + 0x92 + (unsigned char)DAT_104c033a * 0xf;
-                if (DAT_104c0332 == 0)
-                    FUN_1003ad20(sound, &CURRENT_GIMMICK.node->worldMatrix.GetTranslation(), 1.0f);
+                PlayFoundVoice();
                 int packed = ((item << 8) | count) << 5;
                 int slotVariable = CURRENT_GIMMICK.id;
                 DAT_10c62edc[slotVariable] = packed | 1;
@@ -187,15 +202,7 @@ invalid_lever:
             DAT_10c62edc[slotVariable] |= GIMMICK_FLAG_SEEN;
         }
     }
-    {
-        int sound;
-        if (DAT_104c033a == 0)
-            sound = FUN_1013f880() % 2 + 0x8d;
-        else
-            sound = FUN_1013f880() % 2 + 0x94 + (unsigned char)DAT_104c033a * 0xf;
-        if (DAT_104c0332 == 0)
-            FUN_1003ad20(sound, &CURRENT_GIMMICK.node->worldMatrix.GetTranslation(), 1.0f);
-    }
+    PlayOpenedVoice();
 done:
     ((Latch *)&CURRENT_GIMMICK)->M_1000b9c0();
 }

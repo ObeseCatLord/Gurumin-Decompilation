@@ -128,11 +128,11 @@ int Vec4::InBoxMargin(const Box2 *box, float margin)
 // Returns 0 (and leaves `out` alone) when the line is parallel to the plane, else 1. t may be negative.
 int Plane::IntersectRay(Vec4 *out, const Vec4 *origin, const Vec4 *direction)
 {
-    // The grouping y + (x + z) reproduces the original's evaluation order (the compiler orders the terms itself).
-    float denominator = direction->y * b + (direction->x * a + direction->z * c);
+    // The denominator is summed in double (x and z first, then y); the numerator is the plain float dot product.
+    float denominator = ((double)direction->x * a + (double)direction->z * c) + (double)direction->y * b;
     if (denominator == 0.0f)
         return 0;
-    float t = -((origin->y * b + (origin->x * a + origin->z * c) + d) / denominator);
+    float t = -((origin->x * a + origin->y * b + origin->z * c + d) / denominator);
     out->x = t * direction->x + origin->x;
     out->y = t * direction->y + origin->y;
     out->z = t * direction->z + origin->z;

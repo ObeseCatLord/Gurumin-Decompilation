@@ -41,7 +41,7 @@ extern "C" int FUN_1002cc70(int slot, int halfSpeed)
     float zero;
     int lift;
     int next;
-    int group;
+    int routeValue;  // the z start coordinate, then the route helper's sixth output
     target.Copy(DAT_10db6ee8[slot].matrix.GetTranslation());
     next = 0;
     lift = 0;
@@ -73,20 +73,22 @@ extern "C" int FUN_1002cc70(int slot, int halfSpeed)
                 DAT_1020b430[slot].targetPoint = row;
             }
         }
-        group = DAT_10210fc0[0].points[record * MAP_RECORD_ROWS + DAT_1020b430[slot].targetPoint].x / HIKARI_COORD_UNIT;
-        if (group > HIKARI_COORD_LIMIT)
-            group -= HIKARI_COORD_UNIT;
-        DAT_10db6ee8[slot].matrix.m[12] = (float)group;
-        group = DAT_10210fc0[0].points[record * MAP_RECORD_ROWS + DAT_1020b430[slot].targetPoint].x % HIKARI_COORD_UNIT;
-        if (group > HIKARI_COORD_LIMIT)
-            group -= HIKARI_COORD_UNIT;
-        DAT_10db6ee8[slot].matrix.m[13] = (float)group;
-        group = DAT_10210fc0[0].points[record * MAP_RECORD_ROWS + DAT_1020b430[slot].targetPoint].y / HIKARI_COORD_UNIT;
-        if (group > HIKARI_COORD_LIMIT)
-            group -= HIKARI_COORD_UNIT;
-        DAT_10db6ee8[slot].matrix.m[14] = (float)group;
+        // The start position is packed into two numbers of the route point. The x and y parts have variables of
+        // their own; the z part is unpacked in `routeValue`, which the route helper overwrites just below.
+        int startX = DAT_10210fc0[0].points[record * MAP_RECORD_ROWS + DAT_1020b430[slot].targetPoint].x / HIKARI_COORD_UNIT;
+        if (startX > HIKARI_COORD_LIMIT)
+            startX -= HIKARI_COORD_UNIT;
+        DAT_10db6ee8[slot].matrix.m[12] = (float)startX;
+        int startY = DAT_10210fc0[0].points[record * MAP_RECORD_ROWS + DAT_1020b430[slot].targetPoint].x % HIKARI_COORD_UNIT;
+        if (startY > HIKARI_COORD_LIMIT)
+            startY -= HIKARI_COORD_UNIT;
+        DAT_10db6ee8[slot].matrix.m[13] = (float)startY;
+        routeValue = DAT_10210fc0[0].points[record * MAP_RECORD_ROWS + DAT_1020b430[slot].targetPoint].y / HIKARI_COORD_UNIT;
+        if (routeValue > HIKARI_COORD_LIMIT)
+            routeValue -= HIKARI_COORD_UNIT;
+        DAT_10db6ee8[slot].matrix.m[14] = (float)routeValue;
         target.Copy(DAT_10db6ee8[slot].matrix.GetTranslation());
-        FUN_100286d0(slot, &DAT_1020b430[slot].hikariPoint, DAT_1020b430[slot].targetPoint, &next, &target, &group,
+        FUN_100286d0(slot, &DAT_1020b430[slot].hikariPoint, DAT_1020b430[slot].targetPoint, &next, &target, &routeValue,
                      &value, &action);
         DAT_1020b430[slot].targetPoint = next;
         target.Copy(DAT_10db6ee8[slot].matrix.GetTranslation());
@@ -107,7 +109,7 @@ extern "C" int FUN_1002cc70(int slot, int halfSpeed)
             DAT_1020b430[slot].hikariSound = 1;
             DAT_1021bdf8[slot][0]->RestartColourPlugs("anime", DAT_104bf8a4);
         }
-        if (FUN_10029730(slot, &DAT_1020b430[slot].hikariPoint, DAT_1020b430[slot].targetPoint, &next, &target, &group,
+        if (FUN_10029730(slot, &DAT_1020b430[slot].hikariPoint, DAT_1020b430[slot].targetPoint, &next, &target, &routeValue,
                          &value, &action) == 1 &&
             DAT_1020b430[slot].behaviour != 0)
         {
@@ -144,7 +146,7 @@ extern "C" int FUN_1002cc70(int slot, int halfSpeed)
         move.Copy(target - DAT_10db6ee8[slot].matrix.GetTranslation());
         if (DAT_1020b430[slot].hikariSpeed < HIKARI_TOP_SPEED)
             DAT_1020b430[slot].hikariSpeed++;
-        if (group == 2 || group == 4)
+        if (routeValue == 2 || routeValue == 4)
         {
             if (move.Length() < (float)DAT_1020b430[slot].hikariSpeed * HIKARI_SLOW_SCALE)
                 DAT_1020b430[slot].hikariSpeed =

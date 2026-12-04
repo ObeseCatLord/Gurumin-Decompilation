@@ -1375,3 +1375,19 @@ region_light keep their private Atan2 helpers for now: the plain wrapper doubled
   test byte tells which one was written.
 - Still missing content: Bs003's 5450/6535 height-offset block (0x100e5ad3) and flame block (0x100e63ed); a
   `rand % 360` rotate in NeoGalaxy near 0x100ea211; open.tsv rows have the rest.
+
+## Round AK: Fable round 2 scratch matches (batch 473, +7)
+Fable traced c2.dll itself (scratchpad/fable/IDEAS2.md, c2re/): register ranks, cross-jump and stack-slot rules read
+from the compiler. Seven scratch matches applied:
+- TutorialBook_PrevPage FUN_1004f860 and FUN_1004f4f0: the page test as the nested chain with the load arm written in
+  each branch (as the other page test already is); `newRight` a variable of its own. Register ranks follow reference
+  counts per block.
+- Enemy_DefaultStep FUN_100e21a0: one `if / else if / else if` chain that falls to one `return 0`. Tails are compared
+  for cross-jumping only when they reach the same label.
+- MotionList::FrameAt: `return __max(expr, 0);` on the expression (value in eax, mask in ecx), the adjusted time a
+  local of its own, `if (length > 0) { ... } return 0;`.
+- Node::CylinderSphereOverlap: the sphere radius and its square are one variable (one stack slot in the original).
+- Char_HikariRide FUN_1002cc70: x and y of the start position in variables of their own, z in the route helper's
+  output variable (`routeValue`): slot order follows reference counts, and a direct store ends a variable's liveness.
+- Plane::IntersectRay: the denominator summed in double, `((double)x * a + (double)z * c) + (double)y * b`. All 144
+  matching denominators need the double terms; the numerator is the plain float dot product.

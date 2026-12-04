@@ -341,17 +341,18 @@ int Node::CylinderSphereOverlap(const Vec4 *first, const Vec4 *firstOffset, cons
     box[1].x = radius + firstOffset->x;
     box[1].y = radius + firstOffset->y;
     box[1].z = first[NODE_BOX_MAX].z + firstOffset->z;
-    float sphereRadiusSquared = sphereRadius * sphereRadius;
+    // From here on sphereRadius holds the radius squared.
+    sphereRadius *= sphereRadius;
 
     // Side view across y (point = sphere z, y).
     point.x = sphere->z + sphereOffset->z;
     point.y = sphere->y + sphereOffset->y;
-    if (CIRCLE_MISSES_RECT(point, box[0].z, box[0].y, box[1].z, box[1].y, sphereRadiusSquared))
+    if (CIRCLE_MISSES_RECT(point, box[0].z, box[0].y, box[1].z, box[1].y, sphereRadius))
         return 0;
     // Side view across x (point = sphere z, x).
     point.x = sphere->z + sphereOffset->z;
     point.y = sphere->x + sphereOffset->x;
-    if (CIRCLE_MISSES_RECT(point, box[0].z, box[0].x, box[1].z, box[1].x, sphereRadiusSquared))
+    if (CIRCLE_MISSES_RECT(point, box[0].z, box[0].x, box[1].z, box[1].x, sphereRadius))
         return 0;
 
     point.x = sphere->x + sphereOffset->x;

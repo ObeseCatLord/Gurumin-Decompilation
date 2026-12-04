@@ -83,6 +83,7 @@ extern "C" int FUN_1004f4f0(void)
     int cover = FUN_1001e1a0(DAT_102028e8[0], 0);
     DAT_1030b870[0] = cover;
     int newLeft = cover;
+    int newRight = cover;
     int left = FUN_1001e1a0(DAT_102028e8[DAT_104483dc], 0);
     DAT_1030b870[DAT_104483dc] = left;
     int right = FUN_1001e1a0(DAT_102028e8[DAT_104483e0], 0);
@@ -95,18 +96,32 @@ extern "C" int FUN_1004f4f0(void)
             continue;
         if (found == 0)
         {
-            if (DAT_104c03e8 == 0 || DAT_1030c908[i] == -1 ||
-                (DAT_1030c908[i] > 0 && DAT_10874848.TestScriptFlag(DAT_1030c908[i]) != 0))
+            if (DAT_104c03e8 != 0)
+            {
+                if (DAT_1030c908[i] == -1)
+                {
+                    newLeft = FUN_1001e1a0(DAT_102028e8[i], 0);
+                    DAT_1030b870[i] = newLeft;
+                    DAT_104483dc = i;
+                }
+                else if (DAT_1030c908[i] > 0 && DAT_10874848.TestScriptFlag(DAT_1030c908[i]) != 0)
+                {
+                    newLeft = FUN_1001e1a0(DAT_102028e8[i], 0);
+                    DAT_1030b870[i] = newLeft;
+                    DAT_104483dc = i;
+                }
+                else
+                {
+                    newLeft = FUN_1001e1a0(DAT_10202a48, 0);
+                    DAT_1030b870[0x16] = newLeft;
+                    DAT_104483dc = 0x16;
+                }
+            }
+            else
             {
                 newLeft = FUN_1001e1a0(DAT_102028e8[i], 0);
                 DAT_1030b870[i] = newLeft;
                 DAT_104483dc = i;
-            }
-            else
-            {
-                newLeft = FUN_1001e1a0(DAT_10202a48, 0);
-                DAT_1030b870[0x16] = newLeft;
-                DAT_104483dc = 0x16;
             }
             found = 1;
             DAT_102194c0 = i;
@@ -117,27 +132,27 @@ extern "C" int FUN_1004f4f0(void)
             {
                 if (DAT_1030c908[i] == -1)
                 {
-                    right = FUN_1001e1a0(DAT_102028e8[i], 0);
-                    DAT_1030b870[i] = right;
+                    newRight = FUN_1001e1a0(DAT_102028e8[i], 0);
+                    DAT_1030b870[i] = newRight;
                     DAT_104483e0 = i;
                 }
                 else if (DAT_1030c908[i] > 0 && DAT_10874848.TestScriptFlag(DAT_1030c908[i]) != 0)
                 {
-                    right = FUN_1001e1a0(DAT_102028e8[i], 0);
-                    DAT_1030b870[i] = right;
+                    newRight = FUN_1001e1a0(DAT_102028e8[i], 0);
+                    DAT_1030b870[i] = newRight;
                     DAT_104483e0 = i;
                 }
                 else
                 {
-                    right = FUN_1001e1a0(DAT_10202a48, 0);
-                    DAT_1030b870[0x16] = right;
+                    newRight = FUN_1001e1a0(DAT_10202a48, 0);
+                    DAT_1030b870[0x16] = newRight;
                     DAT_104483e0 = 0x16;
                 }
             }
             else
             {
-                right = FUN_1001e1a0(DAT_102028e8[i], 0);
-                DAT_1030b870[i] = right;
+                newRight = FUN_1001e1a0(DAT_102028e8[i], 0);
+                DAT_1030b870[i] = newRight;
                 DAT_104483e0 = i;
             }
             DAT_102194c4 = i;
@@ -172,7 +187,7 @@ extern "C" int FUN_1004f4f0(void)
     }
     if (DAT_104c03d0 != 0)
     {
-        DAT_104c03d0->SetMaterialValue("paper", cover);
+        DAT_104c03d0->SetMaterialValue("paper", newRight);
         DAT_104c03d0->RestartColourPlugs("stop0", DAT_102239c8 * 2);
     }
     if (DAT_104c03d4 != 0)
@@ -232,28 +247,44 @@ extern "C" int FUN_1004f860(void)
     int right = FUN_1001e1a0(DAT_102028e8[DAT_104483e0], 0);
     DAT_1030b870[DAT_104483e0] = right;
     DAT_10836c70.ResetFrameTimer();
-    int found = 0;
+    int found;
+    int i;
     // Search from the page before the left one (never below page 0).
     int start = DAT_102194c0 - 1;
     start = start > 0 ? start : 0;
-    for (int i = start; i > -1; i--)
+    for (i = start, found = 0; i > -1; i--)
     {
         int flag = DAT_1030c908[i];
         if (flag == 0)
             continue;
         if (found == 0)
         {
-            if (DAT_104c03e8 == 0 || flag == -1 || (flag > 0 && DAT_10874848.TestScriptFlag(flag) != 0))
+            if (DAT_104c03e8 != 0)
+            {
+                if (flag == -1)
+                {
+                    newRight = FUN_1001e1a0(DAT_102028e8[i], 0);
+                    DAT_1030b870[i] = newRight;
+                    DAT_104483e0 = i;
+                }
+                else if (flag > 0 && DAT_10874848.TestScriptFlag(flag) != 0)
+                {
+                    newRight = FUN_1001e1a0(DAT_102028e8[i], 0);
+                    DAT_1030b870[i] = newRight;
+                    DAT_104483e0 = i;
+                }
+                else
+                {
+                    newRight = FUN_1001e1a0(DAT_10202a48, 0);
+                    DAT_1030b870[0x16] = newRight;
+                    DAT_104483e0 = 0x16;
+                }
+            }
+            else
             {
                 newRight = FUN_1001e1a0(DAT_102028e8[i], 0);
                 DAT_1030b870[i] = newRight;
                 DAT_104483e0 = i;
-            }
-            else
-            {
-                newRight = FUN_1001e1a0(DAT_10202a48, 0);
-                DAT_1030b870[0x16] = newRight;
-                DAT_104483e0 = 0x16;
             }
             found = 1;
             DAT_102194c4 = i;

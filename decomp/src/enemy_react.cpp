@@ -34,8 +34,8 @@ extern "C" int FUN_100e21a0(int index)
         if (DAT_10de6e80 < 0x8d && DAT_10de6e80 > 0x81)
         {
             Vec4 position;
-            position.y = (float)(DAT_10de6e80 - 0x82);
-            position.y += position.y;
+            float frames = (float)(DAT_10de6e80 - 0x82);
+            position.y = frames + frames;
             position.RotateZ(-DAT_10db6ee8[index].heading);
             position.Copy(position + DAT_10803118);
             DAT_10db6ee8[index].SetPosition(position.x, position.y, position.z);
@@ -48,14 +48,15 @@ extern "C" int FUN_100e21a0(int index)
             DAT_10803118.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
             return 0;
         }
-        if (DAT_10db6ee8[index].motion->blending == 0 || DAT_10db6ee8[index].motion->nextLayer != 2)
-            return 0;
-        Vec4 position;
-        position.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
-        float z = position.z;
-        position.Copy(position * 0.6f + DAT_10803118 * 0.4f);
-        position.z = z;
-        DAT_10db6ee8[index].SetPosition(position.x, position.y, position.z);
+        if (DAT_10db6ee8[index].motion->blending != 0 && DAT_10db6ee8[index].motion->nextLayer == 2)
+        {
+            Vec4 position;
+            position.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
+            float z = position.z;
+            position.Copy(position * 0.6f + DAT_10803118 * 0.4f);
+            position.z = z;
+            DAT_10db6ee8[index].SetPosition(position.x, position.y, position.z);
+        }
         return 0;
     }
     if (Enemy_IsBusy(index) != 0)
@@ -74,15 +75,23 @@ extern "C" int FUN_100e21a0(int index)
     switch (DAT_1020b430[index].state)
     {
     case 0:
-        if (FUN_10028360(index, 2) == 0)
-            return 0;
-        break;
+        if (FUN_10028360(index, 2) != 0)
+        {
+            DAT_1020b430[index].state = -1;
+            DAT_1020b430[index].count = 0;
+        }
+        return 0;
     case 1:
-        if (FUN_10027560(index) == 0)
-            return 0;
-        break;
+        if (FUN_10027560(index) != 0)
+        {
+            DAT_1020b430[index].state = -1;
+            DAT_1020b430[index].count = 0;
+        }
+        return 0;
     case 2:
-        break;
+        DAT_1020b430[index].state = -1;
+        DAT_1020b430[index].count = 0;
+        return 0;
     default:
         if (++DAT_1020b430[index].count > 0)
         {
@@ -91,7 +100,4 @@ extern "C" int FUN_100e21a0(int index)
         }
         return 0;
     }
-    DAT_1020b430[index].count = 0;
-    DAT_1020b430[index].state = -1;
-    return 0;
 }

@@ -525,3 +525,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 461 | 38 | fable | round Y (ideas 6, 8, 9; 3 lanes, about 35 functions): no new matches; Enemy_PlayVoice 626->350 (kind re-read in every test); FUN_1004f860 head lever 515->46 noted, not kept; 1248 of 1514, 28.04% |
 | 462 | 38 | fable | round Z: 41 floorf->fabsf wrapper-name fixes in 15 units (no byte change), symbols.tsv fabsf; FUN_1004f860 head form kept (515->46); FUN_100564d0 coin tests read the table (1055->1033); 1248 of 1514, 28.04% |
 | 463 | 38 | fable | round AA (re-read sweep over 92 units, hoisted-store head, ideas 12 and 15): no new matches; FUN_1004f4f0 516->463 (head form); 1248 of 1514, 28.04% |
+| 464 | 38 | fable | round AB (permuter-style searches on the four closest functions, near-miss leads): no new matches; FUN_100e21a0 720->704 bytes (orig 671); idea 11 policy recorded on Enemy_AimedShots; 1248 of 1514, 28.04% |

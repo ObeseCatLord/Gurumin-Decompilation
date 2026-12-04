@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 55.9889,
+  "fuzzy_match_percent": 55.9971,
   "total_code": "1835281",
   "matched_code": "514580",
   "matched_code_percent": 28.0382,
@@ -9059,7 +9059,7 @@
   {
    "name": "app/enemy_react",
    "measures": {
-    "fuzzy_match_percent": 28.0556,
+    "fuzzy_match_percent": 50.2841,
     "total_code": "671",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -9084,14 +9084,14 @@
     {
      "name": ".text",
      "size": "671",
-     "fuzzy_match_percent": 28.0556
+     "fuzzy_match_percent": 50.2841
     }
    ],
    "functions": [
     {
      "name": "_FUN_100e21a0",
      "size": "671",
-     "fuzzy_match_percent": 28.0556,
+     "fuzzy_match_percent": 50.2841,
      "metadata": {
       "virtual_address": "269361568"
      }

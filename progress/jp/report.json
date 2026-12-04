@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 56.0708,
+  "fuzzy_match_percent": 56.0729,
   "total_code": "1835281",
-  "matched_code": "517515",
-  "matched_code_percent": 28.1981,
+  "matched_code": "517934",
+  "matched_code_percent": 28.221,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1514,
-  "matched_functions": 1251,
-  "matched_functions_percent": 82.6288,
+  "matched_functions": 1252,
+  "matched_functions_percent": 82.6948,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 507,
-  "complete_units": 274,
-  "matched_rules_code": "516888",
-  "matched_rules_code_percent": 28.164,
-  "matched_rules_functions": 1250,
-  "matched_rules_functions_percent": 82.5627
+  "complete_units": 275,
+  "matched_rules_code": "517307",
+  "matched_rules_code_percent": 28.1868,
+  "matched_rules_functions": 1251,
+  "matched_rules_functions_percent": 82.6288
  },
  "units": [
   {
@@ -4327,39 +4327,39 @@
   {
    "name": "app/char_ground",
    "measures": {
-    "fuzzy_match_percent": 95.1686,
+    "fuzzy_match_percent": 100.0,
     "total_code": "803",
-    "matched_code": "384",
-    "matched_code_percent": 47.8207,
+    "matched_code": "803",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 2,
-    "matched_functions": 1,
-    "matched_functions_percent": 50.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 2,
+    "matched_functions_percent": 100.0,
+    "complete_code": "803",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "384",
-    "matched_rules_code_percent": 47.8207,
-    "matched_rules_functions": 1,
-    "matched_rules_functions_percent": 50.0
+    "complete_units": 1,
+    "matched_rules_code": "803",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 2,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "803",
-     "fuzzy_match_percent": 95.1686
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_10011dd0",
      "size": "419",
-     "fuzzy_match_percent": 90.7407,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268508624"
      }
@@ -4374,7 +4374,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/char_ground.cpp"
    }
   },

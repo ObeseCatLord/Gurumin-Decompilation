@@ -42,13 +42,15 @@ extern "C" int FUN_10011dd0(int index)
             float distance = 1000.0f;
             from.Copy(from - direction * distance);
             int hit = DAT_10255f08->CastSegment(0, 0x4000000, &from, &top, &ground, 0);
-            ground.y = from.y;
-            ground.x = from.x;
             if (hit != 0)
             {
+                ground.x = from.x;
+                ground.y = from.y;
                 DAT_10db6ee8[index].shadowMatrix.SetTranslation(ground);
                 return 0;
             }
+            ground.x = from.x;
+            ground.y = from.y;
             ground.z = -3500.0f;
             DAT_10db6ee8[index].shadowMatrix.SetTranslation(ground);
         }

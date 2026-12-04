@@ -236,10 +236,10 @@ extern "C" int FUN_1007ad20(int index)
                 value = 2.0f;
             else
                 value = value / span + value / span;
-            value = 1.0f - floorf(1.0f - value);
+            value = 1.0f - fabsf(1.0f - value);
             float share = (span - (float)DAT_1020b430[index].zoneValue) / span;
             share = share + share;
-            float rest = 1.0f - floorf(1.0f - share);
+            float rest = 1.0f - fabsf(1.0f - share);
             if (rest > ZONE_FRACTION_MIN)
                 value = value / rest;
             DAT_1101dddc = (float)(DAT_10210fc0[current].points[3].y - DAT_10210fc0[current].points[3].x) * value +

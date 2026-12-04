@@ -1996,7 +1996,7 @@ count_flash:
             turn -= FIGHTER_TWO_PI;
         while (turn < -FIGHTER_PI)
             turn += FIGHTER_TWO_PI;
-        // The original calls floorf here (0x10001fd0), not fabsf; the test still reads as "nearly facing it".
+        // The original calls the out-of-line fabsf (0x10001fd0) here, not the expanded fabs; the test still reads as "nearly facing it".
         if (fabsf(turn) < 0.5f || step.Length2D() < 4.0f)
         {
             if (MODEL.spinAngle < 0.0f)

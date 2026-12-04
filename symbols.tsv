@@ -1075,7 +1075,7 @@ address	name	evidence
 1013e450	RenderWindow::WindowProc	matched decompiled source (decomp/obj_symbols.tsv)
 1013e6a0	GameWindow::GameWindow	matched decompiled source (decomp/obj_symbols.tsv)
 10001fb0	cosf	matched decompiled source (decomp/obj_symbols.tsv)
-10001fd0	floorf	matched decompiled source (decomp/obj_symbols.tsv)
+10001fd0	fabsf	matched decompiled source (decomp/obj_symbols.tsv)
 10001ff0	sinf	matched decompiled source (decomp/obj_symbols.tsv)
 10002010	sqrtf	matched decompiled source (decomp/obj_symbols.tsv)
 101ac4e0	Vec4::Length	matched decompiled source (decomp/obj_symbols.tsv)

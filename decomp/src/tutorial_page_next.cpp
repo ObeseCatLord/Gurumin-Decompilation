@@ -176,17 +176,35 @@ extern "C" int FUN_1004f4f0(void)
 // the message box is set to FIRST_PAGE_TEXT instead. Returns 0.
 extern "C" int FUN_1004f860(void)
 {
-    DAT_104c03e0 = 0;
-    if (DAT_104c03e8 != 0 ? DAT_102194c0 < 0x19 : DAT_102194c0 < 3)
+    if (DAT_104c03e8 != 0)
     {
-        DAT_104c03e4 = 0;
-        if (DAT_1020b430[PLAYER_SLOT].messageDelay == 0)
+        if (DAT_102194c0 < 0x19)
         {
-            DAT_1020b430[PLAYER_SLOT].messageDelay = 0x3c;
-            FUN_1000ed70(FIRST_PAGE_TEXT, 0, 0x28);
+            DAT_104c03e0 = 0;
+            DAT_104c03e4 = 0;
+            if (DAT_1020b430[PLAYER_SLOT].messageDelay == 0)
+            {
+                DAT_1020b430[PLAYER_SLOT].messageDelay = 0x3c;
+                FUN_1000ed70(FIRST_PAGE_TEXT, 0, 0x28);
+            }
+            return 0;
         }
-        return 0;
     }
+    else
+    {
+        if (DAT_102194c0 < 3)
+        {
+            DAT_104c03e0 = 0;
+            DAT_104c03e4 = 0;
+            if (DAT_1020b430[PLAYER_SLOT].messageDelay == 0)
+            {
+                DAT_1020b430[PLAYER_SLOT].messageDelay = 0x3c;
+                FUN_1000ed70(FIRST_PAGE_TEXT, 0, 0x28);
+            }
+            return 0;
+        }
+    }
+    DAT_104c03e0 = 0;
     DAT_104c03e4 = 2;
     int cover = FUN_1001e1a0(DAT_102028e8[0], 0);
     DAT_1030b870[0] = cover;

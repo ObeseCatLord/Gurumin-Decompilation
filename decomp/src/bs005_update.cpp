@@ -1196,7 +1196,7 @@ int Bs005_Update(int index)
             else if (error < 0.0f)
                 motion = 7;
             DAT_10db6ee8[index].targetHeading = wanted;
-            if (floorf(error) < 0.17453f)
+            if (fabsf(error) < 0.17453f)
                 DAT_1020b430[index].bs005.frames = BS005_FRAMES_PART_TWO;
             if (DAT_10daaae8[index].stats[STAT_MAX_HEALTH] / 4 < DAT_1020b430[index].bs005.healthMark - DAT_10daaae8[index].stats[STAT_HEALTH])
                 DAT_1020b430[index].bs005.frames = BS005_FRAMES_PART_TWO;
@@ -1451,7 +1451,7 @@ int Bs005_Update(int index)
             error -= BS005_TWO_PI;
         while (error < -BS005_PI)
             error += BS005_TWO_PI;
-        if (floorf(error) > turnLimit)
+        if (fabsf(error) > turnLimit)
             DAT_1020b430[index].bs005.state = BS005_STATE_TURN;
     }
 finish:
@@ -1507,17 +1507,17 @@ finish:
         turn += BS005_TWO_PI;
     if (DAT_10c635f8 == 0)
     {
-        if ((float)floor(turn) > 0.225f)
+        if ((float)fabs(turn) > 0.225f)
             turn = turn > 0.0f ? 0.225f : -0.225f;
     }
     else if (DAT_10c635f8 == 1)
     {
-        if ((float)floor(turn) > 0.15f)
+        if ((float)fabs(turn) > 0.15f)
             turn = turn > 0.0f ? 0.15f : -0.15f;
     }
     else
     {
-        if ((float)floor(turn) > 0.3f)
+        if ((float)fabs(turn) > 0.3f)
             turn = turn > 0.0f ? 0.3f : -0.3f;
     }
     turn = turn * turnScale;

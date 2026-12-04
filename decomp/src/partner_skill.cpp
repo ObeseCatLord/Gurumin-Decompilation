@@ -372,7 +372,7 @@ int Partner_SpecialSkill(int index, Vec4 *position, int *found, Vec4 *steer)
                 {
                     at.Copy(DAT_10db6ee8[i].matrix.GetTranslation());
                     if (DAT_10210d30[i] == 0 && DAT_10daaae8[i].m_0141 == 0 && DAT_10daaae8[i].held == 0 &&
-                        !(floorf(at.z - position->z) > SHIELD_REACH_HEIGHT) &&
+                        !(fabsf(at.z - position->z) > SHIELD_REACH_HEIGHT) &&
                         !((*position - at).Length2D() > SHIELD_REACH_RANGE))
                     {
                         float bearing = atan2f(at.x - position->x, at.y - position->y) + SKILL_PI;
@@ -381,7 +381,7 @@ int Partner_SpecialSkill(int index, Vec4 *position, int *found, Vec4 *steer)
                             error = error - SKILL_FULL_TURN;
                         while (error < -SKILL_PI)
                             error = error + SKILL_FULL_TURN;
-                        if (!(floorf(error) > SHIELD_REACH_ANGLE))
+                        if (!(fabsf(error) > SHIELD_REACH_ANGLE))
                         {
                             if (target == SKILL_NO_TARGET || (*position - at).LengthSquared3() < distance)
                             {

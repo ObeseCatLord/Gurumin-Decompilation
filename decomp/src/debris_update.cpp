@@ -184,17 +184,18 @@ int FUN_100564d0(void)
                 int type = DAT_1030bdf8[i];
                 if (type >= DEBRIS_TYPE_COIN_1 && type <= DEBRIS_TYPE_COIN_500)
                 {
-                    if (type == DEBRIS_TYPE_COIN_1)
+                    // Coins by debris type: each test reads the type from the table.
+                    if (DAT_1030bdf8[i] == DEBRIS_TYPE_COIN_1)
                         DAT_10daaae8[0].coins += 1;
-                    if (type == DEBRIS_TYPE_COIN_5)
+                    if (DAT_1030bdf8[i] == DEBRIS_TYPE_COIN_5)
                         DAT_10daaae8[0].coins += 5;
-                    if (type == DEBRIS_TYPE_COIN_10)
+                    if (DAT_1030bdf8[i] == DEBRIS_TYPE_COIN_10)
                         DAT_10daaae8[0].coins += 10;
-                    if (type == DEBRIS_TYPE_COIN_50)
+                    if (DAT_1030bdf8[i] == DEBRIS_TYPE_COIN_50)
                         DAT_10daaae8[0].coins += 50;
-                    if (type == DEBRIS_TYPE_COIN_100)
+                    if (DAT_1030bdf8[i] == DEBRIS_TYPE_COIN_100)
                         DAT_10daaae8[0].coins += 100;
-                    if (type == DEBRIS_TYPE_COIN_500)
+                    if (DAT_1030bdf8[i] == DEBRIS_TYPE_COIN_500)
                         DAT_10daaae8[0].coins += 500;
                     FUN_1000e750();
                     DAT_104c011e = DEBRIS_PICKUP_FLAG;

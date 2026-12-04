@@ -415,8 +415,8 @@ int Enemy_LeapAndClimb(int index, int variant)
         float *turnAngle = &DAT_10255160[index][0];
         if (*turnAngle > 0.0f)
             step = step * -1.0f;
-        float remaining = floorf(*turnAngle);
-        if (floorf(step) <= remaining)
+        float remaining = fabsf(*turnAngle);
+        if (fabsf(step) <= remaining)
         {
             DAT_10db6ee8[index].targetHeading = step + DAT_10db6ee8[index].targetHeading;
             *turnAngle = step + *turnAngle;
@@ -524,8 +524,8 @@ int Enemy_LeapAndClimb(int index, int variant)
             wrapped = bearing + LEAP_TWO_PI;
         else
             wrapped = bearing - LEAP_TWO_PI;
-        float toBearing = floorf(DAT_10db6ee8[index].targetHeading - bearing);
-        if (toBearing <= floorf(DAT_10db6ee8[index].targetHeading - wrapped))
+        float toBearing = fabsf(DAT_10db6ee8[index].targetHeading - bearing);
+        if (toBearing <= fabsf(DAT_10db6ee8[index].targetHeading - wrapped))
         {
             if (bearing < DAT_10db6ee8[index].targetHeading)
                 DAT_10db6ee8[index].targetHeading =

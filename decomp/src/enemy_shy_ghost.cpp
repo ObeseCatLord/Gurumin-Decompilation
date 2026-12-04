@@ -211,7 +211,7 @@ int Enemy_ShyGhost(int index)
             motion = GHOST_MOTION_HIDDEN;
             if (distance < GHOST_NEAR_RANGE || (DAT_1020b430[index].hurtFrames != 0 && DAT_1020b430[index].alerted == 0) ||
                 (distance < GHOST_LOOK_RANGE && DAT_1020b430[index].sightBlocked == 0 &&
-                 DAT_1020b430[index].alerted == 0 && floorf(turn) > GHOST_LOOK_AWAY))
+                 DAT_1020b430[index].alerted == 0 && fabsf(turn) > GHOST_LOOK_AWAY))
             {
                 DAT_1020b430[index].state = GHOST_STEP_APPEAR;
                 DAT_1020b430[index].wait = 0;
@@ -221,7 +221,7 @@ int Enemy_ShyGhost(int index)
                 Vec4 offset;
                 FUN_1001d8b0(index, GHOST_EFFECT_FADE_IN, offset, -1, -1, &DAT_10868838[index][1], 0, 0, 0, &options);
             }
-            else if (DAT_1020b430[index].sightBlocked == 0 && floorf(turn) > GHOST_LOOK_AWAY_MOVE &&
+            else if (DAT_1020b430[index].sightBlocked == 0 && fabsf(turn) > GHOST_LOOK_AWAY_MOVE &&
                      DAT_1020b430[index].alerted != 0)
             {
                 DAT_1020b430[index].state = GHOST_STEP_REAPPEAR;
@@ -243,7 +243,7 @@ int Enemy_ShyGhost(int index)
                     turn = turn - GHOST_FULL_TURN;
                 while (turn < -GHOST_PI)
                     turn = turn + GHOST_FULL_TURN;
-                if (floorf(turn) > GHOST_FACING_LIMIT)
+                if (fabsf(turn) > GHOST_FACING_LIMIT)
                     motion = GHOST_MOTION_WALK;
                 else
                     motion = GHOST_MOTION_IDLE;
@@ -267,7 +267,7 @@ int Enemy_ShyGhost(int index)
                     turn = turn - GHOST_FULL_TURN;
                 while (turn < -GHOST_PI)
                     turn = turn + GHOST_FULL_TURN;
-                if (DAT_1020b430[index].sightBlocked == 1 || floorf(turn) < GHOST_SEEN_ANGLE)
+                if (DAT_1020b430[index].sightBlocked == 1 || fabsf(turn) < GHOST_SEEN_ANGLE)
                 {
                     DAT_1020b430[index].state = GHOST_STEP_VANISH;
                     DAT_1020b430[index].wait = 0;
@@ -460,7 +460,7 @@ int Enemy_ShyGhost(int index)
                 turn = turn - GHOST_FULL_TURN;
             while (turn < -GHOST_PI)
                 turn = turn + GHOST_FULL_TURN;
-            if (DAT_1020b430[index].wait > GHOST_VANISH_WAIT && floorf(turn) > GHOST_LOOK_AWAY_MOVE)
+            if (DAT_1020b430[index].wait > GHOST_VANISH_WAIT && fabsf(turn) > GHOST_LOOK_AWAY_MOVE)
             {
                 DAT_1020b430[index].wait = 0;
                 DAT_10daaae8[index].stats[STAT_BUSY] = 0;

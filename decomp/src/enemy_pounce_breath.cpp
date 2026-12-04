@@ -264,13 +264,13 @@ int Enemy_PounceAndBreathe(int index)
         DAT_1020b430[index].overPit = 0;
         DAT_10db6ee8[index].mode = 1;
     }
-    float heightGap = (float)floor(diff.z);
+    float heightGap = (float)fabs(diff.z);
     if (!(heightGap < POUNCE_NOTICE_HEIGHT) || DAT_1020b430[index].noticed != 0 ||
         (!(distance < POUNCE_NOTICE_NEAR) && (DAT_1030b8f8[index] == 0 || !(distance < POUNCE_NOTICE_FAR))) ||
         state == POUNCE_STATE_ATTACK || lineClear == 0)
     {
         if (DAT_1020b430[index].noticed == 1 && DAT_1020b430[index].sightFrames == 0 &&
-            (floorf(diff.z) > POUNCE_LOSE_HEIGHT ||
+            (fabsf(diff.z) > POUNCE_LOSE_HEIGHT ||
              (DAT_1030b8f8[index] == 0 && distance > POUNCE_NOTICE_FAR && state != POUNCE_STATE_ATTACK &&
               step != POUNCE_STEP_POUNCE)))
         {
@@ -287,7 +287,7 @@ int Enemy_PounceAndBreathe(int index)
             turn -= POUNCE_TWO_PI;
         while (turn < -POUNCE_PI)
             turn += POUNCE_TWO_PI;
-        if ((DAT_10c66710 == 0 && floorf(turn) < POUNCE_NOTICE_ANGLE) || floorf(turn) < POUNCE_NOTICE_ANGLE_CLOSE)
+        if ((DAT_10c66710 == 0 && fabsf(turn) < POUNCE_NOTICE_ANGLE) || fabsf(turn) < POUNCE_NOTICE_ANGLE_CLOSE)
         {
             DAT_1020b430[index].noticed = 1;
             FUN_1000d620(index, POUNCE_ALERT_PROMPT, POUNCE_PROMPT_FRAMES);
@@ -316,7 +316,7 @@ int Enemy_PounceAndBreathe(int index)
                 if (DAT_1030b8f8[other] == 0 &&
                     !((player - otherPosition).LengthSquared3() < POUNCE_WAKE_RANGE_SQUARED))
                     continue;
-                if (DAT_1020b430[other].noticed == 0 && floorf(player.z - otherPosition.z) < POUNCE_WAKE_HEIGHT &&
+                if (DAT_1020b430[other].noticed == 0 && fabsf(player.z - otherPosition.z) < POUNCE_WAKE_HEIGHT &&
                     otherClear != 0)
                     DAT_1020b430[other].seenHealth = -1;
             }

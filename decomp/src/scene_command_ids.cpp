@@ -45,8 +45,8 @@
 #include "scene_command_ids.h"
 #include "game_main.h"                 // FUN_10137b10 (the frame step)
 
-// 0x10001fd0: the game's out-of-line absolute value of a float (math_float.cpp calls it floorf).
-#define FLOAT_SIGN_CLEARED floorf
+// 0x10001fd0: the game's out-of-line absolute value of a float (math_float.cpp calls it fabsf).
+#define FLOAT_SIGN_CLEARED fabsf
 
 // The shot point's registers hold whole units; the commands convert them back to floats.
 #define REGISTER_X DAT_10c6356c

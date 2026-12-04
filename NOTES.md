@@ -1283,8 +1283,9 @@ region_light keep their private Atan2 helpers for now: the plain wrapper doubled
 - Larger functions (X3): their zero-register residue is mostly something else. The original promotes a global to a
   register with write-backs at exits (FUN_10011520), keeps constant 1 instead of 0 in edi (FUN_100b2900,
   FUN_1016b6c0), or does not jump-thread after a call (FUN_1007ad20). Ideas 3 and 4 do not reach these.
-- Many files still write `floorf` where the original calls 0x10001fd0 (fabs); compare_obj masks call targets, so these
-  compare equal while naming the wrong function. Fix them when a unit is touched.
+- Wrapper names: 0x10001fd0 and the CRT 0x101b2c1e are fabs (sign-bit clear, no rounding). Batch 462 corrected 41
+  sites in 15 units that wrote `floorf`/`(float)floor` (compare_obj masks call targets, so they compared equal); the
+  only real floor left is LIBRARY_BUILTIN_FLOOR in script_operators.cpp.
 
 ## Round Y: ideas 6, 8 and 9 (batch 461, no match)
 - Idea 6 (re-read the memory operand): Enemy_PlayVoice 626 -> 350 with `DAT_10daaae8[index].kind` read in every test
@@ -1294,3 +1295,11 @@ region_light keep their private Atan2 helpers for now: the plain wrapper doubled
   has separate epilogues for early returns (two-pop and four-pop, three levels in FUN_100d2110) where ours merges them.
 - Idea 9 (x87 operand order): of 16 X87-tagged functions only Plane::IntersectRay and FieldHud_Draw have a real operand
   order difference; the rest is scheduling, SIB order, registers or stack slots that the classifier tagged X87.
+
+## Round Z: wrapper names, ideas 10 and 13 (batch 462, no match)
+- Idea 13: a cached local lets cl prove cascaded `if (type == K)` tests exclusive and build an else chain with one
+  shared store; reading the global at each test restores the original's sequential tests with fused `inc [m]` /
+  `add [m],reg` (FUN_100564d0 coin block now exact, 1055 -> 1033).
+- Idea 10: in FUN_100157b0 the `lea r,[r+table]` form appears only with a second direct table access, which swaps
+  ebx and edi; no gain over the 4-diff state.
+- FUN_1004f860 keeps the head form (nested ifs, first-page body in both arms): 515 -> 46 diffs.

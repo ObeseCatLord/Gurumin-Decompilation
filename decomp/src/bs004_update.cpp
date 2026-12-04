@@ -1229,7 +1229,7 @@ int Bs004_Update(int index)
                 move.z *= 4.0f;
             move.Copy(move * (BOSS.frames < 0x3c ? ((float)BOSS.frames / 60.0f) * 20.0f + 5.0f : 25.0f));
             BlendMove(index, move, move, 0.7f, 0.3f);
-            if (distance2D < 600.0f && floorf(playerPos.z - ownPos.z) < 500.0f)
+            if (distance2D < 600.0f && fabsf(playerPos.z - ownPos.z) < 500.0f)
             {
                 BOSS.state = BS004_STATE_SWIPE;
                 BOSS.lastState = BS004_STATE_SWIPE;

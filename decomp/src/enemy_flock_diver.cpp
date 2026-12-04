@@ -298,7 +298,7 @@ int Enemy_FlockDiver(int index)
                     angle -= FLOCK_TWO_PI;
                 while (angle < -FLOCK_PI)
                     angle += FLOCK_TWO_PI;
-                if (floorf(angle) >= RING_FAR_ANGLE)
+                if (fabsf(angle) >= RING_FAR_ANGLE)
                 {
                     float ringAngle;
                     if (angle > 0.0f)
@@ -1051,7 +1051,7 @@ int Enemy_FlockDiver(int index)
             move.z = selfPosition.z + SPLASH_LIFT;
             moveMode = MOVE_FOLLOW;
             if (index == 0x3f)
-                floorf(selfPosition.z - DAT_10e44b74);
+                fabsf(selfPosition.z - DAT_10e44b74);
             if (DAT_104bfe24 - CEILING_MARGIN < move.z)
             {
                 state.state = FLOCK_STATE_CIRCLE;

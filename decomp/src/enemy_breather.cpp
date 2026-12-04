@@ -256,7 +256,7 @@ int Enemy_StalkAndBreathe(int index)
                     target.Copy(player);
                     target.z = target.z + BREATH_CHEST_HEIGHT;
                     offset.Copy(target - DAT_1021bdf8[index][0]->worldMatrix.GetTranslation());
-                    if (floorf(offset.z) > BREATH_AIM_MIN_HEIGHT && offset.Length() > BREATH_AIM_MIN_LENGTH)
+                    if (fabsf(offset.z) > BREATH_AIM_MIN_HEIGHT && offset.Length() > BREATH_AIM_MIN_LENGTH)
                     {
                         if (offset.z > 0.0f)
                             amount = acosf(offset.Length2D() / offset.Length());

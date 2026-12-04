@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 55.9607,
+  "fuzzy_match_percent": 55.9862,
   "total_code": "1835281",
   "matched_code": "514580",
   "matched_code_percent": 28.0382,
@@ -2225,35 +2225,43 @@
   {
    "name": "app/area_zone",
    "measures": {
-    "fuzzy_match_percent": 36.3451,
-    "total_code": "2884",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "fuzzy_match_percent": 36.9355,
+    "total_code": "2911",
+    "matched_code": "27",
+    "matched_code_percent": 0.9275,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
-    "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
+    "total_functions": 2,
+    "matched_functions": 1,
+    "matched_functions_percent": 50.0,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
     "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "matched_rules_code": "27",
+    "matched_rules_code_percent": 0.9275,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 50.0
    },
    "sections": [
     {
      "name": ".text",
-     "size": "2884",
-     "fuzzy_match_percent": 36.3451
+     "size": "2911",
+     "fuzzy_match_percent": 36.9355
     }
    ],
    "functions": [
+    {
+     "name": "_fabsf",
+     "size": "27",
+     "fuzzy_match_percent": 100.0,
+     "metadata": {
+      "virtual_address": "268443600"
+     }
+    },
     {
      "name": "_FUN_1007ad20",
      "size": "2884",
@@ -2733,43 +2741,35 @@
   {
    "name": "app/bs001_update",
    "measures": {
-    "fuzzy_match_percent": 31.1144,
-    "total_code": "23295",
-    "matched_code": "27",
-    "matched_code_percent": 0.1159,
+    "fuzzy_match_percent": 31.0345,
+    "total_code": "23268",
+    "matched_code": "0",
+    "matched_code_percent": 0.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
-    "total_functions": 2,
-    "matched_functions": 1,
-    "matched_functions_percent": 50.0,
+    "total_functions": 1,
+    "matched_functions": 0,
+    "matched_functions_percent": 0.0,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
     "complete_units": 0,
-    "matched_rules_code": "27",
-    "matched_rules_code_percent": 0.1159,
-    "matched_rules_functions": 1,
-    "matched_rules_functions_percent": 50.0
+    "matched_rules_code": "0",
+    "matched_rules_code_percent": 0.0,
+    "matched_rules_functions": 0,
+    "matched_rules_functions_percent": 0.0
    },
    "sections": [
     {
      "name": ".text",
-     "size": "23295",
-     "fuzzy_match_percent": 31.1144
+     "size": "23268",
+     "fuzzy_match_percent": 31.0345
     }
    ],
    "functions": [
-    {
-     "name": "_fabsf",
-     "size": "27",
-     "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "virtual_address": "268443600"
-     }
-    },
     {
      "name": "?Bs001_Update@@YAHH@Z",
      "size": "23268",
@@ -6521,7 +6521,7 @@
   {
    "name": "app/debris_update",
    "measures": {
-    "fuzzy_match_percent": 35.983,
+    "fuzzy_match_percent": 36.7034,
     "total_code": "1618",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -6546,14 +6546,14 @@
     {
      "name": ".text",
      "size": "1618",
-     "fuzzy_match_percent": 35.983
+     "fuzzy_match_percent": 36.7034
     }
    ],
    "functions": [
     {
      "name": "?FUN_100564d0@@YAHXZ",
      "size": "1618",
-     "fuzzy_match_percent": 35.983,
+     "fuzzy_match_percent": 36.7034,
      "metadata": {
       "virtual_address": "268788944"
      }
@@ -26401,7 +26401,7 @@
   {
    "name": "app/tutorial_page_next",
    "measures": {
-    "fuzzy_match_percent": 58.8452,
+    "fuzzy_match_percent": 77.7035,
     "total_code": "2420",
     "matched_code": "658",
     "matched_code_percent": 27.1901,
@@ -26426,7 +26426,7 @@
     {
      "name": ".text",
      "size": "2420",
-     "fuzzy_match_percent": 58.8452
+     "fuzzy_match_percent": 77.7035
     }
    ],
    "functions": [
@@ -26441,7 +26441,7 @@
     {
      "name": "_FUN_1004f860",
      "size": "889",
-     "fuzzy_match_percent": 43.5307,
+     "fuzzy_match_percent": 94.8661,
      "metadata": {
       "virtual_address": "268761184"
      }

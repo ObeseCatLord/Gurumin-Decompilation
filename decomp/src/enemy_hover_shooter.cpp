@@ -224,7 +224,7 @@ int Enemy_HoverAndShoot(int index)
         angle = angle * -1.0f;
     }
     DAT_1020b430[index].shotAligned = 0;
-    if (bearingA < 0.0f && angle > 0.0f && floorf(error) < HOVER_AIM_LIMIT)
+    if (bearingA < 0.0f && angle > 0.0f && fabsf(error) < HOVER_AIM_LIMIT)
     {
         scale = 0.0f;
         course.Fill(scale);
@@ -232,7 +232,7 @@ int Enemy_HoverAndShoot(int index)
         error = 0.0f;
         canShoot = 0;
     }
-    if (DAT_10db6ee8[index].IsClearOfMapLimited(&course) == 0 || floorf(error) > HOVER_AIM_LIMIT)
+    if (DAT_10db6ee8[index].IsClearOfMapLimited(&course) == 0 || fabsf(error) > HOVER_AIM_LIMIT)
     {
         error = 0.0f;
         scale = 0.0f;

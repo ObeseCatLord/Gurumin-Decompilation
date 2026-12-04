@@ -763,7 +763,7 @@ int Char_UpdateByKind(int index)
                     turn -= 6.283f;
                 while (turn < -3.1415f)
                     turn += 6.283f;
-                if ((position - otherPosition).Length() < 120.0f && floorf(turn) < 0.94245f &&
+                if ((position - otherPosition).Length() < 120.0f && fabsf(turn) < 0.94245f &&
                     DAT_10db6ee8[index].move.Length() > 0.1f)
                 {
                     DAT_10db6ee8[index].move.RotateZ(1.0472f);

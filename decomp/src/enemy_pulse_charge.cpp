@@ -305,7 +305,7 @@ int Enemy_PulseAndCharge(int index)
             turn -= CHARGER_TWO_PI;
         while (turn < -CHARGER_PI)
             turn += CHARGER_TWO_PI;
-        if (floorf(turn) < CHARGER_AIM_ANGLE && distance < CHARGER_AIM_RANGE)
+        if (fabsf(turn) < CHARGER_AIM_ANGLE && distance < CHARGER_AIM_RANGE)
         {
             DAT_1020b430[index].state = CHARGER_STEP_CHARGE;
             DAT_1020b430[index].wait = 0;

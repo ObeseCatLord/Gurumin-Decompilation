@@ -171,7 +171,7 @@ int Enemy_CastAndTeleport(int index)
                     error = error - CAST_FULL_TURN;
                 while (error < -CAST_PI)
                     error = error + CAST_FULL_TURN;
-                if (floorf(error) > CAST_SEE_ANGLE)
+                if (fabsf(error) > CAST_SEE_ANGLE)
                     sight = 0;
             }
             Vec4 eye;

@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 55.9862,
+  "fuzzy_match_percent": 55.9889,
   "total_code": "1835281",
   "matched_code": "514580",
   "matched_code_percent": 28.0382,
@@ -26401,7 +26401,7 @@
   {
    "name": "app/tutorial_page_next",
    "measures": {
-    "fuzzy_match_percent": 77.7035,
+    "fuzzy_match_percent": 79.7999,
     "total_code": "2420",
     "matched_code": "658",
     "matched_code_percent": 27.1901,
@@ -26426,14 +26426,14 @@
     {
      "name": ".text",
      "size": "2420",
-     "fuzzy_match_percent": 77.7035
+     "fuzzy_match_percent": 79.7999
     }
    ],
    "functions": [
     {
      "name": "_FUN_1004f4f0",
      "size": "873",
-     "fuzzy_match_percent": 43.4211,
+     "fuzzy_match_percent": 49.2325,
      "metadata": {
       "virtual_address": "268760304"
      }

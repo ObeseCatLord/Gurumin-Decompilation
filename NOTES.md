@@ -1303,3 +1303,14 @@ region_light keep their private Atan2 helpers for now: the plain wrapper doubled
 - Idea 10: in FUN_100157b0 the `lea r,[r+table]` form appears only with a second direct table access, which swaps
   ebx and edi; no gain over the 4-diff state.
 - FUN_1004f860 keeps the head form (nested ifs, first-page body in both arms): 515 -> 46 diffs.
+
+## Round AA: re-read sweep, ideas 12 and 15 (batch 463, no match)
+- Dropping a cached local copy (idea 6/13) is not general: an automatic sweep over 92 open units (<= 40 KB) matched
+  nothing, and by differing lines only DrillClaws_Update improved (694 -> 651). In Enemy_IsBusy, Partner_Follow and
+  Char_HikariWarp it made things worse. Use it only where the original visibly reloads memory at each test.
+- The hoisted-store head form also fits FUN_1004f4f0 (516 -> 463); both tutorial page functions are now left with
+  swapped ebx/ebp roles.
+- Idea 12 (Node::UpdateWorld EH state 1 vs 5): an enum-guarded dead call in an inline operator= reproduces the state
+  table but adds one store; no honest source found without a guard in the shared matrix4.h.
+- Idea 15 (ListBank::ReadToken): direct token[length] reads instead of `op` made it longer (726 -> 861); most residue
+  is register roles and the loop head.

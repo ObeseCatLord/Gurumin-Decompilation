@@ -22,7 +22,7 @@ reading it, then `AGENTS.md`.
 - **Order of work (user, 2026-12-02):** smallest unmatched functions first (app, packs, sound3d by code size), cheap
   Sonnet lanes, a few compiles per function, note and move on.
 
-## Lever rounds (2026-12-03, batches 441-458, +18)
+## Lever rounds (2026-12-03, batches 441-458, +18; Fable rounds 459-463, +8)
 - **Standing order (user via orchestrator, 2026-12-03):** "Focus all tokens on JP. Work nonstop." Pick the next
   strategy yourself, report each batch to the orchestrator in 1-2 lines, keep the usage rule.
 - Compiler question closed (NOTES "Compiler"): all game code is 13.00.9466; no flag change helps any near-miss.
@@ -36,27 +36,30 @@ reading it, then `AGENTS.md`.
   stops past ~2200 blocks (F1; DrawLit still ~240 blocks short, clamp helpers ruled out).
 - Ruled out: original TU grouping, EH empty states, EN twins for big drafts, cl inline budget (it was missing source).
 
-## Progress (batch 458, `progress/jp/report.json`)
+## Progress (batch 463, `progress/jp/report.json`)
 | Measure | Value |
 |---|---|
-| Matched | 27.77% of code, 1240 of 1514 functions (APP + Packs + SoundArc + sound3d) |
-| Matched under the rules | 27.73% of code, 1239 of the 1240 matched functions |
-| Fuzzy match | 55.60% |
+| Matched | 28.04% of code, 1248 of 1514 functions (APP + Packs + SoundArc + sound3d) |
+| Matched under the rules | 28.00% of code, 1247 of the 1248 matched functions |
+| Fuzzy match | 55.99% |
 | Packs / SoundArc / sound3d | 38 of 51 / 11 of 11 / 148 of 159 |
 
 "Matched under the rules": a matched function counts only when its file declares no struct/class/union and no
 `extern` global of its own (`tools/rule_check.py`). Only npc_greet.cpp (1 matched function) and node_world.cpp (0)
 still break rule 2.
 
-## HOLD (orchestrator, 2026-12-03, after batch 458)
-Rounds Q-T (2.6-6.6 KB band, 28 functions plus 6 slot walls) gave no match; round U (18 small low-fuzzy functions)
-gave one (LightDirection, pointer-local lever). The orchestrator counts this as the dead end of the user's rule and
-opens a separate Fable brainstorm session on the walls. Start no new round until the orchestrator brings back its
-ranked ideas; then run them as the next rounds. NOTES "Rounds Q-T" and "Round U" list every lever tried (kept and
-failed); open.tsv rows carry each lane's tries (tags Q1-U3).
-- Leads left from round U: LightForRoot (363 diffs, Vec4 array ctor call vs expand), ListBank::AssignValue
-  (register-held group/index across calls), damage_zone FUN_1002ebf0 (flag prologue equal without the shared
-  game_script_flag.h helper, which would drop that unit's TestScriptFlag match).
+## Fable ideas (batches 459-463, +8)
+The Fable brainstorm session wrote a ranked idea list (`scratchpad/fable/IDEAS.md`, untracked, with its tools). Rounds
+V-AA worked ideas 1-15: +8 in batch 459 (math.h wrappers, tails in both branches, a count local, an option struct),
+then no matches but many functions closer (NOTES "Rounds V-W", "Round X", "Round Y", "Round Z", "Round AA").
+- Declaration entropy is real: header declaration changes can change code in units that never use them. Run the
+  full gate after any header edit. Two matches (FUN_100404e0, UpdateDrillLevel) depend on the int externs
+  DAT_10c66590/DAT_10c66594 staying in game_vars.h (open.tsv row 10c66590, status cleanup).
+- Ideas not yet worked: 11 (compiler entropy: Enemy_AimedShots matches in 20 of 24 runs with five extra real
+  declarations before it; needs a policy decision from the orchestrator), 16 (engine unit order), 17 beyond the few
+  Y1 targets.
+- Closest open functions after these rounds: FUN_1004f860 (46 diffs) and FUN_1004f4f0 (463), both only ebx/ebp
+  roles; FUN_100e21a0 (704 vs 671 bytes); Plane::IntersectRay (6 bytes, operand order); FieldHud_Draw (10 diffs).
 
 ## State
 - **Workflow:** the Opus session plans rounds of 3-4 Sonnet lanes (self-contained briefs, disjoint files, scratch dirs

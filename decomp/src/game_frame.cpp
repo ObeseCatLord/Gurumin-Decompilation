@@ -147,6 +147,10 @@
 #include "game_script_flag.h"
 
 // Hidden-part loop, light shafts: DAT_10f65848 holds SHAFT_COUNT shafts (x, y offsets and w opacity).
+// The lesser and the greater of two values (the arguments are evaluated more than once).
+#define MIN(a, b) ((a) > (b) ? (b) : (a))
+#define MAX(a, b) ((a) < (b) ? (b) : (a))
+
 #define SHAFT_COUNT 2
 #define SHAFT_LIMIT 2500.0f
 #define SHAFT_FADE 0.05f
@@ -176,7 +180,7 @@
 #define FISH_FLEE_SPEED 10.0f
 #define FISH_WAVE_FRAMES 40
 #define FISH_RADIUS 20.0f
-#define FISH_TURN_TRIES 10
+#define FISH_TURN_TRIES 11
 #define FISH_TURN_SMALL 0.785375f
 #define FISH_TURN_LARGE 1.57075f
 #define FISH_COURSE_KEEP 0.8f
@@ -191,11 +195,10 @@
 #define SWING_HALF_BEAT 0x30
 #define SWING_SAVE_POWER_BEAT 0x28
 // The player's scene state DAT_104c00d0: ranges and the steps inside them.
-#define SCENE_TIMELINE_LIMIT 0xc9       // 2..200: timeline counting down from SCENE_TIMELINE_START to 1
 #define SCENE_BLANK_LIMIT 1000          // 201..999 do nothing
 #define SCENE_SPARK_LIMIT 2000          // 1000..1999: spark effect at the player
 #define SCENE_HAND_LIMIT 5000           // 2000..4999: the left hand glows
-#define SCENE_DAMAGE_LIMIT 0x2711       // 5000..10000: damage state; 10001..19999 do nothing
+#define SCENE_DAMAGE_END_STATE 10000    // 5000..10000: damage state; 10001..19999 do nothing
 #define SCENE_SHOVE_WAIT 20000          // waits for the player to stand still, then becomes SCENE_SHOVE
 #define SCENE_SHOVE 0x4e21              // the player is shoved aside
 #define SCENE_SWAN_WAIT 30000           // starts the swan ride, then becomes SCENE_SWAN
@@ -476,14 +479,14 @@ static __forceinline void OfferPickup(int slot, bool readPositionsTwice)
             DAT_102027e4 = gap;
             if (distance < PICKUP_NEAR && apartZ < PICKUP_HEIGHT)
             {
-                if ((double)apartX <= (double)apartY + (double)apartY)
-                {
-                    if ((double)apartY <= (double)apartX + (double)apartX)
-                        return;
-                    DAT_104bfdd0 = 2;
-                }
-                else
+                double alongX = apartX;
+                double alongY = apartY;
+                if (alongY + alongY < alongX)
                     DAT_104bfdd0 = 1;
+                else if (alongX + alongX < alongY)
+                    DAT_104bfdd0 = 2;
+                else
+                    return;
                 DAT_104bfdd8 = slot;
                 DAT_104c0074 = 0;
             }
@@ -496,11 +499,11 @@ static __forceinline void MarkPlayerUnderProp(int slot)
 {
     Vec4 playerAt = DAT_10db6ee8[0].matrix.GetTranslation();
     Vec4 propAt = DAT_10db6ee8[slot].matrix.GetTranslation();
-    if (propAt.z <= playerAt.z + PICKUP_GAP_MIN || playerAt.z + PICKUP_GAP_MAX <= propAt.z
-        || playerAt.Distance2D(propAt) >= PICKUP_STAND_RADIUS)
-        DAT_10db6ee8[slot].m_0267 = 0;
-    else
+    if (playerAt.z + PICKUP_GAP_MIN < propAt.z && playerAt.z + PICKUP_GAP_MAX > propAt.z
+        && playerAt.Distance2D(propAt) < PICKUP_STAND_RADIUS)
         DAT_10db6ee8[slot].m_0267 = 1;
+    else
+        DAT_10db6ee8[slot].m_0267 = 0;
 }
 
 // Follows the model that carries model `slot` (up to 16 links): returns 1 when it is DAT_104bfdd8, the model the
@@ -691,7 +694,7 @@ static __forceinline void CloseItemList(void)
 #define GAME_OVER_SOUND_FRAME 0x3c
 #define GAME_OVER_END_FRAME 0x83
 #define GAME_OVER_END_FRAME2 0x78
-#define GAME_OVER_SKIP_FRAME 0x3a
+#define GAME_OVER_SKIP_FRAME 0x3b
 #define GAME_OVER_RESTART_FRAME 0x8c
 // Walking, locking on and the other input actions (stage 4).
 #define INPUT_HISTORY_LAST 29        // DAT_1042dda8 keeps the last 30 input codes
@@ -789,7 +792,7 @@ static __forceinline void CloseItemList(void)
 #define POINTER_SIX_RED 0x859a
 #define ACTION_EVENT_PAST 0x78          // attack events older than this many ticks are dropped
 #define ACTION_EVENT_AHEAD 0x1e0        // and those further ahead than this
-#define CHAIN_GREETINGS_MAX 0x11        // a chain state is kept while the swing has at most this many frames left
+#define CHAIN_GREETINGS_LIMIT 0x12      // a chain state is kept while the swing has fewer than this many frames left
 #define ATTACK_STATE_LIMIT 10000        // DAT_104c0228: at or above it no attack is chosen
 #define ATTACK_STATE_RESUME 0x271a      // the value at which the player stands up again
 #define ATTACK_GREETINGS_MAX 0x14       // a held press only counts while the swing has fewer frames left
@@ -1695,7 +1698,7 @@ int FUN_1011d810(void)
 
         // Rain falls inside the weather box of the map: effects in mode 2, falling drops otherwise.
         if (DAT_104c0224 != 0 && DAT_1083631c.x < DAT_10db6ee8[0].matrix._41 && DAT_1083631c.y < DAT_10db6ee8[0].matrix._42
-            && DAT_10db6ee8[0].matrix._41 < DAT_1083631c.z && DAT_10db6ee8[0].matrix._42 < DAT_1083631c.w)
+            && DAT_1083631c.z > DAT_10db6ee8[0].matrix._41 && DAT_1083631c.w > DAT_10db6ee8[0].matrix._42)
         {
             if (DAT_104c0224 == 2)
             {
@@ -1839,7 +1842,7 @@ int FUN_1011d810(void)
 
                 // The swim direction is tried straight, then turned by 45 and 90 degrees about each axis, until the
                 // fish has room (inside the depth range and clear of the map).
-                for (dirTry = 0; dirTry <= FISH_TURN_TRIES; dirTry++)
+                for (dirTry = 0; dirTry < FISH_TURN_TRIES; dirTry++)
                 {
                     turn.Copy(swim);
                     if (dirTry == 1)
@@ -1869,7 +1872,7 @@ int FUN_1011d810(void)
                     else if (dirTry == 10)
                         turn.RotateY(-FISH_TURN_LARGE);
                     newPos.Copy(pos + turn);
-                    if (newPos.z > -FISH_DEPTH_MIN || newPos.z < -FISH_DEPTH_MAX
+                    if (!(newPos.z <= -FISH_DEPTH_MIN && newPos.z >= -FISH_DEPTH_MAX)
                         || DAT_10255f08->Query(&swimSpace, &newPos, FISH_RADIUS, &hitNormal, &hitDepth, 0, 0) != 0)
                         continue;
                     if (swimming != 0)
@@ -1933,7 +1936,7 @@ int FUN_1011d810(void)
                     DAT_104c0250 = DAT_104c024c;
                 }
                 if (((seatA - playerPos).Length2D() < SWING_REACH && DAT_104c024c != 0
-                     && (DAT_104bf8a4 - DAT_104c0254) % SWING_BEAT >= SWING_HALF_BEAT)
+                     && (DAT_104bf8a4 - DAT_104c0254) % SWING_BEAT > SWING_HALF_BEAT - 1)
                     || ((seatB - playerPos).Length2D() < SWING_REACH && DAT_104c024c != 0
                         && (DAT_104bf8a4 - DAT_104c0254) % SWING_BEAT < SWING_HALF_BEAT))
                 {
@@ -1944,7 +1947,7 @@ int FUN_1011d810(void)
                 else if (((seatA - playerPos).Length2D() < SWING_REACH && DAT_104c024c != 0
                           && (DAT_104bf8a4 - DAT_104c0254) % SWING_BEAT < SWING_HALF_BEAT)
                          || ((seatB - playerPos).Length2D() < SWING_REACH && DAT_104c024c != 0
-                             && (DAT_104bf8a4 - DAT_104c0254) % SWING_BEAT >= SWING_HALF_BEAT))
+                             && (DAT_104bf8a4 - DAT_104c0254) % SWING_BEAT > SWING_HALF_BEAT - 1))
                 {
                     if (DAT_104c024c % 10 < 9)
                         DAT_104c024c = DAT_104c024c + 1;
@@ -2015,13 +2018,13 @@ int FUN_1011d810(void)
                         DAT_104c0240->RestartColourPlugs("60d", DAT_104c0254);
                     if (DAT_104c024c / 10 == 11)
                         DAT_104c0240->RestartColourPlugs("70d", DAT_104c0254);
-                    if (DAT_104c024c / 10 > 11)
+                    if (DAT_104c024c / 10 >= 12)
                         DAT_104c0240->RestartColourPlugs("80d", DAT_104c0254);
                 }
             }
         }
         // The player's scene state DAT_104c00d0 (non-zero: the player cannot be pushed). 1 = ends when the counter
-        // DAT_104c00d4 is 0; the others count down through timelines (below SCENE_TIMELINE_LIMIT, 1000..1999,
+        // DAT_104c00d4 is 0; the others count down through timelines (up to SCENE_TIMELINE_START, 1000..1999,
         // 2000..4999, 5000..10000) or run until they finish (SCENE_SHOVE_WAIT.., SCENE_SWAN_WAIT..).
         if (DAT_104c01a0 != 0)
             DAT_104c01a0 = DAT_104c01a0 - 1;
@@ -2077,7 +2080,7 @@ int FUN_1011d810(void)
                     // along the first of four directions that is clear, with growing strength.
                     if (DAT_104c00d0 == SCENE_SHOVE_WAIT)
                     {
-                        if (DAT_10db6ee8[0].velocity.Length2D() >= 1.0f || DAT_10db9274 == 0)
+                        if (!(DAT_10db6ee8[0].velocity.Length2D() < 1.0f) || DAT_10db9274 == 0)
                             DAT_104c00d0 = 0;
                         else
                         {
@@ -2166,7 +2169,7 @@ int FUN_1011d810(void)
                 }
                 else
                 {
-                    if (DAT_104c00d0 < SCENE_DAMAGE_LIMIT)
+                    if (DAT_104c00d0 <= SCENE_DAMAGE_END_STATE)
                     {
                         if (DAT_104c00d0 >= SCENE_HAND_LIMIT)
                         {
@@ -2295,7 +2298,7 @@ int FUN_1011d810(void)
                                 }
                                 else
                                 {
-                                    if (DAT_104c00d0 < SCENE_TIMELINE_LIMIT)
+                                    if (DAT_104c00d0 <= SCENE_TIMELINE_START)
                                     {
                                         // The timeline counts down from SCENE_TIMELINE_START to 1.
                                         if (DAT_104c00d0 == SCENE_TIMELINE_START)
@@ -2530,7 +2533,7 @@ sceneStateDone:
         FUN_1005c680();
         if (DAT_104bfd78 != 0)
         {
-            if (DAT_104bfd7c == 1 && (DAT_104bfd78 += 2, DAT_104bfd78 > MESSAGE_SLIDE_FULL - 1))
+            if (DAT_104bfd7c == 1 && (DAT_104bfd78 += 2, DAT_104bfd78 >= MESSAGE_SLIDE_FULL))
             {
                 DAT_104bfd78 = MESSAGE_SLIDE_FULL;
                 DAT_104bfd7c = 0;
@@ -2563,7 +2566,7 @@ sceneStateDone:
                 DAT_10db6ee8[0].verticalSpeed = DAT_104bfd68;
                 DAT_104bfd60 = digStart;
             }
-            if (DAT_10db6ee8[0].verticalSpeed < DAT_104bfd68)
+            if (DAT_104bfd68 > DAT_10db6ee8[0].verticalSpeed)
                 DAT_104bfd68 = DAT_10db6ee8[0].verticalSpeed;
             if (DAT_104bfd60 == digStart)
             {
@@ -2737,7 +2740,7 @@ gameOverCount:
                 DAT_10f08ab0.DrawToTexture(&DAT_118d0ba8[DAT_10202478]);
                 DAT_1020d9e0.M_10001450();
                 DAT_1020d9e0.M_10001110(gameOverPos, &gameOverButton, &gameOverPadA, &gameOverPadB, 0, 0);
-                if (DAT_104bfe78 > GAME_OVER_SKIP_FRAME && (DAT_1065cb30 != 0 || gameOverButton == 2))
+                if (DAT_104bfe78 >= GAME_OVER_SKIP_FRAME && (DAT_1065cb30 != 0 || gameOverButton == 2))
                 {
                     // Skipped: back to the map's start point with fresh health.
                     int gameOvers;
@@ -2894,14 +2897,14 @@ waterThaw:
                                 {
                                     if (DAT_104c02bc == 1)
                                     {
-                                        if (mousePos[0] >= 0x1e2 && mousePos[1] > 0x35 && mousePos[0] <= 0x220 && mousePos[1] < ITEM_MENU_ROW_TOP)
+                                        if (mousePos[0] >= 0x1e2 && mousePos[1] >= 0x36 && mousePos[0] <= 0x220 && mousePos[1] <= ITEM_MENU_ROW_TOP - 1)
                                         {
                                             DAT_104c02bc = 0;
                                             DAT_104c0048 = 0;
                                         }
                                     }
-                                    else if (DAT_104c02bc == 0 && mousePos[0] >= 0x220 && mousePos[1] > 0x35 && mousePos[0] <= 0x26a
-                                             && mousePos[1] < ITEM_MENU_ROW_TOP)
+                                    else if (DAT_104c02bc == 0 && mousePos[0] >= 0x220 && mousePos[1] >= 0x36 && mousePos[0] <= 0x26a
+                                             && mousePos[1] <= ITEM_MENU_ROW_TOP - 1)
                                     {
                                         DAT_104c02bc = 1;
                                         DAT_104c0048 = 0;
@@ -2912,7 +2915,7 @@ waterThaw:
                                     DAT_10202464[0] = DAT_104485e8[row];
                                 if (mouseWheel < 1 || DAT_104c0048 < 1)
                                 {
-                                    if (mouseWheel < 0 && DAT_104c0044 - DAT_104c0048 > ITEM_MENU_ROWS && mousePos[1] > -0x3d
+                                    if (mouseWheel < 0 && DAT_104c0044 - DAT_104c0048 > ITEM_MENU_ROWS && mousePos[1] >= -0x3c
                                         && mousePos[1] <= 0x19e)
                                         DAT_104c0048++;
                                     else
@@ -2936,7 +2939,7 @@ menuScrollRepeat:
                                         }
                                         else
                                         {
-                                            if (row < 0x10 || DAT_104c0044 - DAT_104c0048 < 0x10 || mousePos[1] < -0x3c
+                                            if (row <= ITEM_MENU_ROWS || DAT_104c0044 - DAT_104c0048 <= ITEM_MENU_ROWS || mousePos[1] < -0x3c
                                                 || mousePos[1] > 0x1d6)
                                             {
                                                 DAT_104c0050 = 0;
@@ -3051,15 +3054,9 @@ aimWithMouse:
                                     playerScreen[0] = (int)((float)(playerScreen[0] + 0x140) / 2.0f);
                                     playerScreen[1] = (int)((float)(playerScreen[1] + 0xf0) / 2.0f);
                                     aimX = (float)(mousePos[0] - playerScreen[0]) / AIM_X_DIVISOR;
-                                    if (aimX >= AIM_LIMIT)
-                                        aimX = AIM_LIMIT;
-                                    else if (aimX <= -AIM_LIMIT)
-                                        aimX = -AIM_LIMIT;
+                                    aimX = MAX(-AIM_LIMIT, MIN(AIM_LIMIT, aimX));
                                     aimY = (-(float)(mousePos[1] - playerScreen[1])) / AIM_Y_DIVISOR;
-                                    if (aimY >= AIM_LIMIT)
-                                        aimY = AIM_LIMIT;
-                                    else if (aimY <= -AIM_LIMIT)
-                                        aimY = -AIM_LIMIT;
+                                    aimY = MAX(-AIM_LIMIT, MIN(AIM_LIMIT, aimY));
                                     DAT_102027e8 = aimX;
                                     DAT_104c0234 = aimY;
 
@@ -3078,7 +3075,9 @@ aimWithMouse:
                                         wish.z = 0;
                                         wish.Normalized3();
                                         behind = Vec3_Dot(&facing, &wish);
-                                        if (behind < TURN_AROUND_DOT)
+                                        if (behind >= TURN_AROUND_DOT)
+                                            DAT_104c0228 = TURN_REFUSED;
+                                        else
                                         {
                                             DAT_10db6ee8[0].PlayMotion(2, 0, 5, 1.0f);
                                             DAT_104c0228 = 0;
@@ -3088,8 +3087,6 @@ aimWithMouse:
                                                 DAT_104c022c = DAT_104c022c + 1 & 0xf;
                                             }
                                         }
-                                        else
-                                            DAT_104c0228 = TURN_REFUSED;
                                     }
                                     if (mouseExtra != 0 && DAT_104c010e != 0 && DAT_10c652cc != 0 && DAT_104bfe1c == 0
                                         && DAT_104bfe30 == 0 && DAT_104bfdc8 == 0 && DAT_104c0300 == 0 && DAT_104bfe4c == 0
@@ -3273,18 +3270,15 @@ afterMouseControls:
                             DAT_102027f8 = nearest;
                             goto lockOnDone;
                         }
-                        if (DAT_10db6ee8[DAT_102027f8].matrix.m[MATRIX_TRANSLATION_X] >= TARGET_GONE_X)
-                        {
-                            if (DAT_102027f8 > 0)
-                            {
-                                toTarget.Copy(toTarget - DAT_10db6ee8[DAT_102027f8].matrix.GetTranslation());
-                                DAT_1101de30 = 2;
-                                angle = atan2(toTarget.x, toTarget.y);
-                                goto turnCameraToTarget;
-                            }
-                        }
-                        else
+                        if (DAT_10db6ee8[DAT_102027f8].matrix.m[MATRIX_TRANSLATION_X] < TARGET_GONE_X)
                             DAT_102027f8 = -1;
+                        else if (DAT_102027f8 > 0)
+                        {
+                            toTarget.Copy(toTarget - DAT_10db6ee8[DAT_102027f8].matrix.GetTranslation());
+                            DAT_1101de30 = 2;
+                            angle = atan2(toTarget.x, toTarget.y);
+                            goto turnCameraToTarget;
+                        }
                         goto lockOnDone;
 turnCameraToTarget:
                         FUN_1016bdf0(-angle);
@@ -3355,7 +3349,7 @@ lockOnDone:
                             float peak = padLength * PAD_FLICK_PEAK;
                             for (i = PAD_HISTORY_LENGTH - 1; i >= 0; i--)
                             {
-                                if (peak <= (float)DAT_104507e8[i] && Vec3_Dot(&DAT_10836dd8[i], &padDir) < PAD_FLICK_ALIGN)
+                                if ((float)DAT_104507e8[i] >= peak && Vec3_Dot(&DAT_10836dd8[i], &padDir) < PAD_FLICK_ALIGN)
                                     goto padGestureDone;
                                 if (phase == 0)
                                 {
@@ -3364,7 +3358,7 @@ lockOnDone:
                                 }
                                 else if (phase == 1)
                                 {
-                                    if (peak <= (float)DAT_104507e8[i])
+                                    if ((float)DAT_104507e8[i] >= peak)
                                         phase = 2;
                                 }
                                 else if (phase == 2)
@@ -3396,7 +3390,9 @@ padGestureDone:
                             wish.z = 0;
                             wish.Normalized3();
                             behind = Vec3_Dot(&facing, &wish);
-                            if (behind < TURN_AROUND_DOT)
+                            if (behind >= TURN_AROUND_DOT)
+                                DAT_104c0228 = TURN_REFUSED;
+                            else
                             {
                                 DAT_10db6ee8[0].PlayMotion(2, 0, 5, 1.0f);
                                 DAT_104c0228 = 0;
@@ -3406,8 +3402,6 @@ padGestureDone:
                                     DAT_104c022c = DAT_104c022c + 1 & 0xf;
                                 }
                             }
-                            else
-                                DAT_104c0228 = TURN_REFUSED;
                         }
                         if (DAT_104c0068 == 1 || DAT_104c0228 >= TURN_STATE_BASE)
                         {
@@ -3556,7 +3550,7 @@ playPadIdleMotion:
             }
             // While the item list is open: the pad's buttons close it or pick the highlighted entry.
             controlsEnabled = 1;
-            if (DAT_104c0099 > 0xe)
+            if (DAT_104c0099 >= 0xf)
             {
                 if (DAT_104c0148 == 0)
                 {
@@ -3687,19 +3681,19 @@ walkCancel:
                     if (greetings == 0 || DAT_1065cb3e != 0 || mouseMiddle != 0)
                         goto walkNeedsGreeting;
                 }
-                else if (DAT_104c00e8 != 0x24 || 7 < greetings)
+                else if (DAT_104c00e8 != 0x24 || greetings >= 8)
                 {
 walkNeedsGreeting:
-                    if (3 < greetings && flag0155 == 0)
+                    if (greetings >= 4 && flag0155 == 0)
                         goto walkCancel;
                 }
-                if (DAT_104bfe1c != 0 || 7 < DAT_104c009a)
+                if (DAT_104bfe1c != 0 || (unsigned char)DAT_104c009a >= 8)
                     goto walkCancel;
                 if (controlsEnabled == 0)
                     goto walkTailCheck;
                 DAT_104c010c = 0;
                 DAT_104c0154 = 1;
-                if (9999 < DAT_104c0228)
+                if (DAT_104c0228 >= SCENE_STATE_LIMIT)
                 {
                     if (DAT_104c0228 == 0x271a)
                         DAT_104c0228 = 0x271b;
@@ -3843,7 +3837,7 @@ walkTailCheck:
                             unsigned char kind = DAT_1021bbc0[i];
                             if (fabs((double)(DAT_1032d5b8[i]->z - playerAt.z)) < LOCK_HEIGHT
                                 && (kind == 0 || nearTag == 1
-                                    || (kind > 2 && blockedIdx != i && nearTag - LOCK_TAG_KIND_BASE == kind)
+                                    || (kind >= 3 && blockedIdx != i && nearTag - LOCK_TAG_KIND_BASE == kind)
                                     || (kind == 2 && nearTag != 0 && nearTag - LOCK_TAG_INDEX_BASE != i)))
                             {
                                 bestDistance = distance;
@@ -3895,7 +3889,7 @@ walkTailCheck:
                 }
                 else
                 {
-                    if (DAT_10db9248 <= DAT_104bfe24 - RIDING_HEIGHT_MARGIN)
+                    if (!(DAT_104bfe24 - RIDING_HEIGHT_MARGIN < DAT_10db9248))
                         goto noPullTarget;
 pickPullTarget:
                     if (DAT_1049f0f0 == 0 || DAT_10c635f8 != 1)
@@ -3935,7 +3929,7 @@ pickPullTarget:
                                 unsigned char kind = DAT_1021bbc0[i];
                                 if (fabs((double)(DAT_1032d5b8[i]->z - playerAt.z)) < LOCK_HEIGHT
                                     && (kind == 0 || nearTag == 1
-                                        || (kind > 2 && blockedIdx != i && nearTag - LOCK_TAG_KIND_BASE == kind)
+                                        || (kind >= 3 && blockedIdx != i && nearTag - LOCK_TAG_KIND_BASE == kind)
                                         || (kind == 2 && nearTag != 0 && nearTag - LOCK_TAG_INDEX_BASE != i)))
                                 {
                                     bestDistance = distance;
@@ -4632,7 +4626,7 @@ attackSounds:
                                 if (DAT_104c00f4 < SWING_CAMERA_FRAMES)
                                 {
                                     Vec4 targetAt = DAT_1020e338[DAT_102024c0]->GetTranslation();
-                                    if (SWING_TARGET_MIN_X < targetAt.x
+                                    if (targetAt.x > SWING_TARGET_MIN_X
                                         && (DAT_102239d0[DAT_102024c0] != 0 || DAT_10daaae8[DAT_102024c0].stats[STAT_HEALTH] > 0))
                                         DAT_108029a8.Copy(targetAt);
                                     float aimHeight = DAT_108029a8.z - SWING_AIM_LOWER;
@@ -4710,14 +4704,14 @@ swingStepDone:
                 else
                 {
                     int helmetKind = DAT_1088e6b0[DAT_10daabb8].helmetKind;
-                    int effect = POINTER_EFFECT_DEFAULT;
                     if (helmetKind == HELMET_KIND_RED)
-                        effect = POINTER_EFFECT_RED;
+                        DAT_10daaa80.Start(POINTER_EFFECT_RED, pointAt, -1, 0, 0, 0, 0, 0, &options, 0);
                     else if (helmetKind == HELMET_KIND_BLUE)
-                        effect = POINTER_EFFECT_BLUE;
+                        DAT_10daaa80.Start(POINTER_EFFECT_BLUE, pointAt, -1, 0, 0, 0, 0, 0, &options, 0);
                     else if (helmetKind == HELMET_KIND_WHITE)
-                        effect = POINTER_EFFECT_WHITE;
-                    DAT_10daaa80.Start(effect, pointAt, -1, 0, 0, 0, 0, 0, &options, 0);
+                        DAT_10daaa80.Start(POINTER_EFFECT_WHITE, pointAt, -1, 0, 0, 0, 0, 0, &options, 0);
+                    else
+                        DAT_10daaa80.Start(POINTER_EFFECT_DEFAULT, pointAt, -1, 0, 0, 0, 0, 0, &options, 0);
                 }
                 DAT_10f66948.Copy(DAT_104c00f8->worldMatrix.GetTranslation());
             }
@@ -4743,7 +4737,7 @@ swingStepDone:
                     DAT_10254110[event].key = -1;
             }
             // The attack chain state (0 none, 1 first attack of a chain, 2 the attack that follows a locked one).
-            if (DAT_104c01ec == 0 || greetings > CHAIN_GREETINGS_MAX)
+            if (DAT_104c01ec == 0 || greetings >= CHAIN_GREETINGS_LIMIT)
             {
                 if (greetings == 0)
                     DAT_104c01f8 = 0;
@@ -4763,7 +4757,7 @@ swingStepDone:
             else
                 DAT_104c01f8 = 0;
             // The attack state counter reaches its resume value: the player stands up again and the position trail is refilled.
-            if (DAT_104c0228 > ATTACK_STATE_LIMIT - 1 && DAT_104bfe1c == 0 && mouseMiddle == 2 && DAT_104c0228 == ATTACK_STATE_RESUME)
+            if (DAT_104c0228 >= ATTACK_STATE_LIMIT && DAT_104bfe1c == 0 && mouseMiddle == 2 && DAT_104c0228 == ATTACK_STATE_RESUME)
             {
                 DAT_10db6ee8[0].PlayMotion(2, 0, 5, 1.0f);
                 DAT_104c0228 = 0;
@@ -4893,7 +4887,7 @@ swingStepDone:
                     tint.Set(0.3f, 0.4f, 0.4f, 1.0f);
                     white.Set(1.0f, 1.0f, 1.0f, 1.0f);
                     int level = DAT_10467798;
-                    if (level > FLASH_LEVELS - 1)
+                    if (level >= FLASH_LEVELS)
                         level = FLASH_LEVELS;
                     tint.Copy(white - (white - tint) * ((float)level / (float)FLASH_LEVELS));
                     FUN_1000ec70(5, tint.x, tint.y, tint.z, 1.0f);
@@ -5158,7 +5152,7 @@ afterPlayerInput:
                     if (DAT_104c0228 < TRAIL_REPLAY_SWEEP_END)
                     {
                         int weightB = TRAIL_BLEND_STEPS;
-                        if (step < TRAIL_BLEND_STEPS + 1)
+                        if (step <= TRAIL_BLEND_STEPS)
                             weightB = step;
                         int weightA = step;
                         if (step > TRAIL_BLEND_STEPS - 1)
@@ -5180,7 +5174,7 @@ afterPlayerInput:
                         else
                             weightA = weightA & ((weightA <= 0) - 1);
                         int weightB = TRAIL_BLEND_STEPS;
-                        if (step - TRAIL_SWEEP_STEPS < TRAIL_BLEND_STEPS + 1)
+                        if (step - TRAIL_SWEEP_STEPS <= TRAIL_BLEND_STEPS)
                             weightB = step - TRAIL_SWEEP_STEPS;
                         BlendTrailPoint(blendA, TrailBack(newest, 3), *from, weightA);
                         BlendTrailPoint(blendB, TrailBack(newest, 5), *from, weightB);
@@ -5314,7 +5308,7 @@ afterPlayerInput:
                     else
                     {
                         // Standing clearly below the trail: slide back up to it
-                        if (DAT_104c0228 >= TRAIL_SLIDE_TICKS)
+                        if (DAT_104c0228 > TRAIL_SLIDE_TICKS - 1)
                             DAT_10db6ee8[0].m_006c = 0;
                         else
                         {
@@ -5339,8 +5333,8 @@ afterPlayerInput:
                                         TrailBack(newest, 3).Copy(savedPos);
                                         for (int glide = 0; glide < TRAIL_GLIDE_STEPS; glide++)
                                         {
-                                            int weightB = glide < TRAIL_BLEND_STEPS + 1 ? glide : TRAIL_BLEND_STEPS;
-                                            int weightA = glide < TRAIL_BLEND_STEPS ? glide : TRAIL_BLEND_STEPS - 1;
+                                            int weightB = glide <= TRAIL_BLEND_STEPS ? glide : TRAIL_BLEND_STEPS;
+                                            int weightA = glide <= TRAIL_BLEND_STEPS - 1 ? glide : TRAIL_BLEND_STEPS - 1;
                                             BlendTrailPoint(blendA, savedPos, focus, weightA);
                                             BlendTrailPoint(blendB, savedPos, focus, weightB);
                                             if ((focus - blendA).Length2D() < TRAIL_GLIDE_NEAR)
@@ -5387,7 +5381,7 @@ afterPlayerInput:
         }
 trailDone:
         // Helmet regeneration: health and stamina come back by themselves while nothing else is going on
-        if (DAT_1032d69c == 0 || DAT_104bfe1c != 0 || DAT_104c00d0 > 1 || FUN_1015d510() != 0 || DAT_104c0135 != 0 ||
+        if (DAT_1032d69c == 0 || DAT_104bfe1c != 0 || DAT_104c00d0 >= 2 || FUN_1015d510() != 0 || DAT_104c0135 != 0 ||
             DAT_104bfe78 != 0 || DAT_104bfe6c != 0 || DAT_104bfd08 != 0 || DAT_104bfd60 != 0 ||
             DAT_10db6ee8[DAT_104bf8b4].M_1017b160() != 0)
         {
@@ -5445,11 +5439,11 @@ trailDone:
         // How long ago the stick last pushed each way (counts down from 20)
         if (steerX < -STICK_FLICK)
             DAT_104c0158[0] = STICK_FLICK_TICKS;
-        if (STICK_FLICK < steerX)
+        if (steerX > STICK_FLICK)
             DAT_104c0158[1] = STICK_FLICK_TICKS;
         if (steerY < -STICK_FLICK)
             DAT_104c0158[2] = STICK_FLICK_TICKS;
-        if (STICK_FLICK < steerY)
+        if (steerY > STICK_FLICK)
             DAT_104c0158[3] = STICK_FLICK_TICKS;
         if (DAT_104c0158[0] != 0)
             DAT_104c0158[0] = DAT_104c0158[0] - 1;
@@ -5534,11 +5528,11 @@ trailDone:
             if ((DAT_104bfe50 != 0 || DAT_104c0300 != 0) && DAT_10db6ee8[0].root->children[1]->m_0298.y < ARM_SPEED_MAX)
             {
                 DAT_10db6ee8[0].root->children[1]->m_0298.y = DAT_10db6ee8[0].root->children[1]->m_0298.y + ARM_SPEED_STEP;
-                if (ARM_SPEED_MAX < DAT_10db6ee8[0].root->children[1]->m_0298.y)
+                if (DAT_10db6ee8[0].root->children[1]->m_0298.y > ARM_SPEED_MAX)
                     DAT_10db6ee8[0].root->children[1]->m_0298.y = ARM_SPEED_MAX;
             }
             if (DAT_10db6ee8[0].root != 0 && DAT_104bfe50 == 0 && DAT_104c0300 == 0 &&
-                0.0f < DAT_10db6ee8[0].root->children[1]->m_0298.y)
+                DAT_10db6ee8[0].root->children[1]->m_0298.y > 0.0f)
             {
                 DAT_10db6ee8[0].root->children[1]->m_0298.y = DAT_10db6ee8[0].root->children[1]->m_0298.y - ARM_SPEED_STEP;
                 if (DAT_10db6ee8[0].root->children[1]->m_0298.y < 0.0f)
@@ -5735,7 +5729,7 @@ trailDone:
                     DAT_104c0304->flags = DAT_104c0304->flags | YOTSU_NODE_FLAG;
             }
         }
-        if (DAT_104bfe50 == 0 || DAT_104bfe78 != 0 || DAT_104c0228 > TRAIL_REPLAY_BASE - 1)
+        if (DAT_104bfe50 == 0 || DAT_104bfe78 != 0 || DAT_104c0228 >= TRAIL_REPLAY_BASE)
         {
             // Out of the pit
             if (DAT_104c00e0 == 0 && DAT_10db6ee8[DAT_104bf8b4].mode == 2)
@@ -5916,7 +5910,7 @@ trailDone:
         }
         // Hit-stop counters of the walking gesture (DAT_104c0330 / DAT_104c0331 run out and reset)
         if (DAT_104c00e0 == 0 &&
-            ((DAT_104c0330 > 2 && (DAT_104c0330 = DAT_104c0330 + 1, DAT_104c0330 > GESTURE_LONG_TICKS)) ||
+            ((DAT_104c0330 >= 3 && (DAT_104c0330 = DAT_104c0330 + 1, DAT_104c0330 > GESTURE_LONG_TICKS)) ||
              ((DAT_104c0330 == 1 || DAT_104c0330 == 2) && (DAT_104c0331 = DAT_104c0331 + 1, DAT_104c0331 > GESTURE_SHORT_TICKS))))
         {
             DAT_104c0330 = 0;
@@ -6048,19 +6042,19 @@ trailDone:
                                 {
                                     float side = Vec3_Dot(&playerToCarried, &stepDirection);
                                     DAT_104bfddc = 1;
-                                    if (0.0f <= side)
-                                    {
-                                        DAT_104bfdd4 = 0;
-                                        DAT_10db6ee8[DAT_104bf8b4].PlayMotion(MOTION_CARRY_RIGHT, 0, CARRY_MOTION_BLEND, 1.0f);
-                                    }
-                                    else
+                                    if (side < 0.0f)
                                     {
                                         DAT_104bfdd4 = 1;
                                         DAT_10db6ee8[DAT_104bf8b4].PlayMotion(MOTION_CARRY_LEFT, 0, CARRY_MOTION_BLEND, 1.0f);
                                     }
+                                    else
+                                    {
+                                        DAT_104bfdd4 = 0;
+                                        DAT_10db6ee8[DAT_104bf8b4].PlayMotion(MOTION_CARRY_RIGHT, 0, CARRY_MOTION_BLEND, 1.0f);
+                                    }
                                 }
                                 DAT_1020d648 = 0.0f;
-                                DAT_1020aee8 = moveX <= 0.0f ? -CARRY_SIDE_PUSH : CARRY_SIDE_PUSH;
+                                DAT_1020aee8 = moveX > 0.0f ? CARRY_SIDE_PUSH : -CARRY_SIDE_PUSH;
                             }
                             else if (DAT_104bfdd0 == 2)
                             {
@@ -6076,25 +6070,25 @@ trailDone:
                                 {
                                     float side = Vec3_Dot(&playerToCarried, &stepDirection);
                                     DAT_104bfddc = 1;
-                                    if (0.0f <= side)
-                                    {
-                                        DAT_104bfdd4 = 0;
-                                        DAT_10db6ee8[DAT_104bf8b4].PlayMotion(MOTION_CARRY_RIGHT, 0, CARRY_MOTION_BLEND, 1.0f);
-                                    }
-                                    else
+                                    if (side < 0.0f)
                                     {
                                         DAT_104bfdd4 = 1;
                                         DAT_10db6ee8[DAT_104bf8b4].PlayMotion(MOTION_CARRY_LEFT, 0, CARRY_MOTION_BLEND, 1.0f);
                                     }
+                                    else
+                                    {
+                                        DAT_104bfdd4 = 0;
+                                        DAT_10db6ee8[DAT_104bf8b4].PlayMotion(MOTION_CARRY_RIGHT, 0, CARRY_MOTION_BLEND, 1.0f);
+                                    }
                                 }
                                 DAT_1020aee8 = 0.0f;
-                                DAT_1020d648 = moveY <= 0.0f ? -CARRY_SIDE_PUSH : CARRY_SIDE_PUSH;
+                                DAT_1020d648 = moveY > 0.0f ? CARRY_SIDE_PUSH : -CARRY_SIDE_PUSH;
                             }
                         }
                         DAT_10db6ee8[DAT_104bfdd8].m_02a0 = 1;
                         DAT_10db6ee8[DAT_104bf8b4].m_02a0 = 1;
                         // Frames 0x1d..0x10: both models slide along the push direction.
-                        if (DAT_104bfdcc >= CARRY_SHOVE_FIRST && DAT_104bfdcc < CARRY_PUSH_FRAME)
+                        if (DAT_104bfdcc > CARRY_SHOVE_FIRST - 1 && DAT_104bfdcc < CARRY_PUSH_FRAME)
                         {
                             DAT_10db6ee8[DAT_104bfdd8].m_0075 = 1;
                             DAT_10db6ee8[0].m_0075 = 1;
@@ -6203,7 +6197,7 @@ trailDone:
                         DAT_104bfdcc = DAT_104bfdcc - 1;
                         if (DAT_104bfdcc == CARRY_RESET_FRAME)
                             goto carryFinish;
-                        if (DAT_104bfdcc > CARRY_DRAG_FRAME && DAT_104bfdcc < CARRY_SNAP_FRAME + 1)
+                        if (DAT_104bfdcc > CARRY_DRAG_FRAME && DAT_104bfdcc <= CARRY_SNAP_FRAME)
                         {
                             // Frames 14..11: the object settles onto its grid cell.
                             Vec4 before = DAT_10db6ee8[DAT_104bfdd8].matrix.GetTranslation();
@@ -6215,7 +6209,7 @@ trailDone:
                         }
                         else if (DAT_104bfdcc <= CARRY_DRAG_FRAME)
                         {
-                            if (DAT_104bfdcc < CARRY_SETTLE_FRAME)
+                            if (DAT_104bfdcc <= CARRY_SETTLE_FRAME - 1)
                                 goto carryFinish;
                             // Frames 10..8: the player is drawn toward the object.
                             DAT_10db6ee8[DAT_104bfdd8].m_0075 = 0;
@@ -6226,7 +6220,7 @@ trailDone:
                             DAT_10db6ee8[DAT_104bf8b4].SetMoveStep(playerToObject.x * CARRY_DRAG_SCALE,
                                                                    playerToObject.y * CARRY_DRAG_SCALE, 0.0f);
                         }
-                        else if (DAT_104bfdcc < CARRY_SETTLE_FRAME)
+                        else if (DAT_104bfdcc <= CARRY_SETTLE_FRAME - 1)
                             goto carryFinish;
                         goto carryEasing;
                     carryFinish:
@@ -6540,7 +6534,7 @@ trailDone:
                     goto slideNoSteer;
                 if (DAT_104bfe4c != 0)
                 {
-                    if (DAT_104bfe54 >= SWIM_MIN_FRAME)
+                    if (DAT_104bfe54 > SWIM_MIN_FRAME - 1)
                     {
                         float depth;
                         float lift;
@@ -6696,7 +6690,7 @@ movementDone:;
                 DAT_10866de8.Fill(0.0f);
                 DAT_10db6ee8[0].spinAngle = 0.0f;
             }
-            if (DAT_104bfe4c != 0 && (DAT_10468128 != 0 || DAT_10db6ee8[0].m_229c > 8) && DAT_104bfe54 >= SWIM_MIN_FRAME)
+            if (DAT_104bfe4c != 0 && (DAT_10468128 != 0 || DAT_10db6ee8[0].m_229c > 8) && DAT_104bfe54 > SWIM_MIN_FRAME - 1)
             {
                 float depth;
                 float lift;
@@ -6773,7 +6767,7 @@ movementDone:;
                     if (modelIdx > 0 && DAT_104bfe6c == 0 && DAT_104bfeb0 == 0)
                     {
                         // an enemy of slot kind 3 acts here unless the frame is an event's (then the general code below runs)
-                        if (DAT_1021f3c0[modelIdx] == 3 && modelIdx > 0x39
+                        if (DAT_1021f3c0[modelIdx] == 3 && modelIdx >= 0x3a
                             && !((DAT_10210d30[modelIdx] == 0 && DAT_104c0094 != 0) || DAT_104c0095 != 0 || DAT_104c0135 != 0))
                         {
                             if (tick != ticks - 1 && DAT_1065cb90 == 0)
@@ -7258,7 +7252,7 @@ else if (slotKind == 'E')
                 DAT_10db6ee8[modelIdx].swayFrames = 0;
             }
         }
-        if (DAT_10db6ee8[modelIdx].phase >= PROP_BACK_FIRST)
+        if (DAT_10db6ee8[modelIdx].phase > PROP_FORWARD_END)
         {
             // phase 301..400: backs away
             DAT_10db6ee8[modelIdx].phase = DAT_10db6ee8[modelIdx].phase + 1;
@@ -7270,7 +7264,7 @@ else if (slotKind == 'E')
                 DAT_104c0068 = 0;
             }
         }
-        else if (DAT_10db6ee8[modelIdx].phase >= PROP_FORWARD_FIRST)
+        else if (DAT_10db6ee8[modelIdx].phase > PROP_FORWARD_FIRST - 1)
         {
             // phase 201..300: steps forward
             DAT_10db6ee8[modelIdx].phase = DAT_10db6ee8[modelIdx].phase + 1;
@@ -7308,23 +7302,23 @@ else if (slotKind == 'E')
             here.z = 0;
             float distanceA = spotA.Distance(here);
             float distanceB = spotB.Distance(here);
-            if (distanceA >= PROP_SPOT_RADIUS)
+            if (distanceA < PROP_SPOT_RADIUS)
             {
-                if (distanceB >= PROP_SPOT_RADIUS)
-                    DAT_10db6ee8[modelIdx].swayFrames = 0;
-                else if (DAT_10db6ee8[modelIdx].swayFrames == 0 && DAT_10db6ee8[modelIdx].swayParam > 0)
+                if (DAT_10db6ee8[modelIdx].swayFrames == 0 && DAT_10db6ee8[modelIdx].swayParam < 2)
                 {
                     DAT_10db6ee8[modelIdx].swayFrames = 1;
-                    DAT_10db6ee8[modelIdx].phase = PROP_BACK_FIRST;
-                    DAT_10db6ee8[modelIdx].swayParam = DAT_10db6ee8[modelIdx].swayParam - 1;
+                    DAT_10db6ee8[modelIdx].phase = PROP_FORWARD_FIRST;
+                    DAT_10db6ee8[modelIdx].swayParam = DAT_10db6ee8[modelIdx].swayParam + 1;
                     StartPropPull(modelIdx, here);
                 }
             }
-            else if (DAT_10db6ee8[modelIdx].swayFrames == 0 && DAT_10db6ee8[modelIdx].swayParam < 2)
+            else if (distanceB >= PROP_SPOT_RADIUS)
+                DAT_10db6ee8[modelIdx].swayFrames = 0;
+            else if (DAT_10db6ee8[modelIdx].swayFrames == 0 && DAT_10db6ee8[modelIdx].swayParam > 0)
             {
                 DAT_10db6ee8[modelIdx].swayFrames = 1;
-                DAT_10db6ee8[modelIdx].phase = PROP_FORWARD_FIRST;
-                DAT_10db6ee8[modelIdx].swayParam = DAT_10db6ee8[modelIdx].swayParam + 1;
+                DAT_10db6ee8[modelIdx].phase = PROP_BACK_FIRST;
+                DAT_10db6ee8[modelIdx].swayParam = DAT_10db6ee8[modelIdx].swayParam - 1;
                 StartPropPull(modelIdx, here);
             }
         }
@@ -7529,7 +7523,7 @@ else if (slotKind == 'M')
     {
         Vec4 buttonAt = DAT_10db6ee8[modelIdx].matrix.GetTranslation();
         float distanceSquared = DAT_10db6ee8[0].matrix.GetTranslation().DistanceSquared(buttonAt);
-        if (BUTTON_LEAVE_DISTANCE_SQUARED < distanceSquared)
+        if (distanceSquared > BUTTON_LEAVE_DISTANCE_SQUARED)
         {
             DAT_104c0068 = 0;
             DAT_10db6ee8[modelIdx].root->Find("button", 0)->RestartColourPlugs("up", DAT_104bf8a4);
@@ -7746,7 +7740,7 @@ else
                                 FUN_1000f360(0, cue->face);
                             cue++;
                         } while (cue < DAT_108dbf58 + FACE_CUE_COUNT);
-                        if (DAT_10b314c0 == 0 && FUN_1013f880() % FACE_BLINK_PERIOD < 2)
+                        if (DAT_10b314c0 == 0 && FUN_1013f880() % FACE_BLINK_PERIOD <= 1)
                             FUN_1000f360(0, FACE_BLINK);
                     }
                     Vec4 unusedSpot;
@@ -7838,7 +7832,7 @@ else
                                 goto landingFlagsDone;
                             }
                         airborneStart:
-                            if (DAT_10db6ee8[0].m_237c < FALL_FAST_SPEED || inputActive == 0)
+                            if (!(DAT_10db6ee8[0].m_237c >= FALL_FAST_SPEED) || inputActive == 0)
                                 goto landingWatch;
                             if (DAT_104bfe78 == 0)
                                 DAT_10db6ee8[DAT_104bf8b4].PlayMotion(0x20, 0, 5, 1.0f);
@@ -7857,16 +7851,16 @@ else
                             if (DAT_10db6ee8[0].m_238c == 0)
                                 goto airborneStart;
                         landingWatch:
-                            if (moveInput == 0)
+                            if (moveInput != 0)
                             {
-                                if (DAT_10db6ee8[0].m_238c == 0 && !(DAT_10db6ee8[0].m_237c < FALL_IDLE_SPEED) && inputActive != 0)
+                                if (DAT_10db6ee8[0].m_238c == 0 && DAT_10db6ee8[0].m_237c >= FALL_WALK_SPEED && inputActive != 0)
                                 {
                                     DAT_104c009c = LANDING_SOFT;
                                     if (DAT_104bfe78 == 0)
                                         DAT_10db6ee8[DAT_104bf8b4].PlayMotion(0x20, 0, 5, 1.0f);
                                 }
                             }
-                            else if (DAT_10db6ee8[0].m_238c == 0 && !(DAT_10db6ee8[0].m_237c < FALL_WALK_SPEED) && inputActive != 0)
+                            else if (DAT_10db6ee8[0].m_238c == 0 && DAT_10db6ee8[0].m_237c >= FALL_IDLE_SPEED && inputActive != 0)
                             {
                                 DAT_104c009c = LANDING_SOFT;
                                 if (DAT_104bfe78 == 0)
@@ -7904,7 +7898,7 @@ else
                     DAT_104c01f0 = 0;
                     FUN_100157b0(0);
                     DAT_11b04508 = 1;
-                    if (-50000.0f < DAT_10db6ee8[0].matrix.m[MATRIX_TRANSLATION_X])
+                    if (DAT_10db6ee8[0].matrix.m[MATRIX_TRANSLATION_X] > -50000.0f)
                         DAT_10db6ee8[0].UpdateFrame(&DAT_108392d8, 1, 1, DAT_104bf8a4, &DAT_10836330);
                     DAT_11b04508 = 0;
                     if (DAT_102022b8 != 0)
@@ -7947,9 +7941,9 @@ else
                     int savedPlaying = DAT_10db6ee8[modelIdx].trackA.playing;
                     if (DAT_104bfe1c != 0 && DAT_10db6ee8[modelIdx].m_0294 != 0)
                         DAT_10db6ee8[modelIdx].trackA.playing = 0;
-                    if (DAT_10db6ee8[modelIdx].m_0267 == 0 && -50000.0f < DAT_10db6ee8[modelIdx].matrix.m[MATRIX_TRANSLATION_X])
+                    if (DAT_10db6ee8[modelIdx].m_0267 == 0 && DAT_10db6ee8[modelIdx].matrix.m[MATRIX_TRANSLATION_X] > -50000.0f)
                         FUN_100157b0(modelIdx);
-                    int drawNow = (tick == ticks - 1 || DAT_1065cb90 != 0) && -50000.0f < DAT_10db6ee8[modelIdx].matrix.m[MATRIX_TRANSLATION_X];
+                    int drawNow = (tick == ticks - 1 || DAT_1065cb90 != 0) && DAT_10db6ee8[modelIdx].matrix.m[MATRIX_TRANSLATION_X] > -50000.0f;
                     DAT_104c01f0 = modelIdx;
                     if ((tick == ticks - 1 || DAT_1065cb90 != 0 || DAT_1021f3c0[modelIdx] != 3) && (DAT_10315350[modelIdx] == 0 || DAT_1021f3c0[modelIdx] != 3)
                         && (DAT_10219770[modelIdx] == 0 || (DAT_104bf890 & 1) == 0 || DAT_1021f3c0[modelIdx] != 3))
@@ -8014,7 +8008,7 @@ else
                                 reach = playerAt.Distance(gimmick.node->worldMatrix.GetTranslation());
                                 if (reach >= GIMMICK_PICK_REACH)
                                 {
-                                    if (reach < GIMMICK_LOOK_REACH && reach < closestEnemy)
+                                    if (reach < GIMMICK_LOOK_REACH && closestEnemy > reach)
                                     {
                                         closestEnemy = reach;
                                         DAT_10802ac8.Copy(gimmick.node->worldMatrix.GetTranslation());
@@ -8050,7 +8044,7 @@ else
                                         gimmick.node->M_1019b050(0x28);
                                         goto gimmickPicked;
                                     }
-                                    if (reach < GIMMICK_LOOK_REACH && reach < closestEnemy)
+                                    if (reach < GIMMICK_LOOK_REACH && closestEnemy > reach)
                                     {
                                         closestEnemy = reach;
                                         DAT_10802ac8.Copy(gimmick.node->worldMatrix.GetTranslation());
@@ -8185,18 +8179,18 @@ else
             int visible = 0;
             for (i = 0; i < CHAR_SLOT_COUNT; i++)
             {
-                if (DAT_10db6ee8[i].root != 0 && -10000.0f < DAT_10db6ee8[i].matrix.m[MATRIX_TRANSLATION_X])
+                if (DAT_10db6ee8[i].root != 0 && DAT_10db6ee8[i].matrix.m[MATRIX_TRANSLATION_X] > -10000.0f)
                 {
                     if (DAT_104bfe6c == 0)
                     {
                         if (i == 0)
                         {
-                            if (DAT_10db6ee8[0].matrix.GetTranslation().DistanceSquared(DAT_118e6cb8) <= VIEW_FAR_SQUARED
-                                && DAT_10db6ee8[0].matrix.GetTranslation().DistanceSquared(DAT_118e69e8) >= VIEW_NEAR_PLAYER_SQUARED
-                                && FUN_10015710(0) != 0)
-                                DAT_10db6ee8[0].m_2378 = 0;
-                            else
+                            if (DAT_10db6ee8[0].matrix.GetTranslation().DistanceSquared(DAT_118e6cb8) > VIEW_FAR_SQUARED
+                                || DAT_10db6ee8[0].matrix.GetTranslation().DistanceSquared(DAT_118e69e8) < VIEW_NEAR_PLAYER_SQUARED
+                                || FUN_10015710(0) == 0)
                                 DAT_10db6ee8[0].m_2378 = 1;
+                            else
+                                DAT_10db6ee8[0].m_2378 = 0;
                         }
                         else
                         {

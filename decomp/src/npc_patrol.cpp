@@ -104,9 +104,19 @@ extern "C" int FUN_10044b10(int index)
         while (turn < -3.1415f)
             turn += 6.283f;
         if (turn > PATROL_FACE_TOLERANCE)
-            DAT_10db6ee8[index].PlayMotion(group == 0 ? 0 : 1, 0, 5, 1.0f);
+        {
+            if (group == 0)
+                DAT_10db6ee8[index].PlayMotion(0, 0, 5, 1.0f);
+            else
+                DAT_10db6ee8[index].PlayMotion(1, 0, 5, 1.0f);
+        }
         else if (turn < -PATROL_FACE_TOLERANCE)
-            DAT_10db6ee8[index].PlayMotion(group == 0 ? 0 : 1, 0, 5, 1.0f);
+        {
+            if (group == 0)
+                DAT_10db6ee8[index].PlayMotion(0, 0, 5, 1.0f);
+            else
+                DAT_10db6ee8[index].PlayMotion(1, 0, 5, 1.0f);
+        }
         else
             DAT_10db6ee8[index].PlayMotion(2, 0, 5, 1.0f);
         if (reacts != 0)

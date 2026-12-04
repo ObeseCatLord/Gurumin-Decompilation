@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 56.0729,
+  "fuzzy_match_percent": 56.0749,
   "total_code": "1835281",
   "matched_code": "517934",
   "matched_code_percent": 28.221,
@@ -19339,7 +19339,7 @@
   {
    "name": "app/npc_patrol",
    "measures": {
-    "fuzzy_match_percent": 71.729,
+    "fuzzy_match_percent": 73.9486,
     "total_code": "1711",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -19364,14 +19364,14 @@
     {
      "name": ".text",
      "size": "1711",
-     "fuzzy_match_percent": 71.729
+     "fuzzy_match_percent": 73.9486
     }
    ],
    "functions": [
     {
      "name": "_FUN_10044b10",
      "size": "1711",
-     "fuzzy_match_percent": 71.729,
+     "fuzzy_match_percent": 73.9486,
      "metadata": {
       "virtual_address": "268716816"
      }

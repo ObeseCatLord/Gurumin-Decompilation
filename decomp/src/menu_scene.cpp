@@ -39,6 +39,12 @@
 #include "menu_save_load.h"
 #include "render_overlay.h"
 #include "scene_draw_vars.h"
+#include "game_script_flag.h"
+
+// DAT_10c63384 and DAT_10c6336c are script flags 298 and 292 (Game::m_3ee694); the original reads them through the
+// inline Game::TestScriptFlag like every script flag.
+#define SCRIPT_FLAG_HIDE_MENU_PLAYER 298   // 0x10c63384: non-zero = the player model is not drawn in the menu scene
+#define SCRIPT_FLAG_292 292                // 0x10c6336c
 
 void FUN_1000f7f0(int *slots, int count);              // Map_DrawTopView (map_view.cpp): the arguments are unused
 
@@ -212,7 +218,7 @@ int Menu_DrawScene()
     FUN_1013f070(RENDER_DEPTH_WRITE, 1, 0);
     Vec4 colour;
     colour.Fill(1.0f);
-    if (DAT_10c63384 == 0 && DAT_10c6336c == 0)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_HIDE_MENU_PLAYER) == 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_292) == 0)
         DAT_104c039c->QueueDraw(&DAT_1086df38, &DAT_108392d8,
                                 DAT_10804bf8.LightForRoot(DAT_104c039c, &DAT_118e69e8, &DAT_118e6cb8), -1, &colour, 0);
     DAT_10daaa80.Draw(DAT_108392d8, &DAT_10836330, 1);

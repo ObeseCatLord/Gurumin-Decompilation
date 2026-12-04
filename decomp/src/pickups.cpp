@@ -8,6 +8,13 @@
 #include "dodge_game.h"
 #include "effect_hit_hook.h"
 #include "game_frame.h"
+#include "game_script_flag.h"
+
+// DAT_10c655f0, DAT_10c64ad8 and DAT_10c64ad0 are script flags 2501, 1791 and 1789 (Game::m_3ee694); the original
+// reads them through the inline Game::TestScriptFlag like every script flag.
+#define SCRIPT_FLAG_2501 2501               // 0x10c655f0
+#define SCRIPT_FLAG_STAMINA_BANK 1791       // 0x10c64ad8: the player's stamina gauge; banked hundreds
+#define SCRIPT_FLAG_STAMINA_BANK_400 1789   // 0x10c64ad0: non-zero = the bank holds 400
 
 
 // 0x1003ab40 (Pickup_Collect). Collects a pickup: unless `quiet`, event `id` waits with value 2. The counter goes up
@@ -25,7 +32,7 @@ extern "C" void FUN_1003ab40(int id, int quiet)
     if (DAT_10210fb8 > 31)
         DAT_10210fb8 = 0;
     int count = DAT_10daaae8[0].stats[STAT_PICKUPS] + 1;
-    if (DAT_10c655f0 == 11)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_2501) == 11)
         count++;
     else if (DAT_104c02c8 & 0x800000)
         count += 2;
@@ -33,8 +40,8 @@ extern "C" void FUN_1003ab40(int id, int quiet)
         count++;
     if (count > 99)
     {
-        int banked = DAT_10c64ad8;
-        if (banked >= (DAT_10c64ad0 != 0 ? 100 : 0) + 300)
+        int banked = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_STAMINA_BANK);
+        if (banked >= (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_STAMINA_BANK_400) != 0 ? 100 : 0) + 300)
             count = 99;
         else
         {

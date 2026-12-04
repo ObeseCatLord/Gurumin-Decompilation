@@ -23,6 +23,11 @@
 #include "char_vars.h"
 
 #include "barrage_enemy.h"
+#include "game_script_flag.h"
+
+// DAT_10c635f8 is script flag 455 (Game::m_3ee694[455]); the original reads it through the inline
+// Game::TestScriptFlag like every script flag.
+#define SCRIPT_FLAG_455 455
 #include "enemy_chase_lunge.h"
 
 #include "strafe_enemy.h"
@@ -300,7 +305,8 @@ int Enemy_StarVolley(int index)
             {
                 // the volley is done; wait for the next one
                 DAT_1020b430[index].talk--;
-                DAT_1020b430[index].range = DAT_10c635f8 == 2 ? STAR_VOLLEY_GAP_MODE2 : STAR_VOLLEY_GAP;
+                DAT_1020b430[index].range =
+                    DAT_10874848.TestScriptFlag(SCRIPT_FLAG_455) == 2 ? STAR_VOLLEY_GAP_MODE2 : STAR_VOLLEY_GAP;
             }
             Matrix4 shot;
             EffectOptions options;
@@ -401,7 +407,7 @@ int Enemy_AimedShots(int index)
             options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
             options.m_0008 = STAR_SHOT_SCALE;
             FUN_1001d8b0(index, STAR_SHOT_EFFECT, aim, -1, -1, &DAT_10868838[index][0], 0, 0, &shot, &options);
-            if (DAT_10c635f8 == 2)
+            if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_455) == 2)
             {
                 Matrix4 side;
                 side = shot * RotationZ(-AIMED_SIDE_ANGLE);

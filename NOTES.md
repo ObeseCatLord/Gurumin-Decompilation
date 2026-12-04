@@ -1476,3 +1476,18 @@ from the compiler. Seven scratch matches applied:
   (double constants), UpdateFrame (`steps > 3`), Attack_Start (phase bounds, 501 -> 487), ShopMenu_Draw (450 -> 442),
   FUN_1011d810 (double literals, negate before divide, compare directions; about 160 constant/compare pairs remain,
   listed by session scratchpad lane_s2/cdiff.py).
+
+## Round AT: FUN_1011d810 constants and compares (batch 482)
+- Compare forms and directions changed to the original's (x87 `test ah` 1/5/0x41, integer `cmp N` vs `N+1`), if/else
+  arms swapped to the original's order, MIN/MAX for the aim clamp, double locals in OfferPickup, named constants
+  corrected (FISH_TURN_TRIES, GAME_OVER_SKIP_FRAME, SCENE_DAMAGE_END_STATE, CHAIN_GREETINGS_LIMIT and bounds).
+- One Start call per helmetKind arm for the non-costume helmet effect, like the original (+61 instructions alone).
+- Unit 21718 -> 22036 matched instructions; still open: aim-clamp arm layout, the DAT_104c01ec == 3 and unsigned
+  DAT_104c00e0 < 4 sites, pressState order; most of the ~60 remaining cdiff pairs are alignment.
+
+## Fable round 3: script flags through Game::TestScriptFlag (batch 483)
+- Flags of Game::m_3ee694 that the drafts read as their own globals (DAT_10c6505c, DAT_10c65060, DAT_10c635f8,
+  DAT_10c63384, DAT_10c6336c, DAT_10c655f0, DAT_10c64ad8, DAT_10c64ad0) are read through the inline
+  Game::TestScriptFlag with the flag number, like every other script flag. Six functions match:
+  MapMinigame_DrawHud, MapMinigame_DrawTimerHud, MapMinigame_DrawHudTwoScores, Enemy_AimedShots, Menu_DrawScene,
+  Pickup_Collect (FUN_1003ab40). Minigame flag numbers are in minigame_hud.h. Ideas: scratchpad/fable/IDEAS3.md.

@@ -4,6 +4,11 @@
 #include "font_renderer.h"
 #include "map_vars.h"
 #include "minigame_hud.h"
+#include "game_script_flag.h"
+
+// The mini game timer and score are script flags (Game::m_3ee694, 4000 ints saved with the game). The original reads
+// them like every script flag, through the inline Game::TestScriptFlag. The flag numbers are in minigame_hud.h.
+
 #include "render_state.h"
 #include "texture_object.h"
 
@@ -99,7 +104,7 @@ extern "C" int FUN_100308e0(void)
     float fade;
     if (DAT_102028c8 < 0)
         return 0;
-    int timer = DAT_10c6505c;
+    int timer = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_TIMER);
     int slot = DAT_102028cc;
     if (slot != -1 || (slot = FUN_10161920("minigm"), DAT_102028cc = slot, slot != -1))
     {
@@ -138,7 +143,7 @@ extern "C" int FUN_100308e0(void)
             BANNER_GLOW(glowHalfW, glowHalfH, WORD_U0, FINISH_V0, WORD_U1, FINISH_V1, fade);
         }
     }
-    _itoa(DAT_10c65060, scoreText, SCORE_RADIX);
+    _itoa(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_SCORE), scoreText, SCORE_RADIX);
     int width = DAT_1020e538.TextWidth(scoreText, SCORE_SIZING_SCALE);
     DAT_1020e538.DrawOutlined(SCORE_LABEL_X, SCORE_LABEL_Y, SCORE_LABEL_TEXT, COLOUR_WHITE, 0, 1.0f, SCORE_BASE_SCALE);
     if (DAT_1020c2ec != 0)

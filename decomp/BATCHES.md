@@ -543,3 +543,5 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 479 | 51 | fable | round AQ: Menu_Main 138 -> 85 marked lines; constant audit of 9 drafts (Enemy_RoamAndSpit 241 -> 145 with a `for` search loop); chain-assignment sweep found no site; fuzzy 56.59% |
 | 480 | 52 | fable | round AR: plain loops for hand-unrolled bodies and per-loop counters (Enemy_RollingTire 194 -> 157, Field_Update, mesh_buffers, 4 byte-identical cleanups); Gimmick_Use voice helpers (alias store reverted); route unpack locals; what-ifs on the 10 closest functions found no move; fuzzy 56.60% |
 | 481 | 53 | fable | round AS: constant audit of ~95 more functions (7 drafts fixed, FUN_1011d810 +43 matched instructions); DrawWindowMarks first-mention rule found, no honest form; no match |
+| 482 | 54 | fable | round AT: FUN_1011d810 compare forms, arm order, named constants, per-arm helmet effect calls (+318 matched instructions); no match |
+| 483 | 55 | fable | Fable round 3: script flags read through Game::TestScriptFlag; +6 (minigame HUD x3, Enemy_AimedShots, Menu_DrawScene, Pickup_Collect); 1271 of 1514, 30.07%, fuzzy 56.68% |

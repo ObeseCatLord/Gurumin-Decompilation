@@ -6,6 +6,11 @@
 #include "map_vars.h"
 #include "minigame_banner.h"
 #include "minigame_hud.h"
+#include "game_script_flag.h"
+
+// The mini game timer and score are script flags (Game::m_3ee694, 4000 ints saved with the game). The original reads
+// them like every script flag, through the inline Game::TestScriptFlag. The flag numbers are in minigame_hud.h.
+
 #include "minigame_timer.h"
 #include "render_state.h"
 #include "texture_object.h"
@@ -49,7 +54,7 @@ extern "C" int FUN_1002f520(void)
     float fade;
     if (DAT_102028c8 < 0)
         return 0;
-    int timer = DAT_10c6505c;
+    int timer = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_TIMER);
     float frames = (float)(timer % TIMER_FRAMES_PER_SECOND);
     int seconds = timer / TIMER_FRAMES_PER_SECOND;
     int secondsTens = seconds / 10;
@@ -124,24 +129,24 @@ extern "C" int FUN_1002f520(void)
             BANNER_GLOW(glowHalfW, glowHalfH, WORD_U0, START_V0, WORD_U1, START_V1, fade);
         }
     }
-    _itoa(DAT_10c65060, scoreText, SCORE_RADIX);
+    _itoa(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_SCORE), scoreText, SCORE_RADIX);
     int width = DAT_1020e538.TextWidth(scoreText, SCORE_SIZING_SCALE);
     DAT_1020e538.DrawOutlined(SCORE_LABEL_X, SCORE_LABEL_Y, SCORE_LABEL_TEXT, COLOUR_WHITE, 0, 1.0f, 1.0f);
     if (DAT_1020c2ec != 0)
     {
-        // The half width of the plain number is taken before the grown TextWidth call and the half width of the grown
-        // text right after it (the pop draw and its glow copy both use the two); `width` is reused for the grown width.
+        // Both half widths are used by the pop draw and by its glow copy, which keeps the first one ahead of the grown
+        // TextWidth call; `width` is reused for the half width of the grown text.
         int halfWidth = HalfWidth(width);
-        width = DAT_1020e538.TextWidth(scoreText, (float)DAT_1020c2ec / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE);
-        int grownHalfWidth = HalfWidth(width);
+        width =
+            HalfWidth(DAT_1020e538.TextWidth(scoreText, (float)DAT_1020c2ec / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE));
         float pop = (float)DAT_1020c2ec;
         float rise = pop / SCORE_POP_RISE_DIVISOR;
         int y = SCORE_NUMBER_Y - (int)(rise * SCORE_POP_RISE + 0.5f);
-        DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - halfWidth - grownHalfWidth, y, scoreText, COLOUR_WHITE, 0, 1.0f,
+        DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - halfWidth - width, y, scoreText, COLOUR_WHITE, 0, 1.0f,
                                   pop / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE);
         int previousMode = DAT_10202b14;
         FUN_1013f070(RENDER_BLEND_MODE, BLEND_ADD, 0);
-        DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - halfWidth - grownHalfWidth, y, scoreText, COLOUR_WHITE, 0,
+        DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - halfWidth - width, y, scoreText, COLOUR_WHITE, 0,
                                   rise * SCORE_POP_GLOW, (float)DAT_1020c2ec / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE);
         FUN_1013f070(RENDER_BLEND_MODE, previousMode, 0);
     }

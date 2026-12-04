@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 56.6005,
+  "fuzzy_match_percent": 56.6804,
   "total_code": "1835281",
-  "matched_code": "539131",
-  "matched_code_percent": 29.3759,
+  "matched_code": "551928",
+  "matched_code_percent": 30.0732,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1514,
-  "matched_functions": 1265,
-  "matched_functions_percent": 83.5535,
+  "matched_functions": 1271,
+  "matched_functions_percent": 83.9498,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 507,
-  "complete_units": 286,
-  "matched_rules_code": "538504",
-  "matched_rules_code_percent": 29.3418,
-  "matched_rules_functions": 1264,
-  "matched_rules_functions_percent": 83.4875
+  "complete_units": 292,
+  "matched_rules_code": "551301",
+  "matched_rules_code_percent": 30.0391,
+  "matched_rules_functions": 1270,
+  "matched_rules_functions_percent": 83.8838
  },
  "units": [
   {
@@ -7845,32 +7845,32 @@
   {
    "name": "app/enemy_barrage",
    "measures": {
-    "fuzzy_match_percent": 99.5671,
+    "fuzzy_match_percent": 100.0,
     "total_code": "8280",
-    "matched_code": "6488",
-    "matched_code_percent": 78.3575,
+    "matched_code": "8280",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 5,
-    "matched_functions": 4,
-    "matched_functions_percent": 80.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 5,
+    "matched_functions_percent": 100.0,
+    "complete_code": "8280",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "6488",
-    "matched_rules_code_percent": 78.3575,
-    "matched_rules_functions": 4,
-    "matched_rules_functions_percent": 80.0
+    "complete_units": 1,
+    "matched_rules_code": "8280",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 5,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "8280",
-     "fuzzy_match_percent": 99.5671
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
@@ -7901,7 +7901,7 @@
     {
      "name": "?Enemy_AimedShots@@YAHH@Z",
      "size": "1792",
-     "fuzzy_match_percent": 98.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "269118032"
      }
@@ -7916,7 +7916,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/enemy_barrage.cpp"
    }
   },
@@ -11119,7 +11119,7 @@
   {
    "name": "app/game_frame",
    "measures": {
-    "fuzzy_match_percent": 32.4949,
+    "fuzzy_match_percent": 32.6286,
     "total_code": "107262",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -11144,14 +11144,14 @@
     {
      "name": ".text",
      "size": "107262",
-     "fuzzy_match_percent": 32.4949
+     "fuzzy_match_percent": 32.6286
     }
    ],
    "functions": [
     {
      "name": "?FUN_1011d810@@YAHXZ",
      "size": "107262",
-     "fuzzy_match_percent": 32.4949,
+     "fuzzy_match_percent": 32.6286,
      "metadata": {
       "virtual_address": "269604880"
      }
@@ -14885,46 +14885,46 @@
   {
    "name": "app/menu_scene",
    "measures": {
-    "fuzzy_match_percent": 98.0,
+    "fuzzy_match_percent": 100.0,
     "total_code": "3502",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "3502",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "3502",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "complete_units": 1,
+    "matched_rules_code": "3502",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "3502",
-     "fuzzy_match_percent": 98.0
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "?Menu_DrawScene@@YAHXZ",
      "size": "3502",
-     "fuzzy_match_percent": 98.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268576816"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/menu_scene.cpp"
    }
   },
@@ -15673,46 +15673,46 @@
   {
    "name": "app/minigame_hud",
    "measures": {
-    "fuzzy_match_percent": 83.2435,
+    "fuzzy_match_percent": 100.0,
     "total_code": "1850",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "1850",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1850",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "complete_units": 1,
+    "matched_rules_code": "1850",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "1850",
-     "fuzzy_match_percent": 83.2435
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_100301a0",
      "size": "1850",
-     "fuzzy_match_percent": 83.2435,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268632480"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/minigame_hud.cpp"
    }
   },
@@ -15765,92 +15765,92 @@
   {
    "name": "app/minigame_hud_timer",
    "measures": {
-    "fuzzy_match_percent": 90.1562,
+    "fuzzy_match_percent": 100.0,
     "total_code": "3192",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "3192",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "3192",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "complete_units": 1,
+    "matched_rules_code": "3192",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "3192",
-     "fuzzy_match_percent": 90.1562
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_1002f520",
      "size": "3192",
-     "fuzzy_match_percent": 90.1562,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268629280"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/minigame_hud_timer.cpp"
    }
   },
   {
    "name": "app/minigame_hud_two_scores",
    "measures": {
-    "fuzzy_match_percent": 74.867,
+    "fuzzy_match_percent": 100.0,
     "total_code": "2252",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "2252",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "2252",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "complete_units": 1,
+    "matched_rules_code": "2252",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "2252",
-     "fuzzy_match_percent": 74.867
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_100308e0",
      "size": "2252",
-     "fuzzy_match_percent": 74.867,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268634336"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/minigame_hud_two_scores.cpp"
    }
   },
@@ -20207,46 +20207,46 @@
   {
    "name": "app/pickups",
    "measures": {
-    "fuzzy_match_percent": 87.9464,
+    "fuzzy_match_percent": 100.0,
     "total_code": "209",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "209",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "209",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "complete_units": 1,
+    "matched_rules_code": "209",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "209",
-     "fuzzy_match_percent": 87.9464
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_1003ab40",
      "size": "209",
-     "fuzzy_match_percent": 87.9464,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268675904"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/pickups.cpp"
    }
   },

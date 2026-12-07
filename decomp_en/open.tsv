@@ -3,7 +3,7 @@ address	status	reason
 007ad3b0	open	ImeCandidates_WidestWidth: 54 bytes off; VS2013 rotates the loop (test before the loop) in every spelling, the original tests at the top; five spellings tried (for, while, for(;;)+break, min four ways)
 00779300	open	Vec4::RotateY: 9 bytes off, xmm2/xmm3 numbering only (RotateX matches with the same form)
 00775320	open	View_ContainsPoint: 6 bytes off, one subss placement in the behind-camera branch
-0078ae20	open	EN rewrite of JP DrawTinted (extra mode argument, widescreen globals); port from the EN bytes, not JP
+0078ae20	open	DrawTinted written in texture_bind.cpp (aspect argument: ASPECT_STRETCH/CENTRE/LEFT, g_screenWidthDivisor), 2249 vs 2296 bytes, DIFF is scheduling only: prologue, unrotated modes 0 and 1, and the whole render-state/SetTexture/DrawPrimitiveUP tail match; in the rotated branch EN computes centre/half, then the four y*scaleY products, then x0/x1 and shares the x store tail across modes (ours does all x first, or y first and then the register block after RotateZ stops matching); unrotated mode 2 stores y2/y3 before the x pair; about 17 spellings tried (y before/after x, per-vertex order, chained x stores, x0/x1 locals vs inline, [2][0][3][1] store order)
 0078bc00	open	EN rewrite of JP SwapTarget_DrawPreview (back-buffer RECT, device vtable +0x88); port from the EN bytes
 007955c0	open	DrawFrame: EN differs from JP (stage alpha before colour, second pass, stage-1 tail); JP draft 2550 vs 2138 bytes
 00639500	open	ListBank::SkipStatement: register allocation (original keeps text in ebx, parens in memory); declaration orders tried; 541 diffs

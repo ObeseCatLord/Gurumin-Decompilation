@@ -1630,3 +1630,4 @@ _Map_Unload	006cbad0
 ?OnInitDialog@CCongigDlg@@UAEHXZ	006e9410
 ?InitInstance@CLauncherApp@@UAEHXZ	006e7470
 _StatusPanel_UpdateText	005aec10
+?DrawTinted@TextureObject@@QAEHHHHHMMMMMMMMH@Z	0078ae20
